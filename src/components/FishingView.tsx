@@ -57,6 +57,7 @@ import {
   getWaterDistBoundsForYaw,
 } from '../game/waterBounds';
 import { FishingVisualPhase, ShoreFishingScene } from '../game/ShoreFishingScene';
+import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
 import {
   BaitDef,
   CaughtFish,
@@ -786,7 +787,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
   // Mount Three.js ShoreFishingScene once per mounted FishingView
   useEffect(() => {
-    if (!mountRef.current || sceneRef.current) return;
+    if (location.id === 'snovydovychi' || !mountRef.current || sceneRef.current) return;
     const scene = new ShoreFishingScene(mountRef.current, {
       location,
       rodType: rod.type,
@@ -1496,6 +1497,33 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
   const landingReachM = rigStats.hasLandingNet ? 2.6 : 2.1;
   const canShowLandingPrompt = phase === 'FIGHTING' && fishDistM <= landingReachM;
+
+  if (location.id === 'snovydovychi') {
+    return (
+      <div className="relative h-screen w-screen overflow-hidden bg-[#080d0b] select-none">
+        <img
+          src={mysticLocationsMap}
+          alt="Карта містичних локацій — Ігорева пуща, Сновидовичі"
+          className="absolute inset-0 h-full w-full object-contain bg-[#080d0b]"
+          draggable={false}
+        />
+        <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-black/85 to-transparent px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))]">
+          <div className="min-w-0">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-300">Дике Полісся</div>
+            <h1 className="mt-1 text-lg font-bold text-white drop-shadow-lg">Ігорева пуща · Сновидовичі</h1>
+            <p className="mt-1 text-xs text-white/75">Карта прихованих місць і переходів</p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenMap}
+            className="shrink-0 rounded-xl border border-white/25 bg-black/65 px-3 py-2 text-xs font-semibold text-white backdrop-blur"
+          >
+            Назад
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="game-viewport relative w-screen h-screen overflow-hidden bg-[#060b09] select-none">
