@@ -10,6 +10,7 @@ import { QuestsModal } from './components/QuestsModal';
 import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
 import { CityView } from './components/CityView';
+import { PlayerProfileModal } from './online/PlayerProfileModal';
 import { audioEngine } from './game/audio';
 import { useOnlineGame } from './online/OnlineGame';
 import {
@@ -283,6 +284,7 @@ export default function App() {
   const [showInventory, setShowInventory] = useState(false);
   const [showQuests, setShowQuests] = useState(false);
   const [showJournal, setShowJournal] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
   const [showBunkerMap, setShowBunkerMap] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -432,19 +434,23 @@ export default function App() {
 
   // Системні вікна працюють як один стек: одночасно відкрите тільки одне.
   const closeGamePanels = useCallback(() => {
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false);
+  }, []);
+  const openProfile = useCallback(() => {
     setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false);
+    setShowBunkerMap(false); setShowProfile(true);
   }, []);
   const openInventory = useCallback(() => {
-    setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowInventory(true);
+    setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowInventory(true);
   }, []);
   const openJournal = useCallback(() => {
-    setShowInventory(false); setShowQuests(false); setShowBestiary(false); setShowJournal(true);
+    setShowInventory(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowJournal(true);
   }, []);
   const openQuests = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowQuests(true);
+    setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowProfile(false); setShowQuests(true);
   }, []);
   const openBestiary = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(true);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowBestiary(true);
   }, []);
 
   const finishGamePresentation = useCallback(() => {
@@ -1964,7 +1970,7 @@ export default function App() {
           location={currentLoc}
           gameState={gameState}
           muted={muted}
-          isModalOpen={showInventory || showQuests || showBestiary || showJournal}
+          isModalOpen={showInventory || showQuests || showBestiary || showJournal || showProfile}
           onToggleMute={handleToggleMute}
           onSelectBait={handleSelectBait}
           onConsumeBait={handleConsumeBait}
@@ -2055,6 +2061,21 @@ export default function App() {
         />
       )}
 
+      {screen !== 'TITLE' && (
+        <button
+          type="button"
+          onClick={openProfile}
+          aria-label="Відкрити профіль гравця"
+          title="Профіль гравця"
+          className="fixed right-3 top-[calc(env(safe-area-inset-top)+.75rem)] z-[45] inline-flex min-h-11 max-w-[min(48vw,220px)] items-center gap-2 rounded-xl border border-emerald-300/60 bg-[#101b15]/95 px-3 py-2 text-xs font-extrabold text-emerald-100 shadow-[0_4px_18px_rgba(0,0,0,.65)] backdrop-blur-sm"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-emerald-200/60 bg-emerald-900 text-sm font-black">
+            {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : displayName.slice(0, 1).toUpperCase()}
+          </span>
+          <span className="truncate">{displayName}</span>
+        </button>
+      )}
+
       {screen !== 'TITLE' && !showInventory && (
         <button
           type="button"
@@ -2066,6 +2087,15 @@ export default function App() {
           <Backpack className="h-5 w-5" />
           <span>РЮКЗАК</span>
         </button>
+      )}
+
+      {showProfile && (
+        <PlayerProfileModal
+          user={user}
+          displayName={displayName}
+          gameState={gameState}
+          onClose={closeGamePanels}
+        />
       )}
 
       {showInventory && (
