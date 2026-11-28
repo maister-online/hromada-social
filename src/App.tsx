@@ -260,10 +260,10 @@ function loadSavedGame(): SaveState | null {
 }
 
 export default function App() {
-  const { user, displayName, saveStatus, saveGame, loadGame, signOutGame } = useOnlineGame();
+  const { user, displayName, saveGame, loadGame } = useOnlineGame();
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
-  const [cloudSaveMessage, setCloudSaveMessage] = useState('Підключення до сервера…');
+  const [, setCloudSaveMessage] = useState('Підключення до сервера…');
   const [existingSave] = useState<SaveState | null>(() => loadSavedGame());
   const [gameState, setGameState] = useState<SaveState>(() => existingSave ?? createFreshSave());
   const [screen, setScreen] = useState<ScreenMode>('TITLE');
@@ -285,9 +285,6 @@ export default function App() {
   const [showJournal, setShowJournal] = useState(false);
   const [showBunkerMap, setShowBunkerMap] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [showExitConfirm, setShowExitConfirm] = useState(false);
-  const [showAccountMenu, setShowAccountMenu] = useState(false);
-  const [exitBusy, setExitBusy] = useState(false);
 
   const stateRef = useRef(gameState);
   stateRef.current = gameState;
@@ -423,48 +420,6 @@ export default function App() {
       window.removeEventListener('pagehide', onPageHide);
     };
   }, [cloudSaveReady, saveGame]);
-
-  const handleManualCloudSave = useCallback(async () => {
-    const saved = await saveGame(stateRef.current);
-    setCloudSaveMessage(saved ? 'Гру збережено на сервері' : 'Не вдалося зберегти гру');
-    if (saved) {
-      setHasCloudSave(true);
-      showToast('Збереження успішно записано в акаунт.');
-    } else {
-      showToast('Помилка онлайн-збереження. Перевір підключення та правила Firebase.');
-    }
-  }, [saveGame, showToast]);
-
-  const handleConfirmSignOut = useCallback(async (saveBeforeExit: boolean) => {
-    setExitBusy(true);
-    if (saveBeforeExit) {
-      const saved = await saveGame(stateRef.current);
-      if (!saved) {
-        setExitBusy(false);
-        setCloudSaveMessage('Не вдалося зберегти. Ти залишився у грі.');
-        showToast('Не вдалося зберегти гру. Перевір інтернет і спробуй ще раз.');
-        return;
-      }
-      setHasCloudSave(true);
-      setCloudSaveMessage('Гру збережено перед виходом');
-    }
-    setShowExitConfirm(false);
-    await signOutGame();
-  }, [saveGame, signOutGame, showToast]);
-
-  const handleManualCloudLoad = useCallback(async () => {
-    const saved = await loadGame();
-    if (!saved) {
-      showToast('Хмарного збереження поки немає.');
-      return;
-    }
-    setGameState(saved);
-    const loc = saved.currentLocationId;
-    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : 'FISHING');
-    setHasCloudSave(true);
-    setCloudSaveMessage('Завантажено з сервера');
-    showToast('Онлайн-збереження завантажено.');
-  }, [loadGame, showToast]);
 
   const handleToggleMute = useCallback(() => {
     audioEngine.init();
@@ -1872,35 +1827,7 @@ export default function App() {
       {!cloudSaveReady && screen === 'TITLE' && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 text-sm font-bold text-emerald-100 backdrop-blur-sm">Завантаження профілю та збереження…</div>
       )}
-      {cloudSaveReady && (
-        <div className="fixed right-2 top-[max(8px,env(safe-area-inset-top))] z-[160] flex flex-col items-end gap-1">
-          <button type="button" aria-expanded={showAccountMenu} onClick={() => setShowAccountMenu((open) => !open)} className="flex max-w-[min(70vw,240px)] items-center gap-2 rounded-xl border border-emerald-300/25 bg-[#07110e]/95 px-3 py-2 text-[11px] font-bold text-emerald-100 shadow-xl backdrop-blur-md">
-            <span className="max-w-36 truncate">{displayName || user.email}</span>
-            <span className="text-white/50">{showAccountMenu ? '▲' : '▼'}</span>
-          </button>
-          {showAccountMenu && (
-            <div className="flex max-w-[calc(100vw-16px)] flex-wrap items-center justify-end gap-1 rounded-xl border border-emerald-300/20 bg-[#07110e]/95 p-2 text-[10px] text-white shadow-xl backdrop-blur-md">
-              <span className="w-full px-1 text-right text-white/45">{cloudSaveMessage || saveStatus}</span>
-              <button type="button" onClick={handleManualCloudSave} className="rounded-lg bg-emerald-800 px-2 py-1.5 font-bold text-white">Зберегти</button>
-              <button type="button" disabled={!hasCloudSave} onClick={handleManualCloudLoad} className="rounded-lg bg-white/10 px-2 py-1.5 font-bold text-white disabled:opacity-35">Завантажити</button>
-              <button type="button" onClick={() => { setShowAccountMenu(false); setShowExitConfirm(true); }} className="rounded-lg bg-white/10 px-2 py-1.5 text-white/75">Вийти</button>
-            </div>
-          )}
-        </div>
-      )}
-      {showExitConfirm && (
-        <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/75 px-4 py-6 backdrop-blur-sm">
-          <section role="dialog" aria-modal="true" aria-labelledby="exit-game-title" className="w-full max-w-sm rounded-2xl border border-emerald-300/25 bg-[#09140e] p-5 text-white shadow-2xl">
-            <h2 id="exit-game-title" className="text-lg font-black">Вихід з гри</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/70">Зберегти поточний прогрес у твоєму акаунті перед виходом?</p>
-            <div className="mt-5 grid grid-cols-1 gap-2">
-              <button type="button" disabled={exitBusy} onClick={() => void handleConfirmSignOut(true)} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-black disabled:opacity-50">{exitBusy ? 'Зберігаємо…' : 'ЗБЕРЕГТИ Й ВИЙТИ'}</button>
-              <button type="button" disabled={exitBusy} onClick={() => void handleConfirmSignOut(false)} className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-bold disabled:opacity-50">Вийти без збереження</button>
-              <button type="button" disabled={exitBusy} onClick={() => setShowExitConfirm(false)} className="px-4 py-2 text-sm text-white/55">Продовжити гру</button>
-            </div>
-          </section>
-        </div>
-      )}
+      {/* Немає дубльованого меню акаунта: стартові кнопки гри залишаються єдиними. */}
       <video
         ref={presentationVideoRef}
         className={showGamePresentation ? "presentation-video-enter fixed inset-0 z-[100] h-full w-full object-cover bg-black" : "hidden"}
