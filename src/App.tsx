@@ -285,6 +285,8 @@ export default function App() {
   const [showJournal, setShowJournal] = useState(false);
   const [showBunkerMap, setShowBunkerMap] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [exitBusy, setExitBusy] = useState(false);
 
   const stateRef = useRef(gameState);
   stateRef.current = gameState;
@@ -399,6 +401,28 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [gameState, screen, showGamePresentation, cloudSaveReady, saveGame]);
 
+  // Додатковий захист: періодичне збереження та збереження при згортанні/закритті вкладки.
+  // На мобільних браузерах асинхронне збереження під час фактичного закриття не гарантоване,
+  // тому основний захист — автозбереження з паузою 1,8 с і цей резервний механізм.
+  useEffect(() => {
+    if (!cloudSaveReady) return;
+    const saveCurrent = () => {
+      const snapshot = stateRef.current;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot)); } catch { /* quota */ }
+      void saveGame(snapshot);
+    };
+    const interval = window.setInterval(saveCurrent, 30000);
+    const onVisibilityChange = () => { if (document.visibilityState === 'hidden') saveCurrent(); };
+    const onPageHide = () => saveCurrent();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, [cloudSaveReady, saveGame]);
+
   const handleManualCloudSave = useCallback(async () => {
     const saved = await saveGame(stateRef.current);
     setCloudSaveMessage(saved ? 'Гру збережено на сервері' : 'Не вдалося зберегти гру');
@@ -409,6 +433,23 @@ export default function App() {
       showToast('Помилка онлайн-збереження. Перевір підключення та правила Firebase.');
     }
   }, [saveGame, showToast]);
+
+  const handleConfirmSignOut = useCallback(async (saveBeforeExit: boolean) => {
+    setExitBusy(true);
+    if (saveBeforeExit) {
+      const saved = await saveGame(stateRef.current);
+      if (!saved) {
+        setExitBusy(false);
+        setCloudSaveMessage('Не вдалося зберегти. Ти залишився у грі.');
+        showToast('Не вдалося зберегти гру. Перевір інтернет і спробуй ще раз.');
+        return;
+      }
+      setHasCloudSave(true);
+      setCloudSaveMessage('Гру збережено перед виходом');
+    }
+    setShowExitConfirm(false);
+    await signOutGame();
+  }, [saveGame, signOutGame, showToast]);
 
   const handleManualCloudLoad = useCallback(async () => {
     const saved = await loadGame();
@@ -1831,12 +1872,25 @@ export default function App() {
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 text-sm font-bold text-emerald-100 backdrop-blur-sm">Завантаження профілю та збереження…</div>
       )}
       {cloudSaveReady && (
-        <div className="fixed bottom-[max(10px,env(safe-area-inset-bottom))] left-2 z-[160] flex max-w-[calc(100vw-16px)] flex-wrap items-center gap-1.5 rounded-xl border border-emerald-300/20 bg-[#07110e]/90 px-2 py-1.5 text-[10px] text-white shadow-xl backdrop-blur-md">
-          <span className="max-w-24 truncate font-bold text-emerald-200">{displayName || user.email}</span>
-          <span className="hidden max-w-32 truncate text-white/45 sm:inline">{cloudSaveMessage || saveStatus}</span>
+        <div className="fixed right-2 top-[max(8px,env(safe-area-inset-top))] z-[160] flex max-w-[calc(100vw-16px)] flex-wrap items-center justify-end gap-1 rounded-xl border border-emerald-300/20 bg-[#07110e]/95 px-2 py-1.5 text-[10px] text-white shadow-xl backdrop-blur-md">
+          <span className="max-w-20 truncate font-bold text-emerald-200">{displayName || user.email}</span>
+          <span className="hidden max-w-28 truncate text-white/45 sm:inline">{cloudSaveMessage || saveStatus}</span>
           <button type="button" onClick={handleManualCloudSave} className="rounded-lg bg-emerald-800 px-2 py-1 font-bold text-white">Зберегти</button>
           <button type="button" disabled={!hasCloudSave} onClick={handleManualCloudLoad} className="rounded-lg bg-white/10 px-2 py-1 font-bold text-white disabled:opacity-35">Завантажити</button>
-          <button type="button" onClick={() => void signOutGame()} className="rounded-lg bg-white/10 px-2 py-1 text-white/75">Вийти</button>
+          <button type="button" onClick={() => setShowExitConfirm(true)} className="rounded-lg bg-white/10 px-2 py-1 text-white/75">Вийти</button>
+        </div>
+      )}
+      {showExitConfirm && (
+        <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/75 px-4 py-6 backdrop-blur-sm">
+          <section role="dialog" aria-modal="true" aria-labelledby="exit-game-title" className="w-full max-w-sm rounded-2xl border border-emerald-300/25 bg-[#09140e] p-5 text-white shadow-2xl">
+            <h2 id="exit-game-title" className="text-lg font-black">Вихід з гри</h2>
+            <p className="mt-2 text-sm leading-relaxed text-white/70">Зберегти поточний прогрес у твоєму акаунті перед виходом?</p>
+            <div className="mt-5 grid grid-cols-1 gap-2">
+              <button type="button" disabled={exitBusy} onClick={() => void handleConfirmSignOut(true)} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-black disabled:opacity-50">{exitBusy ? 'Зберігаємо…' : 'ЗБЕРЕГТИ Й ВИЙТИ'}</button>
+              <button type="button" disabled={exitBusy} onClick={() => void handleConfirmSignOut(false)} className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-bold disabled:opacity-50">Вийти без збереження</button>
+              <button type="button" disabled={exitBusy} onClick={() => setShowExitConfirm(false)} className="px-4 py-2 text-sm text-white/55">Продовжити гру</button>
+            </div>
+          </section>
         </div>
       )}
       <video
