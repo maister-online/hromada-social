@@ -1,0 +1,120 @@
+import React, { useState } from 'react';
+import { Award, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, UserRound, X } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import type { SaveState } from '../game/types';
+import { QUESTS } from '../game/data';
+import { CityChat } from './CityChat';
+
+type ProfileTab = 'progress' | 'messages' | 'tasks';
+
+interface PlayerProfileModalProps {
+  user: User;
+  displayName: string;
+  gameState: SaveState;
+  onClose: () => void;
+}
+
+export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, displayName, gameState, onClose }) => {
+  const [tab, setTab] = useState<ProfileTab>('progress');
+  const xpIntoLevel = gameState.xp % 250;
+  const xpPercent = Math.min(100, Math.round((xpIntoLevel / 250) * 100));
+  const completed = new Set(gameState.completedQuestIds ?? []);
+  const activeQuests = QUESTS.filter((quest) => !completed.has(quest.id));
+  const completedCount = completed.size;
+  const discoveredCount = Object.keys(gameState.discovered ?? {}).length;
+  const recordsCount = Object.keys(gameState.personalRecords ?? {}).length;
+
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-3 sm:p-5" onClick={onClose}>
+      <section role="dialog" aria-modal="true" aria-label="Профіль гравця" onClick={(event) => event.stopPropagation()} className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-emerald-300/25 bg-[#07110c] text-white shadow-[0_20px_80px_rgba(0,0,0,.8)]">
+        <header className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
+          <div className="text-xs font-black tracking-[.2em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
+          <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
+        </header>
+
+        <div className="flex items-center gap-4 border-b border-white/10 bg-gradient-to-r from-emerald-950/70 to-[#09130e] p-4 sm:p-5">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-emerald-300/70 bg-[#13271b]">
+            {user.photoURL
+              ? <img src={user.photoURL} alt="Фото гравця" className="h-full w-full object-cover" />
+              : <div className="flex h-full w-full items-center justify-center text-3xl font-black text-emerald-200">{(displayName || 'Г').slice(0, 1).toUpperCase()}</div>}
+            <div className="absolute bottom-0 right-0 rounded-full border border-[#07110c] bg-emerald-600 p-1"><Camera className="h-3 w-3" /></div>
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-xl font-black sm:text-2xl">{displayName || 'Гравець'}</h2>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-emerald-200/80">
+              <span className="rounded-full bg-emerald-400/10 px-2 py-1">Рівень {gameState.level}</span>
+              <span className="text-white/45">Гравець «Дикого Полісся»</span>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/50">
+              <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: xpPercent + '%' }} />
+            </div>
+            <div className="mt-1 text-[10px] text-white/50">{xpIntoLevel} / 250 XP до наступного рівня</div>
+          </div>
+        </div>
+
+        <nav className="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/20 p-2">
+          {([
+            ['progress', Trophy, 'Прогрес'],
+            ['messages', MessageCircle, 'Повідомлення'],
+            ['tasks', ScrollText, 'Завдання'],
+          ] as const).map(([key, Icon, label]) => (
+            <button key={key} type="button" onClick={() => setTab(key)} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-xs font-bold transition-colors ${tab === key ? 'bg-emerald-700 text-white' : 'text-white/55 hover:bg-white/5'}`}>
+              <Icon className="h-4 w-4" />{label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+          {tab === 'progress' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  [Fish, 'Виловлено', gameState.totalCaughtCount ?? 0],
+                  [Award, 'XP загалом', gameState.xp ?? 0],
+                  [Trophy, 'Рекорди', recordsCount],
+                  [CheckCircle2, 'Завдання', completedCount],
+                ].map(([Icon, label, value], index) => {
+                  const StatIcon = Icon as typeof Fish;
+                  return <div key={index} className="rounded-xl border border-white/10 bg-white/[.04] p-3">
+                    <StatIcon className="mb-2 h-4 w-4 text-emerald-300" />
+                    <div className="text-xl font-black tabular-nums">{value as number}</div>
+                    <div className="text-[11px] text-white/50">{label as string}</div>
+                  </div>;
+                })}
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[.04] p-4">
+                <div className="mb-3 flex items-center justify-between text-sm"><span className="font-bold">Дослідження Полісся</span><span className="text-emerald-300">{discoveredCount} видів</span></div>
+                <div className="h-2 overflow-hidden rounded-full bg-black/50"><div className="h-full bg-emerald-400" style={{ width: Math.min(100, discoveredCount / 60 * 100) + '%' }} /></div>
+                <p className="mt-2 text-[11px] text-white/45">Відкриті види фауни та аномальних мутантів</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[.04] p-4">
+                <div className="text-xs font-bold text-white/70">Ігровий результат</div>
+                <div className="mt-2 flex justify-between text-sm"><span className="text-white/55">Зароблено гривень</span><b className="text-amber-200">₴ {gameState.totalEarnedCredits ?? 0}</b></div>
+                <div className="mt-2 flex justify-between text-sm"><span className="text-white/55">Відвідано локацій</span><b>{gameState.visitedLocationIds?.length ?? 0}</b></div>
+              </div>
+            </div>
+          )}
+
+          {tab === 'messages' && <CityChat embedded />}
+
+          {tab === 'tasks' && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between"><h3 className="font-bold">Журнал завдань</h3><span className="text-xs text-emerald-300">{completedCount} виконано</span></div>
+              {activeQuests.map((quest) => {
+                const progress = gameState.questProgress?.[quest.id] ?? 0;
+                const percent = Math.min(100, Math.round(progress / quest.targetCount * 100));
+                return <article key={quest.id} className="rounded-xl border border-white/10 bg-white/[.04] p-3">
+                  <div className="flex items-start justify-between gap-3"><div className="font-bold text-sm">{quest.title}</div><ChevronRight className="h-4 w-4 shrink-0 text-white/30" /></div>
+                  <p className="mt-1 text-xs leading-relaxed text-white/55">{quest.description}</p>
+                  <div className="mt-3 flex items-center justify-between text-[10px] text-white/50"><span>Прогрес</span><span>{progress} / {quest.targetCount}</span></div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/50"><div className="h-full bg-emerald-400" style={{ width: percent + '%' }} /></div>
+                </article>;
+              })}
+              {completedCount > 0 && <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/20 p-3 text-xs text-emerald-200">Виконано завдань: {completedCount}. Нагороди та здача завдань доступні у відповідних персонажів у бункері.</div>}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};
