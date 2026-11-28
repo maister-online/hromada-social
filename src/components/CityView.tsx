@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CityChat } from '../online/CityChat';
 import {
   ArrowLeft, Coins, Gem, ShoppingBasket, Store, ArrowLeftRight,
   Hammer, Coffee, Warehouse, MapPin, X, ArrowUpRight,
@@ -137,6 +138,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
           </div>
         </section>
       )}
+      <CityChat />
     </main>
   );
 };
