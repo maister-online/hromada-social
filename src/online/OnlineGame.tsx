@@ -106,23 +106,31 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
   const [loading, setLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState('');
 
-  useEffect(() => onAuthStateChanged(auth, async (nextUser) => {
-    setUser(nextUser);
-    if (nextUser) {
-      const fallbackName = nextUser.displayName || nextUser.email?.split('@')[0] || 'Рибалка';
-      let name = fallbackName;
-      try {
-        const profile = await getDoc(doc(db, 'players', nextUser.uid));
-        if (profile.exists() && typeof profile.data().displayName === 'string') name = profile.data().displayName;
-        else await setDoc(doc(db, 'players', nextUser.uid), {
-          displayName: fallbackName, email: nextUser.email ?? '',
-          createdAt: serverTimestamp(), lastSeenAt: serverTimestamp(),
-        }, { merge: true });
-      } catch { /* Firestore rules are published separately from the client deployment. */ }
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      // Keep one clean transition: loading -> login OR loading -> game.
+      setLoading(true);
+      let name = '';
+      if (nextUser) {
+        const fallbackName = nextUser.displayName || nextUser.email?.split('@')[0] || 'Рибалка';
+        name = fallbackName;
+        try {
+          const profile = await getDoc(doc(db, 'players', nextUser.uid));
+          if (profile.exists() && typeof profile.data().displayName === 'string') name = profile.data().displayName;
+          else await setDoc(doc(db, 'players', nextUser.uid), {
+            displayName: fallbackName, email: nextUser.email ?? '',
+            createdAt: serverTimestamp(), lastSeenAt: serverTimestamp(),
+          }, { merge: true });
+        } catch { /* Profile sync is optional; authentication must still complete. */ }
+      }
+      if (!active) return;
+      setUser(nextUser);
       setDisplayName(name);
-    } else setDisplayName('');
-    setLoading(false);
-  }), []);
+      setLoading(false);
+    });
+    return () => { active = false; unsubscribe(); };
+  }, []);
 
   const saveGame = useCallback(async (state: SaveState) => {
     if (!auth.currentUser) return false;
