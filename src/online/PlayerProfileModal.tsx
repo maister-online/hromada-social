@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Award, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, UserRound, X } from 'lucide-react';
+import { Award, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, X } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { SaveState } from '../game/types';
-import { QUESTS } from '../game/data';
+import { FISH_SPECIES, QUESTS } from '../game/data';
 import { CityChat } from './CityChat';
 
 type ProfileTab = 'progress' | 'messages' | 'tasks';
@@ -84,7 +84,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[.04] p-4">
                 <div className="mb-3 flex items-center justify-between text-sm"><span className="font-bold">Дослідження Полісся</span><span className="text-emerald-300">{discoveredCount} видів</span></div>
-                <div className="h-2 overflow-hidden rounded-full bg-black/50"><div className="h-full bg-emerald-400" style={{ width: Math.min(100, discoveredCount / 60 * 100) + '%' }} /></div>
+                <div className="h-2 overflow-hidden rounded-full bg-black/50"><div className="h-full bg-emerald-400" style={{ width: Math.min(100, discoveredCount / FISH_SPECIES.length * 100) + '%' }} /></div>
                 <p className="mt-2 text-[11px] text-white/45">Відкриті види фауни та аномальних мутантів</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[.04] p-4">
