@@ -1827,6 +1827,9 @@ export default function App() {
     <div
       className="game-viewport relative w-screen h-screen overflow-hidden bg-[#060a08]"
     >
+      {!cloudSaveReady && screen === 'TITLE' && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 text-sm font-bold text-emerald-100 backdrop-blur-sm">Завантаження профілю та збереження…</div>
+      )}
       {cloudSaveReady && (
         <div className="fixed bottom-[max(10px,env(safe-area-inset-bottom))] left-2 z-[160] flex max-w-[calc(100vw-16px)] flex-wrap items-center gap-1.5 rounded-xl border border-emerald-300/20 bg-[#07110e]/90 px-2 py-1.5 text-[10px] text-white shadow-xl backdrop-blur-md">
           <span className="max-w-24 truncate font-bold text-emerald-200">{displayName || user.email}</span>
@@ -1893,7 +1896,7 @@ export default function App() {
         <>
           <div className="absolute inset-0 z-10">
             <TitleScreen
-              menuVisible={true}
+              menuVisible={cloudSaveReady}
               hasSave={hasCloudSave || existingSave !== null}
               discoveredCount={Object.keys(gameState.discovered).length}
               totalSpeciesCount={FISH_SPECIES.length}
