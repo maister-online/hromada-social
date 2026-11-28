@@ -33,7 +33,7 @@ export const CityChat: React.FC = () => {
     try {
       await addDoc(collection(db, 'cityChat'), {
         uid: user.uid,
-        name: (displayName || user.email?.split('@')[0] || 'Гравець').slice(0, 24),
+        name: displayName.slice(0, 24),
         text, createdAt: serverTimestamp(),
       });
       setDraft('');
@@ -54,7 +54,7 @@ export const CityChat: React.FC = () => {
             const own = message.uid === user.uid;
             const date = message.createdAt?.toDate?.();
             return <div key={message.id} className={`max-w-[92%] rounded-xl px-3 py-2 ${own ? 'ml-auto bg-emerald-900/70' : 'mr-auto bg-white/[.07]'}`}>
-              <div className="flex items-center justify-between gap-3"><span className={`text-[10px] font-extrabold ${own ? 'text-emerald-200' : 'text-amber-200'}`}>{own ? 'Ти' : message.name}</span><span className="text-[9px] text-white/35">{date ? date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : 'щойно'}</span></div>
+              <div className="flex items-center justify-between gap-3"><span className={`text-[10px] font-extrabold ${own ? 'text-emerald-200' : 'text-amber-200'}`}>{message.name || 'Гравець'}</span><span className="text-[9px] text-white/35">{date ? date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : 'щойно'}</span></div>
               <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-white/90">{message.text}</p>
             </div>;
           })}
