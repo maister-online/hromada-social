@@ -286,6 +286,7 @@ export default function App() {
   const [showBunkerMap, setShowBunkerMap] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [exitBusy, setExitBusy] = useState(false);
 
   const stateRef = useRef(gameState);
@@ -1872,12 +1873,19 @@ export default function App() {
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 text-sm font-bold text-emerald-100 backdrop-blur-sm">Завантаження профілю та збереження…</div>
       )}
       {cloudSaveReady && (
-        <div className="fixed right-2 top-[max(8px,env(safe-area-inset-top))] z-[160] flex max-w-[calc(100vw-16px)] flex-wrap items-center justify-end gap-1 rounded-xl border border-emerald-300/20 bg-[#07110e]/95 px-2 py-1.5 text-[10px] text-white shadow-xl backdrop-blur-md">
-          <span className="max-w-20 truncate font-bold text-emerald-200">{displayName || user.email}</span>
-          <span className="hidden max-w-28 truncate text-white/45 sm:inline">{cloudSaveMessage || saveStatus}</span>
-          <button type="button" onClick={handleManualCloudSave} className="rounded-lg bg-emerald-800 px-2 py-1 font-bold text-white">Зберегти</button>
-          <button type="button" disabled={!hasCloudSave} onClick={handleManualCloudLoad} className="rounded-lg bg-white/10 px-2 py-1 font-bold text-white disabled:opacity-35">Завантажити</button>
-          <button type="button" onClick={() => setShowExitConfirm(true)} className="rounded-lg bg-white/10 px-2 py-1 text-white/75">Вийти</button>
+        <div className="fixed right-2 top-[max(8px,env(safe-area-inset-top))] z-[160] flex flex-col items-end gap-1">
+          <button type="button" aria-expanded={showAccountMenu} onClick={() => setShowAccountMenu((open) => !open)} className="flex max-w-[min(70vw,240px)] items-center gap-2 rounded-xl border border-emerald-300/25 bg-[#07110e]/95 px-3 py-2 text-[11px] font-bold text-emerald-100 shadow-xl backdrop-blur-md">
+            <span className="max-w-36 truncate">{displayName || user.email}</span>
+            <span className="text-white/50">{showAccountMenu ? '▲' : '▼'}</span>
+          </button>
+          {showAccountMenu && (
+            <div className="flex max-w-[calc(100vw-16px)] flex-wrap items-center justify-end gap-1 rounded-xl border border-emerald-300/20 bg-[#07110e]/95 p-2 text-[10px] text-white shadow-xl backdrop-blur-md">
+              <span className="w-full px-1 text-right text-white/45">{cloudSaveMessage || saveStatus}</span>
+              <button type="button" onClick={handleManualCloudSave} className="rounded-lg bg-emerald-800 px-2 py-1.5 font-bold text-white">Зберегти</button>
+              <button type="button" disabled={!hasCloudSave} onClick={handleManualCloudLoad} className="rounded-lg bg-white/10 px-2 py-1.5 font-bold text-white disabled:opacity-35">Завантажити</button>
+              <button type="button" onClick={() => { setShowAccountMenu(false); setShowExitConfirm(true); }} className="rounded-lg bg-white/10 px-2 py-1.5 text-white/75">Вийти</button>
+            </div>
+          )}
         </div>
       )}
       {showExitConfirm && (
