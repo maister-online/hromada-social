@@ -11,6 +11,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
 import { CityView } from './components/CityView';
 import { audioEngine } from './game/audio';
+import { useOnlineGame } from './online/OnlineGame';
 import {
   ACCESSORIES,
   BAITS,
@@ -259,6 +260,10 @@ function loadSavedGame(): SaveState | null {
 }
 
 export default function App() {
+  const { user, displayName, saveStatus, saveGame, loadGame, signOutGame } = useOnlineGame();
+  const [cloudSaveReady, setCloudSaveReady] = useState(false);
+  const [hasCloudSave, setHasCloudSave] = useState(false);
+  const [cloudSaveMessage, setCloudSaveMessage] = useState('Підключення до сервера…');
   const [existingSave] = useState<SaveState | null>(() => loadSavedGame());
   const [gameState, setGameState] = useState<SaveState>(() => existingSave ?? createFreshSave());
   const [screen, setScreen] = useState<ScreenMode>('TITLE');
@@ -290,6 +295,37 @@ export default function App() {
     window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3800);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const cloudSave = await loadGame();
+      if (!active) return;
+      if (cloudSave) {
+        setGameState(cloudSave);
+        setHasCloudSave(true);
+        setCloudSaveMessage('Онлайн-збереження завантажено');
+      } else if (existingSave) {
+        // Migrate the old device save into the first signed-in player account.
+        const migrated = await saveGame(existingSave);
+        if (!active) return;
+        setGameState(existingSave);
+        setHasCloudSave(migrated);
+        setCloudSaveMessage(migrated ? 'Старе збереження перенесено в акаунт' : 'Локальне збереження; хмара недоступна');
+      } else {
+        setCloudSaveMessage('Новий профіль гравця');
+      }
+      setCloudSaveReady(true);
+    })().catch((error) => {
+      console.error('Initial cloud load:', error);
+      if (active) {
+        setCloudSaveMessage('Не вдалося перевірити хмарне збереження');
+        setCloudSaveReady(true);
+      }
+    });
+    return () => { active = false; };
+  }, [user.uid, loadGame, saveGame, existingSave]);
+
 
   useEffect(() => {
     audioEngine.setMusicEnabled(false);
@@ -344,13 +380,49 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (screen === 'TITLE') return;
+    if (screen === 'TITLE' || !cloudSaveReady) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
     } catch {
       // Ignore quota errors
     }
   }, [gameState, screen]);
+
+
+  useEffect(() => {
+    if (!cloudSaveReady || screen === 'TITLE' || showGamePresentation) return;
+    const timer = window.setTimeout(async () => {
+      const saved = await saveGame(gameState);
+      setCloudSaveMessage(saved ? 'Автозбереження в хмарі' : 'Помилка онлайн-збереження');
+      if (saved) setHasCloudSave(true);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [gameState, screen, showGamePresentation, cloudSaveReady, saveGame]);
+
+  const handleManualCloudSave = useCallback(async () => {
+    const saved = await saveGame(stateRef.current);
+    setCloudSaveMessage(saved ? 'Гру збережено на сервері' : 'Не вдалося зберегти гру');
+    if (saved) {
+      setHasCloudSave(true);
+      showToast('Збереження успішно записано в акаунт.');
+    } else {
+      showToast('Помилка онлайн-збереження. Перевір підключення та правила Firebase.');
+    }
+  }, [saveGame, showToast]);
+
+  const handleManualCloudLoad = useCallback(async () => {
+    const saved = await loadGame();
+    if (!saved) {
+      showToast('Хмарного збереження поки немає.');
+      return;
+    }
+    setGameState(saved);
+    const loc = saved.currentLocationId;
+    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : 'FISHING');
+    setHasCloudSave(true);
+    setCloudSaveMessage('Завантажено з сервера');
+    showToast('Онлайн-збереження завантажено.');
+  }, [loadGame, showToast]);
 
   const handleToggleMute = useCallback(() => {
     audioEngine.init();
@@ -1755,6 +1827,15 @@ export default function App() {
     <div
       className="game-viewport relative w-screen h-screen overflow-hidden bg-[#060a08]"
     >
+      {cloudSaveReady && (
+        <div className="fixed bottom-[max(10px,env(safe-area-inset-bottom))] left-2 z-[160] flex max-w-[calc(100vw-16px)] flex-wrap items-center gap-1.5 rounded-xl border border-emerald-300/20 bg-[#07110e]/90 px-2 py-1.5 text-[10px] text-white shadow-xl backdrop-blur-md">
+          <span className="max-w-24 truncate font-bold text-emerald-200">{displayName || user.email}</span>
+          <span className="hidden max-w-32 truncate text-white/45 sm:inline">{cloudSaveMessage || saveStatus}</span>
+          <button type="button" onClick={handleManualCloudSave} className="rounded-lg bg-emerald-800 px-2 py-1 font-bold text-white">Зберегти</button>
+          <button type="button" disabled={!hasCloudSave} onClick={handleManualCloudLoad} className="rounded-lg bg-white/10 px-2 py-1 font-bold text-white disabled:opacity-35">Завантажити</button>
+          <button type="button" onClick={() => void signOutGame()} className="rounded-lg bg-white/10 px-2 py-1 text-white/75">Вийти</button>
+        </div>
+      )}
       <video
         ref={presentationVideoRef}
         className={showGamePresentation ? "presentation-video-enter fixed inset-0 z-[100] h-full w-full object-cover bg-black" : "hidden"}
@@ -1813,7 +1894,7 @@ export default function App() {
           <div className="absolute inset-0 z-10">
             <TitleScreen
               menuVisible={true}
-              hasSave={existingSave !== null}
+              hasSave={hasCloudSave || existingSave !== null}
               discoveredCount={Object.keys(gameState.discovered).length}
               totalSpeciesCount={FISH_SPECIES.length}
               onNewGame={handleNewGame}
