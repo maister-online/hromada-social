@@ -28,7 +28,7 @@ function friendlyAuthError(error: unknown): string {
   return (error as Error)?.message || 'Не вдалося виконати дію.';
 }
 
-const AuthScreen: React.FC = () => {
+const AuthScreen: React.FC<{ onNicknameReady: (name: string) => void }> = ({ onNicknameReady }) => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,6 +51,7 @@ const AuthScreen: React.FC = () => {
           displayName: cleanName, email: credential.user.email ?? email.trim(),
           createdAt: serverTimestamp(), lastSeenAt: serverTimestamp(),
         }, { merge: true });
+        onNicknameReady(cleanName);
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password);
       }
@@ -206,7 +207,13 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
 
   // Three exclusive states: loading, authentication/profile setup, or the game.
   if (!authResolved) return <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#050a08] text-sm font-bold text-emerald-200">Підключення до сервера гри…</div>;
-  if (!user) return <AuthScreen />;
+  if (!user) return <AuthScreen onNicknameReady={(name) => {
+    const current = auth.currentUser;
+    if (current) setUser(current);
+    setDisplayName(name);
+    setNeedsNickname(false);
+    setAuthResolved(true);
+  }} />;
   if (needsNickname) return <NicknameSetup onSave={saveNickname} />;
   if (!value) return null;
   return <OnlineContext.Provider value={value}>{children}</OnlineContext.Provider>;
