@@ -281,7 +281,7 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
   },
   snovydovychi: {
     id: 'snovydovychi',
-    name: 'Сновидовичі · Затоплена заплава',
+    name: 'Ігорева пуща · Сновидовичі',
     regionLabel: 'Старі опори й глибокі річкові ями',
     depthRangeM: [0.2, 6.5],
     waterType: 'river',
