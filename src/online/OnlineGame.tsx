@@ -38,11 +38,13 @@ const AuthScreen: React.FC = () => {
   const [notice, setNotice] = useState('');
 
   const submit = async (event: React.FormEvent) => {
-    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setError(''); setNotice('');
     try {
       if (mode === 'register') {
-        const cleanName = nickname.trim().replace(/\s+/g, ' ').slice(0, 24);
-        if (cleanName.length < 2) throw new Error('Введи ігрове ім’я (від 2 символів).');
+        const cleanName = nickname.trim().replace(/\\s+/g, ' ').slice(0, 24);
+        if (cleanName.length < 2) throw new Error('Введи ігровий псевдонім (від 2 символів).');
         const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
         await updateProfile(credential.user, { displayName: cleanName });
         await setDoc(doc(db, 'players', credential.user.uid), {
@@ -52,6 +54,7 @@ const AuthScreen: React.FC = () => {
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password);
       }
+      // The auth-state listener swaps this entire screen for the game.
     } catch (caught) { setError(friendlyAuthError(caught)); }
     finally { setBusy(false); }
   };
@@ -80,8 +83,8 @@ const AuthScreen: React.FC = () => {
           <button type="button" onClick={() => { setMode('register'); setError(''); }} className={`rounded-lg px-3 py-2 text-sm font-bold ${mode === 'register' ? 'bg-emerald-700 text-white' : 'text-white/55'}`}>Реєстрація</button>
         </div>
         <form onSubmit={submit} className="space-y-3">
-          {mode === 'register' && <label className="block text-xs text-white/65">Ігрове ім’я
-            <input value={nickname} onChange={(event) => setNickname(event.target.value)} maxLength={24} minLength={2} autoComplete="nickname" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="Наприклад, Рибалка Полісся" />
+          {mode === 'register' && <label className="block text-xs text-white/65">Ігровий псевдонім
+            <input value={nickname} onChange={(event) => setNickname(event.target.value)} maxLength={24} minLength={2} autoComplete="nickname" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="Наприклад, ПоліськийРибалка" />
           </label>}
           <label className="block text-xs text-white/65">Електронна пошта
             <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="name@example.com" />
@@ -94,42 +97,83 @@ const AuthScreen: React.FC = () => {
           <button disabled={busy} type="submit" className="w-full rounded-xl border border-emerald-300/30 bg-emerald-700 px-4 py-3 text-sm font-black tracking-wide text-white shadow-lg disabled:opacity-50">{busy ? 'Зачекай…' : mode === 'login' ? 'УВІЙТИ В ГРУ' : 'СТВОРИТИ АКАУНТ'}</button>
         </form>
         {mode === 'login' && <button type="button" disabled={busy} onClick={resetPassword} className="mt-4 w-full text-center text-xs text-emerald-300 underline underline-offset-4">Забув пароль?</button>}
-        <p className="mt-5 text-center text-[10px] leading-relaxed text-white/35">Прогрес прив’язується до твого акаунта. Не передавай пароль іншим гравцям.</p>
+        <p className="mt-5 text-center text-[10px] leading-relaxed text-white/35">Псевдонім бачать інші гравці. Пароль нікому не показується.</p>
       </section>
     </main>
   );
 };
 
+const NicknameSetup: React.FC<{ onSave: (name: string) => Promise<void> }> = ({ onSave }) => {
+  const [nickname, setNickname] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const clean = nickname.trim().replace(/\\s+/g, ' ').slice(0, 24);
+    if (clean.length < 2) { setError('Псевдонім має містити щонайменше 2 символи.'); return; }
+    setBusy(true); setError('');
+    try { await onSave(clean); } catch (reason) { setError(friendlyAuthError(reason)); }
+    finally { setBusy(false); }
+  };
+  return <main className="fixed inset-0 z-[300] flex min-h-[100dvh] items-center justify-center bg-[#050a08] px-4 py-8 text-white">
+    <section className="w-full max-w-md rounded-3xl border border-emerald-300/20 bg-[#09140e]/95 p-6 shadow-2xl">
+      <div className="text-center text-[10px] font-bold tracking-[.3em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
+      <h1 className="mt-3 text-center text-2xl font-black">Обери псевдонім</h1>
+      <p className="mt-2 text-center text-sm text-white/60">Саме це ім’я бачитимуть інші гравці в чаті та грі. Електронна пошта їм не показується.</p>
+      <form onSubmit={submit} className="mt-6 space-y-3">
+        <input value={nickname} onChange={e => setNickname(e.target.value)} maxLength={24} minLength={2} required autoComplete="nickname" placeholder="Твій ігровий псевдонім" className="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" />
+        {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+        <button disabled={busy} className="w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-black disabled:opacity-50">{busy ? 'Зберігаємо…' : 'ЗБЕРЕГТИ ПСЕВДОНІМ І УВІЙТИ'}</button>
+      </form>
+    </section>
+  </main>;
+};
+
 export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [displayName, setDisplayName] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [authResolved, setAuthResolved] = useState(false);
+  const [needsNickname, setNeedsNickname] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
 
   useEffect(() => {
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      // Keep one clean transition: loading -> login OR loading -> game.
-      setLoading(true);
-      let name = '';
-      if (nextUser) {
-        const fallbackName = nextUser.displayName || nextUser.email?.split('@')[0] || 'Рибалка';
-        name = fallbackName;
-        try {
-          const profile = await getDoc(doc(db, 'players', nextUser.uid));
-          if (profile.exists() && typeof profile.data().displayName === 'string') name = profile.data().displayName;
-          else await setDoc(doc(db, 'players', nextUser.uid), {
-            displayName: fallbackName, email: nextUser.email ?? '',
-            createdAt: serverTimestamp(), lastSeenAt: serverTimestamp(),
-          }, { merge: true });
-        } catch { /* Profile sync is optional; authentication must still complete. */ }
+      if (!nextUser) {
+        if (!active) return;
+        setUser(null);
+        setDisplayName('');
+        setNeedsNickname(false);
+        setAuthResolved(true);
+        return;
       }
+
+      let name = nextUser.displayName?.trim() || '';
+      try {
+        const profile = await getDoc(doc(db, 'players', nextUser.uid));
+        const savedName = profile.exists() && typeof profile.data().displayName === 'string'
+          ? profile.data().displayName.trim() : '';
+        if (savedName && savedName.toLowerCase() !== (nextUser.email?.split('@')[0] || '').toLowerCase()) name = savedName;
+      } catch { /* Profile read can fail temporarily; auth remains valid. */ }
+
       if (!active) return;
       setUser(nextUser);
       setDisplayName(name);
-      setLoading(false);
+      setNeedsNickname(!name || name.toLowerCase() === (nextUser.email?.split('@')[0] || '').toLowerCase());
+      setAuthResolved(true);
     });
     return () => { active = false; unsubscribe(); };
+  }, []);
+
+  const saveNickname = useCallback(async (name: string) => {
+    const current = auth.currentUser;
+    if (!current) throw new Error('Сесія завершилася. Увійди ще раз.');
+    await updateProfile(current, { displayName: name });
+    await setDoc(doc(db, 'players', current.uid), {
+      displayName: name, email: current.email ?? '', lastSeenAt: serverTimestamp(),
+    }, { merge: true });
+    setDisplayName(name);
+    setNeedsNickname(false);
   }, []);
 
   const saveGame = useCallback(async (state: SaveState) => {
@@ -156,9 +200,15 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
   }, []);
 
   const signOutGame = useCallback(() => signOut(auth), []);
-  const value = useMemo(() => user ? ({ user, displayName, saveStatus, saveGame, loadGame, signOutGame }) : null, [user, displayName, saveStatus, saveGame, loadGame, signOutGame]);
-  if (loading) return <div className="fixed inset-0 flex items-center justify-center bg-[#050a08] text-sm font-bold text-emerald-200">Підключення до сервера гри…</div>;
-  if (!user || !value) return <AuthScreen />;
+  const value = useMemo(() => user && !needsNickname
+    ? ({ user, displayName, saveStatus, saveGame, loadGame, signOutGame }) : null,
+    [user, needsNickname, displayName, saveStatus, saveGame, loadGame, signOutGame]);
+
+  // Three exclusive states: loading, authentication/profile setup, or the game.
+  if (!authResolved) return <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#050a08] text-sm font-bold text-emerald-200">Підключення до сервера гри…</div>;
+  if (!user) return <AuthScreen />;
+  if (needsNickname) return <NicknameSetup onSave={saveNickname} />;
+  if (!value) return null;
   return <OnlineContext.Provider value={value}>{children}</OnlineContext.Provider>;
 };
 
