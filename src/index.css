@@ -2332,3 +2332,31 @@ html, body, #root {
   #root .game-dock-profile { min-height: 70px !important; }
   #root .game-dock-avatar { width: 24px; height: 24px; }
 }
+
+
+/* Universal Windows-style close control for game panels that lack their own close action. */
+.window-system-close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 30;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 9px;
+  background: rgba(0,0,0,.58);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.window-system-close:hover,
+.window-system-close:focus-visible {
+  background: rgba(190,45,45,.82);
+  outline: 2px solid rgba(255,255,255,.65);
+  outline-offset: 2px;
+}
