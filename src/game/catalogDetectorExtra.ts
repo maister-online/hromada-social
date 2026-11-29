@@ -1,4 +1,4 @@
-import { LootItemDef } from './types';
+import { LootItemDef, MarketGroup } from './types';
 
 // Додаткові 150 знахідок: сміття, побут, монети, військові речі, нагороди,
 // історичні предмети озброєння та схованки з окремим списком вмісту.
@@ -1511,7 +1511,7 @@ export const EXTRA_DETECTOR_LOOT_CATALOG: LootItemDef[] = [...EXTRA_ROWS.map((it
   id: item.id,
   name: item.name,
   category: 'relic' as const,
-  marketGroup: (item.group.includes('Брухт') ? 'scrap' : item.group.includes('монет') || item.group.includes('Нагород') ? 'jewelry' : 'relics') as const,
+  marketGroup: (item.group.includes('Брухт') ? 'scrap' : item.group.includes('монет') || item.group.includes('Нагород') ? 'jewelry' : 'relics') as MarketGroup,
   rarity: item.rarity,
   sellValue: Math.max(1, Math.round(item.base * (0.82 + (index % 7) * 0.09))),
   minAnomalyReq: item.rarity === 'epic' ? 8 : 0,
