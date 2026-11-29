@@ -27,14 +27,17 @@ const DETECTOR_CYCLE_MS = 5 * 60 * 1000;
 
 function createDetectorTargets(cycle: number): DetectorTarget[] {
   const random = seededRandom(cycle ^ 0x5f3759df);
-  return Array.from({ length: 140 }, (_, index) => ({
-    // Новий ID кожного п'ятихвилинного циклу: старі розкопки не блокують нові точки.
-    id: `bunker-spot-${index + 1}-c${cycle}`,
-    x: 8 + random() * 84,
-    y: 8 + random() * 84,
-    depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][Math.floor(random() * 4)],
-    siteType: random() < 0.25 ? 'farmstead' : random() < 0.5 ? 'oldHouse' : 'field',
-  }));
+  return Array.from({ length: 140 }, (_, index): DetectorTarget => {
+    const siteRoll = random();
+    return {
+      // Новий ID кожного п'ятихвилинного циклу: старі розкопки не блокують нові точки.
+      id: `bunker-spot-${index + 1}-c${cycle}`,
+      x: 8 + random() * 84,
+      y: 8 + random() * 84,
+      depth: (['мілко', 'середньо', 'глибоко', 'дуже глибоко'] as const)[Math.floor(random() * 4)],
+      siteType: siteRoll < 0.25 ? 'farmstead' : siteRoll < 0.5 ? 'oldHouse' : 'field',
+    };
+  });
 }
 
 function detectorSpotIndex(targetId: string): number {
