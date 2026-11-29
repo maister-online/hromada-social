@@ -2,18 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 const memoryCache = new Map<string, Promise<string | null>>();
 
-function readCache(key: string): string | null {
-  try { return localStorage.getItem(`commons-photo-v2:${key}`); } catch { return null; }
-}
-function writeCache(key: string, value: string | null) {
-  try { if (value) localStorage.setItem(`commons-photo-v2:${key}`, value); } catch { /* storage may be unavailable */ }
-}
-
 async function searchCommons(query: string): Promise<string | null> {
   const key = query.trim().toLowerCase();
   if (!key) return null;
-  const saved = readCache(key);
-  if (saved) return saved;
   if (memoryCache.has(key)) return memoryCache.get(key)!;
 
   const request = (async () => {
@@ -23,9 +14,10 @@ async function searchCommons(query: string): Promise<string | null> {
         generator: 'search',
         gsrsearch: query,
         gsrnamespace: '6',
-        gsrlimit: '12',
+        gsrlimit: '20',
+        gsrwhat: 'text',
         prop: 'imageinfo',
-        iiprop: 'url|size|extmetadata',
+        iiprop: 'url|size',
         iiurlwidth: '800',
         format: 'json',
         origin: '*',
@@ -38,29 +30,22 @@ async function searchCommons(query: string): Promise<string | null> {
       const candidates = pages
         .map((page) => {
           const info = page?.imageinfo?.[0];
-          const title = String(page?.title ?? '').replace(/^File:/i, '').toLowerCase();
-          const license = String(info?.extmetadata?.LicenseShortName?.value ?? '').replace(/<[^>]*>/g, '').trim();
-          const licenseAllowed = /^(CC0|Public domain|Public domain mark|CC BY(?:-SA)?(?:\s|$)|CC BY-NC(?:-SA)?(?:\s|$))/i.test(license);
-          const mime = String(info?.mime ?? '');
-          const width = Number(info?.thumbwidth ?? info?.width ?? 0);
-          const height = Number(info?.thumbheight ?? info?.height ?? 0);
-          if (!info || !licenseAllowed || !mime.startsWith('image/') || mime.includes('svg') || !info.thumburl) return null;
-          if (width < 260 || height < 180) return null;
+          if (!info) return null;
+          const mime = String(info.mime ?? '');
+          const url = String(info.thumburl || info.url || '');
+          if (!url || (mime && !mime.startsWith('image/')) || mime.includes('svg') || /\.svg(?:\?|$)/i.test(url)) return null;
+          const width = Number(info.thumbwidth || info.width || 0);
+          const height = Number(info.thumbheight || info.height || 0);
+          if (width && height && (width < 140 || height < 100)) return null;
+          const title = String(page.title ?? '').replace(/^File:/i, '').toLowerCase();
           const matches = terms.filter((term) => title.includes(term)).length;
-          const exactPhrase = title.includes(key) ? 8 : 0;
-          const resolutionScore = Math.min(3, (width * height) / 900000);
-          const ratio = width / Math.max(1, height);
-          const compositionScore = ratio >= 0.65 && ratio <= 2.4 ? 1.5 : 0;
-          return {
-            url: info.thumburl as string,
-            score: exactPhrase + matches * 2 + resolutionScore + compositionScore,
-          };
+          const ratio = width && height ? width / height : 1;
+          const composition = ratio >= 0.55 && ratio <= 2.8 ? 1 : 0;
+          return { url, score: matches * 2 + composition + Math.min(2, width * height / 1000000) };
         })
         .filter((item): item is { url: string; score: number } => Boolean(item))
         .sort((a, b) => b.score - a.score);
-      const url = candidates[0]?.url ?? null;
-      writeCache(key, url);
-      return url;
+      return candidates[0]?.url ?? null;
     } catch {
       return null;
     }
@@ -75,34 +60,53 @@ export function useCommonsPhoto(query: string, fallbackQueries: string[] = []) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const terms = [query, ...fallbackQueries].map((term) => term.trim()).filter(Boolean);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) { setVisible(true); return; }
-    if (typeof IntersectionObserver === 'undefined') { setVisible(true); return; }
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         setVisible(true);
         observer.disconnect();
       }
-    }, { rootMargin: '220px' });
+    }, { rootMargin: '320px' });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!visible || !query) return;
+    if (!visible) return;
     let cancelled = false;
     setSrc(null);
-    (async () => {
-      for (const term of [query, ...fallbackQueries]) {
-        const result = await searchCommons(term);
-        if (cancelled) return;
-        if (result) { setSrc(result); return; }
-      }
-    })();
+    setFailed(false);
+    setAttempt(0);
     return () => { cancelled = true; };
   }, [visible, query, fallbackQueries.join('|')]);
 
-  return { ref, src };
+  useEffect(() => {
+    if (!visible || attempt >= terms.length) {
+      if (visible && terms.length && attempt >= terms.length) setFailed(true);
+      return;
+    }
+    let cancelled = false;
+    searchCommons(terms[attempt]).then((url) => {
+      if (cancelled) return;
+      if (url) setSrc(url);
+      else setAttempt((current) => current + 1);
+    });
+    return () => { cancelled = true; };
+  }, [visible, attempt, query, fallbackQueries.join('|')]);
+
+  const retry = () => {
+    setSrc(null);
+    setAttempt((current) => current + 1);
+  };
+
+  return { ref, src, failed, retry };
 }
