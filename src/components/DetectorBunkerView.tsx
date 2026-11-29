@@ -24,10 +24,11 @@ const DETECTOR_JUNK_IDS = [
 const DETECTOR_RARITY_CHANCE = [1.5, 2, 3, 4.5, 6]; // рідкісні + епічні + легендарні, від усіх розкопок
 
 const DETECTOR_CYCLE_MS = 5 * 60 * 1000;
+const DETECTOR_TARGET_COUNT = 140;
 
 function createDetectorTargets(cycle: number): DetectorTarget[] {
   const random = seededRandom(cycle ^ 0x5f3759df);
-  return Array.from({ length: 140 }, (_, index): DetectorTarget => {
+  return Array.from({ length: DETECTOR_TARGET_COUNT }, (_, index): DetectorTarget => {
     const siteRoll = random();
     return {
       // Новий ID кожного п'ятихвилинного циклу: старі розкопки не блокують нові точки.
@@ -239,7 +240,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / detectorStats.range)) : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
-  const foundCount = detectorTargets.filter((target) =>\n    gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`) ||\n    (gameState.detectorMissedSpotIds ?? []).includes(target.id)\n  ).length;
+  const foundCount = detectorTargets.filter((target) =>
+    gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`) ||
+    (gameState.detectorMissedSpotIds ?? []).includes(target.id)
+  ).length;
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
@@ -299,7 +303,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const scanGround = () => {
     if (!availableTargets.length) {
-      setStatus(foundCount < DETECTOR_TARGETS.length ? 'Усі доступні для цього рівня сигнали перевірені. Покращ металошукач, щоб відкрити глибші шари.' : 'У цій зоні знайдено всі предмети.');
+      setStatus(foundCount < DETECTOR_TARGET_COUNT ? 'Усі доступні для цього рівня сигнали перевірені. Покращ металошукач, щоб відкрити глибші шари.' : 'У цій зоні знайдено всі предмети.');
       return;
     }
     setScanning(true);
@@ -344,7 +348,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const digTarget = () => {
     if (digging || !availableTargets.length) {
-      if (!availableTargets.length) setStatus(foundCount < DETECTOR_TARGETS.length ? 'Глибші шари поки недоступні. Потрібна модернізація металошукача.' : 'Усі позначені сигнали в цій тестовій зоні вже перевірені.');
+      if (!availableTargets.length) setStatus(foundCount < DETECTOR_TARGET_COUNT ? 'Глибші шари поки недоступні. Потрібна модернізація металошукача.' : 'Усі позначені сигнали в цій тестовій зоні вже перевірені.');
       return;
     }
     if (detectorDurability <= 0) {
@@ -361,7 +365,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
       onDamageTackle({ gear_metal_detector: -1.25 });
-      const spotIndex = detectorSpotIndex(target.id);\n      const item = rollDetectorLoot(seededRandom((cycleNow * 7919 + spotIndex) ^ 73021), detectorLevel, Boolean(gameState.treasureMapActive), target.siteType !== 'field');
+      const spotIndex = detectorSpotIndex(target.id);
+      const item = rollDetectorLoot(seededRandom((cycleNow * 7919 + spotIndex) ^ 73021), detectorLevel, Boolean(gameState.treasureMapActive), target.siteType !== 'field');
       if (gameState.treasureMapActive) onConsumeTreasureMap();
       if (!item) {
         onRecordMiss(target.id);
