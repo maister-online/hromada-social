@@ -10,6 +10,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
 import { CityView } from './components/CityView';
 import { PlayerProfileModal } from './online/PlayerProfileModal';
+import { WindowSystem } from './online/WindowSystem';
 import { audioEngine } from './game/audio';
 import { useOnlineGame } from './online/OnlineGame';
 import {
@@ -2107,6 +2108,8 @@ export default function App() {
           onClose={closeGamePanels}
         />
       )}
+
+      <WindowSystem />
 
       {toast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 bg-[#0a1510]/95 border border-emerald-400/40 rounded-md shadow-xl text-xs font-medium text-emerald-100 whitespace-nowrap">
