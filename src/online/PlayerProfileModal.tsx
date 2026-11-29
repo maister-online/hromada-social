@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, X } from 'lucide-react';
+import { Award, Backpack, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, X } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { SaveState } from '../game/types';
 import { FISH_SPECIES, QUESTS } from '../game/data';
@@ -11,10 +11,11 @@ interface PlayerProfileModalProps {
   user: User;
   displayName: string;
   gameState: SaveState;
+  onOpenInventory: () => void;
   onClose: () => void;
 }
 
-export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, displayName, gameState, onClose }) => {
+export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, displayName, gameState, onOpenInventory, onClose }) => {
   const [tab, setTab] = useState<ProfileTab>('progress');
   const xpIntoLevel = gameState.xp % 250;
   const xpPercent = Math.min(100, Math.round((xpIntoLevel / 250) * 100));
@@ -29,7 +30,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
       <section role="dialog" aria-modal="true" aria-label="Профіль гравця" onClick={(event) => event.stopPropagation()} className="egypt-profile-window pointer-events-auto m-0 flex max-h-[min(90dvh,760px)] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border text-white shadow-[0_20px_80px_rgba(0,0,0,.8)]">
         <header className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="text-xs font-black tracking-[.2em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
-          <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onOpenInventory} aria-label="Відкрити рюкзак" className="flex min-h-10 items-center gap-2 rounded-xl border border-amber-300/40 bg-black/25 px-3 text-xs font-bold text-amber-100"><Backpack className="h-4 w-4" />РЮКЗАК</button>
+            <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
+          </div>
         </header>
 
         <div className="flex items-center gap-4 border-b border-white/10 bg-gradient-to-r from-emerald-950/70 to-[#09130e] p-4 sm:p-5">
