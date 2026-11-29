@@ -1,6 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ArrowLeft, Footprints, Package, Pickaxe, Radar, ScanSearch, Settings2, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
 import { DETECTOR_UPGRADES } from '../game/catalogDetector';
@@ -148,108 +146,6 @@ function detectorPhotoQuery(item: LootItemDef): string {
                     ? 'antique personal object museum'
                     : 'historical artifact museum collection';
   return '"' + item.name + '" ' + context;
-}
-
-function MetalDetectorModel() {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    let renderer: THREE.WebGLRenderer | null = null;
-    let frame = 0;
-    let disposed = false;
-    let model: THREE.Object3D | null = null;
-    let scene: THREE.Scene | null = null;
-    let camera: THREE.PerspectiveCamera | null = null;
-
-    try {
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(34, 1, 0.01, 100);
-      camera.position.set(0, 0.15, 3.2);
-      camera.lookAt(0, 0, 0);
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      renderer.setSize(host.clientWidth || 150, host.clientHeight || 150);
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.setClearColor(0x000000, 0);
-      host.appendChild(renderer.domElement);
-
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x26352b, 2.1));
-      const key = new THREE.DirectionalLight(0xffffff, 2.4);
-      key.position.set(2, 3, 4);
-      scene.add(key);
-      const rim = new THREE.DirectionalLight(0x7dd3fc, 1.1);
-      rim.position.set(-3, 1, -2);
-      scene.add(rim);
-
-      new GLTFLoader().load(
-        `${import.meta.env.BASE_URL}assets/swarm-metal-detector-stalker.glb`,
-        (gltf) => {
-          if (disposed || !scene || !camera) return;
-          model = gltf.scene;
-          const box = new THREE.Box3().setFromObject(model);
-          const center = box.getCenter(new THREE.Vector3());
-          const size = box.getSize(new THREE.Vector3());
-          const maxDimension = Math.max(size.x, size.y, size.z) || 1;
-          model.position.sub(center);
-          model.scale.setScalar(1.45 / maxDimension);
-          scene.add(model);
-          const normalizedBox = new THREE.Box3().setFromObject(model);
-          const sphere = normalizedBox.getBoundingSphere(new THREE.Sphere());
-          camera.position.set(0, Math.max(0.08, sphere.radius * 0.12), Math.max(2.1, sphere.radius * 3.4));
-          camera.lookAt(0, 0, 0);
-        },
-        undefined,
-        (error) => console.error('Не вдалося завантажити 3D-модель металошукача:', error)
-      );
-
-      const resize = () => {
-        if (!host || !renderer || !camera) return;
-        const width = host.clientWidth || 150;
-        const height = host.clientHeight || 150;
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-      };
-      const observer = new ResizeObserver(resize);
-      observer.observe(host);
-      const clock = new THREE.Clock();
-      const render = () => {
-        if (disposed || !renderer || !scene || !camera) return;
-        const elapsed = clock.getElapsedTime();
-        if (model) model.rotation.y = Math.sin(elapsed * 0.45) * 0.16;
-        renderer.render(scene, camera);
-        frame = requestAnimationFrame(render);
-      };
-      render();
-
-      return () => {
-        disposed = true;
-        cancelAnimationFrame(frame);
-        observer.disconnect();
-        if (scene) scene.traverse((object) => {
-          if (object instanceof THREE.Mesh) {
-            object.geometry.dispose();
-            const materials = Array.isArray(object.material) ? object.material : [object.material];
-            materials.forEach((material) => material.dispose());
-          }
-        });
-        renderer?.dispose();
-        if (renderer?.domElement.parentNode === host) host.removeChild(renderer.domElement);
-      };
-    } catch (error) {
-      console.error('3D-перегляд металошукача недоступний:', error);
-    }
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(frame);
-      renderer?.dispose();
-      if (renderer?.domElement.parentNode === host) host.removeChild(renderer.domElement);
-    };
-  }, []);
-
-  return <div ref={hostRef} className="h-24 w-20 sm:h-28 sm:w-24 pointer-events-none" aria-label="3D-модель металошукача" />;
 }
 
 interface DetectorBunkerViewProps {
@@ -520,11 +416,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       )}
 
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute left-3 top-3 z-10 rounded-xl border border-white/10 bg-black/75 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
-          <div className="flex items-center gap-2 font-bold text-emerald-200"><Radar className="h-4 w-4" /> Обстежено: {foundCount}/{DETECTOR_TARGETS.length}</div>
-          <div className="mt-1 text-slate-300">Металошукач: <span className="text-emerald-300">L{detectorLevel} · {detectorStats.range} м</span></div>{gameState.treasureMapActive && <div className="mt-1 rounded-md border border-amber-300/40 bg-amber-400/15 px-2 py-1 font-bold text-amber-200">КАРТА СКАРБІВ АКТИВНА · +50% до шансу корисної знахідки · 1 розкопка</div>}
-        </div>
-
         {!imageFailed ? (
           <div
             ref={mapRef}
@@ -581,31 +472,47 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           </div>
         )}
 
-        <div className="pointer-events-none absolute bottom-2 right-1 z-10 opacity-90 sm:bottom-4 sm:right-4">
-          <MetalDetectorModel />
-        </div>
+
       </div>
 
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
-      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-24 w-32 overflow-hidden rounded-xl border border-white/15 bg-black/30"><CatalogPhoto query={detectorPhotoQuery(result.item)} fallbackQueries={['historical metal detecting find museum']} alt={result.item.name} className="h-full w-full rounded-md" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
-      <footer className="absolute inset-x-0 bottom-0 z-20 grid grid-cols-1 gap-2 border-t border-white/10 bg-[#0b120e]/78 p-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md sm:grid-cols-[1fr_auto_auto] sm:items-center sm:px-5">
-        <div className="min-w-0">
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-            <Signal className="h-3.5 w-3.5" /> Сигнал металошукача
-            <span className="ml-auto font-mono text-white">{scanning ? `${Math.round(displayedSignalStrength * 100)}%` : '—'}</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-yellow-300 to-amber-400 transition-all duration-200" style={{ width: `${displayedSignalStrength * 100}%` }} />
-          </div>
-          <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-300">{status}</p>
+      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg"><CatalogPhoto query={detectorPhotoQuery(result.item)} fallbackQueries={['historical metal detecting find museum']} alt={result.item.name} className="h-full w-full rounded-md" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
+      <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-2 sm:bottom-5 sm:right-5">
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={scanGround} disabled={digging} className="flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-emerald-300/50 bg-[#07140f]/95 px-2 text-[9px] font-black tracking-wide text-emerald-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
+            <ScanSearch className="mb-0.5 h-4 w-4" /> СКАН
+          </button>
+          <button type="button" onClick={digTarget} disabled={digging || availableTargets.length === 0} className="flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-amber-300/50 bg-[#1b1207]/95 px-2 text-[9px] font-black tracking-wide text-amber-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
+            <Pickaxe className="mb-0.5 h-4 w-4" /> КОПАТИ
+          </button>
         </div>
-        <button type="button" onClick={scanGround} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-300/35 bg-emerald-500/15 px-4 text-xs font-extrabold text-emerald-100 active:scale-[.98]">
-          <ScanSearch className="h-4 w-4" /> {scanning ? 'Сканую…' : 'СКАНУВАТИ'}
-        </button>
-        <button type="button" onClick={digTarget} disabled={digging || availableTargets.length === 0} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-amber-200/25 bg-amber-400/15 px-5 text-sm font-black text-amber-100 disabled:cursor-not-allowed disabled:opacity-40 active:scale-[.98]">
-          <Pickaxe className="h-5 w-5" /> {digging ? "КОПАЮ…" : "КОПАТИ"}
-        </button>
-      </footer>
+        <div className="w-[174px] rounded-xl border-[3px] border-[#64746b] bg-gradient-to-b from-[#202b25] to-[#080e0b] p-1.5 shadow-[0_8px_28px_rgba(0,0,0,.8),inset_0_0_0_1px_rgba(255,255,255,.12)] sm:w-[210px]">
+          <div className="rounded-md border border-[#789080]/40 bg-[#07150f] px-2.5 py-2 font-mono shadow-[inset_0_0_18px_rgba(16,185,129,.12)]">
+            <div className="flex items-center justify-between border-b border-emerald-300/15 pb-1 text-[8px] font-bold tracking-[.18em] text-emerald-300/80">
+              <span>POLISSIA · MD-01</span><span>БАТ {detectorDurability}%</span>
+            </div>
+            <div className="mt-1 flex items-end justify-between gap-2">
+              <div>
+                <div className="text-[7px] tracking-widest text-emerald-100/50">TARGET ID</div>
+                <div className="text-[25px] font-black leading-none tracking-wider text-emerald-300" style={{ textShadow: '0 0 12px rgba(52,211,153,.65)' }}>
+                  {scanning ? Math.round(18 + displayedSignalStrength * 74).toString().padStart(2, '0') : '--'}
+                </div>
+              </div>
+              <div className="min-w-0 flex-1 pb-0.5">
+                <div className="mb-1 flex items-center justify-between text-[7px] text-emerald-100/65"><span>СИГНАЛ</span><span>{scanning ? Math.round(displayedSignalStrength * 100) + '%' : '0%'}</span></div>
+                <div className="flex h-5 items-end gap-[2px]">
+                  {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex-1 rounded-t-[2px] transition-all" style={{ height: (scanning ? Math.max(3, Math.min(20, displayedSignalStrength * 20 + Math.sin(i * 1.7) * displayedSignalStrength * 7)) : 3) + 'px', background: scanning && i < Math.round(displayedSignalStrength * 12) ? '#6ee7b7' : '#244438', boxShadow: scanning && i < Math.round(displayedSignalStrength * 12) ? '0 0 5px #34d399' : 'none' }} />)}
+                </div>
+              </div>
+            </div>
+            <div className="mt-1 flex items-center justify-between border-t border-emerald-300/15 pt-1 text-[7px] text-emerald-100/70">
+              <span>{scanning && nearest ? 'ГЛИБИНА: ' + nearest.depth.toUpperCase() : 'РІВЕНЬ L' + detectorLevel}</span>
+              <span className={scanning && signalStrength >= detectorStats.precision ? 'font-black text-amber-300' : 'text-emerald-200/70'}>{scanning && signalStrength >= detectorStats.precision ? 'КОПАЙ!' : scanning ? 'ПОШУК' : 'ГОТОВИЙ'}</span>
+            </div>
+          </div>
+          {gameState.treasureMapActive && <div className="pt-1 text-center text-[7px] font-bold tracking-wide text-amber-300">КАРТА СКАРБІВ АКТИВНА · 1 СПРОБА</div>}
+        </div>
+      </div>
     </div>
   );
 };
