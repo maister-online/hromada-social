@@ -26,9 +26,12 @@ interface MysticLocationsMapProps {
   gameState: SaveState;
   muted: boolean;
   onFindLoot: (item: LootItemDef, entry: FoundLootEntry) => void;
+  onRecordMiss: (spotId: string) => void;
+  onDamageTackle: (deltas: Record<string, number>) => void;
+  onOpenInventory: () => void;
 }
 
-export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot }) => {
+export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot, onRecordMiss, onDamageTackle, onOpenInventory }) => {
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
   const [showBunkerGame, setShowBunkerGame] = useState(false);
 
@@ -99,6 +102,9 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
           gameState={gameState}
           muted={muted}
           onFindLoot={onFindLoot}
+          onRecordMiss={onRecordMiss}
+          onDamageTackle={onDamageTackle}
+          onOpenInventory={onOpenInventory}
           onBack={() => setShowBunkerGame(false)}
         />
       )}
