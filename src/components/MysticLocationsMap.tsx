@@ -69,11 +69,16 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
   }, [showBunkerGame]);
 
   return (
-    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
-      <div className="absolute inset-0 flex items-center justify-center p-1">
-        <div className="relative inline-block max-h-full max-w-full">
-          <img src={mysticLocationsMap} alt="Карта Ігоревої пущі" className="block max-h-[100dvh] max-w-[100vw] h-auto w-auto object-contain" draggable={false} />
-          {zones.map((zone) => (
+    <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
+      <div className="absolute inset-0 overflow-hidden">
+        <img
+          src={mysticLocationsMap}
+          alt="Карта Ігоревої пущі"
+          className="absolute inset-0 block h-full w-full object-fill"
+          draggable={false}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30" />
+        {zones.map((zone) => (
             <div
               key={zone.id}
               className={zone.id === 6
@@ -95,7 +100,6 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
               </span>
             </div>
           ))}
-        </div>
       </div>
 
       {showBunkerGame && (
@@ -114,7 +118,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       )}
 
       <button type="button" onClick={onBack}
-        className="absolute bottom-3 left-3 z-30 rounded-lg border border-white/25 bg-black/80 px-3 py-2 text-xs font-semibold text-white shadow-lg"
+        className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-[90] rounded-lg border border-white/25 bg-black/85 px-4 py-3 text-xs font-bold text-white shadow-xl backdrop-blur"
         style={{ paddingBottom: 'max(.5rem, env(safe-area-inset-bottom))' }}>Назад</button>
     </div>
   );
