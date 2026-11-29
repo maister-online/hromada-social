@@ -2107,7 +2107,7 @@ export default function App() {
         </nav>
       )}
 
-      {screen !== 'TITLE' && cloudSaveReady && <CityChat />}
+      {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && <CityChat />}
 
       {showProfile && (
         <PlayerProfileModal
