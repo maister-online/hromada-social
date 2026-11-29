@@ -15,10 +15,10 @@ export interface DetectorUpgrade {
 
 export const DETECTOR_UPGRADES: DetectorUpgrade[] = [
   { level: 1, name: 'Сталкер — базовий', price: 0, range: 27, maxDepth: 1, precision: 0.82, description: 'Базова котушка для неглибоких сигналів.' },
-  { level: 2, name: 'Сталкер-М', price: 450, range: 32, maxDepth: 2, precision: 0.805, description: 'Посилена котушка: середня глибина та ширша зона пошуку.' },
-  { level: 3, name: 'Пошук-2', price: 1200, range: 38, maxDepth: 3, precision: 0.79, description: 'Чутливіший блок і стабільніший сигнал на глибині.' },
-  { level: 4, name: 'Пошук-3', price: 3200, range: 45, maxDepth: 4, precision: 0.775, description: 'Професійна котушка для дуже глибоких цілей.' },
-  { level: 5, name: 'Експерт Полісся', price: 6800, range: 53, maxDepth: 4, precision: 0.76, description: 'Максимальна дальність, точніше наведення та менший радіус помилки.' },
+  { level: 2, name: 'Сталкер-М', price: 450, range: 32, maxDepth: 2, precision: 0.85, description: 'Посилена котушка: середня глибина та ширша зона пошуку.' },
+  { level: 3, name: 'Пошук-2', price: 1200, range: 38, maxDepth: 3, precision: 0.88, description: 'Чутливіший блок і стабільніший сигнал на глибині.' },
+  { level: 4, name: 'Пошук-3', price: 3200, range: 45, maxDepth: 4, precision: 0.91, description: 'Професійна котушка для дуже глибоких цілей.' },
+  { level: 5, name: 'Експерт Полісся', price: 6800, range: 53, maxDepth: 4, precision: 0.94, description: 'Максимальна дальність, точніше наведення та менший радіус помилки.' },
 ];
 
 export const DETECTOR_LOOT_CATALOG: LootItemDef[] = [
