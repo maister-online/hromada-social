@@ -2399,3 +2399,90 @@ html, body, #root {
   #root .game-primary-dock { width: 76px !important; }
   #root .game-primary-dock-collapsed { width: 44px !important; }
 }
+
+
+/* FAIRY-TALE SWAMP THEME — warm timber, moss, aged parchment and storybook gold. */
+:root {
+  --swamp-ink: #203021;
+  --swamp-moss: #526b35;
+  --swamp-deep: #17271b;
+  --swamp-wood: #65452a;
+  --swamp-gold: #d5ad5d;
+  --swamp-parchment: #e6d7ad;
+}
+#root .panel-window,
+#root .panel-field,
+#root .egypt-profile-window,
+#root .bunker-dialog,
+#root .bunker-dialog-content,
+#root .city-chat-window,
+#root .city-detail-window,
+#root [role="dialog"] {
+  color: #f0e6c8 !important;
+  background-color: #1d2b1d !important;
+  background-image:
+    radial-gradient(ellipse at 18% 0%, rgba(160,190,94,.18), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(245,226,174,.025) 0 1px, transparent 1px 5px),
+    linear-gradient(145deg,#34472b 0%,#1c2a1d 52%,#101b14 100%) !important;
+  border: 2px solid #98733d !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px rgba(255,240,190,.16), inset 0 0 24px rgba(0,0,0,.42), 0 18px 50px rgba(0,0,0,.72) !important;
+}
+#root .panel-window h1, #root .panel-window h2, #root .panel-window h3,
+#root .egypt-profile-window h1, #root .egypt-profile-window h2, #root .egypt-profile-window h3,
+#root .bunker-dialog h1, #root .bunker-dialog h2,
+#root .city-chat-window h1, #root .city-chat-window h2 {
+  color: #f4dda0 !important;
+  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  letter-spacing: .025em;
+  text-shadow: 0 2px 3px rgba(0,0,0,.9), 0 0 12px rgba(211,174,92,.22) !important;
+}
+#root .panel-window p, #root .panel-window span, #root .panel-window label,
+#root .egypt-profile-window p, #root .egypt-profile-window span,
+#root .bunker-dialog p, #root .bunker-dialog span,
+#root .city-chat-window p, #root .city-chat-window span {
+  color: #e0d5b6;
+}
+#root .panel-window button, #root .egypt-profile-window button,
+#root .bunker-dialog button, #root .city-chat-window button,
+#root .city-detail-window button {
+  border-color: rgba(211,174,92,.58) !important;
+  border-radius: 10px !important;
+  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+}
+#root .panel-window button[class*="bg-emerald"],
+#root .egypt-profile-window button[class*="bg-emerald"],
+#root .bunker-dialog button[class*="bg-emerald"],
+#root .city-chat-window button[type="submit"] {
+  color: #fff4d7 !important;
+  background: linear-gradient(180deg,#6f8c42,#38532b 58%,#23351f) !important;
+  border: 1px solid #d2ad62 !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.22), 0 3px 9px rgba(0,0,0,.42) !important;
+}
+#root .panel-window input, #root .panel-window select, #root .panel-window textarea,
+#root .egypt-profile-window input, #root .city-chat-window input {
+  color: #293421 !important;
+  background: #e8ddb9 !important;
+  border: 1px solid #98733d !important;
+  border-radius: 9px !important;
+}
+#root .game-primary-dock {
+  background: linear-gradient(180deg,rgba(72,91,48,.98),rgba(25,39,25,.99)) !important;
+  border: 2px solid #b08a4d !important;
+  box-shadow: inset 0 1px rgba(255,245,200,.2), 0 8px 28px rgba(0,0,0,.82) !important;
+}
+#root .game-dock-button, #root .game-dock-toggle {
+  color: #f4dda0 !important;
+  background: linear-gradient(180deg,#536c37,#293e27 60%,#1a2b1d) !important;
+  border: 1px solid rgba(211,174,92,.62) !important;
+  border-radius: 10px !important;
+}
+#root .city-chat-window {
+  border-radius: 16px !important;
+  background: linear-gradient(145deg,rgba(48,67,39,.98),rgba(18,31,21,.98)) !important;
+}
+#root .city-chat-window header,
+#root .city-detail-window header {
+  background: linear-gradient(90deg,#536c37,#344b2c 60%,#65472b) !important;
+  border-color: rgba(211,174,92,.48) !important;
+}
