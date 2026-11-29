@@ -26,7 +26,13 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [clockNow, setClockNow] = useState(() => Date.now());
   const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const clock = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(clock);
+  }, []);
 
   useEffect(() => {
     const chatQuery = query(collection(db, 'cityChat'), orderBy('createdAt', 'desc'), limit(60));
@@ -100,7 +106,10 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
   const renderMessages = () => (
     <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
       {messages.length === 0 && <p className="py-8 text-center text-xs text-white/55">Поки що повідомлень немає. Напиши першим!</p>}
-      {messages.map((message) => {
+      {messages.filter((message) => {
+        const expiresAt = message.expiresAt?.toMillis() ?? (message.createdAt?.toMillis() ? message.createdAt.toMillis() + CHAT_LIFETIME_MS : Number.POSITIVE_INFINITY);
+        return expiresAt > clockNow;
+      }).map((message) => {
         const own = message.uid === user.uid;
         const date = message.createdAt?.toDate();
         return (
@@ -114,7 +123,7 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
                 <span className="shrink-0 text-[9px] text-white/45">{date ? date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : 'щойно'}</span>
               </div>
               <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-white/95">{message.text}</p>
-              <div className="mt-1 text-right text-[8px] text-amber-100/40">Зникає через 20 хв після надсилання</div>
+              <div className="mt-1 text-right text-[8px] text-amber-100/50">{(() => { const expiry = message.expiresAt?.toMillis() ?? (date ? date.getTime() + CHAT_LIFETIME_MS : 0); const left = Math.max(0, Math.ceil((expiry - clockNow) / 60000)); return left > 0 ? `Автовидалення через ${left} хв` : 'Повідомлення видаляється…'; })()}</div>
             </div>
           </div>
         );
