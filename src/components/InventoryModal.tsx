@@ -981,7 +981,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         }`}
                       >
 
-                      <CatalogPhoto query={`fishing gear equipment ${g.name}`} fallbackQueries={['fishing gear equipment']} alt={g.name} className="w-full h-20 rounded-lg mb-2" />                        <div className="flex items-center justify-between gap-2">
+                      <CatalogPhoto query={g.id === 'gear_metal_detector' ? 'handheld metal detector search coil' : `fishing gear equipment ${g.name}`} fallbackQueries={g.id === 'gear_metal_detector' ? ['metal detector equipment'] : ['fishing gear equipment']} alt={g.name} className="w-full h-20 rounded-lg mb-2" />                        <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-slate-100">{g.name}</span>
                           <span className="text-[11px] font-semibold text-emerald-300 shrink-0">
                             {active ? 'Активно' : 'В резерві'} · {durText(g.id)}
