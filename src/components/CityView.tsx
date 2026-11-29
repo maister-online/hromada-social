@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CityChat } from '../online/CityChat';
 import {
-  ArrowLeft, Coins, Gem, ShoppingBasket, Store, ArrowLeftRight,
+  Coins, Gem, ShoppingBasket, Store, ArrowLeftRight,
   Hammer, Coffee, Warehouse, MapPin, X, ArrowUpRight,
 } from 'lucide-react';
 
@@ -74,7 +74,6 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
           <p className="text-[10px] text-white/70">Полісся · міський центр</p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <button onClick={onBack} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/20 bg-black/65 px-3 text-xs font-bold shadow-lg backdrop-blur-md"><ArrowLeft className="h-4 w-4" /> На карту</button>
           <div className="flex gap-2 rounded-xl border border-white/15 bg-black/65 px-3 py-2 text-[11px] shadow-lg backdrop-blur-md">
             <span className="flex items-center gap-1 text-amber-200"><Coins className="h-3.5 w-3.5" />₴{credits}</span>
             <span className="flex items-center gap-1 text-yellow-200"><Gem className="h-3.5 w-3.5" />{goldCoins}</span>
