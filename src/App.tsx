@@ -1991,6 +1991,7 @@ export default function App() {
           onSelectFlavoring={handleSelectFlavoring}
           onDamageTackle={handleDamageTackle}
           onOpenInventory={openInventory}
+          onOpenFindsInventory={openFindsInventory}
           onOpenQuests={openQuests}
           onOpenMap={() => setScreen('MAP')}
           onGoToBunker={() => handleSelectDestination('rokitne_bunker')}
