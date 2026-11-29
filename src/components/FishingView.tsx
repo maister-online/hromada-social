@@ -871,9 +871,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
       ) {
         return;
       }
+      // Сновидовичі — безрадіаційна локація; радіація діє лише в заражених зонах.
       const effectiveRadRes = gameState.radSuitLevel + rigStats.gearRadResistBonus;
       const radDiff = Math.max(0, location.radiationLevel - effectiveRadRes);
-      const radGain = radDiff > 0 ? radDiff * 0.45 : -0.15;
+      const radGain = location.id === 'snovydovychi' ? 0 : radDiff > 0 ? radDiff * 0.45 : -0.15;
 
       onClockAndRadTick(0.025, radGain);
     }, 500);
