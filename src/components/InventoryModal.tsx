@@ -1015,6 +1015,27 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
           {tab === 'finds' && (
             <div className="space-y-6">
+              {gameState.foundLoot.some((entry) => entry.uid.startsWith('md_bunker_') && typeof entry.mapX === 'number' && typeof entry.mapY === 'number') && (
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-amber-200">Карта розкопок у підземному бункері</span>
+                    <span className="text-slate-400">{gameState.foundLoot.filter((entry) => entry.uid.startsWith('md_bunker_') && typeof entry.mapX === 'number' && typeof entry.mapY === 'number').length} точок</span>
+                  </div>
+                  <div className="relative mx-auto aspect-[16/9] w-full max-w-3xl overflow-hidden rounded-xl border border-amber-200/25 bg-[#101812]">
+                    <img src={`${import.meta.env.BASE_URL}assets/${encodeURIComponent('Вид_зверху_90_градусів_1e997aa4_2K.jpg')}`} alt="План підземного бункера з позначеними місцями знахідок" className="absolute inset-0 h-full w-full object-cover" />
+                    <div className="absolute inset-0 bg-black/15" />
+                    {gameState.foundLoot.filter((entry) => entry.uid.startsWith('md_bunker_') && typeof entry.mapX === 'number' && typeof entry.mapY === 'number').map((entry, index) => {
+                      const def = LOOT_MAP[entry.itemId];
+                      return (
+                        <div key={entry.uid} title={def?.name ?? 'Знахідка'} className="absolute z-10 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-amber-100 bg-amber-400 text-[9px] font-black text-black shadow-[0_0_12px_rgba(251,191,36,.8)]" style={{ left: `${entry.mapX}%`, top: `${entry.mapY}%` }}>
+                          {index + 1}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[10px] text-slate-500">Нумерація на плані відповідає порядку знахідок у рюкзаку нижче. Натисни на предмет, щоб переглянути його фото й характеристики.</p>
+                </section>
+              )}
               <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 font-semibold text-slate-300">
