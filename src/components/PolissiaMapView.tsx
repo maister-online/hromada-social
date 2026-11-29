@@ -15,8 +15,11 @@ import {
 } from 'lucide-react';
 import { LOCATIONS, MAP_IMAGE_URL, formatClock } from '../game/data';
 import { LocationDef, LocationId, WeatherType } from '../game/types';
+import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
+import { db } from '../online/firebase';
 
 interface PolissiaMapViewProps {
+  userId: string;
   currentLocationId: LocationId;
   day: number;
   timeOfDay: number;
@@ -54,6 +57,7 @@ const MIN_ZOOM = 1; // Карта не зменшується нижче пов�
 const MAX_ZOOM = 3.5;
 
 export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
+  userId,
   currentLocationId,
   day,
   timeOfDay,
@@ -83,7 +87,9 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
     currentLocationId === 'rokitne_bunker' || currentLocationId === 'rokitne_city' ? 'tomashgorod' : currentLocationId
   );
   const [mapImgErr, setMapImgErr] = useState(false);
+  const isMapAdmin = userId === 'hopzl7sDg6RIIXXZw8hXIoyxbX93';
   const [mapEditMode, setMapEditMode] = useState(false);
+  const [mapSaveStatus, setMapSaveStatus] = useState('');
   const [mapPositions, setMapPositions] = useState<Record<string, { x: number; y: number }>>(() => {
     try {
       const raw = window.localStorage.getItem('polissia_map_positions_v1');
@@ -93,12 +99,29 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
     }
   });
   const [editPositions, setEditPositions] = useState<Record<string, { x: number; y: number }> | null>(null);
+
+  // Shared world map configuration: every signed-in player receives the same coordinates.
+  useEffect(() => {
+    const configRef = doc(db, 'gameConfig', 'polissiaWorldMap');
+    return onSnapshot(configRef, (snapshot) => {
+      const remote = snapshot.data()?.positions;
+      if (remote && typeof remote === 'object' && !Array.isArray(remote)) {
+        setMapPositions(remote as Record<string, { x: number; y: number }>);
+        try { window.localStorage.setItem('polissia_map_positions_v1', JSON.stringify(remote)); } catch { /* local cache is optional */ }
+      }
+    }, (error) => {
+      console.error('Shared map config listener:', error);
+      setMapSaveStatus('Хмарна карта недоступна — показано останні збережені координати');
+    });
+  }, []);
   const [draggingMapPoint, setDraggingMapPoint] = useState<string | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const mapPointPointerRef = useRef<number | null>(null);
   const getMapPosition = (id: string, defaultX: number, defaultY: number) =>
     (editPositions ?? mapPositions)[id] ?? { x: defaultX, y: defaultY };
   const beginMapEdit = () => {
+    if (!isMapAdmin) return;
+    setMapSaveStatus('');
     setEditPositions({ ...mapPositions });
     setMapEditMode(true);
   };
@@ -120,13 +143,25 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
       setMapCopyStatus('Не вдалося скопіювати. Дозволь буфер обміну в браузері');
     }
   };
-  const saveMapEdit = () => {
-    if (!editPositions) return;
-    setMapPositions(editPositions);
-    window.localStorage.setItem('polissia_map_positions_v1', JSON.stringify(editPositions));
-    setEditPositions(null);
-    setDraggingMapPoint(null);
-    setMapEditMode(false);
+  const saveMapEdit = async () => {
+    if (!editPositions || !isMapAdmin) return;
+    setMapSaveStatus('Зберігаю для всіх гравців…');
+    try {
+      await setDoc(doc(db, 'gameConfig', 'polissiaWorldMap'), {
+        positions: editPositions,
+        updatedAt: serverTimestamp(),
+        updatedBy: userId,
+      }, { merge: true });
+      setMapPositions(editPositions);
+      try { window.localStorage.setItem('polissia_map_positions_v1', JSON.stringify(editPositions)); } catch { /* cloud is primary */ }
+      setMapSaveStatus('Координати опубліковано для всіх гравців');
+      setEditPositions(null);
+      setDraggingMapPoint(null);
+      setMapEditMode(false);
+    } catch (error) {
+      console.error('Shared map save:', error);
+      setMapSaveStatus('Не вдалося зберегти. Перевір правила Firestore та інтернет');
+    }
   };
   const moveMapPoint = (e: React.PointerEvent<HTMLElement>, pointId: string) => {
     if (!mapEditMode || mapPointPointerRef.current !== e.pointerId || !stageRef.current) return;
@@ -504,11 +539,11 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
           </div>
 
           <div className="absolute bottom-20 right-4 z-40 flex flex-col items-end gap-2">
-            {!mapEditMode ? (
+            {isMapAdmin && !mapEditMode ? (
               <button type="button" onClick={beginMapEdit} className="btn-tactile min-h-11 rounded-lg border border-sky-400/40 bg-[#07131b]/95 px-4 text-xs font-bold text-sky-100 shadow-xl backdrop-blur-md">
                 Редагувати карту
               </button>
-            ) : (
+            ) : mapEditMode ? (
               <div className="flex flex-col items-end gap-2 rounded-lg border border-sky-400/40 bg-[#07131b]/95 p-3 shadow-xl backdrop-blur-md">
                 <span className="text-[11px] font-bold text-sky-100">Перетягуй точки пальцем</span>
                 <div className="flex gap-2">
@@ -517,6 +552,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                   <button type="button" onClick={saveMapEdit} className="min-h-10 rounded-md border border-emerald-400/50 bg-emerald-900/70 px-3 text-xs font-bold text-emerald-100">Зберегти</button>
                 </div>
                 {mapCopyStatus && <span className="max-w-56 text-right text-[10px] text-emerald-200">{mapCopyStatus}</span>}
+                {mapSaveStatus && <span role="status" className="max-w-56 text-right text-[10px] text-emerald-200">{mapSaveStatus}</span>}
               </div>
             )}
           </div>
