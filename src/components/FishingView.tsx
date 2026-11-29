@@ -1493,7 +1493,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const canShowLandingPrompt = phase === 'FIGHTING' && fishDistM <= landingReachM;
 
   if (location.id === 'snovydovychi') {
-    return <MysticLocationsMap onBack={onOpenMap} />;
+    return <MysticLocationsMap onBack={onOpenMap} gameState={gameState} muted={muted} onFindLoot={onFindLoot} />;
   }
 
   return (
