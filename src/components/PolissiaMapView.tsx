@@ -354,59 +354,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   return (
     <div className={compact ? 'fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
       <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-[#060a09]">
-      {/* Компактний сталкерський HUD карти */}
-      <header className="absolute top-0 left-0 right-0 z-40 p-2 sm:p-3 pointer-events-none">
-        <div className="flex items-start justify-between gap-2">
-          <div className="pointer-events-auto flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onToggleMute}
-              className="btn-tactile min-h-10 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#080d0b]/90 px-3 text-[11px] font-bold text-slate-100 backdrop-blur-md"
-            >
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-              {muted ? 'Звук вимкнено' : 'Звук'}
-            </button>
-            {!compact && (
-              <button
-                type="button"
-                onClick={() => onSelectDestination('rokitne_bunker')}
-                className="btn-tactile btn-primary-emerald min-h-10 rounded-md border border-emerald-400/35 bg-[#082016]/90 px-3 text-[11px] font-bold text-emerald-100 backdrop-blur-md"
-              >
-                Бункер
-              </button>
-            )}
-            {compact && onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="btn-tactile min-h-10 rounded-md border border-white/20 bg-[#080d0b]/90 px-3 text-[11px] font-bold text-slate-100 backdrop-blur-md"
-              >
-                Закрити карту
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="pointer-events-auto mt-2 flex flex-wrap items-center gap-1.5">
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/25 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs backdrop-blur-md">
-            <span className="font-mono-num font-bold text-amber-300">₴ {credits}</span>
-            <span className="font-mono-num font-bold text-yellow-300">◈ {goldCoins}</span>
-            <span className="font-mono-num font-bold text-orange-300">◆ {amberShards}</span>
-          </div>
-          <div className="rounded-md border border-sky-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs text-slate-200 backdrop-blur-md">
-            САДОК <span className="font-mono-num font-semibold text-sky-200">{keepnetWeightKg.toFixed(1)}/{keepnetCapacityKg} кг</span>
-          </div>
-          <div className="rounded-md border border-emerald-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs backdrop-blur-md">
-            <span className="text-slate-400">ЗАХИСТ </span>
-            <span className="font-mono-num font-semibold text-emerald-300">{radSuitLevel}</span>
-          </div>
-          <div className="rounded-md border border-violet-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs backdrop-blur-md">
-            <span className="text-slate-400">СИТІСТЬ </span>
-            <span className={`font-mono-num font-semibold ${hunger <= 30 ? 'text-rose-400' : hunger <= 60 ? 'text-amber-300' : 'text-amber-200'}`}>{Math.round(hunger)}%</span>
-          </div>
-        </div>
-      </header>
-
       {/* Main Interactive Zoomable Map + Tactical Inspector */}
       <div className="absolute inset-0 bg-[#060a09]">
         {/* Zoomable & Pannable Map Viewport (2-finger pinch + drag) */}
