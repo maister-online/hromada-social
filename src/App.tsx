@@ -979,6 +979,7 @@ export default function App() {
     (deltaHours: number, _radDelta: number) => {
       // Радіаційна система наразі вимкнена в усіх наявних локаціях.
       // Її буде підключено окремо для майбутньої зараженої локації.
+      const cur = stateRef.current;
 
       let nextTodCalc = cur.timeOfDay + deltaHours;
       let nextDayCalc = cur.day;
