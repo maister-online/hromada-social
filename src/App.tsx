@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Backpack, Gamepad2, MapPinned, UserRound } from 'lucide-react';
-import { BestiaryModal } from './components/BestiaryModal';
 import { BunkerView } from './components/BunkerView';
 import { FishingView } from './components/FishingView';
 import { InventoryModal } from './components/InventoryModal';
@@ -280,7 +279,6 @@ export default function App() {
   const mapMusicRef = useRef<HTMLAudioElement | null>(null);
   const [muted, setMuted] = useState(false);
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
-  const [showBestiary, setShowBestiary] = useState(false);
   const [showInventory, setShowInventory] = useState(false);
   const [showQuests, setShowQuests] = useState(false);
   const [showJournal, setShowJournal] = useState(false);
@@ -435,25 +433,21 @@ export default function App() {
   // Основні шари (гра та карта) живуть незалежно від другорядних вікон.
   // Одночасно відкривається лише одне другорядне вікно, але карта не закривається.
   const closeGamePanels = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false);
   }, []);
   const openProfile = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false);
     setShowProfile(true);
   }, []);
   const openInventory = useCallback(() => {
-    setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowInventory(true);
+    setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowInventory(true);
   }, []);
   const openJournal = useCallback(() => {
-    setShowInventory(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowJournal(true);
+    setShowInventory(false); setShowQuests(false); setShowProfile(false); setShowJournal(true);
   }, []);
   const openQuests = useCallback(() => {
     setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowProfile(false); setShowQuests(true);
   }, []);
-  const openBestiary = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowBestiary(true);
-  }, []);
-
   const finishGamePresentation = useCallback(() => {
     const audio = presentationAudioRef.current;
     if (audio) {
@@ -1908,7 +1902,7 @@ export default function App() {
           savedTackleSets={gameState.savedTackleSets ?? []}
           onBack={() => setScreen('MAP')}
           onOpenInventory={openInventory}
-          onOpenBestiary={openBestiary}
+          discovered={gameState.discovered}
           onSaveTackleSet={handleSaveTackleSet}
           onEquipTackleSet={handleEquipTackleSet}
           onDeleteTackleSet={handleDeleteTackleSet}
@@ -1968,7 +1962,7 @@ export default function App() {
           location={currentLoc}
           gameState={gameState}
           muted={muted}
-          isModalOpen={showInventory || showQuests || showBestiary || showJournal || showProfile}
+          isModalOpen={showInventory || showQuests || showJournal || showProfile}
           onToggleMute={handleToggleMute}
           onSelectBait={handleSelectBait}
           onConsumeBait={handleConsumeBait}
@@ -2059,7 +2053,7 @@ export default function App() {
         />
       )}
 
-      {screen !== 'TITLE' && (
+      {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <button
           type="button"
           onClick={openProfile}
@@ -2074,7 +2068,7 @@ export default function App() {
         </button>
       )}
 
-      {screen !== 'TITLE' && !showInventory && (
+      {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <button
           type="button"
           onClick={openInventory}
@@ -2087,7 +2081,7 @@ export default function App() {
         </button>
       )}
 
-      {screen !== 'TITLE' && (
+      {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <nav aria-label="Головна навігація гри" className="game-primary-dock fixed bottom-[max(10px,env(safe-area-inset-bottom))] left-1/2 z-[130] flex -translate-x-1/2 items-center gap-1 rounded-2xl border px-2 py-2 shadow-2xl">
           <button type="button" onClick={() => { closeGamePanels(); setShowProfile(true); }} className="game-dock-button" aria-label="Профіль гравця" title="Профіль">
             <UserRound className="h-5 w-5" /><span>ПРОФІЛЬ</span>
@@ -2141,13 +2135,6 @@ export default function App() {
       {showQuests && (
         <QuestsModal
           gameState={gameState}
-          onClose={closeGamePanels}
-        />
-      )}
-
-      {showBestiary && (
-        <BestiaryModal
-          discovered={gameState.discovered}
           onClose={closeGamePanels}
         />
       )}
