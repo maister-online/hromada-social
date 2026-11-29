@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 const memoryCache = new Map<string, Promise<string | null>>();
 
 function readCache(key: string): string | null {
-  try { return localStorage.getItem(`commons-photo:${key}`); } catch { return null; }
+  try { return localStorage.getItem(`commons-photo-v2:${key}`); } catch { return null; }
 }
 function writeCache(key: string, value: string | null) {
-  try { if (value) localStorage.setItem(`commons-photo:${key}`, value); } catch { /* storage may be unavailable */ }
+  try { if (value) localStorage.setItem(`commons-photo-v2:${key}`, value); } catch { /* storage may be unavailable */ }
 }
 
 async function searchCommons(query: string): Promise<string | null> {
