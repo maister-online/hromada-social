@@ -72,15 +72,16 @@ function rollDetectorLoot(random: () => number): LootItemDef | null {
   const epicPool = detectorItems.filter((item) => item.rarity === 'epic');
   const legendaryPool = detectorItems.filter((item) => item.rarity === 'legendary');
 
-  // 60% false/iron-ground signals, 36% ordinary scrap, and only 4% for better finds.
-  // Small everyday junk dominates the scrap pool; valuable coins remain genuinely rare.
+  // Баланс на 1000 розкопок: 480 порожніх, 450 дрібного/звичайного брухту,
+  // 50 інших звичайних, 15 рідкісних, 4 епічних і 1 легендарна знахідка.
+  // Цвяхи, шурупи й пробки мають найбільшу вагу всередині пулу брухту.
   const roll = random() * 100;
-  if (roll < 60) return null;
-  const findRoll = roll - 60;
-  const pool = findRoll < 36 ? junkPool
-    : findRoll < 38.8 ? commonPool
-    : findRoll < 39.7 ? rarePool
-    : findRoll < 39.95 ? epicPool
+  if (roll < 48) return null;
+  const findRoll = roll - 48;
+  const pool = findRoll < 45 ? junkPool
+    : findRoll < 50 ? commonPool
+    : findRoll < 51.5 ? rarePool
+    : findRoll < 51.9 ? epicPool
     : legendaryPool;
   return weightedDetectorPick(pool.length ? pool : junkPool, random);
 }
