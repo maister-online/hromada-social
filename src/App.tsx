@@ -446,7 +446,7 @@ export default function App() {
     setShowInventory(false); setShowQuests(false); setShowProfile(false); setShowJournal(true);
   }, []);
   const openQuests = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowProfile(false); setShowQuests(true);
+    setShowInventory(false); setShowJournal(false); setShowProfile(false); setShowQuests(true);
   }, []);
   const finishGamePresentation = useCallback(() => {
     const audio = presentationAudioRef.current;
