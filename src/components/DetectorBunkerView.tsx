@@ -164,6 +164,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   }, [availableTargets, player]);
 
   const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / 27)) : 0;
+  const displayedSignalStrength = scanning ? signalStrength : 0;
   const foundCount = DETECTOR_TARGETS.length - availableTargets.length;
   const canDig = Boolean(nearest && signalStrength >= 0.82 && readyTargetId === nearest.id);
 
@@ -318,10 +319,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
             <Signal className="h-3.5 w-3.5" /> Сигнал металошукача
-            <span className="ml-auto font-mono text-white">{Math.round(signalStrength * 100)}%</span>
+            <span className="ml-auto font-mono text-white">{scanning ? `${Math.round(displayedSignalStrength * 100)}%` : '—'}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-yellow-300 to-amber-400 transition-all duration-200" style={{ width: `${signalStrength * 100}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-yellow-300 to-amber-400 transition-all duration-200" style={{ width: `${displayedSignalStrength * 100}%` }} />
           </div>
           <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-300">{status}</p>
         </div>
