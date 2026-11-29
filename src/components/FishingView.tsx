@@ -1842,16 +1842,34 @@ export const FishingView: React.FC<FishingViewProps> = ({
           </div>
         )}
 
-        <div
-          className={`px-4 py-2 rounded-xl border text-xs font-semibold text-center shadow-xl ${
-            phase === 'BITE'
-              ? 'bg-amber-500 text-slate-950 border-amber-200 font-bold'
-              : phase === 'SNAGGED'
-                ? 'bg-rose-950/90 text-rose-100 border-rose-400/60'
-                : 'panel-field text-slate-200'
-          }`}
-        >
-          {statusMsg}
+        <div className="w-full max-w-2xl rounded-xl border border-emerald-200/40 bg-[#04100c]/95 px-4 py-3 text-center shadow-[0_8px_30px_rgba(0,0,0,.65)] backdrop-blur-sm">
+          <div className="mb-1 text-[10px] font-black uppercase tracking-[.18em] text-emerald-300">Подія</div>
+          <div
+            aria-live="polite"
+            className={`text-base sm:text-lg leading-snug font-extrabold tracking-wide drop-shadow-md ${
+              phase === 'BITE'
+                ? 'text-amber-300'
+                : phase === 'SNAGGED'
+                  ? 'text-rose-200'
+                  : 'text-white'
+            }`}
+          >
+            {statusMsg}
+          </div>
+          <div className="mt-2 border-t border-white/15 pt-2 text-sm sm:text-base font-bold leading-snug text-cyan-100">
+            <span className="mr-1 text-cyan-300">Підказка:</span>
+            {phase === 'CHARGING'
+              ? 'Відпусти палець, щоб закинути вудку.'
+              : phase === 'BITE'
+                ? 'Зараз клює — натисни «Підсікти» або клавішу пробілу.'
+                : phase === 'FIGHTING'
+                  ? 'Стеж за натягом волосіні: не допускай перевантаження.'
+                  : phase === 'SNAGGED'
+                    ? 'Смикни, щоб звільнити снасть, або обріж жилку.'
+                    : phase === 'CAUGHT'
+                      ? 'Обери, що зробити з уловом, у вікні результату.'
+                      : 'Торкнися води, щоб закинути вудку. Стеж за повідомленнями тут.'}
+          </div>
         </div>
       </div>
 
