@@ -24,6 +24,26 @@ function selectorFor(element: HTMLElement): string {
   return 'body > ' + parts.join(' > ');
 }
 
+function normalizeLayout(value: unknown): LayoutConfig {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const normalized: LayoutConfig = {};
+  for (const [selector, raw] of Object.entries(value as Record<string, unknown>)) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    const item = raw as Record<string, unknown>;
+    const numberOr = (candidate: unknown, fallback: number, min: number, max: number) =>
+      typeof candidate === 'number' && Number.isFinite(candidate)
+        ? Math.max(min, Math.min(max, candidate)) : fallback;
+    normalized[selector] = {
+      x: numberOr(item.x, 0, -2000, 2000),
+      y: numberOr(item.y, 0, -2000, 2000),
+      sx: numberOr(item.sx, 1, 0.5, 1.8),
+      sy: numberOr(item.sy, 1, 0.5, 1.8),
+      ...(typeof item.text === 'string' ? { text: item.text.slice(0, 300) } : {}),
+    };
+  }
+  return normalized;
+}
+
 function applyConfig(config: LayoutConfig) {
   for (const [selector, entry] of Object.entries(config)) {
     let element: HTMLElement | null = null;
@@ -51,8 +71,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
   useEffect(() => {
     if (!uid) return;
     return onSnapshot(doc(db, 'gameConfig', 'uiLayout'), (snapshot) => {
-      const next = snapshot.exists() && snapshot.data().layout && typeof snapshot.data().layout === 'object'
-        ? snapshot.data().layout as LayoutConfig : {};
+      const next = normalizeLayout(snapshot.exists() ? snapshot.data().layout : null);
       setConfig(next);
       applyConfig(next);
     }, (error) => setMessage('Не вдалося завантажити спільний макет: ' + error.message));
@@ -155,6 +174,14 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
           <button type="button" onPointerDown={beginDrag} className="flex-1 touch-none rounded-lg bg-emerald-800 px-3 py-2 font-bold">↕ Перетягнути</button>
           <button type="button" disabled={!selected.parentElement || selected.parentElement === document.body} onClick={() => { const parent = selected.parentElement; if (parent && parent !== document.body) { setSelected(parent); setDraftText(parent.children.length === 0 ? parent.textContent ?? '' : ''); } }} className="rounded-lg bg-sky-900 px-3 py-2 disabled:opacity-40">Батьківське вікно</button>
           <button type="button" onClick={() => { selected.style.outline = ''; setSelected(null); }} className="rounded-lg bg-white/10 px-3 py-2">Зняти вибір</button>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block">Зсув X: {Math.round(entry.x)} px
+            <input className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-2 text-white" type="number" min="-2000" max="2000" step="1" value={Math.round(entry.x)} onChange={(e) => updateEntry({ x: Math.max(-2000, Math.min(2000, Number(e.target.value) || 0)) })} />
+          </label>
+          <label className="block">Зсув Y: {Math.round(entry.y)} px
+            <input className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-2 text-white" type="number" min="-2000" max="2000" step="1" value={Math.round(entry.y)} onChange={(e) => updateEntry({ y: Math.max(-2000, Math.min(2000, Number(e.target.value) || 0)) })} />
+          </label>
         </div>
         <label className="block">Розмір по ширині: {Math.round(entry.sx * 100)}%
           <input className="w-full accent-amber-400" type="range" min="50" max="180" value={Math.round(entry.sx * 100)} onChange={(e) => updateEntry({ sx: Number(e.target.value) / 100 })} />
