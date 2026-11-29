@@ -176,6 +176,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     { label: 'Годівниця', name: FEEDERS.find((x) => x.id === gameState.equippedFeederId)?.name ?? 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
+    { label: 'Металошукач', name: GEAR_ITEMS.find((x) => x.id === 'gear_metal_detector')?.name ?? 'Не видано', tab: 'gear' },
   ];
 
   const countBadge = (id: InventoryTabId) => {
@@ -957,7 +958,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </div>
 
               <h3 className="text-xs font-semibold text-slate-300">
-                Польове рибальське спорядження ({gameState.ownedGearIds.length}/{GEAR_ITEMS.length})
+                Польове спорядження ({gameState.ownedGearIds.length}/{GEAR_ITEMS.length})
               </h3>
 
               {gameState.ownedGearIds.length === 0 ? (
