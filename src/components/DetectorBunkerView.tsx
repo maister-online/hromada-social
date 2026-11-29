@@ -388,7 +388,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       } else {
         const conditionPct = 55 + Math.floor(Math.random() * 46);
         const value = Math.round(item.sellValue * (0.5 + conditionPct / 200));
-        const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct };
+        const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y };
         onFindLoot(item, entry);
         setResult({ item, value, conditionPct, message: `Знахідка: ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
         setStatus(`Знайдено: ${item.name} · вага ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}.`);
