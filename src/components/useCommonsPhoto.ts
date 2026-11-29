@@ -25,7 +25,7 @@ async function searchCommons(query: string): Promise<string | null> {
         gsrnamespace: '6',
         gsrlimit: '12',
         prop: 'imageinfo',
-        iiprop: 'url|size',
+        iiprop: 'url|size|extmetadata',
         iiurlwidth: '800',
         format: 'json',
         origin: '*',
@@ -39,10 +39,12 @@ async function searchCommons(query: string): Promise<string | null> {
         .map((page) => {
           const info = page?.imageinfo?.[0];
           const title = String(page?.title ?? '').replace(/^File:/i, '').toLowerCase();
+          const license = String(info?.extmetadata?.LicenseShortName?.value ?? '').replace(/<[^>]*>/g, '').trim();
+          const licenseAllowed = /^(CC0|Public domain)$/i.test(license) || /^CC BY-SA( 2\.0| 3\.0| 4\.0)?$/i.test(license) || /^CC BY( 2\.0| 3\.0| 4\.0)?$/i.test(license);
           const mime = String(info?.mime ?? '');
           const width = Number(info?.thumbwidth ?? info?.width ?? 0);
           const height = Number(info?.thumbheight ?? info?.height ?? 0);
-          if (!info || !mime.startsWith('image/') || mime.includes('svg') || !info.thumburl) return null;
+          if (!info || !licenseAllowed || !mime.startsWith('image/') || mime.includes('svg') || !info.thumburl) return null;
           if (width < 260 || height < 180) return null;
           const matches = terms.filter((term) => title.includes(term)).length;
           const exactPhrase = title.includes(key) ? 8 : 0;
