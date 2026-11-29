@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { DetectorBunkerView } from './DetectorBunkerView';
+import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
 
 type Zone = { id: number; name: string; x: number; y: number; w: number; h: number };
@@ -20,10 +21,16 @@ const DEFAULT_ZONES: Zone[] = [
   { id: 9, name: 'Криниця бажань', x: 69, y: 72, w: 25, h: 19 },
 ];
 
-export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+interface MysticLocationsMapProps {
+  onBack: () => void;
+  gameState: SaveState;
+  muted: boolean;
+  onFindLoot: (item: LootItemDef, entry: FoundLootEntry) => void;
+}
+
+export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot }) => {
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
-  const [showBunkerPhoto, setShowBunkerPhoto] = useState(false);
-  const [bunkerPhotoFailed, setBunkerPhotoFailed] = useState(false);
+  const [showBunkerGame, setShowBunkerGame] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -48,13 +55,13 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
   }, []);
 
   useEffect(() => {
-    if (!showBunkerPhoto) return;
+    if (!showBunkerGame) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowBunkerPhoto(false);
+      if (event.key === 'Escape') setShowBunkerGame(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showBunkerPhoto]);
+  }, [showBunkerGame]);
 
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
@@ -72,9 +79,9 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
               {zone.id === 6 && (
                 <button
                   type="button"
-                  onClick={() => { setBunkerPhotoFailed(false); setShowBunkerPhoto(true); }}
-                  aria-label="Відкрити фото: Підземний бункер"
-                  title="Відкрити фото бункера"
+                  onClick={() => setShowBunkerGame(true)}
+                  aria-label="Почати пошук металошукачем: Підземний бункер"
+                  title="Дослідити бункер металошукачем"
                   className="absolute inset-0 z-10 cursor-pointer rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200"
                 />
               )}
@@ -86,39 +93,14 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         </div>
       </div>
 
-      {showBunkerPhoto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-5"
-          onClick={() => setShowBunkerPhoto(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Фото локації Підземний бункер"
-        >
-          <button
-            type="button"
-            onClick={() => setShowBunkerPhoto(false)}
-            aria-label="Закрити фото"
-            className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/70 text-white shadow-xl"
-          >
-            <X className="h-6 w-6" />
-          </button>
-          {!bunkerPhotoFailed ? (
-            <img
-              src={BUNKER_TOP_VIEW_URL}
-              alt="Вид на локацію Підземний бункер зверху"
-              onError={() => setBunkerPhotoFailed(true)}
-              onClick={(event) => event.stopPropagation()}
-              className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
-              draggable={false}
-            />
-          ) : (
-            <div className="max-w-sm rounded-xl border border-amber-200/20 bg-[#101711] p-5 text-center text-white" onClick={(event) => event.stopPropagation()}>
-              <p className="font-bold text-amber-100">Фото бункера поки не завантажилося</p>
-              <p className="mt-2 text-xs leading-relaxed text-white/60">Перевір шлях до файла в public/assets. Після появи файла за цим шляхом фото відкриватиметься тут.</p>
-              <button type="button" onClick={() => setBunkerPhotoFailed(false)} className="mt-4 rounded-lg border border-white/20 px-4 py-2 text-xs font-bold">Спробувати ще раз</button>
-            </div>
-          )}
-        </div>
+      {showBunkerGame && (
+        <DetectorBunkerView
+          mapImageUrl={BUNKER_TOP_VIEW_URL}
+          gameState={gameState}
+          muted={muted}
+          onFindLoot={onFindLoot}
+          onBack={() => setShowBunkerGame(false)}
+        />
       )}
 
       <button type="button" onClick={onBack}
