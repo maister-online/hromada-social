@@ -180,25 +180,22 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         </div>
       </div>
 
-      <div className="mystic-map-toolbar absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 bg-gradient-to-b from-black/90 to-transparent px-3 pb-8 pt-[max(.75rem,env(safe-area-inset-top))]">
-        <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">Дике Полісся</div>
-          <h1 className="mt-1 text-base font-bold text-white drop-shadow-lg">Ігорева пуща · Сновидовичі</h1>
-          <p className="text-[11px] text-white/75">{editing ? 'Перетягуй вікна; потягни за кут ↘, щоб змінити розмір' : 'Обери одне з дев’яти таємничих місць'}</p>
-          <p className="mt-1 text-[10px] text-emerald-200/80">{loading ? 'Синхронізація…' : syncMessage}</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-2">
-          {isAdmin ? (
-            <>
-              <button type="button" onClick={() => { setEditing((value) => !value); setNameDialogOpen(false); }} className="rounded-xl border border-amber-300/60 bg-amber-500/90 px-3 py-2 text-xs font-bold text-black shadow-lg">{editing ? 'Завершити макет' : 'Переміщати / розмір'}</button>
-              <button type="button" onClick={() => { if (selected) { setDraftName(selected.name); setNameDialogOpen(true); } }} className="rounded-xl border border-white/25 bg-black/75 px-3 py-2 text-xs font-bold text-white shadow-lg" disabled={!selected}>Назва</button>
-              <button type="button" onClick={saveSharedMap} disabled={saving} className="rounded-xl border border-emerald-300/60 bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-lg">{saving ? 'Збереження…' : 'Зберегти для всіх'}</button>
-            </>
-          ) : (
-            <span className="rounded-xl border border-white/15 bg-black/70 px-3 py-2 text-[10px] font-semibold text-white/65">{currentUid ? 'Режим гравця' : 'Увійди на старті гри'}</span>
-          )}
-          <button type="button" onClick={onBack} className="rounded-xl border border-white/25 bg-black/70 px-3 py-2 text-xs font-semibold text-white backdrop-blur">Назад</button>
-        </div>
+      <div className="absolute left-2 top-[max(.5rem,env(safe-area-inset-top))] z-20 pointer-events-none">
+        <div className="text-[9px] font-semibold uppercase tracking-[0.18em] text-emerald-300 drop-shadow">Дике Полісся</div>
+        <h1 className="text-xs font-bold text-white drop-shadow">Ігорева пуща · Сновидовичі</h1>
+        <p className="text-[9px] text-emerald-100/80 drop-shadow">{loading ? 'Синхронізація…' : syncMessage}</p>
+      </div>
+      <div className="absolute right-2 top-[max(.5rem,env(safe-area-inset-top))] z-30 flex max-w-[72vw] flex-wrap justify-end gap-1.5">
+        {isAdmin ? (
+          <>
+            <button type="button" onClick={() => { setEditing((value) => !value); setNameDialogOpen(false); }} className="rounded-lg border border-amber-300/70 bg-black/80 px-2.5 py-2 text-[10px] font-bold text-amber-100 shadow">{editing ? 'Готово' : 'Рух / розмір'}</button>
+            <button type="button" onClick={() => { if (selected) { setDraftName(selected.name); setNameDialogOpen(true); } }} className="rounded-lg border border-white/25 bg-black/80 px-2.5 py-2 text-[10px] font-bold text-white shadow" disabled={!selected}>Назва</button>
+            <button type="button" onClick={saveSharedMap} disabled={saving} className="rounded-lg border border-emerald-300/60 bg-emerald-800/90 px-2.5 py-2 text-[10px] font-bold text-white shadow">{saving ? '…' : 'Зберегти'}</button>
+          </>
+        ) : (
+          <span className="rounded-lg border border-white/15 bg-black/75 px-2.5 py-2 text-[9px] font-semibold text-white/70">{currentUid ? 'Гравець' : 'Увійди в гру'}</span>
+        )}
+        <button type="button" onClick={onBack} className="rounded-lg border border-white/25 bg-black/80 px-2.5 py-2 text-[10px] font-semibold text-white shadow">Назад</button>
       </div>
 
     </div>
