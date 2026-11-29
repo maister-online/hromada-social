@@ -40,7 +40,7 @@ async function searchCommons(query: string): Promise<string | null> {
           const info = page?.imageinfo?.[0];
           const title = String(page?.title ?? '').replace(/^File:/i, '').toLowerCase();
           const license = String(info?.extmetadata?.LicenseShortName?.value ?? '').replace(/<[^>]*>/g, '').trim();
-          const licenseAllowed = /^(CC0|Public domain)$/i.test(license);
+          const licenseAllowed = /^(CC0|Public domain|Public domain mark|CC BY(?:-SA)?(?:\s|$)|CC BY-NC(?:-SA)?(?:\s|$))/i.test(license);
           const mime = String(info?.mime ?? '');
           const width = Number(info?.thumbwidth ?? info?.width ?? 0);
           const height = Number(info?.thumbheight ?? info?.height ?? 0);
