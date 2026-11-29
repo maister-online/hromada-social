@@ -71,6 +71,19 @@ function rollDetectorLoot(): LootItemDef | null {
   return weightedDetectorPick(pool.length ? pool : junkPool);
 }
 
+function detectorPhotoQuery(item: LootItemDef): string {
+  const id = item.id.toLowerCase();
+  if (id.includes('roman')) return 'ancient Roman coin ' + item.name + ' museum collection';
+  if (id.includes('poland') || id.includes('polish')) return 'historical Polish coin ' + item.name + ' numismatic museum';
+  if (id.includes('ussr')) return 'Soviet coin ' + item.name + ' numismatic collection';
+  if (id.includes('imperial') || id.includes('catherine')) return 'Russian Empire coin ' + item.name + ' numismatic museum';
+  if (id.includes('mil_')) return 'historical military artifact ' + item.name + ' museum';
+  if (id.includes('figurine')) return 'antique bronze brass figurine ' + item.name + ' museum';
+  if (id.includes('jewelry') || id.includes('polissia')) return 'antique historical jewelry ' + item.name + ' museum';
+  if (id.includes('house')) return 'antique household object ' + item.name + ' museum';
+  return 'historical metal detecting find ' + item.name + ' museum';
+}
+
 function MetalDetectorModel() {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
@@ -224,7 +237,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / 27)) : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
   const foundCount = DETECTOR_TARGETS.length - availableTargets.length;
-  const canDig = Boolean(nearest && signalStrength >= 0.82 && readyTargetId === nearest.id);
+  const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
+  const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= 0.82 && readyTargetId === nearest.id);
 
   const movePlayerToPointer = (clientX: number, clientY: number) => {
     if (!mapRef.current) return;
@@ -330,6 +344,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       if (!availableTargets.length) setStatus('Усі позначені сигнали в цій тестовій зоні вже перевірені.');
       return;
     }
+    if (detectorDurability <= 0) {
+      setStatus('Металошукач зношений. Повернись до бункера та відремонтуй його у майстра Олега.');
+      return;
+    }
     if (!canDig || !nearest) {
       setStatus('Спочатку знайди сильний сигнал: пересунь позначку, проскануй і копай саме біля максимуму сигналу.');
       return;
@@ -339,7 +357,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     playDigSound();
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
-      onDamageTackle({ gear_metal_detector: -0.35 });
+      onDamageTackle({ gear_metal_detector: -1.25 });
       const item = rollDetectorLoot();
       if (!item) {
         onRecordMiss(target.id);
@@ -367,7 +385,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         </button>
         <div className="min-w-0 text-right">
           <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Тестова зона пошуку</div>
-          <div className="truncate text-sm font-extrabold sm:text-base">Підземний бункер</div>
+          <div className="truncate text-sm font-extrabold sm:text-base">Пошук у Сновидовичах</div>
+          <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
         </div>
       </header>
 
@@ -439,7 +458,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       </div>
 
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
-      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-24 w-32 overflow-hidden rounded-xl border border-white/15 bg-black/30"><CatalogPhoto query={result.item.name + ' historical coin artifact museum'} fallbackQueries={['historical metal detecting find museum']} alt={result.item.name} className="h-full w-full rounded-md" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">Стан предмета: {result.conditionPct ?? 100}%</div><div className="mt-2 text-xs text-slate-300">Вага: {result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
+      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-24 w-32 overflow-hidden rounded-xl border border-white/15 bg-black/30"><CatalogPhoto query={detectorPhotoQuery(result.item)} fallbackQueries={['historical metal detecting find museum']} alt={result.item.name} className="h-full w-full rounded-md" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">Стан предмета: {result.conditionPct ?? 100}%</div><div className="mt-2 text-xs text-slate-300">Вага: {result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <footer className="relative z-20 grid shrink-0 grid-cols-1 gap-2 border-t border-white/10 bg-[#0b120e]/96 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:px-5">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
