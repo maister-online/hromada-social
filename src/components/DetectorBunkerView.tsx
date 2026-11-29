@@ -144,13 +144,15 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const scanTimer = useRef<number | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
   const [scanning, setScanning] = useState(false);
+  const [readyTargetId, setReadyTargetId] = useState<string | null>(null);
   const [status, setStatus] = useState('Натисни на карту, щоб пройти до потрібної ділянки. Потім проскануй ґрунт.');
   const [imageFailed, setImageFailed] = useState(false);
 
-  const availableTargets = useMemo(() => DETECTOR_TARGETS
-    .filter((target) => !gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`))
-    .map((target) => ({ ...target, item: LOOT_ITEMS.find((item) => item.id === target.itemId) }))
-    .filter((target): target is typeof target & { item: LootItemDef } => Boolean(target.item)), [gameState.foundLoot]);
+  const availableTargets = useMemo(() => DETECTOR_TARGETS.flatMap((target) => {
+    if (gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`)) return [];
+    const item = LOOT_ITEMS.find((entry) => entry.id === target.itemId);
+    return item ? [{ ...target, item }] : [];
+  }), [gameState.foundLoot]);
 
   const nearest = useMemo(() => {
     if (!availableTargets.length) return null;
@@ -164,7 +166,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / 27)) : 0;
   const foundCount = DETECTOR_TARGETS.length - availableTargets.length;
-  const canDig = Boolean(nearest && signalStrength >= 0.82);
+  const canDig = Boolean(nearest && signalStrength >= 0.82 && readyTargetId === nearest.id);
 
   useEffect(() => () => {
     if (scanTimer.current !== null) window.clearTimeout(scanTimer.current);
@@ -177,6 +179,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     const y = Math.max(4, Math.min(96, ((event.clientY - rect.top) / rect.height) * 100));
     setPlayer({ x, y });
     setScanning(false);
+    setReadyTargetId(null);
     setStatus('Ти змінив позицію. Проведи сканування, повільно ведучи котушку над землею.');
   };
 
@@ -209,11 +212,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
     setScanning(true);
     playSignal(signalStrength);
-    if (signalStrength >= 0.82) {
-      setStatus(`Сильний сигнал! Під котушкою є метал. Глибина залягання: ${nearest?.depth}. Можна копати.`);
+    if (signalStrength >= 0.82 && nearest) {
+      setReadyTargetId(nearest.id);
+      setStatus(`Сильний сигнал! Під котушкою є метал. Глибина залягання: ${nearest.depth}. Можна копати.`);
     } else if (signalStrength >= 0.35) {
+      setReadyTargetId(null);
       setStatus('Є відгук. Повільно зміщуйся в напрямку сильнішого сигналу й скануй ще раз.');
     } else {
+      setReadyTargetId(null);
       setStatus('Слабкий або відсутній сигнал. Перейди на іншу ділянку та повтори сканування.');
     }
     if (scanTimer.current !== null) window.clearTimeout(scanTimer.current);
@@ -236,6 +242,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     onFindLoot(nearest.item, entry);
     setStatus(`Знахідка: ${nearest.item.name}. Предмет додано до рюкзака!`);
     setScanning(false);
+    setReadyTargetId(null);
   };
 
   return (
