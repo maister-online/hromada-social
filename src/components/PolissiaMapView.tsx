@@ -41,7 +41,6 @@ interface PolissiaMapViewProps {
   onClose?: () => void;
   onOpenInventory: () => void;
   onOpenQuests: () => void;
-  onOpenBestiary: () => void;
   onOpenJournal: () => void;
   onToggleMute: () => void;
 }
@@ -81,7 +80,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   onClose,
   onOpenInventory,
   onOpenQuests,
-  onOpenBestiary,
   onOpenJournal,
   onToggleMute,
 }) => {
