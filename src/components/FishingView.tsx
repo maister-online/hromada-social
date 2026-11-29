@@ -871,12 +871,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
       ) {
         return;
       }
-      // Сновидовичі — безрадіаційна локація; радіація діє лише в заражених зонах.
-      const effectiveRadRes = gameState.radSuitLevel + rigStats.gearRadResistBonus;
-      const radDiff = Math.max(0, location.radiationLevel - effectiveRadRes);
-      const radGain = location.id === 'snovydovychi' ? 0 : radDiff > 0 ? radDiff * 0.45 : -0.15;
-
-      onClockAndRadTick(0.025, radGain);
+      // Радіація вимкнена в усіх поточних локаціях; увімкнемо її лише в окремій майбутній зоні.
+      onClockAndRadTick(0.025, 0);
     }, 500);
     return () => window.clearInterval(id);
   }, [
@@ -1665,7 +1661,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <div><div className="text-slate-400">Золото</div><div className="font-mono-num font-semibold text-yellow-300">◈ {gameState.goldCoins ?? 0}</div></div>
               <div><div className="text-slate-400">Бурштин</div><div className="font-mono-num font-semibold text-orange-300">◆ {gameState.amberShards ?? 0}</div></div>
               <div><div className="text-slate-400">Садок</div><div className="font-mono-num font-semibold text-slate-100">{keepnetWeight.toFixed(1)} / {keepnetCap} кг</div></div>
-              <div><div className="text-slate-400">Радіація</div><div className="font-mono-num text-slate-100">{Math.round(gameState.radiation)} мЗв</div></div>
               <div><div className="text-slate-400">Голод</div><div className="font-mono-num text-amber-200">{Math.round(gameState.hunger)}%</div></div>
               <div><div className="text-slate-400">Вудка</div><div className="truncate text-slate-100">{Math.round(rodDurability)}%</div></div>
             </div>
@@ -1673,7 +1668,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('bait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Наживка · {bait.name}</button>
               <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('groundbait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Прикормка · {activeGbDef?.name ?? (activeGb ? 'Активна' : 'обрати')}</button>
-              {antiradQty > 0 && gameState.radiation > 5 && <button type="button" onClick={() => { onUseConsumable('antirad_ai2'); setShowLocationMenu(false); }} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold">Антирад ({antiradQty})</button>}
               {energyQty > 0 && !isEnergyActive && <button type="button" onClick={() => { onUseConsumable('energy_stalker'); setShowLocationMenu(false); }} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold">Енергетик ({energyQty})</button>}
               {gameState.hunger < 85 && hungerFoods.slice(0, 2).map((food) => {
                 const qty = gameState.consumableInventory[food.id] ?? 0;
