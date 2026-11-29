@@ -33,6 +33,7 @@ function weightedDetectorPick(pool: LootItemDef[]): LootItemDef {
     const id = item.id;
     if (['md_nail','md_screw','md_beercap','md_milkfoil','md_can_tab','md_button'].includes(id)) return 6.5;
     if (['md_wire','md_bullet_case','md_spoon','md_key'].includes(id)) return 2.2;
+    if (id === 'md_ussr_silver_ruble') return 1.2;
     if (id.includes('ussr') || id.includes('mil_')) return 2.4;
     if (id.includes('poland') || id.includes('polish')) return 1.6;
     if (id.includes('imperial') || id.includes('catherine')) return 1.2;
@@ -75,6 +76,7 @@ function detectorPhotoQuery(item: LootItemDef): string {
   const id = item.id.toLowerCase();
   if (id.includes('roman')) return 'ancient Roman coin ' + item.name + ' museum collection';
   if (id.includes('poland') || id.includes('polish')) return 'historical Polish coin ' + item.name + ' numismatic museum';
+  if (id === 'md_ussr_silver_ruble') return 'Russian Empire silver ruble coin numismatic museum';
   if (id.includes('ussr')) return 'Soviet coin ' + item.name + ' numismatic collection';
   if (id.includes('imperial') || id.includes('catherine')) return 'Russian Empire coin ' + item.name + ' numismatic museum';
   if (id.includes('mil_')) return 'historical military artifact ' + item.name + ' museum';
