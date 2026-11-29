@@ -23,14 +23,23 @@ const DETECTOR_JUNK_IDS = [
 
 const DETECTOR_RARITY_CHANCE = [1.5, 2, 3, 4.5, 6]; // рідкісні + епічні + легендарні, від усіх розкопок
 
-const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index) => ({
-  id: `bunker-spot-${index + 1}`,
-  x: 8 + ((index * 37 + index * index * 3) % 89),
-  y: 8 + ((index * 53 + index * index * 5) % 89),
-  depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][index % 4],
-  // Історичні точки пошуку: старі хутори та садиби мають кращий шанс на карту.
-  siteType: index % 4 === 0 ? 'farmstead' : index % 4 === 1 ? 'oldHouse' : 'field',
-}));
+const DETECTOR_CYCLE_MS = 5 * 60 * 1000;
+
+function createDetectorTargets(cycle: number): DetectorTarget[] {
+  const random = seededRandom(cycle ^ 0x5f3759df);
+  return Array.from({ length: 140 }, (_, index) => ({
+    // Новий ID кожного п'ятихвилинного циклу: старі розкопки не блокують нові точки.
+    id: `bunker-spot-${index + 1}-c${cycle}`,
+    x: 8 + random() * 84,
+    y: 8 + random() * 84,
+    depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][Math.floor(random() * 4)],
+    siteType: random() < 0.25 ? 'farmstead' : random() < 0.5 ? 'oldHouse' : 'field',
+  }));
+}
+
+function detectorSpotIndex(targetId: string): number {
+  return Number(targetId.match(/^bunker-spot-(\\d+)/)?.[1]) || 1;
+}
 
 function seededRandom(seed: number): () => number {
   let value = seed >>> 0;
@@ -185,6 +194,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [readyTargetId, setReadyTargetId] = useState<string | null>(null);
   const [status, setStatus] = useState('Веди позначку пальцем. Скануй, знайди сильний сигнал і копай точно на ньому.');
   const [imageFailed, setImageFailed] = useState(false);
+  const [cycleNow, setCycleNow] = useState(() => Math.floor(Date.now() / DETECTOR_CYCLE_MS));
   const [showUpgradeShop, setShowUpgradeShop] = useState(false);
   const [digging, setDigging] = useState(false);
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string; value?: number; conditionPct?: number } | null>(null);
@@ -194,14 +204,24 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1];
   const nextUpgrade = DETECTOR_UPGRADES[detectorLevel] ?? null;
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
+  const detectorTargets = useMemo(() => createDetectorTargets(cycleNow), [cycleNow]);
+
+  // Цикл перемикається за реальним часом кожні 5 хвилин, навіть якщо вікно гри відкрите.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const nextCycle = Math.floor(Date.now() / DETECTOR_CYCLE_MS);
+      setCycleNow((current) => current === nextCycle ? current : nextCycle);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const availableTargets = useMemo(
-    () => DETECTOR_TARGETS.filter((target) =>
+    () => detectorTargets.filter((target) =>
       depthLabels.indexOf(target.depth) + 1 <= detectorStats.maxDepth &&
       !gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`) &&
       !(gameState.detectorMissedSpotIds ?? []).includes(target.id)
     ),
-    [gameState.foundLoot, gameState.detectorMissedSpotIds, detectorStats.maxDepth]
+    [detectorTargets, gameState.foundLoot, gameState.detectorMissedSpotIds, detectorStats.maxDepth]
   );
 
   const nearest = useMemo(() => {
@@ -216,7 +236,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / detectorStats.range)) : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
-  const foundCount = new Set([...(gameState.detectorMissedSpotIds ?? []), ...gameState.foundLoot.filter((entry) => entry.uid.startsWith('md_bunker_')).map((entry) => entry.uid.replace('md_bunker_', ''))]).size;
+  const foundCount = detectorTargets.length - availableTargets.length;
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
@@ -338,7 +358,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
       onDamageTackle({ gear_metal_detector: -1.25 });
-      const item = rollDetectorLoot(seededRandom((Number(target.id.replace('bunker-spot-', '')) || 1) + 73021), detectorLevel, Boolean(gameState.treasureMapActive), target.siteType !== 'field');
+      const spotIndex = detectorSpotIndex(target.id);\n      const item = rollDetectorLoot(seededRandom((cycleNow * 7919 + spotIndex) ^ 73021), detectorLevel, Boolean(gameState.treasureMapActive), target.siteType !== 'field');
       if (gameState.treasureMapActive) onConsumeTreasureMap();
       if (!item) {
         onRecordMiss(target.id);
@@ -347,7 +367,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       } else {
         const conditionPct = 55 + Math.floor(Math.random() * 46);
         const value = Math.round(item.sellValue * (0.5 + conditionPct / 200));
-        const contents = rollContainerContents(item, seededRandom(Number(target.id.replace('bunker-spot-', '')) + 98117));
+        const contents = rollContainerContents(item, seededRandom((cycleNow * 7919 + spotIndex) ^ 98117));
         const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y, ...(contents.length ? { contents } : {}) };
         onFindLoot(item, entry);
         setResult({ item, value, conditionPct, message: contents.length ? `Знахідка: ${item.name}. Усередині ${contents.length} видів речей — перевір список у рюкзаку.` : `Знахідка: ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
