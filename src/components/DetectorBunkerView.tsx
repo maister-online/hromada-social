@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ArrowLeft, AudioLines, CheckCircle2, Crosshair, Footprints, Pickaxe, Radar, ScanSearch, Signal } from 'lucide-react';
+import { ArrowLeft, Footprints, Pickaxe, Radar, ScanSearch, Signal } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 
