@@ -1531,6 +1531,7 @@ export const EXTRA_DETECTOR_LOOT_CATALOG: LootItemDef[] = [...EXTRA_ROWS.map((it
     weightKg: 0.03,
     accentColor: '#d6a84f',
     iconKey: 'map',
+    effectLabel: '+50% до шансу корисної знахідки на 1 розкопування',
     description: 'Стара карта з позначеним районом пошуку. Використай у рюкзаку: наступне розкопування матиме на 50% вищий шанс знайти корисну річ. Карта зникає після однієї спроби.',
   },
 ];
