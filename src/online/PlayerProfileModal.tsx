@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Award, Backpack, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, X } from 'lucide-react';
+import { Award, Backpack, BookMarked, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, X } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { SaveState } from '../game/types';
 import { FISH_SPECIES, QUESTS } from '../game/data';
 import { CityChat } from './CityChat';
+import { JournalModal } from '../components/JournalModal';
 
-type ProfileTab = 'progress' | 'messages' | 'tasks';
+type ProfileTab = 'progress' | 'messages' | 'tasks' | 'journal';
 
 interface PlayerProfileModalProps {
   user: User;
@@ -56,11 +57,12 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
           </div>
         </div>
 
-        <nav className="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/20 p-2">
+        <nav className="grid grid-cols-4 gap-1 border-b border-white/10 bg-black/20 p-2">
           {([
             ['progress', Trophy, 'Прогрес'],
             ['messages', MessageCircle, 'Повідомлення'],
             ['tasks', ScrollText, 'Завдання'],
+            ['journal', BookMarked, 'Журнал'],
           ] as const).map(([key, Icon, label]) => (
             <button key={key} type="button" onClick={() => setTab(key)} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-xs font-bold transition-colors ${tab === key ? 'bg-emerald-700 text-white' : 'text-white/55 hover:bg-white/5'}`}>
               <Icon className="h-4 w-4" />{label}
@@ -100,6 +102,8 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
           )}
 
           {tab === 'messages' && <CityChat embedded />}
+
+          {tab === 'journal' && <JournalModal gameState={gameState} embedded onClose={() => setTab('progress')} />}
 
           {tab === 'tasks' && (
             <div className="space-y-3">
