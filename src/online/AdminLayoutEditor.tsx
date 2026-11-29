@@ -1,0 +1,168 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from './firebase';
+
+const ADMIN_UID = 'hopzl7sDg6RIIXXZw8hXIoyxbX93';
+type LayoutEntry = { x: number; y: number; sx: number; sy: number; text?: string };
+type LayoutConfig = Record<string, LayoutEntry>;
+
+function selectorFor(element: HTMLElement): string {
+  if (element.id) return '#' + CSS.escape(element.id);
+  const parts: string[] = [];
+  let node: HTMLElement | null = element;
+  while (node && node !== document.body && parts.length < 9) {
+    const tag = node.tagName.toLowerCase();
+    const parent = node.parentElement;
+    if (!parent) break;
+    const siblings = Array.from(parent.children).filter((child) => child.tagName === node!.tagName);
+    const index = siblings.indexOf(node) + 1;
+    parts.unshift(`${tag}:nth-of-type(${index})`);
+    node = parent;
+  }
+  return 'body > ' + parts.join(' > ');
+}
+
+function applyConfig(config: LayoutConfig) {
+  for (const [selector, entry] of Object.entries(config)) {
+    let element: HTMLElement | null = null;
+    try { element = document.querySelector<HTMLElement>(selector); } catch { continue; }
+    if (!element || element.closest('[data-admin-editor]')) continue;
+    element.style.translate = `${entry.x}px ${entry.y}px`;
+    element.style.scale = `${entry.sx} ${entry.sy}`;
+    if (typeof entry.text === 'string' && element.children.length === 0) {
+      if (element.textContent !== entry.text) element.textContent = entry.text;
+    }
+  }
+}
+
+export function AdminLayoutEditor({ uid }: { uid: string }) {
+  const isAdmin = uid === ADMIN_UID;
+  const [enabled, setEnabled] = useState(false);
+  const [config, setConfig] = useState<LayoutConfig>({});
+  const [selected, setSelected] = useState<HTMLElement | null>(null);
+  const [draftText, setDraftText] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const dragRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
+  const selector = selected ? selectorFor(selected) : '';
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    return onSnapshot(doc(db, 'gameConfig', 'uiLayout'), (snapshot) => {
+      const next = snapshot.exists() && snapshot.data().layout && typeof snapshot.data().layout === 'object'
+        ? snapshot.data().layout as LayoutConfig : {};
+      setConfig(next);
+      applyConfig(next);
+    }, (error) => setMessage('Не вдалося завантажити спільний макет: ' + error.message));
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    applyConfig(config);
+    const observer = new MutationObserver(() => applyConfig(config));
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [config, isAdmin]);
+
+  useEffect(() => {
+    if (!enabled || !isAdmin) return;
+    const selectElement = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || target.closest('[data-admin-editor]')) return;
+      const element = target;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      setSelected(element);
+      setDraftText(element.children.length === 0 ? element.textContent ?? '' : '');
+    };
+    document.addEventListener('click', selectElement, true);
+    return () => document.removeEventListener('click', selectElement, true);
+  }, [enabled, isAdmin]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const entry = config[selectorFor(selected)];
+    selected.style.outline = '2px solid #fbbf24';
+    selected.style.outlineOffset = '2px';
+    return () => {
+      selected.style.outline = '';
+      selected.style.outlineOffset = '';
+    };
+  }, [selected, config]);
+
+  const updateEntry = useCallback((patch: Partial<LayoutEntry>) => {
+    if (!selected) return;
+    const key = selectorFor(selected);
+    setConfig((current) => ({
+      ...current,
+      [key]: { x: 0, y: 0, sx: 1, sy: 1, ...current[key], ...patch },
+    }));
+  }, [selected]);
+
+  const save = async () => {
+    if (!isAdmin) return;
+    setSaving(true);
+    setMessage('');
+    try {
+      await setDoc(doc(db, 'gameConfig', 'uiLayout'), {
+        layout: config, updatedAt: serverTimestamp(), updatedBy: auth.currentUser?.uid ?? '',
+      });
+      setMessage('Основний макет збережено для всіх акаунтів');
+    } catch (error) {
+      setMessage('Помилка збереження: ' + (error as Error).message);
+    } finally { setSaving(false); }
+  };
+
+  const beginDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!selected) return;
+    event.preventDefault();
+    const entry = config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 };
+    dragRef.current = { startX: event.clientX, startY: event.clientY, x: entry.x, y: entry.y };
+    const move = (moveEvent: PointerEvent) => {
+      if (!dragRef.current) return;
+      updateEntry({ x: dragRef.current.x + moveEvent.clientX - dragRef.current.startX, y: dragRef.current.y + moveEvent.clientY - dragRef.current.startY });
+    };
+    const up = () => {
+      dragRef.current = null;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  if (!isAdmin) return null;
+  const entry = selected ? config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 } : null;
+
+  return <div data-admin-editor className="fixed left-2 top-2 z-[9999] max-w-[min(94vw,360px)] text-white">
+    <button type="button" onClick={() => { setEnabled((value) => !value); setSelected(null); }} className="rounded-xl border border-amber-300/50 bg-[#101a13]/95 px-3 py-2 text-xs font-black shadow-xl">
+      {enabled ? 'ЗАВЕРШИТИ РЕДАГУВАННЯ' : '⚙ РЕДАКТОР УСІХ ВІКОН'}
+    </button>
+    {enabled && <div className="mt-2 space-y-2 rounded-xl border border-amber-300/40 bg-[#07100c]/95 p-3 text-xs shadow-2xl backdrop-blur">
+      <p className="font-bold text-amber-200">Режим адміністратора: натисни на будь-яке вікно або напис</p>
+      {selected && entry && <>
+        <div className="flex gap-2">
+          <button type="button" onPointerDown={beginDrag} className="flex-1 touch-none rounded-lg bg-emerald-800 px-3 py-2 font-bold">↕ Перетягнути</button>
+          <button type="button" onClick={() => { selected.style.outline = ''; setSelected(null); }} className="rounded-lg bg-white/10 px-3 py-2">Зняти вибір</button>
+        </div>
+        <label className="block">Розмір по ширині: {Math.round(entry.sx * 100)}%
+          <input className="w-full accent-amber-400" type="range" min="50" max="180" value={Math.round(entry.sx * 100)} onChange={(e) => updateEntry({ sx: Number(e.target.value) / 100 })} />
+        </label>
+        <label className="block">Розмір по висоті: {Math.round(entry.sy * 100)}%
+          <input className="w-full accent-amber-400" type="range" min="50" max="180" value={Math.round(entry.sy * 100)} onChange={(e) => updateEntry({ sy: Number(e.target.value) / 100 })} />
+        </label>
+        {selected.children.length === 0 && <>
+          <label className="block">Редагувати напис
+            <input className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-2 text-white" value={draftText} onChange={(e) => setDraftText(e.target.value)} />
+          </label>
+          <button type="button" onClick={() => updateEntry({ text: draftText })} className="w-full rounded-lg bg-emerald-800 px-3 py-2 font-bold">Застосувати напис</button>
+        </>}
+        <button type="button" onClick={() => updateEntry({ x: 0, y: 0, sx: 1, sy: 1, text: undefined })} className="w-full rounded-lg bg-white/10 px-3 py-2">Скинути це вікно</button>
+      </>}
+      <button type="button" disabled={saving} onClick={save} className="w-full rounded-lg bg-amber-500 px-3 py-2 font-black text-black disabled:opacity-50">{saving ? 'ЗБЕРЕЖЕННЯ…' : 'ЗБЕРЕГТИ ЯК ОСНОВУ ДЛЯ ВСІХ'}</button>
+      {message && <p className="break-words text-emerald-200">{message}</p>}
+      <p className="text-[10px] leading-relaxed text-white/55">Під час редагування натискання по грі перехоплюються. Вимкни редактор, щоб знову грати.</p>
+    </div>}
+  </div>;
+}
