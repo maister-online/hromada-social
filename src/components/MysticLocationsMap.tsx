@@ -109,7 +109,20 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
             <div key={zone.id} onClick={() => setSelectedId(zone.id)}
               className={`absolute flex items-center justify-center border-2 rounded-md text-center overflow-visible touch-none ${selectedId === zone.id ? 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300/40' : 'border-emerald-300/80 bg-emerald-950/25'} ${editing ? 'cursor-text' : 'cursor-pointer'}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}>
-              <span className="pointer-events-none rounded bg-black/70 px-1.5 py-1 text-[10px] sm:text-xs font-bold leading-tight text-white shadow-lg">{zone.id}. {zone.name}</span>
+              {editing && isAdmin && selectedId === zone.id ? (
+                <div className="flex w-full flex-col items-center gap-1 px-1">
+                  <input autoFocus value={draftName}
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={(event) => setDraftName(event.target.value)}
+                    onKeyDown={(event) => { if (event.key === 'Enter') updateName(); if (event.key === 'Escape') setEditing(false); }}
+                    className="w-full min-w-0 rounded bg-black/85 px-1 py-1 text-center text-[10px] font-bold text-white outline-none ring-1 ring-amber-300 sm:text-xs"
+                    aria-label={`Назва локації ${zone.id}`} />
+                  <button type="button" onClick={(event) => { event.stopPropagation(); updateName(); }}
+                    className="rounded bg-emerald-700 px-2 py-0.5 text-[9px] font-bold text-white">Готово</button>
+                </div>
+              ) : (
+                <span className="pointer-events-none rounded bg-black/70 px-1.5 py-1 text-[10px] sm:text-xs font-bold leading-tight text-white shadow-lg">{zone.id}. {zone.name}</span>
+              )}
             </div>
           ))}
         </div>
@@ -135,19 +148,7 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         </div>
       </div>
 
-      {editing && selected && isAdmin && (
-        <div className="panel-window absolute inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-30 rounded-2xl border border-white/20 bg-[#07110eeF] p-3 shadow-2xl backdrop-blur-md">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-300">ЗОНА {selected.id} · НАЛАШТУВАННЯ</span>
-            <span className="text-[10px] text-white/60">Зміна лише назви локації</span>
-          </div>
-          <label className="mb-1 block text-[10px] text-white/65">Назва місця</label>
-          <div className="flex gap-2">
-            <input value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') updateName(); }} className="min-w-0 flex-1 rounded-lg border border-white/20 bg-black/50 px-3 py-2 text-sm text-white outline-none focus:border-amber-300" placeholder="Введи назву місця" />
-            <button type="button" onClick={updateName} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">Застосувати</button>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 };
