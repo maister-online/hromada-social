@@ -18,7 +18,7 @@ function installWindowControls(root: ParentNode) {
     if (header) {
       header.dataset.windowDragHandle = 'true';
       header.style.cursor = 'grab';
-      header.style.touchAction = 'pan-y';
+      header.style.touchAction = 'none';
     }
 
     const hasClose = !!panel.querySelector(
@@ -94,11 +94,13 @@ export function WindowSystem() {
       drag = null;
     };
 
+    const onBlur = () => finishDrag();
+
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('pointermove', onPointerMove, true);
     document.addEventListener('pointerup', finishDrag, true);
     document.addEventListener('pointercancel', finishDrag, true);
-    window.addEventListener('blur', () => finishDrag());
+    window.addEventListener('blur', onBlur);
 
     return () => {
       observer.disconnect();
@@ -106,6 +108,7 @@ export function WindowSystem() {
       document.removeEventListener('pointermove', onPointerMove, true);
       document.removeEventListener('pointerup', finishDrag, true);
       document.removeEventListener('pointercancel', finishDrag, true);
+      window.removeEventListener('blur', onBlur);
     };
   }, []);
 
