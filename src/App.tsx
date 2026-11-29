@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Backpack, MapPinned } from 'lucide-react';
+import { MapPinned } from 'lucide-react';
 import { BunkerView } from './components/BunkerView';
 import { FishingView } from './components/FishingView';
 import { InventoryModal } from './components/InventoryModal';
@@ -2055,19 +2055,6 @@ export default function App() {
 
 
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
-        <button
-          type="button"
-          onClick={openInventory}
-          aria-label="Відкрити рюкзак"
-          title="Рюкзак"
-          className="fixed right-3 top-[calc(env(safe-area-inset-top)+5.5rem)] z-[45] inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-300/60 bg-[#101b15]/95 px-3 py-2 text-xs font-extrabold tracking-wider text-emerald-100 shadow-[0_4px_18px_rgba(0,0,0,.65)] backdrop-blur-sm hover:bg-[#1c3023]"
-        >
-          <Backpack className="h-5 w-5" />
-          <span>РЮКЗАК</span>
-        </button>
-      )}
-
-      {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <nav aria-label="Головна навігація гри" className="game-primary-dock fixed left-[max(8px,env(safe-area-inset-left))] top-1/2 z-[130] flex -translate-y-1/2 flex-col items-stretch gap-2 rounded-2xl border px-2 py-3 shadow-2xl">
           <button type="button" onClick={openProfile} className="game-dock-button game-dock-profile" aria-label="Відкрити профіль гравця" title="Профіль">
             <span className="game-dock-avatar">
@@ -2087,6 +2074,7 @@ export default function App() {
           user={user}
           displayName={displayName}
           gameState={gameState}
+          onOpenInventory={openInventory}
           onClose={closeGamePanels}
         />
       )}
