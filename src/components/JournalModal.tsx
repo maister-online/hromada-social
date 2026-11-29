@@ -7,6 +7,7 @@ import { FishIllustration } from './FishIllustration';
 interface JournalModalProps {
   gameState: SaveState;
   onClose: () => void;
+  embedded?: boolean;
 }
 
 type JournalFilter = 'all' | 'fish' | 'crayfish' | 'wildlife' | 'mutant';
@@ -20,7 +21,7 @@ const KIND_LABELS: Record<FaunaKind, string> = {
   mutant: 'Мутант',
 };
 
-export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose }) => {
+export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, embedded = false }) => {
   const [subTab, setSubTab] = useState<'history' | 'records'>('history');
   const [filter, setFilter] = useState<JournalFilter>('all');
   const [inspectSpecies, setInspectSpecies] = useState<FishSpeciesDef | null>(null);
@@ -54,11 +55,11 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"
-      onClick={onClose}
+      className={embedded ? "h-full min-h-[480px] w-full flex flex-col" : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"}
+      onClick={embedded ? undefined : onClose}
     >
       <div
-        className="w-full max-w-5xl max-h-[90vh] panel-window rounded-2xl overflow-hidden flex flex-col"
+        className={embedded ? "h-full min-h-[480px] w-full panel-window rounded-xl overflow-hidden flex flex-col" : "w-full max-w-5xl max-h-[90vh] panel-window rounded-2xl overflow-hidden flex flex-col"}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -82,14 +83,14 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose }
             </div>
           </div>
 
-          <button
+          {!embedded && <button
             type="button"
             onClick={onClose}
             className="btn-tactile btn-field min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl cursor-pointer"
             aria-label="Закрити журнал"
           >
             <X className="w-5 h-5" />
-          </button>
+          </button>}
         </div>
 
         {/* Sub-tabs */}
