@@ -8,7 +8,6 @@ import { PolissiaMapView } from './components/PolissiaMapView';
 import { QuestsModal } from './components/QuestsModal';
 import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
-import { DetectorBunkerView } from './components/DetectorBunkerView';
 import { CityView } from './components/CityView';
 import { PlayerProfileModal } from './online/PlayerProfileModal';
 import { CityChat } from './online/CityChat';
@@ -33,7 +32,6 @@ import {
   KEEPNET_UPGRADES,
   LINES,
   LOCATIONS,
-  BUNKER_PHOTO_URL,
   LOOT_MAP,
   MARKET_BUNDLES,
   QUESTS,
@@ -294,7 +292,6 @@ export default function App() {
   const [showJournal, setShowJournal] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showBunkerMap, setShowBunkerMap] = useState(false);
-  const [showDetector, setShowDetector] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -445,7 +442,7 @@ export default function App() {
   // Основні шари (гра та карта) живуть незалежно від другорядних вікон.
   // Одночасно відкривається лише одне другорядне вікно, але карта не закривається.
   const closeGamePanels = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowDetector(false);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false);
   }, []);
   const openProfile = useCallback(() => {
     setShowInventory(false); setShowJournal(false); setShowQuests(false);
@@ -458,10 +455,6 @@ export default function App() {
   const openFindsInventory = useCallback(() => {
     setInventoryInitialTab('finds');
     setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowInventory(true);
-  }, []);
-  const openDetector = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false);
-    setShowDetector(true);
   }, []);
   const handleDetectorMiss = useCallback((spotId: string) => {
     setGameState((prev) => ({
@@ -1974,7 +1967,7 @@ export default function App() {
           location={currentLoc}
           gameState={gameState}
           muted={muted}
-          isModalOpen={showInventory || showQuests || showJournal || showProfile || showDetector}
+          isModalOpen={showInventory || showQuests || showJournal || showProfile}
           onToggleMute={handleToggleMute}
           onSelectBait={handleSelectBait}
           onConsumeBait={handleConsumeBait}
@@ -1982,6 +1975,7 @@ export default function App() {
           onThrowGroundbait={handleThrowGroundbait}
           onCatchFish={handleCatchFish}
           onFindLoot={handleFindLoot}
+          onRecordMiss={handleDetectorMiss}
           onUseConsumable={handleUseConsumable}
           onClockAndRadTick={handleClockAndRadTick}
           onSelectRod={handleBuyOrEquipRod}
@@ -2000,20 +1994,6 @@ export default function App() {
           onOpenQuests={openQuests}
           onOpenMap={() => setScreen('MAP')}
           onGoToBunker={() => handleSelectDestination('rokitne_bunker')}
-          onOpenDetector={openDetector}
-        />
-      )}
-
-      {showDetector && screen === 'FISHING' && currentLoc.id === 'snovydovychi' && (
-        <DetectorBunkerView
-          mapImageUrl={BUNKER_PHOTO_URL}
-          gameState={gameState}
-          muted={muted}
-          onFindLoot={handleFindLoot}
-          onRecordMiss={handleDetectorMiss}
-          onDamageTackle={handleDamageTackle}
-          onOpenInventory={openFindsInventory}
-          onBack={() => setShowDetector(false)}
         />
       )}
 
