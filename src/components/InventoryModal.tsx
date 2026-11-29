@@ -45,6 +45,7 @@ export type InventoryTabId =
 
 interface InventoryModalProps {
   gameState: SaveState;
+  initialTab?: InventoryTabId;
   inFishing?: boolean;
   onEquipRod: (rodId: string) => void;
   onEquipReel: (reelId: string) => void;
@@ -82,6 +83,7 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
   gameState,
+  initialTab = 'equipment',
   inFishing = false,
   onEquipRod,
   onEquipReel,
@@ -98,7 +100,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onUseConsumable,
   onClose,
 }) => {
-  const [tab, setTab] = useState<InventoryTabId>('equipment');
+  const [tab, setTab] = useState<InventoryTabId>(initialTab);
 
   const keepnetDef = KEEPNET_UPGRADES[gameState.keepnetLevel - 1] ?? KEEPNET_UPGRADES[0];
   const suitDef = RADSUIT_UPGRADES[gameState.radSuitLevel] ?? RADSUIT_UPGRADES[0];
