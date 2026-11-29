@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   BedDouble,
-  BookMarked,
   Box,
   CheckCircle2,
   CloudFog,
@@ -65,7 +64,6 @@ interface BunkerViewProps {
   onIntroEnded: () => void;
   muted: boolean;
   onToggleMute: () => void;
-  onOpenJournal: () => void;
   onSellFish: (uid: string) => void;
   onSellAll: () => void;
   onSellLoot: (uid: string, finalPrice?: number) => void;
@@ -181,7 +179,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onIntroEnded,
   muted,
   onToggleMute,
-  onOpenJournal,
   onSellFish,
   onSellAll,
   onSellLoot,
@@ -305,9 +302,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
           <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
             <button type="button" onClick={onOpenMap} className="btn-tactile btn-field min-h-10 inline-flex items-center gap-1.5 rounded-md border border-emerald-500/25 bg-[#080d0b]/85 px-2.5 text-[11px] font-semibold text-emerald-100 backdrop-blur-md">
               <Compass className="w-4 h-4" />Карта
-            </button>
-            <button type="button" onClick={onOpenJournal} className="btn-tactile btn-field min-h-10 inline-flex items-center gap-1.5 rounded-md border border-amber-500/25 bg-[#080d0b]/85 px-2.5 text-[11px] font-semibold text-amber-100 backdrop-blur-md">
-              <BookMarked className="w-4 h-4" />Журнал
             </button>
             <button type="button" onClick={onToggleMute} className="btn-tactile min-h-10 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#080d0b]/85 px-2.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
