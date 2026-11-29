@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   Anchor,
-  BookMarked,
   Check,
   CloudFog,
   CloudRain,
@@ -133,7 +132,6 @@ interface FishingViewProps {
   onSelectFlavoring: (flavId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
   onOpenInventory: () => void;
-  onOpenJournal: () => void;
   onOpenQuests: () => void;
   onOpenMap: () => void;
   onGoToBunker: () => void;
@@ -166,7 +164,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onSelectFlavoring,
   onDamageTackle,
   onOpenInventory,
-  onOpenJournal,
   onOpenQuests,
   onOpenMap,
   onGoToBunker,
@@ -1685,7 +1682,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               <button type="button" onClick={() => { setShowLocationMenu(false); setRigTab('rod'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Wrench className="mr-2 inline h-4 w-4 text-sky-300" />Екіпіровка</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); setShowKeepnet(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Package className="mr-2 inline h-4 w-4 text-amber-300" />Садок ({gameState.keepnet.length})</button>
-              <button type="button" onClick={() => { setShowLocationMenu(false); onOpenJournal(); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><BookMarked className="mr-2 inline h-4 w-4 text-teal-300" />Журнал</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); onOpenQuests(); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><ScrollText className="mr-2 inline h-4 w-4 text-emerald-300" />Завдання</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); onOpenMap(); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Map className="mr-2 inline h-4 w-4 text-teal-300" />Карта</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); onGoToBunker(); }} className="btn-tactile btn-primary-emerald col-span-2 min-h-[48px] rounded-xl px-3 text-sm font-bold"><Warehouse className="mr-2 inline h-4 w-4" />Повернутися до бункера</button>
