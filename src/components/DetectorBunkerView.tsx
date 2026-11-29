@@ -239,7 +239,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / detectorStats.range)) : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
-  const foundCount = detectorTargets.length - availableTargets.length;
+  const foundCount = detectorTargets.filter((target) =>\n    gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`) ||\n    (gameState.detectorMissedSpotIds ?? []).includes(target.id)\n  ).length;
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
