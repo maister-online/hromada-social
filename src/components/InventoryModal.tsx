@@ -1079,15 +1079,15 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           className="p-3.5 rounded-xl border border-white/12 bg-[#070d0a] flex items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-14 h-11 bg-[#040706] border border-white/10 rounded p-1 shrink-0 flex items-center justify-center">
-                              <ItemIllustration item={def} className="w-12 h-9" />
+                            <div className="w-24 h-20 bg-[#040706] border border-white/10 rounded-lg p-1 shrink-0 overflow-hidden">
+                              <CatalogPhoto query={def.name + ' historical coin antique artifact museum'} fallbackQueries={['historical metal detecting find museum']} alt={def.name} className="w-full h-full rounded-md" />
                             </div>
                             <div className="min-w-0">
                               <div className="text-xs font-semibold text-slate-100 truncate">
                                 {def.name}
                               </div>
                               <div className="text-[11px] text-slate-400 truncate">
-                                День {entry.foundDay}
+                                День {entry.foundDay} · Стан {entry.conditionPct ?? 100}%
                               </div>
                             </div>
                           </div>
