@@ -10,6 +10,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
 import { CityView } from './components/CityView';
 import { PlayerProfileModal } from './online/PlayerProfileModal';
+import { AdminLayoutEditor } from './online/AdminLayoutEditor';
 import { audioEngine } from './game/audio';
 import { useOnlineGame } from './online/OnlineGame';
 import {
