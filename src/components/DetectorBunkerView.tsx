@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ArrowLeft, Footprints, Pickaxe, Radar, ScanSearch, Signal, X } from 'lucide-react';
+import { ArrowLeft, Footprints, Package, Pickaxe, Radar, ScanSearch, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
@@ -193,6 +193,7 @@ interface DetectorBunkerViewProps {
   onFindLoot: (item: LootItemDef, entry: FoundLootEntry) => void;
   onRecordMiss: (spotId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
+  onOpenInventory: () => void;
   onBack: () => void;
 }
 
@@ -203,6 +204,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   onFindLoot,
   onRecordMiss,
   onDamageTackle,
+  onOpenInventory,
   onBack,
 }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
@@ -383,10 +385,15 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         <button type="button" onClick={onBack} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold">
           <ArrowLeft className="h-4 w-4" /> До Сновидовичів
         </button>
-        <div className="min-w-0 text-right">
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Тестова зона пошуку</div>
-          <div className="truncate text-sm font-extrabold sm:text-base">Пошук у Сновидовичах</div>
-          <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="hidden min-w-0 text-right sm:block">
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Тестова зона пошуку</div>
+            <div className="truncate text-sm font-extrabold sm:text-base">Пошук у Сновидовичах</div>
+            <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
+          </div>
+          <button type="button" onClick={onOpenInventory} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-400/10 px-3 text-xs font-bold text-amber-100">
+            <Package className="h-4 w-4" /> Рюкзак · {gameState.foundLoot.length}
+          </button>
         </div>
       </header>
 
