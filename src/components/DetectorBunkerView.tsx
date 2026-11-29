@@ -7,101 +7,63 @@ import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 
 type DetectorTarget = {
   id: string;
-  itemId: string;
   x: number;
   y: number;
   depth: string;
 };
 
 const DETECTOR_JUNK_IDS = [
-  'md_nail','md_screw','md_beercap','md_milkfoil','md_wire','md_can_tab','md_button','md_bullet_case',
-  'md_spoon','md_key','md_can','md_pipe','md_plate','md_chain','md_hinge','md_horseshoe','md_poker',
-  'md_stove_frame','md_rail','md_stove_door','md_bearing','md_spade_piece','md_buckle','md_badge',
-  'md_copper_coin','md_polish_2grosze','md_copper_medal','md_iron_weight','md_brass_shell','md_rail_spike',
-  'md_bullet_belt','md_pipe_wrench',
-  'md_roman_as','md_roman_dupondius','md_poland_1_grosz','md_poland_2_grosze','md_poland_5_groszy','md_poland_10_groszy','md_poland_20_groszy','md_poland_50_groszy','md_poland_5_zlotych','md_ussr_1_kopeck','md_ussr_2_kopecks','md_ussr_3_kopecks','md_ussr_5_kopecks','md_ussr_10_kopecks','md_ussr_15_kopecks','md_ussr_20_kopecks','md_ussr_50_kopecks','md_ussr_ruble','md_ussr_jubilee_ruble','md_ussr_silver_ruble','md_imperial_half_kopeck','md_imperial_denga','md_imperial_1_kopeck','md_imperial_2_kopecks','md_imperial_5_kopecks','md_ukraine_1_kopeck','md_ukraine_2_kopecks','md_ukraine_5_kopecks','md_ukraine_10_kopecks','md_ukraine_25_kopecks','md_ukraine_50_kopecks','md_ukraine_1_hryvnia','md_ukraine_2_hryvnia','md_ukraine_commemorative','md_mil_ww1_button','md_mil_ww2_button','md_mil_soviet_star','md_mil_helmet_badge','md_mil_belt_buckle','md_mil_canteen_cap','md_mil_canteen','md_mil_mess_tin','md_mil_dog_tag','md_mil_map_case','md_mil_radio_part','md_mil_radio_dial','md_mil_shovel_head','md_mil_boot_spur','md_mil_shell_casing_large','md_mil_uniform_insignia','md_mil_officer_whistle','md_mil_lighter','md_mil_medical_case','md_mil_shoulder_board','md_mil_soviet_badge','md_figurine_cast_iron_dog','md_figurine_brass_soldier','md_house_candlestick','md_house_padlock','md_house_copper_kettle','md_house_bell','md_house_samovar_part','md_jewelry_brooch','md_polissia_cross','md_polissia_horse_harness'
+  'md_nail','md_screw','md_beercap','md_milkfoil','md_wire','md_can_tab','md_button',
+  'md_bullet_case','md_can','md_pipe','md_plate','md_chain','md_hinge','md_poker',
+  'md_stove_frame','md_rail','md_stove_door','md_bearing','md_spade_piece','md_iron_weight',
+  'md_brass_shell','md_rail_spike','md_bullet_belt','md_pipe_wrench','md_mil_radio_part',
+  'md_mil_shovel_head','md_mil_shell_casing_large','md_house_padlock'
 ];
-const DETECTOR_VALUABLE_IDS = [
-  'md_gold_catherine',
-  'md_gold_polish',
-  'md_catherine_2kop',
-  'md_catherine_10kop',
-  'md_polish_silver',
-  'md_military_map',
-  'md_old_photo',
-  'md_roman_sestertius',
-  'md_roman_denarius',
-  'md_roman_antoninianus',
-  'md_roman_aureus',
-  'md_poland_zloty_silver',
-  'md_poland_2_zlote_silver',
-  'md_poland_solidus',
-  'md_poland_grosz_commonwealth',
-  'md_poland_szostak',
-  'md_poland_trojak',
-  'md_poland_ort',
-  'md_poland_dukat',
-  'md_imperial_silver_5',
-  'md_imperial_silver_20',
-  'md_imperial_silver_50',
-  'md_imperial_ruble',
-  'md_mil_polish_eagle',
-  'md_mil_compass',
-  'md_mil_binoculars',
-  'md_mil_medal',
-  'md_mil_order_fragment',
-  'md_mil_polish_badge',
-  'md_figurine_bronze_horse',
-  'md_figurine_brass_eagle',
-  'md_figurine_bronze_angel',
-  'md_figurine_bronze_owl',
-  'md_house_pocket_watch',
-  'md_jewelry_silver_spoon',
-  'md_jewelry_signet',
-  'md_polissia_amber_pendant',
-    'md_roman_sestertius',
-  'md_roman_denarius',
-  'md_roman_antoninianus',
-  'md_roman_aureus',
-  'md_poland_zloty_silver',
-  'md_poland_2_zlote_silver',
-  'md_poland_solidus',
-  'md_poland_szostak',
-  'md_poland_trojak',
-  'md_poland_ort',
-  'md_poland_dukat',
-  'md_ussr_silver_ruble',
-  'md_imperial_silver_5',
-  'md_imperial_silver_20',
-  'md_imperial_silver_50',
-  'md_imperial_ruble',
-  'md_mil_polish_eagle',
-  'md_mil_compass',
-  'md_mil_binoculars',
-  'md_mil_medal',
-  'md_mil_order_fragment',
-  'md_mil_officer_whistle',
-  'md_mil_polish_badge',
-  'md_figurine_bronze_horse',
-  'md_figurine_brass_eagle',
-  'md_figurine_bronze_angel',
-  'md_figurine_bronze_owl',
-  'md_house_pocket_watch',
-  'md_jewelry_silver_spoon',
-  'md_jewelry_signet',
-  'md_polissia_amber_pendant',
-];
+
 const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index) => ({
   id: `bunker-spot-${index + 1}`,
-  // Рівно 7 зі 140 точок (5%) мають колекційну або документальну знахідку.
-  // Золоті монети — лише 2 зі 140 точок.
-  itemId: index % 20 === 0
-    ? DETECTOR_VALUABLE_IDS[(Math.floor(index / 20) * 17) % DETECTOR_VALUABLE_IDS.length]
-    : DETECTOR_JUNK_IDS[(index * 7 + Math.floor(index / 3)) % DETECTOR_JUNK_IDS.length],
   x: 8 + ((index * 37 + index * index * 3) % 89),
   y: 8 + ((index * 53 + index * index * 5) % 89),
   depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][index % 4],
 }));
+
+function weightedDetectorPick(pool: LootItemDef[]): LootItemDef {
+  const weight = (item: LootItemDef) => {
+    const id = item.id;
+    if (id.includes('ussr') || id.includes('mil_')) return 2.4;
+    if (id.includes('poland') || id.includes('polish')) return 1.6;
+    if (id.includes('imperial') || id.includes('catherine')) return 1.2;
+    if (id.includes('roman')) return 0.18;
+    if (id.includes('ukraine')) return 0.35;
+    return 1;
+  };
+  const total = pool.reduce((sum, item) => sum + weight(item), 0);
+  let roll = Math.random() * total;
+  for (const item of pool) {
+    roll -= weight(item);
+    if (roll <= 0) return item;
+  }
+  return pool[pool.length - 1];
+}
+
+function rollDetectorLoot(): LootItemDef {
+  const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_'));
+  const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id));
+  const commonPool = detectorItems.filter((item) =>
+    !DETECTOR_JUNK_IDS.includes(item.id) && (item.rarity === 'common' || item.rarity === 'uncommon')
+  );
+  const rarePool = detectorItems.filter((item) => item.rarity === 'rare');
+  const epicPool = detectorItems.filter((item) => item.rarity === 'epic');
+  const legendaryPool = detectorItems.filter((item) => item.rarity === 'legendary');
+
+  const roll = Math.random() * 100;
+  const pool = roll < 70 ? junkPool
+    : roll < 95 ? commonPool
+    : roll < 99 ? rarePool
+    : roll < 99.8 ? epicPool
+    : legendaryPool;
+  return weightedDetectorPick(pool.length ? pool : junkPool);
+}
 
 function MetalDetectorModel() {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -227,15 +189,16 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [status, setStatus] = useState('Веди позначку пальцем. Скануй, знайди сильний сигнал і копай точно на ньому.');
   const [imageFailed, setImageFailed] = useState(false);
   const [digging, setDigging] = useState(false);
-  const [result, setResult] = useState<{ item: LootItemDef | null; message: string } | null>(null);
+  const [result, setResult] = useState<{ item: LootItemDef | null; message: string; value?: number; conditionPct?: number } | null>(null);
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
 
-  const availableTargets = useMemo(() => DETECTOR_TARGETS.flatMap((target) => {
-    if (gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`)) return [];
-    const item = LOOT_ITEMS.find((entry) => entry.id === target.itemId);
-    return item ? [{ ...target, item }] : [];
-  }), [gameState.foundLoot]);
+  const availableTargets = useMemo(
+    () => DETECTOR_TARGETS.filter((target) =>
+      !gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`)
+    ),
+    [gameState.foundLoot]
+  );
 
   const nearest = useMemo(() => {
     if (!availableTargets.length) return null;
@@ -365,10 +328,13 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     playDigSound();
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
-      const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: target.item.id, locationId: 'snovydovychi', foundDay: gameState.day, value: target.item.sellValue, depthLayer: 'bottom' };
-      onFindLoot(target.item, entry);
-      setResult({ item: target.item, message: `Знахідка: ${target.item.weightKg < 1 ? Math.round(target.item.weightKg * 1000) + ' г' : target.item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
-      setStatus(`Знайдено: ${target.item.name} · вага ${target.item.weightKg < 1 ? Math.round(target.item.weightKg * 1000) + ' г' : target.item.weightKg.toFixed(2) + ' кг'}.`);
+      const item = rollDetectorLoot();
+      const conditionPct = 55 + Math.floor(Math.random() * 46);
+      const value = Math.round(item.sellValue * (0.5 + conditionPct / 200));
+      const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct };
+      onFindLoot(item, entry);
+      setResult({ item, value, conditionPct, message: `Знахідка: ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
+      setStatus(`Знайдено: ${item.name} · вага ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}.`);
       setDigging(false); digTimer.current = null;
     }, 3000);
   };
@@ -455,7 +421,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       </div>
 
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
-      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">Вага: {result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</div><div className="mt-1 text-sm font-bold text-amber-200">Скупка: ₴ {result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
+      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">Стан предмета: {result.conditionPct ?? 100}%</div><div className="mt-2 text-xs text-slate-300">Вага: {result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <footer className="relative z-20 grid shrink-0 grid-cols-1 gap-2 border-t border-white/10 bg-[#0b120e]/96 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:px-5">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
