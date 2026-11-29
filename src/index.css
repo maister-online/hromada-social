@@ -1955,3 +1955,75 @@ html, body, #root {
     max-height: min(78dvh, 680px) !important;
   }
 }
+
+
+/* Final Egyptian window layout: one clear top-right close control on every game panel. */
+#root .panel-window,
+#root .egypt-profile-window,
+#root .bunker-dialog,
+#root .bunker-dialog-content {
+  position: relative !important;
+}
+#root .panel-window > div:first-child,
+#root .egypt-profile-window > header,
+#root .bunker-dialog > header,
+#root .bunker-dialog-content > header {
+  position: relative !important;
+  padding-right: 64px !important;
+}
+#root .panel-window > div:first-child > button[aria-label^="Закрити"],
+#root .egypt-profile-window > header > button[aria-label^="Закрити"],
+#root .bunker-dialog button[aria-label^="Закрити"],
+#root .bunker-dialog-content button[aria-label^="Закрити"] {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  z-index: 30 !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid #f0c66d !important;
+  border-radius: 10px !important;
+  color: #fff4d5 !important;
+  background: linear-gradient(145deg,#a53c22,#682014) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.25), 0 3px 10px rgba(52,25,8,.4) !important;
+}
+#root .panel-window > div:first-child,
+#root .egypt-profile-window > header {
+  min-height: 60px;
+}
+#root .egypt-profile-window > header {
+  flex-shrink: 0;
+}
+#root .egypt-profile-window {
+  align-self: flex-end;
+  margin-top: auto;
+}
+#root .egypt-profile-backdrop {
+  display: flex;
+  align-items: flex-end !important;
+  justify-content: center;
+}
+#root .egypt-profile-window > header > button[aria-label^="Закрити"]:hover,
+#root .panel-window > div:first-child > button[aria-label^="Закрити"]:hover {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+#root .city-chat-window header {
+  position: relative;
+  padding-right: 54px;
+}
+#root .city-chat-window header button[aria-label="Закрити чат"] {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  color: #fff4d5 !important;
+  background: linear-gradient(145deg,#a53c22,#682014) !important;
+  border: 1px solid #f0c66d !important;
+}
