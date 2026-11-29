@@ -89,7 +89,7 @@ function createFreshSave(): SaveState {
     equippedBottomRigId: 'brig_none',
     equippedFlavoringId: 'flav_none',
     equippedAccessoryIds: [],
-    equippedGearIds: [],
+    equippedGearIds: ['gear_metal_detector'],
     keepnetLevel: 1,
     radSuitLevel: 0,
     ownedRodIds: ['rod_bamboo'],
@@ -101,7 +101,7 @@ function createFreshSave(): SaveState {
     ownedFeederIds: ['feeder_none'],
     ownedAccessoryIds: [],
     ownedBottomRigIds: ['brig_none'],
-    ownedGearIds: [],
+    ownedGearIds: ['gear_metal_detector'],
     baitInventory: {
       worm: 20,
       bloodworm: 8,
@@ -119,6 +119,7 @@ function createFreshSave(): SaveState {
       rod_bamboo: 100,
       reel_simple: 100,
       line_mono_4: 100,
+      gear_metal_detector: 100,
     },
     foundLoot: [],
     activeGroundbaitByLoc: {},
@@ -209,15 +210,17 @@ function loadSavedGame(): SaveState | null {
         );
         return validIds.length ? validIds : base.ownedBottomRigIds;
       })(),
-      ownedGearIds: (parsed.ownedGearIds ?? []).filter((id) =>
-        GEAR_ITEMS.some((item) => item.id === id)
-      ),
+      ownedGearIds: [...new Set([
+        ...(parsed.ownedGearIds ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)),
+        'gear_metal_detector',
+      ])],
       equippedAccessoryIds: (parsed.equippedAccessoryIds ?? []).filter((id) =>
         ACCESSORIES.some((item) => item.id === id)
       ),
-      equippedGearIds: (parsed.equippedGearIds ?? []).filter((id) =>
-        GEAR_ITEMS.some((item) => item.id === id)
-      ),
+      equippedGearIds: [...new Set([
+        ...(parsed.equippedGearIds ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)),
+        'gear_metal_detector',
+      ])],
       baitInventory: { ...base.baitInventory, ...(parsed.baitInventory ?? {}) },
       flavoringInventory: {
         ...base.flavoringInventory,
