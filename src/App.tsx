@@ -980,7 +980,7 @@ export default function App() {
       const cur = stateRef.current;
       const nextRadProjected = Math.max(0, Math.min(100, cur.radiation + radDelta));
 
-      if (nextRadProjected >= 100 && cur.currentLocationId !== 'rokitne_bunker') {
+      if (radDelta > 0 && nextRadProjected >= 100 && cur.currentLocationId !== 'rokitne_bunker') {
         const evacCost = Math.min(30, cur.credits);
         showToast(
           'Критична доза радіації! Екстрена евакуація до Бункер Рокитне.'
