@@ -1897,7 +1897,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       {/* SIMPLE DIRECT FISHING CONTROLS — no separate control window */}
       <div className="fixed bottom-3 inset-x-0 z-30 flex items-end justify-center gap-2 px-3 pointer-events-none">
         {(phase === 'IDLE' || phase === 'WAITING') && (
-          <div className="pointer-events-auto flex items-center gap-1 rounded-xl bg-[#06100c]/75 border border-white/10 p-1.5 backdrop-blur-sm">
+          <div className="pointer-events-auto flex items-center gap-1">
             <button
               type="button"
               onClick={() => handleChangeFishingDepth(Math.max(0.4, Number((effectiveFishingDepthM - 0.4).toFixed(1))), false)}
@@ -1926,7 +1926,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         )}
 
         {phase === 'FIGHTING' && (
-          <div className="pointer-events-auto flex items-center gap-1 rounded-xl bg-[#06100c]/80 border border-amber-300/20 p-1.5 backdrop-blur-sm">
+          <div className="pointer-events-auto flex items-center gap-1">
             <button
               type="button"
               onClick={() => setDragLevel((d) => Math.max(1, d - 1))}
