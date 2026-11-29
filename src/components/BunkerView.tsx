@@ -93,7 +93,6 @@ interface BunkerViewProps {
   onRestToTime: (targetHour: number, advanceDay: boolean) => void;
   onFullRest: () => void;
   onAdvanceWeather: (targetWeather?: WeatherType) => void;
-  onExitToMap: () => void;
 }
 
 type ShopCategory =
@@ -207,7 +206,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onRestToTime,
   onFullRest,
   onAdvanceWeather,
-  onExitToMap,
 }) => {
   const [activeNpc, setActiveNpc] = useState<CharacterId | null>(null);
   const [tarasTab, setTarasTab] = useState<'catch' | 'rest' | 'quests'>('catch');
