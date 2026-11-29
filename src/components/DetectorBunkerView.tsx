@@ -65,7 +65,7 @@ function weightedDetectorPick(pool: LootItemDef[], random: () => number): LootIt
   return pool[pool.length - 1];
 }
 
-function rollDetectorLoot(random: () => number, detectorLevel = 1): LootItemDef | null {
+function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapActive = false): LootItemDef | null {
   const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_') || item.id.startsWith('mdx_'));
   const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id) || item.id.startsWith('mdx_junk_'));
   const commonPool = detectorItems.filter((item) =>
@@ -85,7 +85,12 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1): LootItemDef 
     { junk: 39, common: 7, rare: 3.2, epic: 0.9, legendary: 0.4 },
     { junk: 36, common: 8, rare: 4, epic: 1.4, legendary: 0.6 },
   ];
-  const chances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
+  const baseChances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
+  const baseNormal = baseChances.common + baseChances.rare + baseChances.epic + baseChances.legendary;
+  const bonusNormal = treasureMapActive ? baseNormal * 1.5 : baseNormal;
+  const chances = treasureMapActive
+    ? { ...baseChances, junk: Math.max(0, baseChances.junk - (bonusNormal - baseNormal)), common: baseChances.common * 1.5, rare: baseChances.rare * 1.5, epic: baseChances.epic * 1.5, legendary: baseChances.legendary * 1.5 }
+    : baseChances;
   const roll = random() * 100;
   if (roll < 48) return null;
   const findRoll = roll - 48;
@@ -129,6 +134,7 @@ function detectorPhotoQuery(item: LootItemDef): string {
   if (id.startsWith('mdx_arms')) return 'historical deactivated rifle bayonet scabbard museum display';
   if (id.startsWith('mdx_containers')) return 'antique leather purse clay jug wooden chest treasure finds';
   if (id.startsWith('mdx_misc')) return 'antique brass seals plaques tools artifacts museum';
+  if (id === 'mdx_treasure_map') return 'antique treasure map parchment historical map museum collection';
   if (id.includes('roman')) return 'ancient Roman coin ' + item.name + ' museum collection';
   if (id.includes('poland') || id.includes('polish')) return 'historical Polish coin ' + item.name + ' numismatic museum';
   if (id === 'md_ussr_silver_ruble') return 'Russian Empire silver ruble coin numismatic museum';
@@ -253,6 +259,7 @@ interface DetectorBunkerViewProps {
   onOpenInventory: () => void;
   onBack: () => void;
   onUpgradeDetector: () => void;
+  onConsumeTreasureMap: () => void;
 }
 
 export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
@@ -265,6 +272,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   onOpenInventory,
   onBack,
   onUpgradeDetector,
+  onConsumeTreasureMap,
 }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
@@ -425,7 +433,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
       onDamageTackle({ gear_metal_detector: -1.25 });
-      const item = detectorLootForSpot(target.id, detectorLevel);
+      const item = rollDetectorLoot(seededRandom((Number(target.id.replace('bunker-spot-', '')) || 1) + 73021), detectorLevel, Boolean(gameState.treasureMapActive));
+      if (gameState.treasureMapActive) onConsumeTreasureMap();
       if (!item) {
         onRecordMiss(target.id);
         setResult({ item: null, message: 'У ямі нічого цінного. Сигнал міг дати дрібний уламок, залізний ґрунт або перешкода.' });
