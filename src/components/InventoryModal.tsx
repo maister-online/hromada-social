@@ -1033,7 +1033,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       );
                     })}
                   </div>
-                  <p className="text-[10px] text-slate-500">Нумерація на плані відповідає порядку знахідок у рюкзаку нижче. Натисни на предмет, щоб переглянути його фото й характеристики.</p>
+                  <p className="text-[10px] text-slate-500">Мітки показують фактичні місця, де персонаж викопав предмети. Фото й характеристики кожної знахідки — у списку нижче.</p>
                 </section>
               )}
               <section className="space-y-3">
