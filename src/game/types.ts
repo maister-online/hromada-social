@@ -86,7 +86,7 @@ export interface FishSpeciesDef {
   latinName: string;
   faunaKind?: FaunaKind;
   isMutant: boolean;
-  rarity: 'common' | 'uncommon' | 'rare' | 'legendary';
+  rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
   sizeClass?: FishSizeClass;
   preferredBaits: string[];
   preferredTime: 'day' | 'night' | 'dusk' | 'any';
