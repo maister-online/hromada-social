@@ -492,6 +492,7 @@ export interface SaveState {
   consumableInventory: Record<string, number>;
   itemDurability: Record<string, number>; // 0..100 (%)
   foundLoot: FoundLootEntry[];
+  detectorMissedSpotIds?: string[];
   activeGroundbaitByLoc: Partial<Record<LocationId, { groundbaitId: string; castsLeft: number }>>;
   keepnet: CaughtFish[];
   homeStoredFish: CaughtFish[];
