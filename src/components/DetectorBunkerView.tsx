@@ -63,7 +63,7 @@ function weightedDetectorPick(pool: LootItemDef[], random: () => number): LootIt
   return pool[pool.length - 1];
 }
 
-function rollDetectorLoot(random: () => number): LootItemDef | null {
+function rollDetectorLoot(random: () => number, detectorLevel = 1): LootItemDef | null {
   const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_'));
   const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id));
   const commonPool = detectorItems.filter((item) =>
@@ -73,24 +73,34 @@ function rollDetectorLoot(random: () => number): LootItemDef | null {
   const epicPool = detectorItems.filter((item) => item.rarity === 'epic');
   const legendaryPool = detectorItems.filter((item) => item.rarity === 'legendary');
 
-  // Баланс на 1000 розкопок: 480 порожніх, 450 дрібного/звичайного брухту,
-  // 50 інших звичайних, 15 рідкісних, 4 епічних і 1 легендарна знахідка.
-  // Цвяхи, шурупи й пробки мають найбільшу вагу всередині пулу брухту.
+  // Шанс порожньої ями однаковий на всіх рівнях — 48%.
+  // Апгрейд поступово перерозподіляє шанс зі звичайного брухту на цінніші знахідки.
+  // Відсотки наведені від усіх розкопок; цвяхи, шурупи й пробки лишаються частими.
+  const chancesByLevel = [
+    { junk: 45, common: 5, rare: 1.5, epic: 0.4, legendary: 0.1 },
+    { junk: 43, common: 6.5, rare: 1.9, epic: 0.5, legendary: 0.1 },
+    { junk: 40, common: 8, rare: 2.8, epic: 0.9, legendary: 0.3 },
+    { junk: 36, common: 10, rare: 4, epic: 1.5, legendary: 0.5 },
+    { junk: 32, common: 12, rare: 5.5, epic: 1.8, legendary: 0.7 },
+  ];
+  const chances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
   const roll = random() * 100;
   if (roll < 48) return null;
   const findRoll = roll - 48;
-  const pool = findRoll < 45 ? junkPool
-    : findRoll < 50 ? commonPool
-    : findRoll < 51.5 ? rarePool
-    : findRoll < 51.9 ? epicPool
+  const pool = findRoll < chances.junk ? junkPool
+    : findRoll < chances.junk + chances.common ? commonPool
+    : findRoll < chances.junk + chances.common + chances.rare ? rarePool
+    : findRoll < chances.junk + chances.common + chances.rare + chances.epic ? epicPool
     : legendaryPool;
   return weightedDetectorPick(pool.length ? pool : junkPool, random);
 }
 
-// Кожна точка має незмінний результат: після перезавантаження предмет не «перестрибує» на інше місце.
-const DETECTOR_LOOT_BY_SPOT = new Map(
-  DETECTOR_TARGETS.map((target, index) => [target.id, rollDetectorLoot(seededRandom(index + 73021))])
-);
+// Результат точки стабільний для конкретного рівня приладу, але кращий прилад
+// змінює шанси категорій. Тому вже знайдені предмети не змінюються, а ще не розкопані — так.
+function detectorLootForSpot(targetId: string, detectorLevel: number): LootItemDef | null {
+  const index = Number(targetId.replace('bunker-spot-', '')) || 1;
+  return rollDetectorLoot(seededRandom(index + 73021), detectorLevel);
+}
 
 function detectorPhotoQuery(item: LootItemDef): string {
   const id = item.id.toLowerCase();
@@ -390,7 +400,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
       onDamageTackle({ gear_metal_detector: -1.25 });
-      const item = DETECTOR_LOOT_BY_SPOT.get(target.id) ?? null;
+      const item = detectorLootForSpot(target.id, detectorLevel);
       if (!item) {
         onRecordMiss(target.id);
         setResult({ item: null, message: 'У ямі нічого цінного. Сигнал міг дати дрібний уламок, залізний ґрунт або перешкода.' });
