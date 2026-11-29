@@ -66,7 +66,7 @@ function weightedDetectorPick(pool: LootItemDef[], random: () => number): LootIt
 }
 
 function rollDetectorLoot(random: () => number, detectorLevel = 1): LootItemDef | null {
-  const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_'));
+  const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_') || item.id.startsWith('mdx_'));
   const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id));
   const commonPool = detectorItems.filter((item) =>
     !DETECTOR_JUNK_IDS.includes(item.id) && (item.rarity === 'common' || item.rarity === 'uncommon')
@@ -95,6 +95,19 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1): LootItemDef 
     : findRoll < chances.junk + chances.common + chances.rare + chances.epic ? epicPool
     : legendaryPool;
   return weightedDetectorPick(pool.length ? pool : junkPool, random);
+}
+
+function rollContainerContents(item: LootItemDef, random: () => number): { itemId: string; count: number }[] {
+  const available = [...(item.containerContents ?? [])];
+  if (!available.length) return [];
+  const wanted = Math.min(available.length, 2 + Math.floor(random() * 4));
+  const contents: { itemId: string; count: number }[] = [];
+  while (contents.length < wanted && available.length) {
+    const index = Math.floor(random() * available.length);
+    const [itemId] = available.splice(index, 1);
+    contents.push({ itemId, count: 1 + Math.floor(random() * 3) });
+  }
+  return contents;
 }
 
 // Результат точки стабільний для конкретного рівня приладу, але кращий прилад
@@ -410,9 +423,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       } else {
         const conditionPct = 55 + Math.floor(Math.random() * 46);
         const value = Math.round(item.sellValue * (0.5 + conditionPct / 200));
-        const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y };
+        const contents = rollContainerContents(item, seededRandom(Number(target.id.replace('bunker-spot-', '')) + 98117));
+        const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y, ...(contents.length ? { contents } : {}) };
         onFindLoot(item, entry);
-        setResult({ item, value, conditionPct, message: `Знахідка: ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
+        setResult({ item, value, conditionPct, message: contents.length ? `Знахідка: ${item.name}. Усередині ${contents.length} видів речей — перевір список у рюкзаку.` : `Знахідка: ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
         setStatus(`Знайдено: ${item.name} · вага ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}.`);
       }
       setDigging(false); digTimer.current = null;
