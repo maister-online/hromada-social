@@ -83,27 +83,27 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[] } {
   const id = itemId.toLowerCase();
-  if (id.startsWith('mdx_junk')) return { query: 'rusty metal scrap small found objects nails washers bottle caps', fallback: ['rusted iron scrap metal objects archaeological finds'] };
-  if (id.startsWith('mdx_tools')) return { query: 'antique hand tools pliers hammer wrench old tool collection', fallback: ['antique hand tools museum collection'] };
-  if (id.startsWith('mdx_crockery')) return { query: 'antique metal kitchenware enamel bowl copper kettle spoon', fallback: ['antique kitchen utensils metalware collection'] };
-  if (id.startsWith('mdx_personal')) return { query: 'antique personal accessories belt buckle brooch pocket items', fallback: ['antique personal effects museum collection'] };
-  if (id.startsWith('mdx_coins')) return { query: 'historical European coins numismatic collection obverse reverse', fallback: ['old European coins museum collection'] };
-  if (id.startsWith('mdx_military')) return { query: 'historical military field equipment insignia canteen buckle museum', fallback: ['historical military equipment collection'] };
-  if (id.startsWith('mdx_awards')) return { query: 'historical medals badges orders decorations collection', fallback: ['antique medals and badges museum'] };
-  if (id.startsWith('mdx_arms')) return { query: 'historical deactivated rifle bayonet scabbard museum collection', fallback: ['historical military edged weapons museum display'] };
-  if (id.startsWith('mdx_containers')) return { query: 'antique leather purse clay jug wooden chest treasure finds', fallback: ['antique purse jug chest collection'] };
-  if (id.startsWith('mdx_misc')) return { query: 'antique brass tools seals plaques old documents artifacts', fallback: ['antique metal artifacts museum collection'] };
-  if (id.includes('roman')) return { query: 'ancient Roman coin ' + itemName + ' museum', fallback: ['Roman denarius sestertius aureus coin obverse reverse'] };
-  if (id.includes('poland') || id.includes('polish')) return { query: 'historical Polish coin ' + itemName + ' numismatic', fallback: ['Polish historical coins museum collection'] };
-  if (id === 'md_ussr_silver_ruble') return { query: 'Russian Empire silver ruble coin numismatic museum', fallback: ['Russian imperial silver ruble coin'] };
-  if (id.includes('ussr')) return { query: 'Soviet Union coin ' + itemName + ' numismatic', fallback: ['Soviet kopeck coin 1961 1991'] };
-  if (id.includes('imperial') || id.includes('catherine')) return { query: 'Russian Empire coin ' + itemName + ' numismatic', fallback: ['Russian Empire copper silver kopeck coin'] };
-  if (id.includes('ukraine')) return { query: 'Ukrainian coin ' + itemName + ' National Bank', fallback: ['Ukraine circulation commemorative coins'] };
-  if (id.includes('mil_')) return { query: 'historical military relic ' + itemName + ' museum', fallback: ['antique military equipment artifact collection'] };
-  if (id.includes('figurine')) return { query: 'antique bronze figurine ' + itemName, fallback: ['antique bronze brass figurines museum'] };
-  if (id.includes('jewelry') || id.includes('polissia')) return { query: 'antique jewelry artifact ' + itemName + ' museum', fallback: ['historical silver bronze jewelry collection'] };
-  if (id.includes('house')) return { query: 'antique household object ' + itemName + ' museum', fallback: ['antique brass copper household objects'] };
-  return { query: 'archaeological metal detecting find ' + itemName + ' museum', fallback: ['historical metal artifacts archaeological finds'] };
+  const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('ussr')
+    ? 'historical coin numismatic museum'
+    : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle')
+      ? 'historical weapon museum collection'
+      : id.startsWith('mdx_military') || id.includes('mil_')
+        ? 'historical military relic museum collection'
+        : id.startsWith('mdx_awards') || id.includes('medal')
+          ? 'historical medal decoration museum'
+          : id.startsWith('mdx_containers')
+            ? 'antique container purse jug chest museum'
+            : id.startsWith('mdx_junk')
+              ? 'rusted metal object archaeological find'
+              : id.startsWith('mdx_tools')
+                ? 'antique hand tool museum'
+                : id.startsWith('mdx_crockery')
+                  ? 'antique crockery kitchenware museum'
+                  : id.startsWith('mdx_personal')
+                    ? 'antique personal object museum'
+                    : 'historical artifact museum collection';
+  const exact = itemName.trim();
+  return { query: '"' + exact + '" ' + context, fallback: [exact + ' historical object', exact] };
 }
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
@@ -1072,7 +1072,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-14 h-11 bg-[#040706] border border-white/10 rounded p-1 shrink-0 flex items-center justify-center">
-                            <ItemIllustration item={item} className="w-12 h-9" />
+                            {item.id === 'mdx_treasure_map' ? <CatalogPhoto query="antique treasure map parchment historical map" fallbackQueries={["old hand drawn treasure map parchment", "historical map parchment"]} alt={item.name} className="w-12 h-9 rounded" /> : <ItemIllustration item={item} className="w-12 h-9" />}
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-slate-100 truncate">
