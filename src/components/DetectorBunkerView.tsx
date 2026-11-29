@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ArrowLeft, Footprints, Pickaxe, Radar, ScanSearch, Signal } from 'lucide-react';
+import { ArrowLeft, Footprints, Pickaxe, Radar, ScanSearch, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 
@@ -122,7 +122,7 @@ function MetalDetectorModel() {
     };
   }, []);
 
-  return <div ref={hostRef} className="h-28 w-28 sm:h-36 sm:w-36 pointer-events-none" aria-label="3D-модель металошукача" />;
+  return <div ref={hostRef} className="h-44 w-36 sm:h-56 sm:w-48 pointer-events-none" aria-label="3D-модель металошукача" />;
 }
 
 interface DetectorBunkerViewProps {
@@ -146,6 +146,9 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [readyTargetId, setReadyTargetId] = useState<string | null>(null);
   const [status, setStatus] = useState('Натисни на карту, щоб пройти до потрібної ділянки. Потім проскануй ґрунт.');
   const [imageFailed, setImageFailed] = useState(false);
+  const [digging, setDigging] = useState(false);
+  const [result, setResult] = useState<{ item: LootItemDef | null; message: string } | null>(null);
+  const digTimer = useRef<number | null>(null);
 
   const availableTargets = useMemo(() => DETECTOR_TARGETS.flatMap((target) => {
     if (gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`)) return [];
@@ -220,24 +223,56 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
   };
 
+  const playDigSound = () => {
+    if (muted) return;
+    try {
+      const context = new window.AudioContext();
+      const duration = 2.9;
+      const buffer = context.createBuffer(1, Math.floor(context.sampleRate * duration), context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / context.sampleRate;
+        const pulse = Math.max(0, Math.sin(t * Math.PI * 5)) * 0.55;
+        data[i] = (Math.random() * 2 - 1) * pulse * (0.65 + 0.35 * Math.sin(t * 17));
+      }
+      const source = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      source.buffer = buffer; filter.type = 'lowpass'; filter.frequency.value = 850;
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.32, context.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.24, context.currentTime + 2.55);
+      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(context.destination);
+      source.start(); source.stop(context.currentTime + duration);
+      source.onended = () => void context.close();
+    } catch { /* audio optional */ }
+  };
+
   const digTarget = () => {
-    if (!nearest || !canDig) {
-      setStatus('Сигнал ще недостатньо точний. Зроби кілька коротких проходів металошукачем поруч.');
+    if (digging || !availableTargets.length) {
+      if (!availableTargets.length) setStatus('Усі предмети з цієї тестової партії вже знайдені.');
       return;
     }
-    const entry: FoundLootEntry = {
-      uid: `md_bunker_${nearest.id}`,
-      itemId: nearest.item.id,
-      locationId: 'snovydovychi',
-      foundDay: gameState.day,
-      value: nearest.item.sellValue,
-      depthLayer: 'bottom',
-    };
-    onFindLoot(nearest.item, entry);
-    setStatus(`Знахідка: ${nearest.item.name}. Предмет додано до рюкзака!`);
-    setScanning(false);
-    setReadyTargetId(null);
+    setDigging(true); setScanning(false); setReadyTargetId(null); setResult(null);
+    setStatus('Копаєш... Зачекай приблизно 3 секунди.');
+    playDigSound();
+    digTimer.current = window.setTimeout(() => {
+      if (Math.random() >= 0.58) {
+        setResult({ item: null, message: 'Нічого не знайдено. Тут порожньо.' });
+        setStatus('Порожньо. Спробуй іншу ділянку бункера.');
+      } else {
+        const target = availableTargets[Math.floor(Math.random() * availableTargets.length)];
+        const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: target.item.id, locationId: 'snovydovychi', foundDay: gameState.day, value: target.item.sellValue, depthLayer: 'bottom' };
+        onFindLoot(target.item, entry);
+        setResult({ item: target.item, message: 'Є знахідка! Предмет додано до рюкзака.' });
+        setStatus(`Знайдено: ${target.item.name}. Предмет у рюкзаку.`);
+      }
+      setDigging(false); digTimer.current = null;
+    }, 3000);
   };
+
+  useEffect(() => () => { if (digTimer.current !== null) window.clearTimeout(digTimer.current); }, []);
 
   return (
     <div className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070b09] text-white select-none">
@@ -310,11 +345,13 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           </div>
         )}
 
-        <div className="pointer-events-none absolute bottom-2 right-2 z-10 rounded-xl border border-white/10 bg-black/60 p-1 backdrop-blur sm:bottom-4 sm:right-5">
+        <div className="pointer-events-none absolute bottom-2 right-2 z-10 rounded-2xl border border-amber-300/50 bg-black/85 p-2 shadow-[0_0_28px_rgba(245,158,11,.28)] backdrop-blur sm:bottom-4 sm:right-5">
           <MetalDetectorModel />
         </div>
       </div>
 
+      {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
+      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-3 text-sm font-bold text-amber-200">Цінність: ₴ {result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <footer className="relative z-20 grid shrink-0 grid-cols-1 gap-2 border-t border-white/10 bg-[#0b120e]/96 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:px-5">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
@@ -329,8 +366,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         <button type="button" onClick={scanGround} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-300/35 bg-emerald-500/15 px-4 text-xs font-extrabold text-emerald-100 active:scale-[.98]">
           <ScanSearch className="h-4 w-4" /> {scanning ? 'Сканую…' : 'СКАНУВАТИ'}
         </button>
-        <button type="button" onClick={digTarget} disabled={!canDig} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-200/25 bg-amber-400/15 px-4 text-xs font-extrabold text-amber-100 disabled:cursor-not-allowed disabled:opacity-35 active:scale-[.98]">
-          <Pickaxe className="h-4 w-4" /> КОПАТИ
+        <button type="button" onClick={digTarget} disabled={digging || availableTargets.length === 0} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-amber-200/25 bg-amber-400/15 px-5 text-sm font-black text-amber-100 disabled:cursor-not-allowed disabled:opacity-40 active:scale-[.98]">
+          <Pickaxe className="h-5 w-5" /> {digging ? "КОПАЮ…" : "КОПАТИ"}
         </button>
       </footer>
     </div>
