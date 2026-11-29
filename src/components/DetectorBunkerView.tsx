@@ -124,27 +124,26 @@ function detectorLootForSpot(targetId: string, detectorLevel: number): LootItemD
 
 function detectorPhotoQuery(item: LootItemDef): string {
   const id = item.id.toLowerCase();
-  if (id.startsWith('mdx_junk')) return 'rusty metal scrap nails washers bottle caps archaeological finds';
-  if (id.startsWith('mdx_tools')) return 'antique hand tools hammer pliers wrench museum collection';
-  if (id.startsWith('mdx_crockery')) return 'antique metal kitchenware enamel bowl copper kettle spoon';
-  if (id.startsWith('mdx_personal')) return 'antique personal accessories belt buckle pocket watch brooch';
-  if (id.startsWith('mdx_coins')) return 'historical European coins numismatic museum collection';
-  if (id.startsWith('mdx_military')) return 'historical military field equipment insignia canteen museum';
-  if (id.startsWith('mdx_awards')) return 'historical medals badges orders decorations collection';
-  if (id.startsWith('mdx_arms')) return 'historical deactivated rifle bayonet scabbard museum display';
-  if (id.startsWith('mdx_containers')) return 'antique leather purse clay jug wooden chest treasure finds';
-  if (id.startsWith('mdx_misc')) return 'antique brass seals plaques tools artifacts museum';
-  if (id === 'mdx_treasure_map') return 'antique treasure map parchment historical map museum collection';
-  if (id.includes('roman')) return 'ancient Roman coin ' + item.name + ' museum collection';
-  if (id.includes('poland') || id.includes('polish')) return 'historical Polish coin ' + item.name + ' numismatic museum';
-  if (id === 'md_ussr_silver_ruble') return 'Russian Empire silver ruble coin numismatic museum';
-  if (id.includes('ussr')) return 'Soviet coin ' + item.name + ' numismatic collection';
-  if (id.includes('imperial') || id.includes('catherine')) return 'Russian Empire coin ' + item.name + ' numismatic museum';
-  if (id.includes('mil_')) return 'historical military artifact ' + item.name + ' museum';
-  if (id.includes('figurine')) return 'antique bronze brass figurine ' + item.name + ' museum';
-  if (id.includes('jewelry') || id.includes('polissia')) return 'antique historical jewelry ' + item.name + ' museum';
-  if (id.includes('house')) return 'antique household object ' + item.name + ' museum';
-  return 'historical metal detecting find ' + item.name + ' museum';
+  const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('ussr')
+    ? 'historical coin numismatic museum'
+    : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle')
+      ? 'historical weapon museum collection'
+      : id.startsWith('mdx_military') || id.includes('mil_')
+        ? 'historical military relic museum collection'
+        : id.startsWith('mdx_awards') || id.includes('medal')
+          ? 'historical medal decoration museum'
+          : id.startsWith('mdx_containers')
+            ? 'antique purse jug chest museum'
+            : id.startsWith('mdx_junk')
+              ? 'rusted metal object archaeological find'
+              : id.startsWith('mdx_tools')
+                ? 'antique hand tool museum'
+                : id.startsWith('mdx_crockery')
+                  ? 'antique crockery kitchenware museum'
+                  : id.startsWith('mdx_personal')
+                    ? 'antique personal object museum'
+                    : 'historical artifact museum collection';
+  return '"' + item.name + '" ' + context;
 }
 
 function MetalDetectorModel() {
@@ -519,7 +518,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-2 sm:p-4">
         <div className="absolute left-3 top-3 z-10 rounded-xl border border-white/10 bg-black/75 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
           <div className="flex items-center gap-2 font-bold text-emerald-200"><Radar className="h-4 w-4" /> Обстежено: {foundCount}/{DETECTOR_TARGETS.length}</div>
-          <div className="mt-1 text-slate-300">Металошукач: <span className="text-emerald-300">L{detectorLevel} · {detectorStats.range} м</span></div>
+          <div className="mt-1 text-slate-300">Металошукач: <span className="text-emerald-300">L{detectorLevel} · {detectorStats.range} м</span></div>{gameState.treasureMapActive && <div className="mt-1 rounded-md border border-amber-300/40 bg-amber-400/15 px-2 py-1 font-bold text-amber-200">КАРТА СКАРБІВ АКТИВНА · +50% до шансу корисної знахідки · 1 розкопка</div>}
         </div>
 
         {!imageFailed ? (
