@@ -2109,6 +2109,8 @@ export default function App() {
         />
       )}
 
+      <AdminLayoutEditor uid={user.uid} />
+
       {toast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 bg-[#0a1510]/95 border border-emerald-400/40 rounded-md shadow-xl text-xs font-medium text-emerald-100 whitespace-nowrap">
           {toast}
