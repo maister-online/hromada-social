@@ -978,22 +978,8 @@ export default function App() {
   const handleClockAndRadTick = useCallback(
     (deltaHours: number, radDelta: number) => {
       const cur = stateRef.current;
-      const nextRadProjected = Math.max(0, Math.min(100, cur.radiation + radDelta));
-
-      if (radDelta > 0 && nextRadProjected >= 100 && cur.currentLocationId !== 'rokitne_bunker') {
-        const evacCost = Math.min(30, cur.credits);
-        showToast(
-          'Критична доза радіації! Екстрена евакуація до Бункер Рокитне.'
-        );
-        setGameState((prev) => ({
-          ...prev,
-          radiation: 20,
-          credits: Math.max(0, prev.credits - evacCost),
-          currentLocationId: 'rokitne_bunker',
-        }));
-        setScreen('BUNKER');
-        return;
-      }
+      // Радіаційна система наразі вимкнена в усіх наявних локаціях.
+      // Її буде підключено окремо для майбутньої зараженої локації.
 
       let nextTodCalc = cur.timeOfDay + deltaHours;
       let nextDayCalc = cur.day;
@@ -1032,13 +1018,11 @@ export default function App() {
           nextDay !== prev.day || pQ !== nQ
             ? WEATHER_CYCLE[(nextDay * 4 + nQ) % WEATHER_CYCLE.length]
             : prev.weather;
-        const nextRad = Math.max(0, Math.min(100, prev.radiation + radDelta));
         return {
           ...prev,
           day: nextDay,
           timeOfDay: nextTod,
           weather: nextWeather,
-          radiation: nextRad,
           hunger: Math.max(0, prev.hunger - deltaHours * 1.8),
         };
       });
