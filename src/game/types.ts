@@ -184,6 +184,8 @@ export interface FoundLootEntry {
   value: number;
   depthLayer?: 'surface' | 'mid' | 'bottom';
   conditionPct?: number;
+  mapX?: number;
+  mapY?: number;
 }
 
 export interface RodDef {
