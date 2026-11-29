@@ -53,7 +53,7 @@ service cloud.firestore {
         && request.resource.data.text.size() <= 500
         && request.resource.data.createdAt == request.time;
       allow update: if false;
-      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin() || (resource.data.expiresAt is timestamp && request.time >= resource.data.expiresAt));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin() || ((resource.data.expiresAt is timestamp && request.time >= resource.data.expiresAt) || (!(resource.data.expiresAt is timestamp) && request.time >= resource.data.createdAt + duration.value(20, 'm'))));
     }
   }
 }
