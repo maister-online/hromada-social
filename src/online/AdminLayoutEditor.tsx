@@ -61,7 +61,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
     if (!uid) return;
     applyConfig(config);
     const observer = new MutationObserver(() => applyConfig(config));
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     return () => observer.disconnect();
   }, [config, uid]);
 
