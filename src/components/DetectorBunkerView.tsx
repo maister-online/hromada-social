@@ -141,7 +141,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   onBack,
 }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
-  const scanTimer = useRef<number | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
   const [scanning, setScanning] = useState(false);
   const [readyTargetId, setReadyTargetId] = useState<string | null>(null);
@@ -167,10 +166,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / 27)) : 0;
   const foundCount = DETECTOR_TARGETS.length - availableTargets.length;
   const canDig = Boolean(nearest && signalStrength >= 0.82 && readyTargetId === nearest.id);
-
-  useEffect(() => () => {
-    if (scanTimer.current !== null) window.clearTimeout(scanTimer.current);
-  }, []);
 
   const movePlayer = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!mapRef.current) return;
@@ -222,8 +217,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setReadyTargetId(null);
       setStatus('Слабкий або відсутній сигнал. Перейди на іншу ділянку та повтори сканування.');
     }
-    if (scanTimer.current !== null) window.clearTimeout(scanTimer.current);
-    scanTimer.current = window.setTimeout(() => setScanning(false), 900);
   };
 
   const digTarget = () => {
@@ -275,20 +268,20 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               alt="План підземного бункера для пошуку металошукачем"
               onError={() => setImageFailed(true)}
               draggable={false}
-              className="block max-h-[72dvh] max-w-[96vw] object-contain"
+              className="block max-h-[calc(100dvh-220px)] max-w-[96vw] object-contain"
             />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
-            {nearest && signalStrength > 0.08 && (
+            {scanning && nearest && signalStrength > 0.08 && (
               <div
                 className="pointer-events-none absolute rounded-full border border-emerald-300/70 bg-emerald-300/10 transition-all duration-300"
                 style={{
-                  left: `${nearest.x}%`,
-                  top: `${nearest.y}%`,
+                  left: `${player.x}%`,
+                  top: `${player.y}%`,
                   width: `${Math.max(4, signalStrength * 13)}%`,
                   aspectRatio: '1',
                   transform: 'translate(-50%, -50%)',
-                  opacity: scanning ? 0.85 : 0.28,
-                  boxShadow: scanning ? '0 0 24px rgba(52,211,153,.7)' : 'none',
+                  opacity: 0.85,
+                  boxShadow: '0 0 24px rgba(52,211,153,.7)',
                 }}
               />
             )}
