@@ -183,6 +183,7 @@ export interface FoundLootEntry {
   foundDay: number;
   value: number;
   depthLayer?: 'surface' | 'mid' | 'bottom';
+  conditionPct?: number;
 }
 
 export interface RodDef {
