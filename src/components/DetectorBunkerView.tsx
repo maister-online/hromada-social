@@ -22,7 +22,7 @@ const DETECTOR_JUNK_IDS = [
   'md_mil_shovel_head','md_mil_shell_casing_large','md_house_padlock'
 ];
 
-const DETECTOR_RARITY_CHANCE = [2, 2.5, 4, 6, 8]; // рідкісні + епічні + легендарні, від усіх розкопок
+const DETECTOR_RARITY_CHANCE = [1.5, 2, 3, 4.5, 6]; // рідкісні + епічні + легендарні, від усіх розкопок
 
 const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index) => ({
   id: `bunker-spot-${index + 1}`,
@@ -79,11 +79,11 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1): LootItemDef 
   // Апгрейд поступово перерозподіляє шанс зі звичайного брухту на цінніші знахідки.
   // Відсотки наведені від усіх розкопок; цвяхи, шурупи й пробки лишаються частими.
   const chancesByLevel = [
-    { junk: 45, common: 5, rare: 1.5, epic: 0.4, legendary: 0.1 },
-    { junk: 43, common: 6.5, rare: 1.9, epic: 0.5, legendary: 0.1 },
-    { junk: 40, common: 8, rare: 2.8, epic: 0.9, legendary: 0.3 },
-    { junk: 36, common: 10, rare: 4, epic: 1.5, legendary: 0.5 },
-    { junk: 32, common: 12, rare: 5.5, epic: 1.8, legendary: 0.7 },
+    { junk: 45.5, common: 5, rare: 1.1, epic: 0.3, legendary: 0.1 },
+    { junk: 44, common: 5.5, rare: 1.5, epic: 0.4, legendary: 0.1 },
+    { junk: 42, common: 6, rare: 2.2, epic: 0.6, legendary: 0.2 },
+    { junk: 39, common: 7, rare: 3.2, epic: 0.9, legendary: 0.4 },
+    { junk: 36, common: 8, rare: 4, epic: 1.4, legendary: 0.6 },
   ];
   const chances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
   const roll = random() * 100;
