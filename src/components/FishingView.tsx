@@ -577,6 +577,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       'loot_safe', 'loot_chest', 'loot_radio', 'loot_documents', 'loot_artifact_moon',
     ]);
     const lootPool = LOOT_ITEMS.filter((item) => {
+      if (item.id.startsWith('md_')) return false;
       if (item.minAnomalyReq > location.anomalyActivity) return false;
       if (anomalyLootIds.has(item.id) && location.waterType !== 'anomaly_lake' && location.anomalyActivity < 60) return false;
       if (item.id === 'loot_amber' && !['river', 'swamp'].includes(location.waterType)) return false;
@@ -584,7 +585,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       return true;
     });
     if (lootPool.length > 0 && Math.random() < lootChance) {
-      const rarityWeight = { common: 12, uncommon: 4, rare: 1.1, legendary: 0.12 } as const;
+      const rarityWeight = { common: 12, uncommon: 4, rare: 1.1, epic: 0.35, legendary: 0.12 } as const;
       const totalLootWeight = lootPool.reduce((sum, item) => sum + rarityWeight[item.rarity], 0);
       let lootRoll = Math.random() * totalLootWeight;
       let chosenLoot = lootPool[lootPool.length - 1];
