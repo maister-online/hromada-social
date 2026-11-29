@@ -495,6 +495,7 @@ export interface SaveState {
   itemDurability: Record<string, number>; // 0..100 (%)
   foundLoot: FoundLootEntry[];
   detectorMissedSpotIds?: string[];
+  detectorLevel: number; // 1..5, saved metal-detector upgrade level
   activeGroundbaitByLoc: Partial<Record<LocationId, { groundbaitId: string; castsLeft: number }>>;
   keepnet: CaughtFish[];
   homeStoredFish: CaughtFish[];
