@@ -119,6 +119,16 @@ function detectorLootForSpot(targetId: string, detectorLevel: number): LootItemD
 
 function detectorPhotoQuery(item: LootItemDef): string {
   const id = item.id.toLowerCase();
+  if (id.startsWith('mdx_junk')) return 'rusty metal scrap nails washers bottle caps archaeological finds';
+  if (id.startsWith('mdx_tools')) return 'antique hand tools hammer pliers wrench museum collection';
+  if (id.startsWith('mdx_crockery')) return 'antique metal kitchenware enamel bowl copper kettle spoon';
+  if (id.startsWith('mdx_personal')) return 'antique personal accessories belt buckle pocket watch brooch';
+  if (id.startsWith('mdx_coins')) return 'historical European coins numismatic museum collection';
+  if (id.startsWith('mdx_military')) return 'historical military field equipment insignia canteen museum';
+  if (id.startsWith('mdx_awards')) return 'historical medals badges orders decorations collection';
+  if (id.startsWith('mdx_arms')) return 'historical deactivated rifle bayonet scabbard museum display';
+  if (id.startsWith('mdx_containers')) return 'antique leather purse clay jug wooden chest treasure finds';
+  if (id.startsWith('mdx_misc')) return 'antique brass seals plaques tools artifacts museum';
   if (id.includes('roman')) return 'ancient Roman coin ' + item.name + ' museum collection';
   if (id.includes('poland') || id.includes('polish')) return 'historical Polish coin ' + item.name + ' numismatic museum';
   if (id === 'md_ussr_silver_ruble') return 'Russian Empire silver ruble coin numismatic museum';
