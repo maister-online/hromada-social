@@ -357,14 +357,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
       {/* Компактний сталкерський HUD карти */}
       <header className="absolute top-0 left-0 right-0 z-40 p-2 sm:p-3 pointer-events-none">
         <div className="flex items-start justify-between gap-2">
-          <div className="pointer-events-auto rounded-md border border-emerald-500/25 bg-[#080d0b]/80 px-3 py-2 shadow-lg shadow-black/30 backdrop-blur-md">
-            <h1 className="font-display text-sm sm:text-base font-bold tracking-wider text-emerald-100 uppercase">
-              Карта Полісся
-            </h1>
-            <p className="text-[10px] sm:text-xs text-emerald-200/65">
-              ДЕНЬ {day} · {clock} · {phaseLabel} · {WEATHER_LABELS[weather]} · РІВ. {level}
-            </p>
-          </div>
           <div className="pointer-events-auto flex items-center gap-1.5">
             <button
               type="button"
