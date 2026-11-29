@@ -41,7 +41,7 @@ function createDetectorTargets(cycle: number): DetectorTarget[] {
 }
 
 function detectorSpotIndex(targetId: string): number {
-  return Number(targetId.match(/^bunker-spot-(\\d+)/)?.[1]) || 1;
+  return Number(targetId.match(/^bunker-spot-(\d+)/)?.[1]) || 1;
 }
 
 function seededRandom(seed: number): () => number {
