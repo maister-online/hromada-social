@@ -53,7 +53,11 @@ function applyConfig(config: LayoutConfig) {
   for (const [key, entry] of Object.entries(config)) {
     let element: HTMLElement | null = null;
     try { element = document.querySelector<HTMLElement>(key); } catch { continue; }
-    if (!element || element.closest('[data-admin-editor]')) continue;
+    if (
+      !element ||
+      element.closest('[data-admin-editor]') ||
+      !element.matches('.panel-window, .egypt-profile-window, .home-egypt-panel, .bunker-dialog, .city-detail-window')
+    ) continue;
     element.style.translate = entry.x + 'px ' + entry.y + 'px';
     element.style.scale = entry.sx + ' ' + entry.sy;
     element.style.transformOrigin = 'center center';
