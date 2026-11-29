@@ -1118,7 +1118,7 @@ export default function App() {
   const handleHaggleBaryga = useCallback(() => {
     const cur = stateRef.current;
     if (cur.haggleDay === cur.day && (cur.haggleBonusPct ?? 0) > 0) return;
-    const bonusPct = 12 + Math.floor(Math.random() * 14);
+    const bonusPct = 8 + Math.floor(Math.random() * 5);
     audioEngine.playBiteBell();
     showToast(`Торг із Баризою вдався! +${bonusPct}% до ціни скупки на весь день.`);
     setGameState((prev) => ({
