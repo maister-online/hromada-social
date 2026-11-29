@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const WINDOW_SELECTOR = '.panel-window, .egypt-profile-window, .home-egypt-panel, .bunker-dialog';
+const WINDOW_SELECTOR = '.panel-window, .egypt-profile-window, .home-egypt-panel, .bunker-dialog, .city-detail-window';
 
 function isControl(target: EventTarget | null): boolean {
   return target instanceof Element && !!target.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]');
