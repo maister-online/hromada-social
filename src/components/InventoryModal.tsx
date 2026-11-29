@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Package, Shield, Sparkles, X } from 'lucide-react';
+import { Check, Package, Shield, Sparkles, X, Share2 } from 'lucide-react';
 import {
   ACCESSORIES,
   BAITS,
@@ -1141,6 +1141,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                                 {({ common: 'Звичайна', uncommon: 'Незвичайна', rare: 'Рідкісна', epic: 'Епічна', legendary: 'Легендарна' } as Record<string, string>)[def.rarity]} · {def.marketGroup === 'scrap' ? 'Брухт' : def.marketGroup === 'jewelry' ? 'Прикраса' : def.marketGroup === 'relics' ? 'Реліквія' : 'Артефакт'}
                               </div>
                               <div className="mt-0.5 text-[10px] leading-snug text-slate-500 line-clamp-2">{def.description}</div>
+                              {(def.rarity === 'epic' || def.rarity === 'legendary') && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: { itemId: def.id, itemName: def.name, rarity: def.rarity, value: entry.value, weightKg: def.weightKg, conditionPct: entry.conditionPct ?? 100, foundDay: entry.foundDay, category: def.marketGroup ?? 'знахідка' } }))} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/10 px-2.5 text-[10px] font-bold text-amber-100 active:scale-95"><Share2 className="h-3.5 w-3.5" /> Похвалитися в чаті</button>}
                               {entry.contents && entry.contents.length > 0 && (
                                 <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/5 p-2">
                                   <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-amber-200">Вміст знахідки</div>
@@ -1200,8 +1201,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                               {def.name}
                             </div>
                             <div className="text-[11px] text-slate-400 truncate">
-                              Аномальний артефакт · День {entry.foundDay}
+                              Аномальний артефакт · День {entry.foundDay} · {def.rarity === 'legendary' ? 'Легендарний' : def.rarity === 'epic' ? 'Епічний' : 'Рідкість: ' + def.rarity}
                             </div>
+                            {(def.rarity === 'epic' || def.rarity === 'legendary') && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: { itemId: def.id, itemName: def.name, rarity: def.rarity, value: entry.value, weightKg: def.weightKg, conditionPct: entry.conditionPct ?? 100, foundDay: entry.foundDay, category: def.marketGroup ?? 'знахідка' } }))} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/10 px-2.5 text-[10px] font-bold text-amber-100 active:scale-95"><Share2 className="h-3.5 w-3.5" /> Похвалитися в чаті</button>}
                           </div>
                         </div>
                         <span className="font-mono-num text-xs font-semibold text-amber-300 shrink-0">
