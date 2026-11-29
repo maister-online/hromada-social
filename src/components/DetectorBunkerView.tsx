@@ -28,7 +28,18 @@ const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index
   depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][index % 4],
 }));
 
-function weightedDetectorPick(pool: LootItemDef[]): LootItemDef {
+function seededRandom(seed: number): () => number {
+  let value = seed >>> 0;
+  return () => {
+    value += 0x6D2B79F5;
+    let t = value;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function weightedDetectorPick(pool: LootItemDef[], random: () => number): LootItemDef {
   const weight = (item: LootItemDef) => {
     const id = item.id;
     if (['md_nail','md_screw','md_beercap','md_milkfoil','md_can_tab','md_button'].includes(id)) return 6.5;
@@ -43,7 +54,7 @@ function weightedDetectorPick(pool: LootItemDef[]): LootItemDef {
     return 0.7;
   };
   const total = pool.reduce((sum, item) => sum + weight(item), 0);
-  let roll = Math.random() * total;
+  let roll = random() * total;
   for (const item of pool) {
     roll -= weight(item);
     if (roll <= 0) return item;
@@ -51,7 +62,7 @@ function weightedDetectorPick(pool: LootItemDef[]): LootItemDef {
   return pool[pool.length - 1];
 }
 
-function rollDetectorLoot(): LootItemDef | null {
+function rollDetectorLoot(random: () => number): LootItemDef | null {
   const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_'));
   const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id));
   const commonPool = detectorItems.filter((item) =>
@@ -61,16 +72,23 @@ function rollDetectorLoot(): LootItemDef | null {
   const epicPool = detectorItems.filter((item) => item.rarity === 'epic');
   const legendaryPool = detectorItems.filter((item) => item.rarity === 'legendary');
 
-  const roll = Math.random() * 100;
-  if (roll < 48) return null;
-  const findRoll = roll - 48;
-  const pool = findRoll < 45 ? junkPool
-    : findRoll < 50.5 ? commonPool
-    : findRoll < 51.7 ? rarePool
-    : findRoll < 51.95 ? epicPool
+  // 60% false/iron-ground signals, 36% ordinary scrap, and only 4% for better finds.
+  // Small everyday junk dominates the scrap pool; valuable coins remain genuinely rare.
+  const roll = random() * 100;
+  if (roll < 60) return null;
+  const findRoll = roll - 60;
+  const pool = findRoll < 36 ? junkPool
+    : findRoll < 38.8 ? commonPool
+    : findRoll < 39.7 ? rarePool
+    : findRoll < 39.95 ? epicPool
     : legendaryPool;
-  return weightedDetectorPick(pool.length ? pool : junkPool);
+  return weightedDetectorPick(pool.length ? pool : junkPool, random);
 }
+
+// Кожна точка має незмінний результат: після перезавантаження предмет не «перестрибує» на інше місце.
+const DETECTOR_LOOT_BY_SPOT = new Map(
+  DETECTOR_TARGETS.map((target, index) => [target.id, rollDetectorLoot(seededRandom(index + 73021))])
+);
 
 function detectorPhotoQuery(item: LootItemDef): string {
   const id = item.id.toLowerCase();
@@ -362,7 +380,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
       onDamageTackle({ gear_metal_detector: -1.25 });
-      const item = rollDetectorLoot();
+      const item = DETECTOR_LOOT_BY_SPOT.get(target.id) ?? null;
       if (!item) {
         onRecordMiss(target.id);
         setResult({ item: null, message: 'У ямі нічого цінного. Сигнал міг дати дрібний уламок, залізний ґрунт або перешкода.' });
@@ -467,7 +485,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       </div>
 
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
-      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-24 w-32 overflow-hidden rounded-xl border border-white/15 bg-black/30"><CatalogPhoto query={detectorPhotoQuery(result.item)} fallbackQueries={['historical metal detecting find museum']} alt={result.item.name} className="h-full w-full rounded-md" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">Стан предмета: {result.conditionPct ?? 100}%</div><div className="mt-2 text-xs text-slate-300">Вага: {result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
+      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-24 w-32 overflow-hidden rounded-xl border border-white/15 bg-black/30"><CatalogPhoto query={detectorPhotoQuery(result.item)} fallbackQueries={['historical metal detecting find museum']} alt={result.item.name} className="h-full w-full rounded-md" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <footer className="relative z-20 grid shrink-0 grid-cols-1 gap-2 border-t border-white/10 bg-[#0b120e]/96 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:px-5">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
