@@ -2261,3 +2261,74 @@ html, body, #root {
   background: rgba(255,239,196,.92) !important;
   border: 1px solid #b58a43 !important;
 }
+
+
+/* Left-side vertical navigation: account identity lives inside the Profile tab. */
+#root .game-primary-dock {
+  top: 50% !important;
+  left: max(8px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 92px;
+  padding: 8px !important;
+  border-radius: 15px !important;
+}
+#root .game-dock-button {
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 62px !important;
+  padding: 7px 4px !important;
+  gap: 5px !important;
+  white-space: normal;
+}
+#root .game-dock-profile { min-height: 92px !important; }
+#root .game-dock-avatar {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(240,214,154,.8);
+  border-radius: 999px;
+  background: #2b2115;
+  color: #f0d69a;
+  font-size: 14px;
+  font-weight: 900;
+}
+#root .game-dock-account-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #d9c18f;
+  font-size: 8px;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  #root .game-primary-dock {
+    left: max(5px, env(safe-area-inset-left)) !important;
+    width: 76px;
+    gap: 6px !important;
+    padding: 6px !important;
+  }
+  #root .game-dock-button {
+    min-height: 58px !important;
+    padding: 6px 3px !important;
+    font-size: 8px !important;
+  }
+  #root .game-dock-profile { min-height: 86px !important; }
+  #root .game-dock-avatar { width: 30px; height: 30px; }
+}
+@media (max-height: 480px) {
+  #root .game-primary-dock { gap: 4px !important; padding: 5px !important; }
+  #root .game-dock-button { min-height: 48px !important; }
+  #root .game-dock-profile { min-height: 70px !important; }
+  #root .game-dock-avatar { width: 24px; height: 24px; }
+}
