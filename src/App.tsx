@@ -434,7 +434,7 @@ export default function App() {
 
   // Системні вікна працюють як один стек: одночасно відкрите тільки одне.
   const closeGamePanels = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowBunkerMap(false);
   }, []);
   const openProfile = useCallback(() => {
     setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false);
