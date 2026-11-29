@@ -24,23 +24,16 @@ function selectorFor(element: HTMLElement): string {
   return 'body > ' + parts.join(' > ');
 }
 
-function findWindowRoot(target: HTMLElement): HTMLElement {
-  let node: HTMLElement | null = target;
-  let fallback: HTMLElement = target;
-  for (let depth = 0; node && node !== document.body && node.id !== 'root' && depth < 12; depth++, node = node.parentElement) {
-    if (node.closest('[data-admin-editor]')) break;
-    const rect = node.getBoundingClientRect();
-    if (rect.width >= 150 && rect.height >= 75 && rect.width < window.innerWidth * 1.05 && rect.height < window.innerHeight * 1.05) {
-      fallback = node;
-      const style = getComputedStyle(node);
-      const hasSurface = (style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent') ||
-        style.backgroundImage !== 'none' || style.boxShadow !== 'none' ||
-        (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none') ||
-        (parseFloat(style.borderRadius) > 8);
-      if (hasSurface && (style.position === 'fixed' || style.position === 'absolute' || style.overflow !== 'visible' || parseFloat(style.borderRadius) > 8)) return node;
-    }
-  }
-  return fallback;
+function findWindowRoot(target: HTMLElement): HTMLElement | null {
+  // Дозволяємо вибирати лише реальні вікна інтерфейсу.
+  // Не піднімаємося до контейнера сцени/всієї гри — це ламало розмітку локації.
+  const panel = target.closest<HTMLElement>(
+    '.panel-window, .egypt-profile-window, .home-egypt-panel, .bunker-dialog, .city-detail-window'
+  );
+  if (!panel || panel.closest('[data-admin-editor]')) return null;
+  const rect = panel.getBoundingClientRect();
+  if (rect.width < 140 || rect.height < 65) return null;
+  return panel;
 }
 
 function normalizeLayout(value: unknown): LayoutConfig {
@@ -113,6 +106,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
       if (!target || target.closest('[data-admin-editor]')) return;
       if (target === document.body || target.id === 'root') return;
       const windowElement = findWindowRoot(target);
+      if (!windowElement) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
@@ -212,17 +206,16 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
     </button>
     {enabled && selected && entry && (() => {
       const rect = selected.getBoundingClientRect();
-      const toolbarTop = Math.max(8, rect.top - 48);
       return <>
         <div className="fixed z-[9998] pointer-events-none border-2 border-amber-400" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} />
         {handles.map(({ direction, style }) => <button key={direction} type="button" aria-label={'Змінити розмір ' + direction} onPointerDown={(e) => startResize(direction, e)} className="fixed z-[10000] h-3 w-3 rounded-sm border border-black bg-amber-300 shadow" style={{ ...style, left: style.left !== undefined && typeof style.left === 'number' ? rect.left + style.left : style.left === '50%' ? rect.left + rect.width / 2 - 6 : style.left, right: style.right !== undefined ? window.innerWidth - rect.right - 7 : undefined, top: style.top !== undefined && typeof style.top === 'number' ? rect.top + style.top : style.top === '50%' ? rect.top + rect.height / 2 - 6 : style.top, bottom: style.bottom !== undefined ? window.innerHeight - rect.bottom - 7 : undefined, marginLeft: 0, marginTop: 0 }} />)}
-        <div className="fixed z-[10001] flex max-w-[calc(100vw-16px)] items-center gap-1 rounded-xl border border-amber-300/60 bg-[#15110c]/95 p-1.5 text-[11px] text-white shadow-2xl" style={{ left: Math.max(8, Math.min(rect.left, window.innerWidth - 300)), top: toolbarTop, touchAction: 'none' }}>
-          <button type="button" onPointerDown={startMove} className="rounded-lg bg-amber-500 px-2.5 py-2 font-black text-black">↕ ПЕРЕТЯГНУТИ</button>
-          <button type="button" onClick={() => patchSelected({ sx: Math.max(.55, entry.sx - .05), sy: Math.max(.55, entry.sy - .05) })} className="rounded-lg bg-white/10 px-2 py-2">−</button>
-          <button type="button" onClick={() => patchSelected({ sx: Math.min(1.6, entry.sx + .05), sy: Math.min(1.6, entry.sy + .05) })} className="rounded-lg bg-white/10 px-2 py-2">＋</button>
-          <button type="button" onClick={() => { setConfig((old) => { const next = { ...old }; delete next[key]; return next; }); }} className="rounded-lg bg-white/10 px-2 py-2">Скинути</button>
-          <button type="button" disabled={saving} onClick={save} className="rounded-lg bg-emerald-700 px-2 py-2 font-bold disabled:opacity-50">{saving ? '…' : 'ЗБЕРЕГТИ'}</button>
-          <button type="button" onClick={() => setSelected(null)} className="rounded-lg bg-red-900 px-2 py-2">✕</button>
+        <div className="fixed bottom-[max(58px,calc(env(safe-area-inset-bottom)+54px))] left-1/2 z-[10001] flex w-[min(94vw,390px)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-amber-300/60 bg-[#15110c]/95 p-1 text-[10px] text-white shadow-2xl" style={{ touchAction: 'none' }}>
+          <button type="button" onPointerDown={startMove} className="rounded-lg bg-amber-500 px-2 py-1.5 font-black text-black">↕ РУХ</button>
+          <button type="button" onClick={() => patchSelected({ sx: Math.max(.55, entry.sx - .05), sy: Math.max(.55, entry.sy - .05) })} className="rounded-lg bg-white/10 px-2 py-1.5">− РОЗМІР</button>
+          <button type="button" onClick={() => patchSelected({ sx: Math.min(1.6, entry.sx + .05), sy: Math.min(1.6, entry.sy + .05) })} className="rounded-lg bg-white/10 px-2 py-1.5">＋</button>
+          <button type="button" onClick={() => { setConfig((old) => { const next = { ...old }; delete next[key]; return next; }); }} className="rounded-lg bg-white/10 px-2 py-1.5">СКИНУТИ</button>
+          <button type="button" disabled={saving} onClick={save} className="rounded-lg bg-emerald-700 px-2 py-1.5 font-bold disabled:opacity-50">{saving ? '…' : 'ЗБЕРЕГТИ'}</button>
+          <button type="button" onClick={() => setSelected(null)} className="rounded-lg bg-red-900 px-2 py-1.5">✕</button>
         </div>
         <div className="fixed z-[9997] rounded-md bg-black/85 px-2 py-1 text-[10px] text-amber-200" style={{ left: Math.max(8, rect.left), top: Math.min(window.innerHeight - 28, rect.bottom + 8) }}>
           Розмір: {Math.round(entry.sx * 100)}% × {Math.round(entry.sy * 100)}%
