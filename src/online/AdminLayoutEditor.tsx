@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
 
@@ -123,12 +123,12 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
     } finally { setSaving(false); }
   };
 
-  const beginDrag = (event: PointerEvent<HTMLButtonElement>) => {
+  const beginDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (!selected) return;
     event.preventDefault();
     const entry = config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 };
     dragRef.current = { startX: event.clientX, startY: event.clientY, x: entry.x, y: entry.y };
-    const move = (moveEvent: PointerEvent) => {
+    const move = (moveEvent: globalThis.PointerEvent) => {
       if (!dragRef.current) return;
       updateEntry({ x: dragRef.current.x + moveEvent.clientX - dragRef.current.startX, y: dragRef.current.y + moveEvent.clientY - dragRef.current.startY });
     };
