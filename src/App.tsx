@@ -2098,7 +2098,7 @@ export default function App() {
           <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button" aria-label="Відкрити карту" title="Карта">
             <MapPinned className="h-5 w-5" /><span>КАРТА</span>
           </button>
-          <button type="button" onClick={closeGamePanels} className="game-dock-button" aria-label="Повернутися до гри" title="Гра">
+          <button type="button" onClick={() => { closeGamePanels(); setShowBunkerMap(false); setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : 'FISHING'); }} className="game-dock-button" aria-label="Повернутися до гри" title="Гра">
             <Gamepad2 className="h-5 w-5" /><span>ГРА</span>
           </button>
         </nav>
