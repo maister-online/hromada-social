@@ -1510,7 +1510,7 @@ const CONTAINER_CONTENTS: Record<string, string[]> = {"mdx_containers_01":["md_p
 export const EXTRA_DETECTOR_LOOT_CATALOG: LootItemDef[] = [...EXTRA_ROWS.map((item, index) => ({
   id: item.id,
   name: item.name,
-  category: 'relic',
+  category: 'relic' as const,
   marketGroup: item.group.includes('Брухт') ? 'scrap' : item.group.includes('монет') || item.group.includes('Нагород') ? 'jewelry' : 'relics',
   rarity: item.rarity,
   sellValue: Math.max(1, Math.round(item.base * (0.82 + (index % 7) * 0.09))),
@@ -1524,7 +1524,7 @@ export const EXTRA_DETECTOR_LOOT_CATALOG: LootItemDef[] = [...EXTRA_ROWS.map((it
   {
     id: 'mdx_treasure_map',
     name: 'Карта скарбів Полісся',
-    category: 'consumable',
+    category: 'consumable' as const,
     rarity: 'rare',
     sellValue: 0,
     minAnomalyReq: 0,
