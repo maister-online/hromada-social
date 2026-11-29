@@ -392,7 +392,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-2 sm:p-4">
         <div className="absolute left-3 top-3 z-10 rounded-xl border border-white/10 bg-black/75 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
-          <div className="flex items-center gap-2 font-bold text-emerald-200"><Radar className="h-4 w-4" /> Знахідки: {foundCount}/{DETECTOR_TARGETS.length}</div>
+          <div className="flex items-center gap-2 font-bold text-emerald-200"><Radar className="h-4 w-4" /> Обстежено: {foundCount}/{DETECTOR_TARGETS.length}</div>
           <div className="mt-1 text-slate-300">Металошукач: <span className="text-emerald-300">активний</span></div>
         </div>
 
