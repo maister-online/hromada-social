@@ -354,7 +354,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const radWarning = selectedLoc.radiationLevel > radSuitLevel;
 
   return (
-    <div className={compact ? 'fixed inset-0 z-[90] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'fixed inset-0 z-[90] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
+    <div className={compact ? 'fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
       <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-[#060a09]">
       {/* Компактний сталкерський HUD карти */}
       <header className="absolute top-0 left-0 right-0 z-40 p-2 sm:p-3 pointer-events-none">
