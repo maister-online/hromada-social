@@ -1951,7 +1951,6 @@ export default function App() {
           onOpenHome={() => setScreen('HOME')}
           onOpenInventory={openInventory}
           onOpenQuests={openQuests}
-          onOpenJournal={openJournal}
           onToggleMute={handleToggleMute}
         />
       )}
@@ -1985,7 +1984,6 @@ export default function App() {
           onSelectFlavoring={handleSelectFlavoring}
           onDamageTackle={handleDamageTackle}
           onOpenInventory={openInventory}
-          onOpenJournal={openJournal}
           onOpenQuests={openQuests}
           onOpenMap={() => setScreen('MAP')}
           onGoToBunker={() => handleSelectDestination('rokitne_bunker')}
@@ -2002,7 +2000,6 @@ export default function App() {
 
           onToggleMute={handleToggleMute}
 
-          onOpenJournal={openJournal}
           onSellFish={handleSellFish}
           onSellAll={handleSellAll}
           onSellLoot={handleSellLoot}
@@ -2049,7 +2046,6 @@ export default function App() {
           muted={muted} onToggleMute={handleToggleMute}
           onOpenHome={() => { setShowBunkerMap(false); setScreen('HOME'); }}
           onOpenInventory={openInventory} onOpenQuests={openQuests}
-          onOpenJournal={openJournal}
         />
       )}
 
