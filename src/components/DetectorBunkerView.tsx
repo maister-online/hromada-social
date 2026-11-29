@@ -13,15 +13,30 @@ type DetectorTarget = {
   depth: string;
 };
 
-const DETECTOR_TARGETS: DetectorTarget[] = [
-  { id: 'coin-cache', itemId: 'loot_coin', x: 22, y: 28, depth: 'мілко' },
-  { id: 'horseshoe', itemId: 'loot_horseshoe', x: 48, y: 22, depth: 'середньо' },
-  { id: 'compass', itemId: 'loot_brass_compass', x: 76, y: 34, depth: 'середньо' },
-  { id: 'watch', itemId: 'loot_pocket_watch', x: 31, y: 67, depth: 'глибоко' },
-  { id: 'gold-chain', itemId: 'loot_gold_chain', x: 65, y: 73, depth: 'мілко' },
-  { id: 'isotope-case', itemId: 'loot_isotope_case', x: 84, y: 61, depth: 'глибоко' },
-  { id: 'blue-tear', itemId: 'loot_blue_tear', x: 51, y: 48, depth: 'дуже глибоко' },
+const DETECTOR_JUNK_IDS = [
+  'md_nail','md_screw','md_beercap','md_milkfoil','md_wire','md_can_tab','md_button','md_bullet_case',
+  'md_spoon','md_key','md_can','md_pipe','md_plate','md_chain','md_hinge','md_horseshoe','md_poker',
+  'md_stove_frame','md_rail','md_stove_door','md_bearing','md_spade_piece','md_buckle','md_badge',
+  'md_copper_coin','md_polish_2grosze','md_copper_medal','md_iron_weight','md_brass_shell','md_rail_spike',
+  'md_bullet_belt','md_pipe_wrench'
 ];
+const DETECTOR_VALUABLE_IDS = [
+  'md_gold_catherine',
+  'md_catherine_2kop',
+  'md_polish_silver',
+  'md_military_map',
+  'md_old_photo',
+];
+const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 100 }, (_, index) => ({
+  id: `bunker-spot-${index + 1}`,
+  // Лише 5 зі 100 точок мають цінну знахідку. Золота монета — 1 зі 100.
+  itemId: index % 20 === 0
+    ? DETECTOR_VALUABLE_IDS[Math.floor(index / 20)]
+    : DETECTOR_JUNK_IDS[(index * 7 + Math.floor(index / 3)) % DETECTOR_JUNK_IDS.length],
+  x: 8 + ((index * 37) % 84),
+  y: 8 + ((index * 53) % 84),
+  depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][index % 4],
+}));
 
 function MetalDetectorModel() {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -122,7 +137,7 @@ function MetalDetectorModel() {
     };
   }, []);
 
-  return <div ref={hostRef} className="h-44 w-36 sm:h-56 sm:w-48 pointer-events-none" aria-label="3D-модель металошукача" />;
+  return <div ref={hostRef} className="h-24 w-20 sm:h-28 sm:w-24 pointer-events-none" aria-label="3D-модель металошукача" />;
 }
 
 interface DetectorBunkerViewProps {
@@ -144,7 +159,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [player, setPlayer] = useState({ x: 13, y: 83 });
   const [scanning, setScanning] = useState(false);
   const [readyTargetId, setReadyTargetId] = useState<string | null>(null);
-  const [status, setStatus] = useState('Натисни на карту, щоб пройти до потрібної ділянки. Потім проскануй ґрунт.');
+  const [status, setStatus] = useState('Веди позначку пальцем. Скануй, знайди сильний сигнал і копай точно на ньому.');
   const [imageFailed, setImageFailed] = useState(false);
   const [digging, setDigging] = useState(false);
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string } | null>(null);
@@ -273,23 +288,22 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const digTarget = () => {
     if (digging || !availableTargets.length) {
-      if (!availableTargets.length) setStatus('Усі предмети з цієї тестової партії вже знайдені.');
+      if (!availableTargets.length) setStatus('Усі позначені сигнали в цій тестовій зоні вже перевірені.');
+      return;
+    }
+    if (!canDig || !nearest) {
+      setStatus('Спочатку знайди сильний сигнал: пересунь позначку, проскануй і копай саме біля максимуму сигналу.');
       return;
     }
     setDigging(true); setScanning(false); setReadyTargetId(null); setResult(null);
     setStatus('Копаєш... Зачекай приблизно 3 секунди.');
     playDigSound();
     digTimer.current = window.setTimeout(() => {
-      if (Math.random() >= 0.58) {
-        setResult({ item: null, message: 'Нічого не знайдено. Тут порожньо.' });
-        setStatus('Порожньо. Спробуй іншу ділянку бункера.');
-      } else {
-        const target = availableTargets[Math.floor(Math.random() * availableTargets.length)];
-        const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: target.item.id, locationId: 'snovydovychi', foundDay: gameState.day, value: target.item.sellValue, depthLayer: 'bottom' };
-        onFindLoot(target.item, entry);
-        setResult({ item: target.item, message: 'Є знахідка! Предмет додано до рюкзака.' });
-        setStatus(`Знайдено: ${target.item.name}. Предмет у рюкзаку.`);
-      }
+      const target = nearest;
+      const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: target.item.id, locationId: 'snovydovychi', foundDay: gameState.day, value: target.item.sellValue, depthLayer: 'bottom' };
+      onFindLoot(target.item, entry);
+      setResult({ item: target.item, message: `Знахідка: ${target.item.weightKg < 1 ? Math.round(target.item.weightKg * 1000) + ' г' : target.item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
+      setStatus(`Знайдено: ${target.item.name} · вага ${target.item.weightKg < 1 ? Math.round(target.item.weightKg * 1000) + ' г' : target.item.weightKg.toFixed(2) + ' кг'}.`);
       setDigging(false); digTimer.current = null;
     }, 3000);
   };
@@ -370,13 +384,13 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           </div>
         )}
 
-        <div className="pointer-events-none absolute bottom-2 right-2 z-10 rounded-2xl border border-amber-300/50 bg-black/85 p-2 shadow-[0_0_28px_rgba(245,158,11,.28)] backdrop-blur sm:bottom-4 sm:right-5">
+        <div className="pointer-events-none absolute bottom-2 right-1 z-10 opacity-90 sm:bottom-4 sm:right-4">
           <MetalDetectorModel />
         </div>
       </div>
 
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
-      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-3 text-sm font-bold text-amber-200">Цінність: ₴ {result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
+      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="w-full max-w-sm rounded-2xl border border-amber-300/35 bg-[#101812] p-5 text-center shadow-2xl"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">Вага: {result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</div><div className="mt-1 text-sm font-bold text-amber-200">Скупка: ₴ {result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <footer className="relative z-20 grid shrink-0 grid-cols-1 gap-2 border-t border-white/10 bg-[#0b120e]/96 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:grid-cols-[1fr_auto_auto] sm:items-center sm:px-5">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
