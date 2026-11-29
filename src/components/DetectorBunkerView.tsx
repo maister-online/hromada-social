@@ -126,27 +126,32 @@ function detectorLootForSpot(targetId: string, detectorLevel: number): LootItemD
 
 function detectorPhotoSearch(item: LootItemDef): { query: string; fallback: string[] } {
   const id = item.id.toLowerCase();
-  const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('ussr')
-    ? 'historical coin numismatic museum'
+  const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('ussr') || id.includes('imperial') || id.includes('roman')
+    ? 'ancient historical coin museum collection'
     : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle')
-      ? 'historical weapon museum collection'
+      ? 'antique weapon museum collection'
       : id.startsWith('mdx_military') || id.includes('mil_')
-        ? 'historical military relic museum collection'
+        ? 'military artifact museum collection'
         : id.startsWith('mdx_awards') || id.includes('medal')
-          ? 'historical medal decoration museum'
+          ? 'historical medal military decoration'
           : id.startsWith('mdx_containers')
-            ? 'antique container purse jug chest museum'
-            : id.startsWith('mdx_junk')
-              ? 'rusted metal object archaeological find'
-              : id.startsWith('mdx_tools')
+            ? 'antique metal box container purse'
+            : id.startsWith('mdx_junk') || ['md_nail','md_screw','md_beercap','md_wire','md_can_tab'].includes(id)
+              ? 'rusty metal detector finds iron scrap'
+              : id.startsWith('mdx_tools') || id.includes('tool')
                 ? 'antique hand tool museum'
                 : id.startsWith('mdx_crockery')
-                  ? 'antique crockery kitchenware museum'
+                  ? 'antique kitchenware pottery'
                   : id.startsWith('mdx_personal')
-                    ? 'antique personal object museum'
-                    : 'historical artifact museum collection';
+                    ? 'antique personal objects museum'
+                    : 'archaeological metal artifact museum';
   const exact = item.name.trim();
-  return { query: '"' + exact + '" ' + context, fallback: [exact + ' historical object', exact] };
+  // Ukrainian назви часто відсутні в назвах файлів Commons, тому спершу
+  // пробуємо точний предмет, а потім гарантовано ширші англомовні запити.
+  return {
+    query: '"' + exact + '" ' + context,
+    fallback: [context, context + ' archaeological find', 'metal detecting finds museum collection', 'historical artifact museum collection'],
+  };
 }
 
 interface DetectorBunkerViewProps {
