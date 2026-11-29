@@ -976,8 +976,7 @@ export default function App() {
   );
 
   const handleClockAndRadTick = useCallback(
-    (deltaHours: number, radDelta: number) => {
-      const cur = stateRef.current;
+    (deltaHours: number, _radDelta: number) => {
       // Радіаційна система наразі вимкнена в усіх наявних локаціях.
       // Її буде підключено окремо для майбутньої зараженої локації.
 
