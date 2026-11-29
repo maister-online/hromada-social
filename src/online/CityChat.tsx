@@ -202,7 +202,7 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean }> = ({ e
     </section>
   );
 
-  return <div className={hidden ? 'hidden' : 'fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-3 z-[145]'}>
+  return <div className={hidden ? 'hidden' : 'fixed bottom-[calc(112px+env(safe-area-inset-bottom))] right-3 z-[145]'}>
     {!open ? <button type="button" onClick={() => setOpen(true)} aria-label="Відкрити чат" title="Чат" className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-amber-200/70 bg-[#263b27]/95 text-amber-100 shadow-[0_6px_28px_rgba(0,0,0,.75)] backdrop-blur"><MessageCircle className="h-6 w-6" /></button> :
       <section className="city-chat-window mb-2 flex h-[min(64dvh,560px)] w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-200/30 bg-[#17271b]/95 shadow-[0_12px_50px_rgba(0,0,0,.75)] backdrop-blur-xl">
         <header className="flex items-center justify-between border-b border-white/10 bg-black/20 px-3 py-3">
