@@ -125,6 +125,7 @@ function createFreshSave(): SaveState {
     foundLoot: [],
     detectorMissedSpotIds: [],
     detectorLevel: 1,
+    treasureMapActive: false,
     activeGroundbaitByLoc: {},
     keepnet: [],
     homeStoredFish: [],
@@ -244,6 +245,7 @@ function loadSavedGame(): SaveState | null {
       foundLoot: parsed.foundLoot ?? [],
       detectorMissedSpotIds: parsed.detectorMissedSpotIds ?? [],
       detectorLevel: Math.max(1, Math.min(5, Math.floor(parsed.detectorLevel ?? base.detectorLevel))),
+      treasureMapActive: parsed.treasureMapActive ?? false,
       hunger: typeof parsed.hunger === 'number' ? Math.max(0, Math.min(100, parsed.hunger)) : 100,
       energyBoostUntilMs: parsed.energyBoostUntilMs ?? 0,
       activeGroundbaitByLoc: parsed.activeGroundbaitByLoc ?? {},
@@ -959,7 +961,15 @@ export default function App() {
       if (qty <= 0) return;
       const def = LOOT_MAP[itemId];
 
-      if (itemId === 'antirad_ai2') {
+      if (itemId === 'mdx_treasure_map') {
+        audioEngine.playCatch(false);
+        showToast('Карту скарбів розгорнуто. Наступне розкопування матиме на 50% вищий шанс знайти корисну річ. Після спроби карта зникне.');
+        setGameState((prev) => {
+          const c = prev.consumableInventory[itemId] ?? 0;
+          if (c <= 0) return prev;
+          return { ...prev, treasureMapActive: true, consumableInventory: { ...prev.consumableInventory, [itemId]: c - 1 } };
+        });
+      } else if (itemId === 'antirad_ai2') {
         audioEngine.playCatch(false);
         showToast('Використано Антирад АІ-2 (-40 мЗв радіації).');
         setGameState((prev) => {
@@ -1993,6 +2003,7 @@ export default function App() {
           onFindLoot={handleFindLoot}
           onRecordMiss={handleDetectorMiss}
           onUpgradeDetector={handleUpgradeDetector}
+          onConsumeTreasureMap={() => setGameState((prev) => ({ ...prev, treasureMapActive: false }))}
           onUseConsumable={handleUseConsumable}
           onClockAndRadTick={handleClockAndRadTick}
           onSelectRod={handleBuyOrEquipRod}
