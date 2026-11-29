@@ -38,7 +38,6 @@ interface PolissiaMapViewProps {
   onSelectDestination: (locId: LocationId) => void;
   onOpenHome: () => void;
   compact?: boolean;
-  onClose?: () => void;
   onOpenInventory: () => void;
   onOpenQuests: () => void;
   onToggleMute: () => void;
@@ -76,7 +75,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   onSelectDestination,
   onOpenHome,
   compact = false,
-  onClose,
   onOpenInventory,
   onOpenQuests,
   onToggleMute,
