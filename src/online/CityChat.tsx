@@ -3,7 +3,7 @@ import {
   addDoc, collection, deleteDoc, getDocs, limit, onSnapshot, orderBy, query,
   Timestamp, where,
 } from 'firebase/firestore';
-import { MessageCircle, Send, X } from 'lucide-react';
+import { MessageCircle, Send, X, Trophy } from 'lucide-react';
 import { db } from './firebase';
 import { useOnlineGame } from './OnlineGame';
 
@@ -15,6 +15,8 @@ type ChatMessage = {
   text: string;
   createdAt?: Timestamp | null;
   expiresAt?: Timestamp | null;
+  type?: 'text' | 'showcase';
+  showcase?: { itemId: string; itemName: string; rarity: 'epic' | 'legendary'; value: number; weightKg: number; conditionPct: number; foundDay: number; category: string };
 };
 
 const CHAT_LIFETIME_MS = 20 * 60 * 1000;
@@ -28,6 +30,7 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
   const [error, setError] = useState('');
   const [clockNow, setClockNow] = useState(() => Date.now());
   const listRef = useRef<HTMLDivElement | null>(null);
+  const lastShowcaseAt = useRef(0);
 
   useEffect(() => {
     const clock = window.setInterval(() => setClockNow(Date.now()), 1000);
@@ -74,6 +77,32 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
     const timer = window.setInterval(removeExpired, 60_000);
     return () => { active = false; window.clearInterval(timer); };
   }, []);
+
+  useEffect(() => {
+    const publishShowcase = async (event: Event) => {
+      const detail = (event as CustomEvent<ChatMessage['showcase']>).detail;
+      if (!detail || !['epic', 'legendary'].includes(detail.rarity) || !user?.uid) return;
+      if (Date.now() - lastShowcaseAt.current < 30_000) { setError('Похвалитися знахідкою можна раз на 30 секунд.'); return; }
+      lastShowcaseAt.current = Date.now();
+      setError('');
+      try {
+        const safeName = (displayName || user.displayName || user.email?.split('@')[0] || 'Гравець').trim().replace(/\s+/g, ' ').slice(0, 24) || 'Гравець';
+        const now = Timestamp.now();
+        await addDoc(collection(db, 'cityChat'), {
+          uid: user.uid, name: safeName, photoURL: user.photoURL ?? '',
+          text: detail.rarity === 'legendary' ? 'Знайшов легендарну річ!' : 'Знайшов епічну річ!',
+          type: 'showcase', showcase: detail, createdAt: now,
+          expiresAt: Timestamp.fromMillis(now.toMillis() + CHAT_LIFETIME_MS),
+        });
+        setOpen(true);
+      } catch (reason) {
+        console.error('Chat showcase:', reason);
+        setError('Не вдалося показати знахідку в чаті. Перевір доступ до Firestore.');
+      }
+    };
+    window.addEventListener('polissia:showcase-loot', publishShowcase);
+    return () => window.removeEventListener('polissia:showcase-loot', publishShowcase);
+  }, [displayName, user]);
 
   useEffect(() => {
     if (open && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
@@ -129,7 +158,21 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
                 <span className={`truncate text-[10px] font-extrabold ${own ? 'text-emerald-200' : 'text-amber-200'}`}>{message.name || 'Гравець'}</span>
                 <span className="shrink-0 text-[9px] text-white/45">{date ? date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : 'щойно'}</span>
               </div>
-              <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-white/95">{message.text}</p>
+              {message.showcase ? (
+                <div className={`mt-2 overflow-hidden rounded-xl border p-3 ${message.showcase.rarity === 'legendary' ? 'border-amber-300/70 bg-gradient-to-br from-amber-950/90 via-yellow-950/60 to-[#17271b]' : 'border-fuchsia-300/60 bg-gradient-to-br from-fuchsia-950/80 via-purple-950/50 to-[#17271b]'}`}>
+                  <div className="mb-2 flex items-center gap-2">
+                    <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${message.showcase.rarity === 'legendary' ? 'bg-amber-300/20 text-amber-200' : 'bg-fuchsia-300/20 text-fuchsia-200'}`}><Trophy className="h-5 w-5" /></div>
+                    <div className="min-w-0"><div className={`text-[9px] font-black uppercase tracking-[.18em] ${message.showcase.rarity === 'legendary' ? 'text-amber-200' : 'text-fuchsia-200'}`}>{message.showcase.rarity === 'legendary' ? 'ЛЕГЕНДАРНА ЗНАХІДКА' : 'ЕПІЧНА ЗНАХІДКА'}</div><div className="break-words text-sm font-black text-white">{message.showcase.itemName}</div></div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[10px] text-white/80">
+                    <span>💰 Ціна: ₴ {message.showcase.value}</span>
+                    <span>⚖️ Вага: {message.showcase.weightKg < 1 ? `${Math.round(message.showcase.weightKg * 1000)} г` : `${message.showcase.weightKg.toFixed(2)} кг`}</span>
+                    <span>🛠️ Стан: {message.showcase.conditionPct}%</span>
+                    <span>📅 Знахідка: день {message.showcase.foundDay}</span>
+                  </div>
+                  <div className="mt-2 text-right text-[9px] font-bold text-white/55">ПОЛІССЯ · МЕТАЛОШУКАЧ</div>
+                </div>
+              ) : <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-white/95">{message.text}</p>}
               <div className="mt-1 text-right text-[8px] text-amber-100/50">{(() => { const expiry = message.expiresAt?.toMillis() ?? (date ? date.getTime() + CHAT_LIFETIME_MS : 0); const left = Math.max(0, Math.ceil((expiry - clockNow) / 60000)); return left > 0 ? `Автовидалення через ${left} хв` : 'Повідомлення видаляється…'; })()}</div>
             </div>
           </div>
