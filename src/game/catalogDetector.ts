@@ -2,6 +2,25 @@ import { LootItemDef } from './types';
 
 // Предмети металопошуку. Вага в кг, ціна — реалістична ігрова скупка в гривнях,
 // а не гарантована ринкова оцінка конкретного екземпляра.
+
+export interface DetectorUpgrade {
+  level: number;
+  name: string;
+  price: number;
+  range: number;
+  maxDepth: number;
+  precision: number;
+  description: string;
+}
+
+export const DETECTOR_UPGRADES: DetectorUpgrade[] = [
+  { level: 1, name: 'Сталкер — базовий', price: 0, range: 27, maxDepth: 1, precision: 0.82, description: 'Базова котушка для неглибоких сигналів.' },
+  { level: 2, name: 'Сталкер-М', price: 450, range: 32, maxDepth: 2, precision: 0.805, description: 'Посилена котушка: середня глибина та ширша зона пошуку.' },
+  { level: 3, name: 'Пошук-2', price: 1200, range: 38, maxDepth: 3, precision: 0.79, description: 'Чутливіший блок і стабільніший сигнал на глибині.' },
+  { level: 4, name: 'Пошук-3', price: 3200, range: 45, maxDepth: 4, precision: 0.775, description: 'Професійна котушка для дуже глибоких цілей.' },
+  { level: 5, name: 'Експерт Полісся', price: 6800, range: 53, maxDepth: 4, precision: 0.76, description: 'Максимальна дальність, точніше наведення та менший радіус помилки.' },
+];
+
 export const DETECTOR_LOOT_CATALOG: LootItemDef[] = [
   { id: 'md_nail', name: 'Іржавий цвях', category: 'relic', marketGroup: 'scrap', rarity: 'common', sellValue: 1, minAnomalyReq: 0, weightKg: 0.001, accentColor: '#78716c', iconKey: 'scrap', description: 'Звичайний кований цвях, близько 1 грама.' },
   { id: 'md_screw', name: 'Старий шуруп', category: 'relic', marketGroup: 'scrap', rarity: 'common', sellValue: 1, minAnomalyReq: 0, weightKg: 0.002, accentColor: '#94a3b8', iconKey: 'scrap', description: 'Іржавий шуруп, близько 2 грамів.' },
