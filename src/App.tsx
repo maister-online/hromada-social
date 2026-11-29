@@ -8,6 +8,7 @@ import { PolissiaMapView } from './components/PolissiaMapView';
 import { QuestsModal } from './components/QuestsModal';
 import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
+import { DetectorBunkerView } from './components/DetectorBunkerView';
 import { CityView } from './components/CityView';
 import { PlayerProfileModal } from './online/PlayerProfileModal';
 import { CityChat } from './online/CityChat';
@@ -32,6 +33,7 @@ import {
   KEEPNET_UPGRADES,
   LINES,
   LOCATIONS,
+  BUNKER_PHOTO_URL,
   LOOT_MAP,
   MARKET_BUNDLES,
   QUESTS,
@@ -122,6 +124,7 @@ function createFreshSave(): SaveState {
       gear_metal_detector: 100,
     },
     foundLoot: [],
+    detectorMissedSpotIds: [],
     activeGroundbaitByLoc: {},
     keepnet: [],
     homeStoredFish: [],
@@ -239,6 +242,7 @@ function loadSavedGame(): SaveState | null {
         ...(parsed.itemDurability ?? {}),
       },
       foundLoot: parsed.foundLoot ?? [],
+      detectorMissedSpotIds: parsed.detectorMissedSpotIds ?? [],
       hunger: typeof parsed.hunger === 'number' ? Math.max(0, Math.min(100, parsed.hunger)) : 100,
       energyBoostUntilMs: parsed.energyBoostUntilMs ?? 0,
       activeGroundbaitByLoc: parsed.activeGroundbaitByLoc ?? {},
@@ -290,6 +294,7 @@ export default function App() {
   const [showJournal, setShowJournal] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showBunkerMap, setShowBunkerMap] = useState(false);
+  const [showDetector, setShowDetector] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -440,7 +445,7 @@ export default function App() {
   // Основні шари (гра та карта) живуть незалежно від другорядних вікон.
   // Одночасно відкривається лише одне другорядне вікно, але карта не закривається.
   const closeGamePanels = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowDetector(false);
   }, []);
   const openProfile = useCallback(() => {
     setShowInventory(false); setShowJournal(false); setShowQuests(false);
@@ -454,6 +459,17 @@ export default function App() {
     setInventoryInitialTab('finds');
     setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowInventory(true);
   }, []);
+  const openDetector = useCallback(() => {
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false);
+    setShowDetector(true);
+  }, []);
+  const handleDetectorMiss = useCallback((spotId: string) => {
+    setGameState((prev) => ({
+      ...prev,
+      detectorMissedSpotIds: [...new Set([...(prev.detectorMissedSpotIds ?? []), spotId])],
+    }));
+    showToast('Порожньо. Сигнал виявив уламок або перешкоду — таке трапляється.');
+  }, [showToast]);
   const openJournal = useCallback(() => {
     setShowInventory(false); setShowQuests(false); setShowProfile(false); setShowJournal(true);
   }, []);
@@ -1958,7 +1974,7 @@ export default function App() {
           location={currentLoc}
           gameState={gameState}
           muted={muted}
-          isModalOpen={showInventory || showQuests || showJournal || showProfile}
+          isModalOpen={showInventory || showQuests || showJournal || showProfile || showDetector}
           onToggleMute={handleToggleMute}
           onSelectBait={handleSelectBait}
           onConsumeBait={handleConsumeBait}
@@ -1984,6 +2000,19 @@ export default function App() {
           onOpenQuests={openQuests}
           onOpenMap={() => setScreen('MAP')}
           onGoToBunker={() => handleSelectDestination('rokitne_bunker')}
+          onOpenDetector={openDetector}
+        />
+      )}
+
+      {showDetector && screen === 'FISHING' && currentLoc.id === 'snovydovychi' && (
+        <DetectorBunkerView
+          mapImageUrl={BUNKER_PHOTO_URL}
+          gameState={gameState}
+          muted={muted}
+          onFindLoot={handleFindLoot}
+          onRecordMiss={handleDetectorMiss}
+          onDamageTackle={handleDamageTackle}
+          onBack={() => setShowDetector(false)}
         />
       )}
 
