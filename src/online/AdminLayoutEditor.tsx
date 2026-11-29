@@ -152,6 +152,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
       {selected && entry && <>
         <div className="flex gap-2">
           <button type="button" onPointerDown={beginDrag} className="flex-1 touch-none rounded-lg bg-emerald-800 px-3 py-2 font-bold">↕ Перетягнути</button>
+          <button type="button" disabled={!selected.parentElement || selected.parentElement === document.body} onClick={() => { const parent = selected.parentElement; if (parent && parent !== document.body) { setSelected(parent); setDraftText(parent.children.length === 0 ? parent.textContent ?? '' : ''); } }} className="rounded-lg bg-sky-900 px-3 py-2 disabled:opacity-40">Батьківське вікно</button>
           <button type="button" onClick={() => { selected.style.outline = ''; setSelected(null); }} className="rounded-lg bg-white/10 px-3 py-2">Зняти вибір</button>
         </div>
         <label className="block">Розмір по ширині: {Math.round(entry.sx * 100)}%
