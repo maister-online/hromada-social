@@ -886,10 +886,10 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
 ];
 
 const MARKET_DEMAND_CYCLE: { group: MarketGroup; label: string; bonusPct: number }[] = [
-  { group: 'scrap', label: 'Металобрухт, інструменти, велосипеди та стара зброя', bonusPct: 35 },
-  { group: 'jewelry', label: 'Золоті ланцюжки, каблучки, монети та годинники', bonusPct: 30 },
-  { group: 'relics', label: 'Сейфи, скриньки, документи, жетони й компаси', bonusPct: 32 },
-  { group: 'artifacts', label: 'Аномальні артефакти, детектори та капсули', bonusPct: 35 },
+  { group: 'scrap', label: 'Металобрухт, інструменти та старі речі', bonusPct: 15 },
+  { group: 'jewelry', label: 'Монети, срібло, золото та прикраси', bonusPct: 18 },
+  { group: 'relics', label: 'Історичні речі, документи, жетони й компаси', bonusPct: 15 },
+  { group: 'artifacts', label: 'Аномальні артефакти та капсули', bonusPct: 18 },
 ];
 
 export function getDailyMarketDemand(day: number) {
@@ -907,7 +907,7 @@ export function getBarygaOfferPrice(
   const hasDemandBonus = Boolean(item?.marketGroup && item.marketGroup === demand.group);
   const demandPct = hasDemandBonus ? demand.bonusPct : 0;
   const activeHagglePct = haggleDay === day && haggleBonusPct ? haggleBonusPct : 0;
-  const totalBoostPct = demandPct + activeHagglePct;
+  const totalBoostPct = Math.min(30, demandPct + activeHagglePct);
   const finalPrice = Math.round(baseValue * (1 + totalBoostPct / 100));
   return { finalPrice, hasDemandBonus, totalBoostPct };
 }
