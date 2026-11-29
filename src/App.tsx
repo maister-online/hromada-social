@@ -42,6 +42,7 @@ import {
   SINKERS,
   formatClock,
 } from './game/data';
+import { DETECTOR_UPGRADES } from './game/catalogDetector';
 import {
   CaughtFish,
   FishingJournalEntry,
@@ -123,6 +124,7 @@ function createFreshSave(): SaveState {
     },
     foundLoot: [],
     detectorMissedSpotIds: [],
+    detectorLevel: 1,
     activeGroundbaitByLoc: {},
     keepnet: [],
     homeStoredFish: [],
@@ -241,6 +243,7 @@ function loadSavedGame(): SaveState | null {
       },
       foundLoot: parsed.foundLoot ?? [],
       detectorMissedSpotIds: parsed.detectorMissedSpotIds ?? [],
+      detectorLevel: Math.max(1, Math.min(5, Math.floor(parsed.detectorLevel ?? base.detectorLevel))),
       hunger: typeof parsed.hunger === 'number' ? Math.max(0, Math.min(100, parsed.hunger)) : 100,
       energyBoostUntilMs: parsed.energyBoostUntilMs ?? 0,
       activeGroundbaitByLoc: parsed.activeGroundbaitByLoc ?? {},
@@ -463,6 +466,19 @@ export default function App() {
     }));
     showToast('Порожньо. Сигнал виявив уламок або перешкоду — таке трапляється.');
   }, [showToast]);
+  const handleUpgradeDetector = useCallback(() => {
+    const current = stateRef.current;
+    const next = DETECTOR_UPGRADES[current.detectorLevel];
+    if (!next || current.credits < next.price) return;
+    audioEngine.playCoin();
+    showToast(`Металошукач модернізовано: ${next.name} · рівень ${next.level}`);
+    setGameState((prev) => {
+      const upgrade = DETECTOR_UPGRADES[prev.detectorLevel];
+      if (!upgrade || prev.credits < upgrade.price) return prev;
+      return { ...prev, credits: prev.credits - upgrade.price, detectorLevel: upgrade.level };
+    });
+  }, [showToast]);
+
   const openJournal = useCallback(() => {
     setShowInventory(false); setShowQuests(false); setShowProfile(false); setShowJournal(true);
   }, []);
@@ -1976,6 +1992,7 @@ export default function App() {
           onCatchFish={handleCatchFish}
           onFindLoot={handleFindLoot}
           onRecordMiss={handleDetectorMiss}
+          onUpgradeDetector={handleUpgradeDetector}
           onUseConsumable={handleUseConsumable}
           onClockAndRadTick={handleClockAndRadTick}
           onSelectRod={handleBuyOrEquipRod}
