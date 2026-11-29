@@ -48,26 +48,26 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
   const selector = selected ? selectorFor(selected) : '';
 
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!uid) return;
     return onSnapshot(doc(db, 'gameConfig', 'uiLayout'), (snapshot) => {
       const next = snapshot.exists() && snapshot.data().layout && typeof snapshot.data().layout === 'object'
         ? snapshot.data().layout as LayoutConfig : {};
       setConfig(next);
       applyConfig(next);
     }, (error) => setMessage('Не вдалося завантажити спільний макет: ' + error.message));
-  }, [isAdmin]);
+  }, [uid]);
 
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!uid) return;
     applyConfig(config);
     const observer = new MutationObserver(() => applyConfig(config));
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [config, isAdmin]);
+  }, [config, uid]);
 
   useEffect(() => {
     if (!enabled || !isAdmin) return;
-    const blockGamePointer = (event: globalThis.PointerEvent) => {
+    const blockGamePointer = (event: WindowEventMap['pointerdown']) => {
       const target = event.target as HTMLElement | null;
       if (target && !target.closest('[data-admin-editor]')) event.stopImmediatePropagation();
     };
@@ -91,7 +91,6 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
 
   useEffect(() => {
     if (!selected) return;
-    const entry = config[selectorFor(selected)];
     selected.style.outline = '2px solid #fbbf24';
     selected.style.outlineOffset = '2px';
     return () => {
@@ -128,7 +127,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
     event.preventDefault();
     const entry = config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 };
     dragRef.current = { startX: event.clientX, startY: event.clientY, x: entry.x, y: entry.y };
-    const move = (moveEvent: globalThis.PointerEvent) => {
+    const move = (moveEvent: WindowEventMap['pointermove']) => {
       if (!dragRef.current) return;
       updateEntry({ x: dragRef.current.x + moveEvent.clientX - dragRef.current.startX, y: dragRef.current.y + moveEvent.clientY - dragRef.current.startY });
     };
