@@ -9,6 +9,7 @@ import {
   getExtraSpeciesIdsForLocation,
 } from './catalogFauna';
 import { LOOT_ITEMS_CATALOG } from './catalogLoot';
+import { DETECTOR_LOOT_CATALOG } from './catalogDetector';
 import {
   ACCESSORIES_CATALOG,
   BOTTOM_RIGS_CATALOG,
@@ -833,7 +834,7 @@ export const QUESTS: QuestDef[] = [
   },
 ];
 
-export const LOOT_ITEMS: LootItemDef[] = LOOT_ITEMS_CATALOG;
+export const LOOT_ITEMS: LootItemDef[] = [...LOOT_ITEMS_CATALOG, ...DETECTOR_LOOT_CATALOG];
 
 export const LOOT_MAP: Record<string, LootItemDef> = Object.fromEntries(
   LOOT_ITEMS.map((item) => [item.id, item])
