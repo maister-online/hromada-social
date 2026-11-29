@@ -7,7 +7,6 @@ import {
   CloudRain,
   Coffee,
   Coins,
-  Compass,
   Hammer,
   Moon,
   Scale,
@@ -95,7 +94,6 @@ interface BunkerViewProps {
   onFullRest: () => void;
   onAdvanceWeather: (targetWeather?: WeatherType) => void;
   onExitToMap: () => void;
-  onOpenMap: () => void;
 }
 
 type ShopCategory =
@@ -210,7 +208,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onFullRest,
   onAdvanceWeather,
   onExitToMap,
-  onOpenMap,
 }) => {
   const [activeNpc, setActiveNpc] = useState<CharacterId | null>(null);
   const [tarasTab, setTarasTab] = useState<'catch' | 'rest' | 'quests'>('catch');
@@ -300,9 +297,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
           </div>
 
           <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
-            <button type="button" onClick={onOpenMap} className="btn-tactile btn-field min-h-10 inline-flex items-center gap-1.5 rounded-md border border-emerald-500/25 bg-[#080d0b]/85 px-2.5 text-[11px] font-semibold text-emerald-100 backdrop-blur-md">
-              <Compass className="w-4 h-4" />Карта
-            </button>
             <button type="button" onClick={onToggleMute} className="btn-tactile min-h-10 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#080d0b]/85 px-2.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               {muted ? 'Звук вимкнено' : 'Звук'}
