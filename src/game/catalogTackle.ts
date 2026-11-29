@@ -1094,6 +1094,15 @@ export const BOTTOM_RIGS_CATALOG: BottomRigDef[] = [
 // 10. РИБАЛЬСЬКЕ СПОРЯДЖЕННЯ (30 предметів із реальними ігровими ефектами!)
 export const GEAR_ITEMS_CATALOG: GearItemDef[] = [
   {
+    id: 'gear_metal_detector',
+    name: 'Металошукач «Сталкер»',
+    gearGroup: 'tech',
+    price: 0,
+    maxDurability: 100,
+    description: 'Стартовий прилад персонажа для пошуку монет, металевих предметів та аномальних артефактів у Підземному бункері Сновидовичів.',
+    effectLabel: 'Стартове спорядження · сигнал, локалізація цілі та розкопування',
+  },
+  {
     id: 'gear_landing_net',
     name: 'Підсак складаний',
     gearGroup: 'net',
