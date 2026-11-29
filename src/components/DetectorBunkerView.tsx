@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ArrowLeft, Footprints, Package, Pickaxe, Radar, ScanSearch, Signal, X } from 'lucide-react';
+import { ArrowLeft, Footprints, Package, Pickaxe, Radar, ScanSearch, Settings2, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
+import { DETECTOR_UPGRADES } from '../game/catalogDetector';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
 
@@ -216,6 +217,7 @@ interface DetectorBunkerViewProps {
   onDamageTackle: (deltas: Record<string, number>) => void;
   onOpenInventory: () => void;
   onBack: () => void;
+  onUpgradeDetector: () => void;
 }
 
 export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
@@ -227,6 +229,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   onDamageTackle,
   onOpenInventory,
   onBack,
+  onUpgradeDetector,
 }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
@@ -234,17 +237,23 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [readyTargetId, setReadyTargetId] = useState<string | null>(null);
   const [status, setStatus] = useState('Веди позначку пальцем. Скануй, знайди сильний сигнал і копай точно на ньому.');
   const [imageFailed, setImageFailed] = useState(false);
+  const [showUpgradeShop, setShowUpgradeShop] = useState(false);
   const [digging, setDigging] = useState(false);
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string; value?: number; conditionPct?: number } | null>(null);
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
+  const detectorLevel = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
+  const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1];
+  const nextUpgrade = DETECTOR_UPGRADES[detectorLevel] ?? null;
+  const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
 
   const availableTargets = useMemo(
     () => DETECTOR_TARGETS.filter((target) =>
+      depthLabels.indexOf(target.depth) + 1 <= detectorStats.maxDepth &&
       !gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`) &&
       !(gameState.detectorMissedSpotIds ?? []).includes(target.id)
     ),
-    [gameState.foundLoot, gameState.detectorMissedSpotIds]
+    [gameState.foundLoot, gameState.detectorMissedSpotIds, detectorStats.maxDepth]
   );
 
   const nearest = useMemo(() => {
@@ -257,11 +266,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       .sort((a, b) => a.distance - b.distance)[0];
   }, [availableTargets, player]);
 
-  const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / 27)) : 0;
+  const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / detectorStats.range)) : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
-  const foundCount = DETECTOR_TARGETS.length - availableTargets.length;
+  const foundCount = new Set([...(gameState.detectorMissedSpotIds ?? []), ...gameState.foundLoot.filter((entry) => entry.uid.startsWith('md_bunker_')).map((entry) => entry.uid.replace('md_bunker_', ''))]).size;
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
-  const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= 0.82 && readyTargetId === nearest.id);
+  const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
   const movePlayerToPointer = (clientX: number, clientY: number) => {
     if (!mapRef.current) return;
@@ -324,7 +333,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
     setScanning(true);
     playSignal(signalStrength);
-    if (signalStrength >= 0.82 && nearest) {
+    if (signalStrength >= detectorStats.precision && nearest) {
       setReadyTargetId(nearest.id);
       setStatus(`Сильний сигнал! Під котушкою є метал. Глибина залягання: ${nearest.depth}. Можна копати.`);
     } else if (signalStrength >= 0.35) {
@@ -412,16 +421,59 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="truncate text-sm font-extrabold sm:text-base">Пошук у Сновидовичах</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
+          <button type="button" onClick={() => setShowUpgradeShop(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-emerald-300/35 bg-emerald-400/10 px-3 text-xs font-bold text-emerald-100">
+            <Settings2 className="h-4 w-4" /> L{detectorLevel}
+          </button>
           <button type="button" onClick={onOpenInventory} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-400/10 px-3 text-xs font-bold text-amber-100">
             <Package className="h-4 w-4" /> Рюкзак · {gameState.foundLoot.length}
           </button>
         </div>
       </header>
 
+      {showUpgradeShop && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm" onClick={() => setShowUpgradeShop(false)}>
+          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl border border-emerald-200/25 bg-[#0b1510] p-4 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[.18em] text-emerald-300">Майстерня приладів</div>
+                <h2 className="mt-1 text-lg font-black text-white">Модернізація металошукача</h2>
+                <p className="mt-1 text-xs text-slate-400">Поточний рівень {detectorLevel}/5 · {detectorStats.name}</p>
+              </div>
+              <button type="button" onClick={() => setShowUpgradeShop(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10" aria-label="Закрити модернізацію"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div className="rounded-xl bg-white/5 p-3"><div className="text-slate-400">Дальність</div><b className="mt-1 block text-base text-emerald-200">{detectorStats.range} м</b></div>
+              <div className="rounded-xl bg-white/5 p-3"><div className="text-slate-400">Глибина</div><b className="mt-1 block text-base text-emerald-200">{depthLabels[detectorStats.maxDepth - 1]}</b></div>
+              <div className="rounded-xl bg-white/5 p-3"><div className="text-slate-400">Точність</div><b className="mt-1 block text-base text-emerald-200">{Math.round((1 - detectorStats.precision) * 100)}%</b></div>
+            </div>
+            <div className="mt-4 space-y-2">
+              {DETECTOR_UPGRADES.map((upgrade) => (
+                <div key={upgrade.level} className={`rounded-xl border p-3 ${upgrade.level === detectorLevel ? 'border-emerald-300/50 bg-emerald-400/10' : upgrade.level < detectorLevel ? 'border-white/10 bg-white/[.03]' : 'border-white/10 bg-black/20'}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-sm font-bold text-white">Рівень {upgrade.level} · {upgrade.name}</div>
+                    <span className="text-[11px] font-bold text-amber-200">{upgrade.level === 1 ? 'Стартовий' : `₴ ${upgrade.price.toLocaleString('uk-UA')}`}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{upgrade.description}</p>
+                  <div className="mt-1 text-[10px] text-slate-500">{upgrade.range} м · до: {depthLabels[upgrade.maxDepth - 1]} · поріг сигналу {Math.round(upgrade.precision * 100)}%</div>
+                  {upgrade.level === detectorLevel && <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Встановлено</div>}
+                  {upgrade.level < detectorLevel && <div className="mt-2 text-[10px] font-bold text-slate-500">Вже відкрито</div>}
+                </div>
+              ))}
+            </div>
+            {nextUpgrade ? (
+              <button type="button" onClick={() => { onUpgradeDetector(); setShowUpgradeShop(false); }} disabled={gameState.credits < nextUpgrade.price} className="mt-4 min-h-12 w-full rounded-xl border border-amber-200/35 bg-amber-400/15 px-4 text-sm font-black text-amber-100 disabled:cursor-not-allowed disabled:opacity-40">
+                {gameState.credits >= nextUpgrade.price ? `ВСТАНОВИТИ ${nextUpgrade.name.toUpperCase()} · ₴ ${nextUpgrade.price.toLocaleString('uk-UA')}` : `ПОТРІБНО ЩЕ ₴ ${(nextUpgrade.price - gameState.credits).toLocaleString('uk-UA')}`}
+              </button>
+            ) : <div className="mt-4 rounded-xl bg-emerald-400/10 p-3 text-center text-sm font-bold text-emerald-200">Максимальний рівень досягнуто!</div>}
+            <p className="mt-2 text-center text-[10px] text-slate-500">Модернізація не ремонтує прилад. Зношення усувається окремо у майстра в бункері.</p>
+          </div>
+        </div>
+      )}
+
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-2 sm:p-4">
         <div className="absolute left-3 top-3 z-10 rounded-xl border border-white/10 bg-black/75 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
           <div className="flex items-center gap-2 font-bold text-emerald-200"><Radar className="h-4 w-4" /> Обстежено: {foundCount}/{DETECTOR_TARGETS.length}</div>
-          <div className="mt-1 text-slate-300">Металошукач: <span className="text-emerald-300">активний</span></div>
+          <div className="mt-1 text-slate-300">Металошукач: <span className="text-emerald-300">L{detectorLevel} · {detectorStats.range} м</span></div>
         </div>
 
         {!imageFailed ? (
