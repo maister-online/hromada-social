@@ -381,7 +381,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     playSignal(signalStrength);
     if (signalStrength >= detectorStats.precision && nearest) {
       setReadyTargetId(nearest.id);
-      setStatus(`Сильний сигнал! ${nearest.siteType === 'farmstead' ? 'Стара садиба / хутір' : nearest.siteType === 'oldHouse' ? 'Місце старої хати' : 'Польова ділянка'}. Глибина: ${nearest.depth}. Можна копати.`);
+      setStatus(`Сильний сигнал! Під котушкою є метал. Глибина залягання: ${nearest.depth}. Можна копати.`);
     } else if (signalStrength >= 0.35) {
       setReadyTargetId(null);
       setStatus('Є відгук. Повільно зміщуйся в напрямку сильнішого сигналу й скануй ще раз.');
