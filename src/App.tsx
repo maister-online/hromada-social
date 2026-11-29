@@ -1995,7 +1995,6 @@ export default function App() {
           gameState={gameState}
           playIntro={showBunkerIntro}
           onIntroEnded={() => setShowBunkerIntro(false)}
-          onOpenMap={() => setShowBunkerMap(true)}
           muted={muted}
 
           onToggleMute={handleToggleMute}
@@ -2030,13 +2029,12 @@ export default function App() {
           onRestToTime={handleRestToTime}
           onFullRest={handleFullBunkerRest}
           onAdvanceWeather={handleAdvanceWeather}
-          onExitToMap={() => setShowBunkerMap(true)}
         />
       )}
 
       {screen === 'BUNKER' && showBunkerMap && (
         <PolissiaMapView
-          compact onClose={() => setShowBunkerMap(false)}
+          compact
           currentLocationId={gameState.currentLocationId} day={gameState.day} timeOfDay={gameState.timeOfDay}
           weather={gameState.weather} credits={gameState.credits} goldCoins={gameState.goldCoins ?? 0} amberShards={gameState.amberShards ?? 0} level={gameState.level} radSuitLevel={gameState.radSuitLevel}
           hunger={gameState.hunger} keepnetCount={gameState.keepnet.length} keepnetWeightKg={keepnetWeight}
