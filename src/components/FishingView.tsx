@@ -138,6 +138,7 @@ interface FishingViewProps {
   onGoToBunker: () => void;
   onRecordMiss: (spotId: string) => void;
   onUpgradeDetector: () => void;
+  onConsumeTreasureMap: () => void;
 }
 
 export const FishingView: React.FC<FishingViewProps> = ({
@@ -173,6 +174,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onGoToBunker,
   onRecordMiss,
   onUpgradeDetector,
+  onConsumeTreasureMap,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<ShoreFishingScene | null>(null);
@@ -1500,7 +1502,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const canShowLandingPrompt = phase === 'FIGHTING' && fishDistM <= landingReachM;
 
   if (location.id === 'snovydovychi') {
-    return <MysticLocationsMap onBack={onOpenMap} gameState={gameState} muted={muted} onFindLoot={onFindLoot} onRecordMiss={onRecordMiss} onDamageTackle={onDamageTackle} onOpenInventory={onOpenFindsInventory} onUpgradeDetector={onUpgradeDetector} />;
+    return <MysticLocationsMap onBack={onOpenMap} gameState={gameState} muted={muted} onFindLoot={onFindLoot} onRecordMiss={onRecordMiss} onDamageTackle={onDamageTackle} onOpenInventory={onOpenFindsInventory} onUpgradeDetector={onUpgradeDetector} onConsumeTreasureMap={onConsumeTreasureMap} />;
   }
 
   return (
