@@ -17,7 +17,8 @@ function selectorFor(element: HTMLElement): string {
     if (!parent) break;
     const siblings = Array.from(parent.children).filter((child) => child.tagName === node!.tagName);
     const index = siblings.indexOf(node) + 1;
-    parts.unshift(`${tag}:nth-of-type(${index})`);
+    const stableClasses = Array.from(node.classList).slice(0, 3).map((name) => "." + CSS.escape(name)).join("");
+    parts.unshift(`${tag}${stableClasses}:nth-of-type(${index})`);
     node = parent;
   }
   return 'body > ' + parts.join(' > ');
