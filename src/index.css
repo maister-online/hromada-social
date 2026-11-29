@@ -2027,3 +2027,172 @@ html, body, #root {
   background: linear-gradient(145deg,#a53c22,#682014) !important;
   border: 1px solid #f0c66d !important;
 }
+
+
+/* === DARK MEDIEVAL / OLD POLISSIAN RELIC UI ===
+   Visual skin only: no image, video, canvas, or scene assets are modified. */
+#root .panel-window,
+#root .panel-field,
+#root .egypt-profile-window,
+#root .bunker-dialog,
+#root .bunker-dialog-content {
+  color: #e8d9b5 !important;
+  background-color: #17130f !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(170,126,54,.16), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg,#29231b 0%,#100e0c 48%,#211a13 100%) !important;
+  border: 2px solid #8c6b35 !important;
+  box-shadow: inset 0 0 0 1px rgba(232,197,120,.25), inset 0 0 28px rgba(0,0,0,.82), 0 18px 55px rgba(0,0,0,.82) !important;
+}
+#root .panel-window h1,
+#root .panel-window h2,
+#root .panel-window h3,
+#root .egypt-profile-window h1,
+#root .egypt-profile-window h2,
+#root .egypt-profile-window h3,
+#root .bunker-dialog h1,
+#root .bunker-dialog h2 {
+  color: #f0d69a !important;
+  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-weight: 800 !important;
+  letter-spacing: .035em;
+  text-shadow: 0 2px 2px #000, 0 0 12px rgba(202,158,75,.2) !important;
+}
+#root .panel-window p,
+#root .panel-window span,
+#root .panel-window label,
+#root .egypt-profile-window p,
+#root .egypt-profile-window span,
+#root .egypt-profile-window label,
+#root .bunker-dialog p,
+#root .bunker-dialog span {
+  color: #d6c5a1;
+}
+#root .panel-window [class*="text-slate-"],
+#root .panel-window [class*="text-white/"],
+#root .egypt-profile-window [class*="text-white/"],
+#root .bunker-dialog [class*="text-slate-"] {
+  color: #c7b896 !important;
+}
+#root .panel-window button,
+#root .egypt-profile-window button,
+#root .bunker-dialog button {
+  border-color: rgba(196,155,79,.58);
+  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif;
+}
+#root .panel-window button[class*="bg-emerald"],
+#root .egypt-profile-window button[class*="bg-emerald"],
+#root .bunker-dialog button[class*="bg-emerald"] {
+  color: #f7e7c0 !important;
+  background: linear-gradient(180deg,#76572a,#352718 55%,#1c1711) !important;
+  border: 1px solid #c49a50 !important;
+  box-shadow: inset 0 1px rgba(255,232,173,.25), inset 0 -2px rgba(0,0,0,.7), 0 3px 10px rgba(0,0,0,.55) !important;
+}
+#root .panel-window button[class*="bg-amber"],
+#root .egypt-profile-window button[class*="bg-amber"] {
+  color: #21170b !important;
+  background: linear-gradient(180deg,#f0d28c,#a97931 58%,#68451d) !important;
+  border: 1px solid #f3d99a !important;
+}
+#root .panel-window input,
+#root .panel-window select,
+#root .panel-window textarea,
+#root .egypt-profile-window input {
+  color: #f0dfbb !important;
+  background: #17130f !important;
+  border: 1px solid #80602f !important;
+}
+#root .egypt-profile-window {
+  max-height: min(68dvh,680px) !important;
+  width: min(390px,calc(100vw - 24px)) !important;
+  border-radius: 14px !important;
+}
+#root .egypt-profile-window > header,
+#root .egypt-profile-window > nav {
+  background: linear-gradient(180deg,#514027,#211a12 60%,#15110d) !important;
+  border-color: #98733a !important;
+}
+#root .egypt-profile-window > header *,
+#root .egypt-profile-window > nav * {
+  color: #f1dba7 !important;
+}
+#root .egypt-profile-window > div:nth-of-type(1) {
+  background: linear-gradient(110deg,#282016,#100e0b 65%,#49351d) !important;
+  border-color: #80602f !important;
+}
+#root .egypt-profile-window > div:nth-of-type(1) * {
+  color: #e8d4a9 !important;
+}
+#root .panel-window .border-b,
+#root .egypt-profile-window .border-b {
+  border-color: rgba(178,137,67,.38) !important;
+}
+#root .panel-window .bg-\\[\\#060b09\\],
+#root .panel-window .bg-\\[\\#060c09\\],
+#root .panel-window .bg-\\[\\#070d0a\\],
+#root .panel-window .bg-\\[\\#0b1510\\],
+#root .egypt-profile-window .bg-white\\/\\[\\.04\\] {
+  background: rgba(8,7,6,.52) !important;
+}
+#root .panel-window .text-emerald-300,
+#root .panel-window .text-emerald-400,
+#root .egypt-profile-window .text-emerald-300 {
+  color: #d2a95d !important;
+}
+#root .panel-window .text-amber-300,
+#root .panel-window .text-amber-200,
+#root .egypt-profile-window .text-amber-200 {
+  color: #f0d28c !important;
+}
+
+/* The three permanent game destinations stay available above every screen. */
+#root .game-primary-dock {
+  background: linear-gradient(180deg,rgba(56,43,26,.97),rgba(13,11,9,.98)) !important;
+  border: 1px solid #b18a48 !important;
+  box-shadow: inset 0 1px rgba(255,228,165,.24), 0 8px 28px rgba(0,0,0,.8) !important;
+  backdrop-filter: blur(10px);
+}
+#root .game-dock-button {
+  display: flex;
+  min-width: 76px;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 9px;
+  border: 1px solid rgba(185,145,73,.42);
+  border-radius: 10px;
+  color: #f0d69a !important;
+  background: linear-gradient(180deg,#514027,#211a12 60%,#15110d) !important;
+  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 3px #000;
+}
+#root .game-dock-button:active {
+  transform: translateY(1px);
+  filter: brightness(1.2);
+}
+@media (max-width: 640px) {
+  #root .egypt-profile-backdrop {
+    left: 8px !important;
+    top: calc(env(safe-area-inset-top) + 4rem) !important;
+  }
+  #root .egypt-profile-window {
+    width: min(360px,calc(100vw - 16px)) !important;
+    max-height: 58dvh !important;
+  }
+  #root .game-primary-dock {
+    gap: 3px;
+    padding: 5px;
+  }
+  #root .game-dock-button {
+    min-width: 68px;
+    min-height: 46px;
+    padding: 3px 6px;
+    font-size: 8px;
+  }
+}
