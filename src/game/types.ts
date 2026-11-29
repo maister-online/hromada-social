@@ -515,4 +515,5 @@ export interface SaveState {
   haggleDay?: number;
   haggleBonusPct?: number;
   savedTackleSets?: SavedTackleSet[];
+  treasureMapActive?: boolean;
 }
