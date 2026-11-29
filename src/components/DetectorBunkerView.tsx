@@ -12,6 +12,7 @@ type DetectorTarget = {
   x: number;
   y: number;
   depth: string;
+  siteType: 'farmstead' | 'oldHouse' | 'field';
 };
 
 const DETECTOR_JUNK_IDS = [
@@ -29,6 +30,8 @@ const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index
   x: 8 + ((index * 37 + index * index * 3) % 89),
   y: 8 + ((index * 53 + index * index * 5) % 89),
   depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][index % 4],
+  // Історичні точки пошуку: старі хутори та садиби мають кращий шанс на карту.
+  siteType: index % 4 === 0 ? 'farmstead' : index % 4 === 1 ? 'oldHouse' : 'field',
 }));
 
 function seededRandom(seed: number): () => number {
@@ -42,9 +45,10 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function weightedDetectorPick(pool: LootItemDef[], random: () => number): LootItemDef {
+function weightedDetectorPick(pool: LootItemDef[], random: () => number, historicSite = false): LootItemDef {
   const weight = (item: LootItemDef) => {
     const id = item.id;
+    if (id === 'mdx_treasure_map') return historicSite ? 4.2 : 1.4;
     if (['md_nail','md_screw','md_beercap','md_milkfoil','md_can_tab','md_button'].includes(id)) return 6.5;
     if (['md_wire','md_bullet_case','md_spoon','md_key'].includes(id)) return 2.2;
     if (id === 'md_ussr_silver_ruble') return 1.2;
@@ -65,7 +69,7 @@ function weightedDetectorPick(pool: LootItemDef[], random: () => number): LootIt
   return pool[pool.length - 1];
 }
 
-function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapActive = false): LootItemDef | null {
+function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapActive = false, historicSite = false): LootItemDef | null {
   const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_') || item.id.startsWith('mdx_'));
   const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id) || item.id.startsWith('mdx_junk_'));
   const commonPool = detectorItems.filter((item) =>
@@ -99,7 +103,7 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapAc
     : findRoll < chances.junk + chances.common + chances.rare ? rarePool
     : findRoll < chances.junk + chances.common + chances.rare + chances.epic ? epicPool
     : legendaryPool;
-  return weightedDetectorPick(pool.length ? pool : junkPool, random);
+  return weightedDetectorPick(pool.length ? pool : junkPool, random, historicSite);
 }
 
 function rollContainerContents(item: LootItemDef, random: () => number): { itemId: string; count: number }[] {
@@ -377,7 +381,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     playSignal(signalStrength);
     if (signalStrength >= detectorStats.precision && nearest) {
       setReadyTargetId(nearest.id);
-      setStatus(`Сильний сигнал! Під котушкою є метал. Глибина залягання: ${nearest.depth}. Можна копати.`);
+      setStatus(`Сильний сигнал! ${nearest.siteType === 'farmstead' ? 'Стара садиба / хутір' : nearest.siteType === 'oldHouse' ? 'Місце старої хати' : 'Польова ділянка'}. Глибина: ${nearest.depth}. Можна копати.`);
     } else if (signalStrength >= 0.35) {
       setReadyTargetId(null);
       setStatus('Є відгук. Повільно зміщуйся в напрямку сильнішого сигналу й скануй ще раз.');
@@ -432,7 +436,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     digTimer.current = window.setTimeout(() => {
       const target = nearest;
       onDamageTackle({ gear_metal_detector: -1.25 });
-      const item = rollDetectorLoot(seededRandom((Number(target.id.replace('bunker-spot-', '')) || 1) + 73021), detectorLevel, Boolean(gameState.treasureMapActive));
+      const item = rollDetectorLoot(seededRandom((Number(target.id.replace('bunker-spot-', '')) || 1) + 73021), detectorLevel, Boolean(gameState.treasureMapActive), target.siteType !== 'field');
       if (gameState.treasureMapActive) onConsumeTreasureMap();
       if (!item) {
         onRecordMiss(target.id);
