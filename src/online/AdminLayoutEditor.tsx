@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import type { PointerEvent } from 'react';
+import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
 
 const ADMIN_UID = 'hopzl7sDg6RIIXXZw8hXIoyxbX93';
@@ -66,6 +67,10 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
 
   useEffect(() => {
     if (!enabled || !isAdmin) return;
+    const blockGamePointer = (event: globalThis.PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && !target.closest('[data-admin-editor]')) event.stopImmediatePropagation();
+    };
     const selectElement = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target || target.closest('[data-admin-editor]')) return;
@@ -76,8 +81,12 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
       setSelected(element);
       setDraftText(element.children.length === 0 ? element.textContent ?? '' : '');
     };
+    document.addEventListener('pointerdown', blockGamePointer, true);
     document.addEventListener('click', selectElement, true);
-    return () => document.removeEventListener('click', selectElement, true);
+    return () => {
+      document.removeEventListener('pointerdown', blockGamePointer, true);
+      document.removeEventListener('click', selectElement, true);
+    };
   }, [enabled, isAdmin]);
 
   useEffect(() => {
@@ -114,7 +123,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
     } finally { setSaving(false); }
   };
 
-  const beginDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const beginDrag = (event: PointerEvent<HTMLButtonElement>) => {
     if (!selected) return;
     event.preventDefault();
     const entry = config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 };
@@ -158,7 +167,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
           </label>
           <button type="button" onClick={() => updateEntry({ text: draftText })} className="w-full rounded-lg bg-emerald-800 px-3 py-2 font-bold">Застосувати напис</button>
         </>}
-        <button type="button" onClick={() => updateEntry({ x: 0, y: 0, sx: 1, sy: 1, text: undefined })} className="w-full rounded-lg bg-white/10 px-3 py-2">Скинути це вікно</button>
+        <button type="button" onClick={() => { if (!selected) return; setConfig((current) => { const next = { ...current }; const key = selectorFor(selected); const old = next[key] ?? { x: 0, y: 0, sx: 1, sy: 1 }; next[key] = { ...old, x: 0, y: 0, sx: 1, sy: 1 }; delete next[key].text; return next; }); }} className="w-full rounded-lg bg-white/10 px-3 py-2">Скинути це вікно</button>
       </>}
       <button type="button" disabled={saving} onClick={save} className="w-full rounded-lg bg-amber-500 px-3 py-2 font-black text-black disabled:opacity-50">{saving ? 'ЗБЕРЕЖЕННЯ…' : 'ЗБЕРЕГТИ ЯК ОСНОВУ ДЛЯ ВСІХ'}</button>
       {message && <p className="break-words text-emerald-200">{message}</p>}
