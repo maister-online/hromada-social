@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Backpack, Gamepad2, MapPinned, UserRound } from 'lucide-react';
+import { Backpack, MapPinned } from 'lucide-react';
 import { BunkerView } from './components/BunkerView';
 import { FishingView } from './components/FishingView';
 import { InventoryModal } from './components/InventoryModal';
@@ -2053,20 +2053,6 @@ export default function App() {
         />
       )}
 
-      {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
-        <button
-          type="button"
-          onClick={openProfile}
-          aria-label="Відкрити профіль гравця"
-          title="Профіль гравця"
-          className="fixed right-3 top-[calc(env(safe-area-inset-top)+.75rem)] z-[45] inline-flex min-h-11 max-w-[min(48vw,220px)] items-center gap-2 rounded-xl border border-emerald-300/60 bg-[#101b15]/95 px-3 py-2 text-xs font-extrabold text-emerald-100 shadow-[0_4px_18px_rgba(0,0,0,.65)] backdrop-blur-sm"
-        >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-emerald-200/60 bg-emerald-900 text-sm font-black">
-            {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : displayName.slice(0, 1).toUpperCase()}
-          </span>
-          <span className="truncate">{displayName}</span>
-        </button>
-      )}
 
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <button
@@ -2082,15 +2068,16 @@ export default function App() {
       )}
 
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
-        <nav aria-label="Головна навігація гри" className="game-primary-dock fixed bottom-[max(10px,env(safe-area-inset-bottom))] left-1/2 z-[130] flex -translate-x-1/2 items-center gap-1 rounded-2xl border px-2 py-2 shadow-2xl">
-          <button type="button" onClick={() => { closeGamePanels(); setShowProfile(true); }} className="game-dock-button" aria-label="Профіль гравця" title="Профіль">
-            <UserRound className="h-5 w-5" /><span>ПРОФІЛЬ</span>
+        <nav aria-label="Головна навігація гри" className="game-primary-dock fixed left-[max(8px,env(safe-area-inset-left))] top-1/2 z-[130] flex -translate-y-1/2 flex-col items-stretch gap-2 rounded-2xl border px-2 py-3 shadow-2xl">
+          <button type="button" onClick={openProfile} className="game-dock-button game-dock-profile" aria-label="Відкрити профіль гравця" title="Профіль">
+            <span className="game-dock-avatar">
+              {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : displayName.slice(0, 1).toUpperCase()}
+            </span>
+            <span>ПРОФІЛЬ</span>
+            <span className="game-dock-account-name">{displayName}</span>
           </button>
           <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button" aria-label="Відкрити карту" title="Карта">
             <MapPinned className="h-5 w-5" /><span>КАРТА</span>
-          </button>
-          <button type="button" onClick={() => { closeGamePanels(); setShowBunkerMap(false); setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : 'FISHING'); }} className="game-dock-button" aria-label="Повернутися до гри" title="Гра">
-            <Gamepad2 className="h-5 w-5" /><span>ГРА</span>
           </button>
         </nav>
       )}
