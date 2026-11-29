@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  addDoc, collection, deleteDoc, limit, onSnapshot, orderBy, query,
+  addDoc, collection, deleteDoc, getDocs, limit, onSnapshot, orderBy, query,
   serverTimestamp, Timestamp, where,
 } from 'firebase/firestore';
 import { MessageCircle, Send, X } from 'lucide-react';
@@ -34,7 +34,10 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
       const now = Date.now();
       const fresh = snapshot.docs
         .map((item) => ({ id: item.id, ...(item.data() as Omit<ChatMessage, 'id'>) }))
-        .filter((message) => !message.expiresAt || message.expiresAt.toMillis() > now)
+        .filter((message) => {
+          const expiresAt = message.expiresAt?.toMillis() ?? (message.createdAt?.toMillis() ? message.createdAt.toMillis() + CHAT_LIFETIME_MS : Number.POSITIVE_INFINITY);
+          return expiresAt > now;
+        })
         .reverse();
       setMessages(fresh);
       setError('');
@@ -50,9 +53,13 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
     const removeExpired = async () => {
       try {
         const expiredQuery = query(collection(db, 'cityChat'), where('expiresAt', '<=', Timestamp.now()), limit(100));
-        const snapshot = await import('firebase/firestore').then(({ getDocs }) => getDocs(expiredQuery));
-        if (!active || snapshot.empty) return;
-        await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)));
+        const [expiredByExpiry, expiredLegacy] = await Promise.all([
+          getDocs(expiredQuery),
+          getDocs(query(collection(db, 'cityChat'), where('createdAt', '<=', Timestamp.fromMillis(Date.now() - CHAT_LIFETIME_MS)), limit(100))),
+        ]);
+        if (!active) return;
+        const expired = new Map([...expiredByExpiry.docs, ...expiredLegacy.docs].map((item) => [item.id, item]));
+        if (expired.size) await Promise.all([...expired.values()].map((item) => deleteDoc(item.ref)));
       } catch (reason) {
         console.warn('Chat expiry cleanup:', reason);
       }
