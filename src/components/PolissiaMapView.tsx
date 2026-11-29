@@ -557,7 +557,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
             ) : null}
           </div>
 
-          <div className="absolute bottom-4 left-4 z-40">
+          <div className="absolute top-24 left-4 z-40">
             <button type="button" onClick={(e) => { e.stopPropagation(); onOpenInventory(); }}
               className="btn-tactile min-h-[48px] inline-flex items-center gap-2 rounded-xl border border-amber-300/45 bg-[#111b15]/95 px-4 py-3 text-xs font-bold text-amber-100 shadow-xl backdrop-blur-md">
               <Package className="h-4 w-4" />
