@@ -1894,11 +1894,8 @@ export default function App() {
             <TitleScreen
               menuVisible={cloudSaveReady}
               hasSave={hasCloudSave || existingSave !== null}
-              discoveredCount={Object.keys(gameState.discovered).length}
-              totalSpeciesCount={FISH_SPECIES.length}
               onNewGame={handleNewGame}
               onContinue={handleContinue}
-              onOpenBestiary={openBestiary}
             />
           </div>
 
@@ -1911,6 +1908,7 @@ export default function App() {
           savedTackleSets={gameState.savedTackleSets ?? []}
           onBack={() => setScreen('MAP')}
           onOpenInventory={openInventory}
+          onOpenBestiary={openBestiary}
           onSaveTackleSet={handleSaveTackleSet}
           onEquipTackleSet={handleEquipTackleSet}
           onDeleteTackleSet={handleDeleteTackleSet}
