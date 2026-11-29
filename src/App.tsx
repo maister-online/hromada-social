@@ -441,16 +441,16 @@ export default function App() {
     setShowBunkerMap(false); setShowProfile(true);
   }, []);
   const openInventory = useCallback(() => {
-    setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowInventory(true);
+    setShowBunkerMap(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowInventory(true);
   }, []);
   const openJournal = useCallback(() => {
-    setShowInventory(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowJournal(true);
+    setShowBunkerMap(false); setShowInventory(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowJournal(true);
   }, []);
   const openQuests = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowProfile(false); setShowQuests(true);
+    setShowBunkerMap(false); setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowProfile(false); setShowQuests(true);
   }, []);
   const openBestiary = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowBestiary(true);
+    setShowBunkerMap(false); setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowBestiary(true);
   }, []);
 
   const finishGamePresentation = useCallback(() => {
