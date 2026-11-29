@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Russo+One&family=Roboto+Condensed:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
@@ -2196,3 +2197,6 @@ html, body, #root {
     font-size: 8px;
   }
 }
+
+/* Keep secondary panels above the map, while the permanent dock stays highest. */
+#root .fixed.inset-0.z-50 { z-index: 105 !important; }
