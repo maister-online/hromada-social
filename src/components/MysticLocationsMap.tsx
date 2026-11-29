@@ -153,7 +153,7 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
               <span className="pointer-events-none rounded bg-black/70 px-1.5 py-1 text-[10px] sm:text-xs font-bold leading-tight text-white shadow-lg">{zone.id}. {zone.name}</span>
               {nameDialogOpen && isAdmin && selectedId === zone.id && (
                 <div role="dialog" aria-label="Редагування назви локації"
-                  className="absolute left-1/2 top-1/2 z-50 w-52 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-amber-300/60 bg-[#101a16] p-2.5 shadow-2xl"
+                  className="absolute z-50 w-52 max-w-[calc(100vw-24px)] rounded-xl border border-amber-300/60 bg-[#101a16] p-2.5 shadow-2xl" style={{ left: zone.x > 60 ? 'auto' : 0, right: zone.x > 60 ? 0 : 'auto', top: zone.y > 60 ? 'auto' : 'calc(100% + 8px)', bottom: zone.y > 60 ? 'calc(100% + 8px)' : 'auto' }}
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => event.stopPropagation()}>
                   <div className="mb-2 text-left text-[11px] font-bold text-white">Назва локації {zone.id}</div>
