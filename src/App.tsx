@@ -285,6 +285,7 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
   const [showInventory, setShowInventory] = useState(false);
+  const [inventoryInitialTab, setInventoryInitialTab] = useState<'equipment' | 'finds'>('equipment');
   const [showQuests, setShowQuests] = useState(false);
   const [showJournal, setShowJournal] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -446,6 +447,11 @@ export default function App() {
     setShowProfile(true);
   }, []);
   const openInventory = useCallback(() => {
+    setInventoryInitialTab('equipment');
+    setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowInventory(true);
+  }, []);
+  const openFindsInventory = useCallback(() => {
+    setInventoryInitialTab('finds');
     setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowInventory(true);
   }, []);
   const openJournal = useCallback(() => {
@@ -1940,7 +1946,7 @@ export default function App() {
           muted={muted}
           onSelectDestination={handleSelectDestination}
           onOpenHome={() => setScreen('HOME')}
-          onOpenInventory={openInventory}
+          onOpenInventory={openFindsInventory}
           onOpenQuests={openQuests}
           onToggleMute={handleToggleMute}
         />
@@ -2077,6 +2083,7 @@ export default function App() {
       {showInventory && (
         <InventoryModal
           gameState={gameState}
+          initialTab={inventoryInitialTab}
           inFishing={screen === 'FISHING'}
           onEquipRod={handleBuyOrEquipRod}
           onEquipReel={handleBuyOrEquipReel}
