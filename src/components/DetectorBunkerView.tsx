@@ -22,6 +22,8 @@ const DETECTOR_JUNK_IDS = [
   'md_mil_shovel_head','md_mil_shell_casing_large','md_house_padlock'
 ];
 
+const DETECTOR_RARITY_CHANCE = [2, 2.5, 4, 6, 8]; // рідкісні + епічні + легендарні, від усіх розкопок
+
 const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index) => ({
   id: `bunker-spot-${index + 1}`,
   x: 8 + ((index * 37 + index * index * 3) % 89),
@@ -465,6 +467,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{upgrade.description}</p>
                   <div className="mt-1 text-[10px] text-slate-500">{upgrade.range} м · до: {depthLabels[upgrade.maxDepth - 1]} · поріг сигналу {Math.round(upgrade.precision * 100)}%</div>
+                  <div className="mt-1 text-[10px] font-semibold text-amber-200/90">Шанс рідкісної або кращої знахідки: {DETECTOR_RARITY_CHANCE[upgrade.level - 1]}%</div>
                   {upgrade.level === detectorLevel && <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Встановлено</div>}
                   {upgrade.level < detectorLevel && <div className="mt-2 text-[10px] font-bold text-slate-500">Вже відкрито</div>}
                 </div>
