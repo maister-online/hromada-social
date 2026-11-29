@@ -482,15 +482,15 @@ export const FishingView: React.FC<FishingViewProps> = ({
   // Реалістична шкала 2D-сонара: поверхня вгорі, рельєф дна внизу.
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
   const sonarMaxDepth = Math.max(sonarRange, location.depthRangeM[1] + 0.8);
-  // Масштаб наближений: рельєф дна займає лише нижні 10–15% дисплея.
-  const sonarBottomY = 91 + (currentWaterSpot.depthM / sonarMaxDepth) * 10;
+  // Повна вертикальна шкала глибини: поверхня вгорі, дно відповідно до фактичних метрів.
+  const sonarBottomY = 18 + (currentWaterSpot.depthM / sonarMaxDepth) * 86;
   const sonarProfile = useMemo(() => {
     return Array.from({ length: 21 }, (_, index) => {
       const distM = 3 + (index / 20) * Math.max(8, maxCastM - 3);
       const spot = getWaterSpotInfo(location, aimYaw, distM, maxCastM);
       return {
         x: index * 12,
-        y: 91 + (spot.depthM / sonarMaxDepth) * 10,
+        y: 18 + (spot.depthM / sonarMaxDepth) * 86,
       };
     });
   }, [aimYaw, location, maxCastM, sonarMaxDepth]);
@@ -1694,21 +1694,21 @@ export const FishingView: React.FC<FishingViewProps> = ({
       {/* КОМПАКТНИЙ 2D-СОНАР: поверхня, поплавок, відбиття та дно */}
       {showSonar ? (
         <div
-          className="pointer-events-none fixed z-[200] w-[min(220px,calc(100vw-16px))] select-none"
+          className="pointer-events-none fixed z-[200] w-[min(310px,calc(100vw-16px))] select-none"
           style={{ left: 8, top: 8 }}
         >
-          <div className="relative aspect-[16/9] w-full">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[22px] border border-emerald-300/35 bg-[#07110e]/95 shadow-[0_0_0_2px_rgba(2,8,6,.85),0_0_28px_rgba(52,211,153,.18),0_12px_34px_rgba(0,0,0,.7)]">
             <img
               src={`${import.meta.env.BASE_URL}assets/markup_1000003839.jpg`}
               alt="Корпус ехолота"
-              className="pointer-events-none absolute inset-0 h-full w-full object-fill drop-shadow-[0_5px_12px_rgba(0,0,0,0.55)]"
+              className="pointer-events-none absolute inset-0 h-full w-full rounded-[20px] object-fill opacity-90 drop-shadow-[0_5px_12px_rgba(0,0,0,0.55)]"
               draggable={false}
             />
             
             <button type="button" onClick={() => setShowSonar(false)} aria-label="Вимкнути ехолот" className="pointer-events-auto absolute right-[16%] top-[3%] z-30 flex h-5 w-5 items-center justify-center rounded-full border border-slate-400/60 bg-black/80 text-slate-100 shadow"><span className="text-[10px] leading-none">⏻</span></button>
             <div
-              className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[3px] border-2 border-cyan-300 bg-[#06131d] shadow-[inset_0_0_12px_rgba(0,0,0,0.95)]"
-              style={{ width: '91%', height: '78%' }}
+              className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[12px] border border-emerald-300/80 bg-[#06131d] shadow-[inset_0_0_18px_rgba(0,0,0,.98),0_0_12px_rgba(52,211,153,.24)]"
+              style={{ width: '89%', height: '78%' }}
             >
               <svg viewBox="0 0 240 120" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Кольоровий ехолот: поплавок, глибина, риб'ячі відбиття та контур дна">
                 <defs>
@@ -1767,8 +1767,15 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <rect x="151" y="106" width="87" height="12" rx="2" fill="#020b13" fillOpacity=".92"/>
                 <text x="234" y="115" textAnchor="end" fontSize="8.5" fontWeight="bold" fill="#ffffff" stroke="#020b13" strokeWidth=".6" paintOrder="stroke">ДО ДНА {Math.max(0,currentWaterSpot.depthM-effectiveFishingDepthM).toFixed(1)}м</text>
               </svg>
-              <div className="pointer-events-auto absolute right-[1%] top-[27%] bottom-[3%] z-30 flex items-center">
-                <input aria-label="Глибина поплавка та гачка" title="Перетягніть, щоб змінити глибину поплавкової оснастки" type="range" min="0.4" max={Math.max(0.4,currentWaterSpot.depthM-0.1)} step="0.1" value={effectiveFishingDepthM} onChange={(event) => handleChangeFishingDepth(Number(event.target.value))} className="h-full w-2 cursor-ns-resize accent-cyan-300" style={{writingMode:"vertical-lr",direction:"rtl",touchAction:"none"}}/>
+              <div className="pointer-events-auto absolute right-0 top-0 bottom-0 z-30 flex w-[38px] flex-col items-center justify-between border-l border-emerald-300/30 bg-[#06100e]/95 px-1.5 py-2 shadow-[-5px_0_14px_rgba(0,0,0,.35)]">
+                <button type="button" disabled={rigStats.hasBottomRig} onClick={() => handleChangeFishingDepth(currentWaterSpot.depthM, !bottomLock)} className={`w-full rounded-md border px-0.5 py-1 text-[8px] font-black tracking-tight disabled:opacity-40 ${bottomLock || rigStats.hasBottomRig ? 'border-amber-300/70 bg-amber-400/15 text-amber-200' : 'border-emerald-300/35 bg-emerald-950/60 text-emerald-200'}`} title="Зафіксувати гачок біля дна">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'ДНО ✓' : 'ДНО'}</button>
+                <div className="flex min-h-0 flex-1 items-center justify-center py-1">
+                  <input aria-label="Шкала глибини поплавка та гачка" title="Перетягніть шкалу, щоб точно змінити глибину" type="range" min="0.4" max={Math.max(0.4, currentWaterSpot.depthM - 0.1)} step="0.1" value={effectiveFishingDepthM} disabled={rigStats.hasBottomRig || bottomLock} onChange={(event) => handleChangeFishingDepth(Number(event.target.value))} className="h-full w-7 cursor-ns-resize accent-emerald-300 disabled:opacity-40" style={{ writingMode: 'vertical-lr', direction: 'rtl', touchAction: 'none' }} />
+                </div>
+                <div className="w-full rounded-md border border-emerald-300/40 bg-[#020906] px-0.5 py-1 text-center">
+                  <span className="block text-[7px] font-bold text-emerald-200/70">СПУСК</span>
+                  <span className="block whitespace-nowrap font-mono text-[10px] font-black text-amber-200">{effectiveFishingDepthM.toFixed(1)}м</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1896,34 +1903,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
       {/* SIMPLE DIRECT FISHING CONTROLS — no separate control window */}
       <div className="fixed bottom-3 inset-x-0 z-30 flex items-end justify-center gap-2 px-3 pointer-events-none">
-        {(phase === 'IDLE' || phase === 'WAITING') && (
-          <div className="pointer-events-auto flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => handleChangeFishingDepth(Math.max(0.4, Number((effectiveFishingDepthM - 0.4).toFixed(1))), false)}
-              disabled={rigStats.hasBottomRig}
-              className="btn-tactile btn-field min-w-[38px] min-h-[44px] rounded-lg text-sm font-bold disabled:opacity-40"
-              aria-label="Підняти поплавок"
-            >−</button>
-            <button
-              type="button"
-              onClick={() => handleChangeFishingDepth(currentWaterSpot.depthM, !bottomLock)}
-              disabled={rigStats.hasBottomRig}
-              className="btn-tactile btn-field min-h-[44px] min-w-[62px] rounded-lg px-2 text-center disabled:opacity-50"
-              title="Зафіксувати гачок біля дна"
-            >
-              <span className="block text-[9px] text-slate-400">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'НА ДНІ' : 'СПУСК'}</span>
-              <span className="block font-mono-num text-xs font-bold text-amber-300">{effectiveFishingDepthM.toFixed(1)} м</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleChangeFishingDepth(Math.min(currentWaterSpot.depthM - 0.1, Number((effectiveFishingDepthM + 0.4).toFixed(1))), false)}
-              disabled={rigStats.hasBottomRig}
-              className="btn-tactile btn-field min-w-[38px] min-h-[44px] rounded-lg text-sm font-bold disabled:opacity-40"
-              aria-label="Опустити гачок"
-            >+</button>
-          </div>
-        )}
 
         {phase === 'FIGHTING' && (
           <div className="pointer-events-auto flex items-center gap-1">
