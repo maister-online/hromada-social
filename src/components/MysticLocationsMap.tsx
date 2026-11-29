@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getIdToken, onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../online/firebase';
 import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
 
 type Zone = { id: number; name: string; x: number; y: number; w: number; h: number };
+type Transform = { id: number; mode: 'move' | 'resize'; pointerX: number; pointerY: number; zone: Zone };
 
 const FIREBASE_API_KEY = 'AIzaSyDFhw3i0Xa6_UeN7fjSMAHxS7kcfbQbuMo';
 const FIREBASE_PROJECT_ID = 'rokitne--yahmyrov';
@@ -26,11 +27,14 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
   const [editing, setEditing] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(1);
+  const [nameDialogOpen, setNameDialogOpen] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [loading, setLoading] = useState(true);
   const [syncMessage, setSyncMessage] = useState('Завантаження спільної карти…');
   const [currentUid, setCurrentUid] = useState('');
   const [saving, setSaving] = useState(false);
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const transformRef = useRef<Transform | null>(null);
   const isAdmin = currentUid === ADMIN_UID;
 
   useEffect(() => onAuthStateChanged(auth, (user) => {
@@ -95,33 +99,66 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
     }
   };
 
+  const beginTransform = (event: React.PointerEvent<HTMLElement>, zone: Zone, mode: 'move' | 'resize') => {
+    if (!editing || !isAdmin || !mapRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const captureTarget = event.currentTarget;
+    if (mode === 'resize') captureTarget.parentElement?.setPointerCapture(event.pointerId);
+    else captureTarget.setPointerCapture(event.pointerId);
+    transformRef.current = { id: zone.id, mode, pointerX: event.clientX, pointerY: event.clientY, zone: { ...zone } };
+    setSelectedId(zone.id);
+  };
+
+  const moveOrResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    const transform = transformRef.current;
+    const rect = mapRef.current?.getBoundingClientRect();
+    if (!transform || !rect) return;
+    const dx = ((event.clientX - transform.pointerX) / rect.width) * 100;
+    const dy = ((event.clientY - transform.pointerY) / rect.height) * 100;
+    const original = transform.zone;
+    setZones((current) => current.map((zone) => {
+      if (zone.id !== transform.id) return zone;
+      if (transform.mode === 'move') {
+        return { ...zone, x: Math.max(0, Math.min(100 - original.w, original.x + dx)), y: Math.max(0, Math.min(100 - original.h, original.y + dy)) };
+      }
+      const w = Math.max(10, Math.min(100 - original.x, original.w + dx));
+      const h = Math.max(8, Math.min(100 - original.y, original.h + dy));
+      return { ...zone, w, h };
+    }));
+  };
+
+  const finishTransform = () => { transformRef.current = null; };
+
   const updateName = () => {
     if (!selected || !isAdmin) return;
     setZones((current) => current.map((zone) => zone.id === selected.id ? { ...zone, name: draftName.trim() || `Місце ${zone.id}` } : zone));
+    setNameDialogOpen(false);
   };
 
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
       <div className="absolute inset-0 flex items-center justify-center p-1">
-        <div className="relative inline-block max-h-full max-w-full">
+        <div ref={mapRef} className="relative inline-block max-h-full max-w-full">
           <img src={mysticLocationsMap} alt="Карта Ігоревої пущі" className="block max-h-[100dvh] max-w-[100vw] h-auto w-auto object-contain" draggable={false} />
           {zones.map((zone) => (
-            <div key={zone.id} onClick={() => setSelectedId(zone.id)}
-              className={`absolute flex items-center justify-center border-2 rounded-md text-center overflow-visible touch-none ${selectedId === zone.id ? 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300/40' : 'border-emerald-300/80 bg-emerald-950/25'} ${editing ? 'cursor-text' : 'cursor-pointer'}`}
+            <div key={zone.id}
+              onClick={() => { if (!editing) setSelectedId(zone.id); }}
+              onPointerDown={(event) => beginTransform(event, zone, 'move')}
+              onPointerMove={moveOrResize}
+              onPointerUp={finishTransform}
+              onPointerCancel={finishTransform}
+              className={`absolute flex items-center justify-center border-2 rounded-md text-center overflow-visible touch-none ${selectedId === zone.id ? 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300/40' : 'border-emerald-300/80 bg-emerald-950/25'} ${editing && isAdmin ? 'cursor-move' : 'cursor-pointer'}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}>
-              {editing && isAdmin && selectedId === zone.id ? (
-                <div className="flex w-full flex-col items-center gap-1 px-1">
-                  <input autoFocus value={draftName}
-                    onClick={(event) => event.stopPropagation()}
-                    onChange={(event) => setDraftName(event.target.value)}
-                    onKeyDown={(event) => { if (event.key === 'Enter') updateName(); if (event.key === 'Escape') setEditing(false); }}
-                    className="w-full min-w-0 rounded bg-black/85 px-1 py-1 text-center text-[10px] font-bold text-white outline-none ring-1 ring-amber-300 sm:text-xs"
-                    aria-label={`Назва локації ${zone.id}`} />
-                  <button type="button" onClick={(event) => { event.stopPropagation(); updateName(); }}
-                    className="rounded bg-emerald-700 px-2 py-0.5 text-[9px] font-bold text-white">Готово</button>
-                </div>
-              ) : (
-                <span className="pointer-events-none rounded bg-black/70 px-1.5 py-1 text-[10px] sm:text-xs font-bold leading-tight text-white shadow-lg">{zone.id}. {zone.name}</span>
+              <span className="pointer-events-none rounded bg-black/70 px-1.5 py-1 text-[10px] sm:text-xs font-bold leading-tight text-white shadow-lg">{zone.id}. {zone.name}</span>
+              {editing && isAdmin && selectedId === zone.id && (
+                <button type="button" aria-label="Змінити розмір локації"
+                  onPointerDown={(event) => beginTransform(event, zone, 'resize')}
+                  onPointerMove={moveOrResize} onPointerUp={finishTransform} onPointerCancel={finishTransform}
+                  onClick={(event) => event.stopPropagation()}
+                  className="absolute -bottom-2 -right-2 z-10 h-6 w-6 rounded-md border-2 border-white bg-amber-400 shadow-lg cursor-nwse-resize">
+                  <span className="block text-[12px] font-black leading-none text-black">↘</span>
+                </button>
               )}
             </div>
           ))}
@@ -132,13 +169,14 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         <div className="min-w-0">
           <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">Дике Полісся</div>
           <h1 className="mt-1 text-base font-bold text-white drop-shadow-lg">Ігорева пуща · Сновидовичі</h1>
-          <p className="text-[11px] text-white/75">{editing ? 'Обери назву локації, щоб змінити її' : 'Обери одне з дев’яти таємничих місць'}</p>
+          <p className="text-[11px] text-white/75">{editing ? 'Перетягуй вікна; потягни за кут ↘, щоб змінити розмір' : 'Обери одне з дев’яти таємничих місць'}</p>
           <p className="mt-1 text-[10px] text-emerald-200/80">{loading ? 'Синхронізація…' : syncMessage}</p>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
           {isAdmin ? (
             <>
-              <button type="button" onClick={() => setEditing((value) => !value)} className="rounded-xl border border-amber-300/60 bg-amber-500/90 px-3 py-2 text-xs font-bold text-black shadow-lg">{editing ? 'Готово' : 'Редагувати назви'}</button>
+              <button type="button" onClick={() => { setEditing((value) => !value); setNameDialogOpen(false); }} className="rounded-xl border border-amber-300/60 bg-amber-500/90 px-3 py-2 text-xs font-bold text-black shadow-lg">{editing ? 'Завершити макет' : 'Переміщати / розмір'}</button>
+              <button type="button" onClick={() => { if (selected) { setDraftName(selected.name); setNameDialogOpen(true); } }} className="rounded-xl border border-white/25 bg-black/75 px-3 py-2 text-xs font-bold text-white shadow-lg" disabled={!selected}>Назва</button>
               <button type="button" onClick={saveSharedMap} disabled={saving} className="rounded-xl border border-emerald-300/60 bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-lg">{saving ? 'Збереження…' : 'Зберегти для всіх'}</button>
             </>
           ) : (
@@ -148,7 +186,20 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         </div>
       </div>
 
-
+      {nameDialogOpen && isAdmin && selected && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/45 p-4" onClick={() => setNameDialogOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Редагування назви локації" className="w-full max-w-xs rounded-2xl border border-amber-300/50 bg-[#101a16] p-4 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <h2 className="mb-3 text-sm font-bold text-white">Назва локації {selected.id}</h2>
+            <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') updateName(); if (event.key === 'Escape') setNameDialogOpen(false); }}
+              className="w-full rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-sm text-white outline-none focus:border-amber-300" />
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" onClick={() => setNameDialogOpen(false)} className="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white">Скасувати</button>
+              <button type="button" onClick={updateName} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Застосувати</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
