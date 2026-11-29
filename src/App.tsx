@@ -2012,6 +2012,7 @@ export default function App() {
           onFindLoot={handleFindLoot}
           onRecordMiss={handleDetectorMiss}
           onDamageTackle={handleDamageTackle}
+          onOpenInventory={openFindsInventory}
           onBack={() => setShowDetector(false)}
         />
       )}
