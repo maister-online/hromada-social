@@ -143,7 +143,7 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         </div>
       </div>
 
-      <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 bg-gradient-to-b from-black/90 to-transparent px-3 pb-8 pt-[max(.75rem,env(safe-area-inset-top))]">
+      <div className="panel-window absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 bg-gradient-to-b from-black/90 to-transparent px-3 pb-8 pt-[max(.75rem,env(safe-area-inset-top))]">
         <div className="min-w-0">
           <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">Дике Полісся</div>
           <h1 className="mt-1 text-base font-bold text-white drop-shadow-lg">Ігорева пуща · Сновидовичі</h1>
@@ -164,7 +164,7 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
       </div>
 
       {editing && selected && isAdmin && (
-        <div className="absolute inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-30 rounded-2xl border border-white/20 bg-[#07110eeF] p-3 shadow-2xl backdrop-blur-md">
+        <div className="panel-window absolute inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-30 rounded-2xl border border-white/20 bg-[#07110eeF] p-3 shadow-2xl backdrop-blur-md">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold text-emerald-300">ЗОНА {selected.id} · НАЛАШТУВАННЯ</span>
             <span className="text-[10px] text-white/60">Тягни прямокутник або куток</span>
