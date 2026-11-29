@@ -10,21 +10,31 @@ interface CatalogPhotoProps {
 
 export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
   query,
-  fallbackQueries = ['fishing equipment'],
+  fallbackQueries = ['historical artifact museum collection', 'metal detecting finds museum'],
   alt,
   className = 'w-full h-24',
 }) => {
-  const { ref, src } = useCommonsPhoto(query, fallbackQueries);
+  const { ref, src, failed, retry } = useCommonsPhoto(query, fallbackQueries);
   return (
-    <div ref={ref} className={`catalog-photo-frame overflow-hidden bg-gradient-to-br from-slate-800 to-slate-950 ${className}`}>
-      {src && (
+    <div
+      ref={ref}
+      role="img"
+      aria-label={alt}
+      className={`catalog-photo-frame relative overflow-hidden bg-gradient-to-br from-slate-800 to-slate-950 ${className}`}
+    >
+      {src ? (
         <img
           src={src}
           alt={alt}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover"
+          onError={retry}
+          className="absolute inset-0 w-full h-full object-cover"
         />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center p-3 text-center text-[11px] text-slate-400">
+          {failed ? 'Фото не знайдено' : 'Шукаємо фото знахідки…'}
+        </div>
       )}
     </div>
   );
