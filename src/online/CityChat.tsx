@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   addDoc, collection, deleteDoc, getDocs, limit, onSnapshot, orderBy, query,
-  serverTimestamp, Timestamp, where,
+  Timestamp, where,
 } from 'firebase/firestore';
 import { MessageCircle, Send, X } from 'lucide-react';
 import { db } from './firebase';
@@ -86,18 +86,25 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
     setSending(true);
     setError('');
     try {
+      const safeName = (displayName || user.displayName || user.email?.split('@')[0] || 'Гравець')
+        .trim().replace(/\\s+/g, ' ').slice(0, 24) || 'Гравець';
+      const now = Timestamp.now();
       await addDoc(collection(db, 'cityChat'), {
         uid: user.uid,
-        name: displayName.slice(0, 24),
+        name: safeName,
         photoURL: user.photoURL ?? '',
         text,
-        createdAt: serverTimestamp(),
-        expiresAt: Timestamp.fromMillis(Date.now() + CHAT_LIFETIME_MS),
+        createdAt: now,
+        expiresAt: Timestamp.fromMillis(now.toMillis() + CHAT_LIFETIME_MS),
       });
       setDraft('');
     } catch (reason) {
       console.error('City chat send:', reason);
-      setError('Повідомлення не надіслано. Перевір правила Firestore.');
+      const code = (reason as { code?: string })?.code ?? 'unknown';
+      const detail = reason instanceof Error ? reason.message : String(reason);
+      setError(code === 'permission-denied'
+        ? 'Firestore заборонив запис (permission-denied). Потрібно опублікувати актуальні firestore.rules у Firebase Console.'
+        : `Не вдалося надіслати [${code}]: ${detail.slice(0, 180)}`);
     } finally {
       setSending(false);
     }
