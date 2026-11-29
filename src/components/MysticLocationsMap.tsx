@@ -52,10 +52,10 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
           {zones.map((zone) => (
             <div
               key={zone.id}
-              className="absolute rounded-md border border-white/45 bg-transparent"
+              className="absolute rounded-md border border-transparent bg-transparent"
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
             >
-              <span className="pointer-events-none absolute left-1 right-1 top-1 rounded-sm bg-black/65 px-1.5 py-1 text-center text-[10px] font-bold leading-tight text-white shadow-lg sm:text-xs">
+              <span className="pointer-events-none absolute left-1 right-1 top-1 rounded-sm bg-black/55 px-1.5 py-1 text-center text-[10px] font-extrabold leading-tight text-[#f4dfad] shadow-[0_2px_8px_rgba(0,0,0,0.95)] sm:text-xs" style={{ fontFamily: '"Cormorant SC", "Palatino Linotype", Georgia, serif', letterSpacing: '0.045em', textShadow: '0 1px 1px #000, 0 0 5px #000' }}>
                 {zone.id}. {zone.name}
               </span>
             </div>
