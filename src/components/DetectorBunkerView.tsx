@@ -22,19 +22,22 @@ const DETECTOR_JUNK_IDS = [
 ];
 const DETECTOR_VALUABLE_IDS = [
   'md_gold_catherine',
+  'md_gold_polish',
   'md_catherine_2kop',
+  'md_catherine_10kop',
   'md_polish_silver',
   'md_military_map',
   'md_old_photo',
 ];
-const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 100 }, (_, index) => ({
+const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index) => ({
   id: `bunker-spot-${index + 1}`,
-  // Лише 5 зі 100 точок мають цінну знахідку. Золота монета — 1 зі 100.
+  // Рівно 7 зі 140 точок (5%) мають колекційну або документальну знахідку.
+  // Золоті монети — лише 2 зі 140 точок.
   itemId: index % 20 === 0
     ? DETECTOR_VALUABLE_IDS[Math.floor(index / 20)]
     : DETECTOR_JUNK_IDS[(index * 7 + Math.floor(index / 3)) % DETECTOR_JUNK_IDS.length],
-  x: 8 + ((index * 37) % 89),
-  y: 8 + ((index * 53) % 89),
+  x: 8 + ((index * 37 + index * index * 3) % 89),
+  y: 8 + ((index * 53 + index * index * 5) % 89),
   depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][index % 4],
 }));
 
