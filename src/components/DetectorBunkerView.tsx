@@ -149,6 +149,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [digging, setDigging] = useState(false);
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string } | null>(null);
   const digTimer = useRef<number | null>(null);
+  const pointerActive = useRef(false);
 
   const availableTargets = useMemo(() => DETECTOR_TARGETS.flatMap((target) => {
     if (gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`)) return [];
@@ -171,15 +172,36 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const foundCount = DETECTOR_TARGETS.length - availableTargets.length;
   const canDig = Boolean(nearest && signalStrength >= 0.82 && readyTargetId === nearest.id);
 
-  const movePlayer = (event: React.MouseEvent<HTMLDivElement>) => {
+  const movePlayerToPointer = (clientX: number, clientY: number) => {
     if (!mapRef.current) return;
     const rect = mapRef.current.getBoundingClientRect();
-    const x = Math.max(4, Math.min(96, ((event.clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(4, Math.min(96, ((event.clientY - rect.top) / rect.height) * 100));
+    const x = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(4, Math.min(96, ((clientY - rect.top) / rect.height) * 100));
     setPlayer({ x, y });
     setScanning(false);
     setReadyTargetId(null);
-    setStatus('Ти змінив позицію. Проведи сканування, повільно ведучи котушку над землею.');
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (digging || result) return;
+    event.preventDefault();
+    pointerActive.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    movePlayerToPointer(event.clientX, event.clientY);
+    setStatus('Веди позначку пальцем по плану бункера. Зупинись на ділянці та натисни «СКАНУВАТИ».');
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerActive.current) return;
+    event.preventDefault();
+    movePlayerToPointer(event.clientX, event.clientY);
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    pointerActive.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   const playSignal = (strength: number) => {
@@ -295,9 +317,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         {!imageFailed ? (
           <div
             ref={mapRef}
-            onClick={movePlayer}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             className="relative inline-block max-h-full max-w-full cursor-crosshair overflow-hidden rounded-xl border border-amber-100/20 shadow-[0_18px_70px_rgba(0,0,0,.55)]"
-            style={{ touchAction: 'manipulation' }}
+            style={{ touchAction: 'none' }}
           >
             <img
               src={mapImageUrl}
