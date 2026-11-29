@@ -159,9 +159,9 @@ export const CityChat: React.FC<{ embedded?: boolean }> = ({ embedded = false })
     </section>
   );
 
-  return <div className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] right-3 z-[180]">
-    {!open ? <button type="button" onClick={() => setOpen(true)} className="flex min-h-12 items-center gap-2 rounded-full border border-amber-200/50 bg-[#263b27]/95 px-4 text-sm font-bold text-amber-100 shadow-[0_6px_28px_rgba(0,0,0,.65)] backdrop-blur"><MessageCircle className="h-5 w-5" /> Чат мандрівників</button> :
-      <section className="city-chat-window flex h-[min(64dvh,560px)] w-[min(390px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-200/30 bg-[#17271b]/95 shadow-[0_12px_50px_rgba(0,0,0,.75)] backdrop-blur-xl">
+  return <div className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-[76px] z-[125]">
+    {!open ? <button type="button" onClick={() => setOpen(true)} aria-label="Відкрити чат" title="Чат" className="flex h-12 w-12 items-center justify-center rounded-full border border-amber-200/50 bg-[#263b27]/95 text-amber-100 shadow-[0_6px_28px_rgba(0,0,0,.65)] backdrop-blur"><MessageCircle className="h-5 w-5" /></button> :
+      <section className="city-chat-window mb-2 flex h-[min(64dvh,560px)] w-[min(360px,calc(100vw-92px))] flex-col overflow-hidden rounded-2xl border border-amber-200/30 bg-[#17271b]/95 shadow-[0_12px_50px_rgba(0,0,0,.75)] backdrop-blur-xl">
         <header className="flex items-center justify-between border-b border-white/10 bg-black/20 px-3 py-3">
           <div><div className="text-sm font-black text-white">Загальний чат Полісся</div><div className="text-[10px] text-emerald-200/80">Фото профілю · повідомлення живуть 20 хв</div></div>
           <button type="button" onClick={() => setOpen(false)} aria-label="Закрити чат" className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5"><X className="h-4 w-4" /></button>
