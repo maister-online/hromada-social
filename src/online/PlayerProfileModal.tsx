@@ -25,8 +25,8 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
   const recordsCount = Object.keys(gameState.personalRecords ?? {}).length;
 
   return (
-    <div className="egypt-profile-backdrop fixed left-3 top-[calc(env(safe-area-inset-top)+4.25rem)] z-[110] pointer-events-none">
-      <section role="dialog" aria-modal="true" aria-label="Профіль гравця" onClick={(event) => event.stopPropagation()} className="egypt-profile-window pointer-events-auto mb-0 flex max-h-[min(68dvh,680px)] w-[min(390px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border text-white shadow-[0_20px_80px_rgba(0,0,0,.8)]">
+    <div className="egypt-profile-backdrop egypt-profile-backdrop-centered fixed inset-0 z-[150] flex items-center justify-center bg-black/75 p-3 sm:p-5" onClick={onClose}>
+      <section role="dialog" aria-modal="true" aria-label="Профіль гравця" onClick={(event) => event.stopPropagation()} className="egypt-profile-window pointer-events-auto m-0 flex max-h-[min(90dvh,760px)] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border text-white shadow-[0_20px_80px_rgba(0,0,0,.8)]">
         <header className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="text-xs font-black tracking-[.2em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
           <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
