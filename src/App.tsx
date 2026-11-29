@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Backpack } from 'lucide-react';
+import { Backpack, Gamepad2, MapPinned, UserRound } from 'lucide-react';
 import { BestiaryModal } from './components/BestiaryModal';
 import { BunkerView } from './components/BunkerView';
 import { FishingView } from './components/FishingView';
@@ -432,25 +432,26 @@ export default function App() {
     });
   }, []);
 
-  // Системні вікна працюють як один стек: одночасно відкрите тільки одне.
+  // Основні шари (гра та карта) живуть незалежно від другорядних вікон.
+  // Одночасно відкривається лише одне другорядне вікно, але карта не закривається.
   const closeGamePanels = useCallback(() => {
-    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowBunkerMap(false);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false);
   }, []);
   const openProfile = useCallback(() => {
     setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false);
-    setShowBunkerMap(false); setShowProfile(true);
+    setShowProfile(true);
   }, []);
   const openInventory = useCallback(() => {
-    setShowBunkerMap(false); setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowInventory(true);
+    setShowJournal(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowInventory(true);
   }, []);
   const openJournal = useCallback(() => {
-    setShowBunkerMap(false); setShowInventory(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowJournal(true);
+    setShowInventory(false); setShowQuests(false); setShowBestiary(false); setShowProfile(false); setShowJournal(true);
   }, []);
   const openQuests = useCallback(() => {
-    setShowBunkerMap(false); setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowProfile(false); setShowQuests(true);
+    setShowInventory(false); setShowJournal(false); setShowBestiary(false); setShowProfile(false); setShowQuests(true);
   }, []);
   const openBestiary = useCallback(() => {
-    setShowBunkerMap(false); setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowBestiary(true);
+    setShowInventory(false); setShowJournal(false); setShowQuests(false); setShowProfile(false); setShowBestiary(true);
   }, []);
 
   const finishGamePresentation = useCallback(() => {
@@ -2087,6 +2088,20 @@ export default function App() {
           <Backpack className="h-5 w-5" />
           <span>РЮКЗАК</span>
         </button>
+      )}
+
+      {screen !== 'TITLE' && (
+        <nav aria-label="Головна навігація гри" className="game-primary-dock fixed bottom-[max(10px,env(safe-area-inset-bottom))] left-1/2 z-[130] flex -translate-x-1/2 items-center gap-1 rounded-2xl border px-2 py-2 shadow-2xl">
+          <button type="button" onClick={() => { closeGamePanels(); setShowProfile(true); }} className="game-dock-button" aria-label="Профіль гравця" title="Профіль">
+            <UserRound className="h-5 w-5" /><span>ПРОФІЛЬ</span>
+          </button>
+          <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button" aria-label="Відкрити карту" title="Карта">
+            <MapPinned className="h-5 w-5" /><span>КАРТА</span>
+          </button>
+          <button type="button" onClick={closeGamePanels} className="game-dock-button" aria-label="Повернутися до гри" title="Гра">
+            <Gamepad2 className="h-5 w-5" /><span>ГРА</span>
+          </button>
+        </nav>
       )}
 
       {showProfile && (
