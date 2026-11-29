@@ -328,7 +328,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const scanGround = () => {
     if (!availableTargets.length) {
-      setStatus('У цій зоні знайдено всі предмети. Інші ділянки додамо після тестування.');
+      setStatus(foundCount < DETECTOR_TARGETS.length ? 'Усі доступні для цього рівня сигнали перевірені. Покращ металошукач, щоб відкрити глибші шари.' : 'У цій зоні знайдено всі предмети.');
       return;
     }
     setScanning(true);
@@ -373,7 +373,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const digTarget = () => {
     if (digging || !availableTargets.length) {
-      if (!availableTargets.length) setStatus('Усі позначені сигнали в цій тестовій зоні вже перевірені.');
+      if (!availableTargets.length) setStatus(foundCount < DETECTOR_TARGETS.length ? 'Глибші шари поки недоступні. Потрібна модернізація металошукача.' : 'Усі позначені сигнали в цій тестовій зоні вже перевірені.');
       return;
     }
     if (detectorDurability <= 0) {
@@ -444,7 +444,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
               <div className="rounded-xl bg-white/5 p-3"><div className="text-slate-400">Дальність</div><b className="mt-1 block text-base text-emerald-200">{detectorStats.range} м</b></div>
               <div className="rounded-xl bg-white/5 p-3"><div className="text-slate-400">Глибина</div><b className="mt-1 block text-base text-emerald-200">{depthLabels[detectorStats.maxDepth - 1]}</b></div>
-              <div className="rounded-xl bg-white/5 p-3"><div className="text-slate-400">Точність</div><b className="mt-1 block text-base text-emerald-200">{Math.round((1 - detectorStats.precision) * 100)}%</b></div>
+              <div className="rounded-xl bg-white/5 p-3"><div className="text-slate-400">Поріг сигналу</div><b className="mt-1 block text-base text-emerald-200">{Math.round(detectorStats.precision * 100)}%</b></div>
             </div>
             <div className="mt-4 space-y-2">
               {DETECTOR_UPGRADES.map((upgrade) => (
