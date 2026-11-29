@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
 
@@ -25,14 +24,13 @@ function selectorFor(element: HTMLElement): string {
 }
 
 function normalizeLayout(value: unknown): LayoutConfig {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  if (!value === false || typeof value !== 'object' || value === null || Array.isArray(value)) return {};
   const normalized: LayoutConfig = {};
   for (const [selector, raw] of Object.entries(value as Record<string, unknown>)) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
     const item = raw as Record<string, unknown>;
     const numberOr = (candidate: unknown, fallback: number, min: number, max: number) =>
-      typeof candidate === 'number' && Number.isFinite(candidate)
-        ? Math.max(min, Math.min(max, candidate)) : fallback;
+      typeof candidate === 'number' && Number.isFinite(candidate) ? Math.max(min, Math.min(max, candidate)) : fallback;
     normalized[selector] = {
       x: numberOr(item.x, 0, -2000, 2000),
       y: numberOr(item.y, 0, -2000, 2000),
@@ -51,8 +49,8 @@ function applyConfig(config: LayoutConfig) {
     if (!element || element.closest('[data-admin-editor]')) continue;
     element.style.translate = `${entry.x}px ${entry.y}px`;
     element.style.scale = `${entry.sx} ${entry.sy}`;
-    if (typeof entry.text === 'string' && element.children.length === 0) {
-      if (element.textContent !== entry.text) element.textContent = entry.text;
+    if (typeof entry.text === 'string' && element.children.length === 0 && element.textContent !== entry.text) {
+      element.textContent = entry.text;
     }
   }
 }
@@ -60,13 +58,14 @@ function applyConfig(config: LayoutConfig) {
 export function AdminLayoutEditor({ uid }: { uid: string }) {
   const isAdmin = uid === ADMIN_UID;
   const [enabled, setEnabled] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [config, setConfig] = useState<LayoutConfig>({});
   const [selected, setSelected] = useState<HTMLElement | null>(null);
   const [draftText, setDraftText] = useState('');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const dragRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
   const selector = selected ? selectorFor(selected) : '';
+  const entry = selected ? config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 } : null;
 
   useEffect(() => {
     if (!uid) return;
@@ -74,7 +73,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
       const next = normalizeLayout(snapshot.exists() ? snapshot.data().layout : null);
       setConfig(next);
       applyConfig(next);
-    }, (error) => setMessage('Не вдалося завантажити спільний макет: ' + error.message));
+    }, (error) => setMessage('Не вдалося завантажити макет: ' + error.message));
   }, [uid]);
 
   useEffect(() => {
@@ -87,119 +86,140 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
 
   useEffect(() => {
     if (!enabled || !isAdmin) return;
-    const blockGamePointer = (event: WindowEventMap['pointerdown']) => {
-      const target = event.target as HTMLElement | null;
-      if (target && !target.closest('[data-admin-editor]')) event.stopImmediatePropagation();
-    };
-    const selectElement = (event: MouseEvent) => {
+    let cleanupDrag: (() => void) | null = null;
+    const selectAndDrag = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target || target.closest('[data-admin-editor]')) return;
-      const element = target;
+      if (target === document.body || target.id === 'root') return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
+      cleanupDrag?.();
+      const element = target;
+      const key = selectorFor(element);
+      const initial = config[key] ?? { x: 0, y: 0, sx: 1, sy: 1 };
       setSelected(element);
       setDraftText(element.children.length === 0 ? element.textContent ?? '' : '');
+      setPanelOpen(true);
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const oldTouchAction = element.style.touchAction;
+      element.style.touchAction = 'none';
+      const move = (moveEvent: PointerEvent) => {
+        if (moveEvent.pointerId !== event.pointerId) return;
+        moveEvent.preventDefault();
+        const x = Math.max(-2000, Math.min(2000, initial.x + moveEvent.clientX - startX));
+        const y = Math.max(-2000, Math.min(2000, initial.y + moveEvent.clientY - startY));
+        setConfig((previous) => ({
+          ...previous,
+          [key]: {
+            x, y,
+            sx: previous[key]?.sx ?? initial.sx,
+            sy: previous[key]?.sy ?? initial.sy,
+            ...(previous[key]?.text !== undefined ? { text: previous[key].text } : {}),
+          },
+        }));
+      };
+      const up = (upEvent: PointerEvent) => {
+        if (upEvent.pointerId === event.pointerId) cleanupDrag?.();
+      };
+      cleanupDrag = () => {
+        window.removeEventListener('pointermove', move, true);
+        window.removeEventListener('pointerup', up, true);
+        window.removeEventListener('pointercancel', up, true);
+        element.style.touchAction = oldTouchAction;
+        cleanupDrag = null;
+      };
+      window.addEventListener('pointermove', move, { capture: true, passive: false });
+      window.addEventListener('pointerup', up, true);
+      window.addEventListener('pointercancel', up, true);
     };
-    document.addEventListener('pointerdown', blockGamePointer, true);
-    document.addEventListener('click', selectElement, true);
+    document.addEventListener('pointerdown', selectAndDrag, true);
     return () => {
-      document.removeEventListener('pointerdown', blockGamePointer, true);
-      document.removeEventListener('click', selectElement, true);
+      document.removeEventListener('pointerdown', selectAndDrag, true);
+      cleanupDrag?.();
     };
-  }, [enabled, isAdmin]);
+  }, [enabled, isAdmin, config]);
 
   useEffect(() => {
     if (!selected) return;
-    selected.style.outline = '2px solid #fbbf24';
+    const oldOutline = selected.style.outline;
+    const oldOffset = selected.style.outlineOffset;
+    selected.style.outline = '2px dashed #fbbf24';
     selected.style.outlineOffset = '2px';
     return () => {
-      selected.style.outline = '';
-      selected.style.outlineOffset = '';
+      selected.style.outline = oldOutline;
+      selected.style.outlineOffset = oldOffset;
     };
-  }, [selected, config]);
+  }, [selected]);
 
-  const updateEntry = useCallback((patch: Partial<LayoutEntry>) => {
+  const updateEntry = (patch: Partial<LayoutEntry>) => {
     if (!selected) return;
     const key = selectorFor(selected);
     setConfig((current) => ({
       ...current,
       [key]: { x: 0, y: 0, sx: 1, sy: 1, ...current[key], ...patch },
     }));
-  }, [selected]);
+  };
 
   const save = async () => {
-    if (!isAdmin) return;
     setSaving(true);
     setMessage('');
     try {
       await setDoc(doc(db, 'gameConfig', 'uiLayout'), {
         layout: config, updatedAt: serverTimestamp(), updatedBy: auth.currentUser?.uid ?? '',
       });
-      setMessage('Основний макет збережено для всіх акаунтів');
+      setMessage('Макет збережено для всіх гравців');
     } catch (error) {
       setMessage('Помилка збереження: ' + (error as Error).message);
     } finally { setSaving(false); }
   };
 
-  const beginDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!selected) return;
-    event.preventDefault();
-    const entry = config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 };
-    dragRef.current = { startX: event.clientX, startY: event.clientY, x: entry.x, y: entry.y };
-    const move = (moveEvent: WindowEventMap['pointermove']) => {
-      if (!dragRef.current) return;
-      updateEntry({ x: dragRef.current.x + moveEvent.clientX - dragRef.current.startX, y: dragRef.current.y + moveEvent.clientY - dragRef.current.startY });
-    };
-    const up = () => {
-      dragRef.current = null;
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  };
-
   if (!isAdmin) return null;
-  const entry = selected ? config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 } : null;
-
-  return <div data-admin-editor className="fixed left-2 top-2 z-[9999] max-w-[min(94vw,360px)] text-white">
-    <button type="button" onClick={() => { setEnabled((value) => !value); setSelected(null); }} className="rounded-xl border border-amber-300/50 bg-[#101a13]/95 px-3 py-2 text-xs font-black shadow-xl">
-      {enabled ? 'ЗАВЕРШИТИ РЕДАГУВАННЯ' : '⚙ РЕДАКТОР УСІХ ВІКОН'}
-    </button>
-    {enabled && <div className="mt-2 space-y-2 rounded-xl border border-amber-300/40 bg-[#07100c]/95 p-3 text-xs shadow-2xl backdrop-blur">
-      <p className="font-bold text-amber-200">Режим адміністратора: натисни на будь-яке вікно або напис</p>
-      {selected && entry && <>
-        <div className="flex gap-2">
-          <button type="button" onPointerDown={beginDrag} className="flex-1 touch-none rounded-lg bg-emerald-800 px-3 py-2 font-bold">↕ Перетягнути</button>
-          <button type="button" disabled={!selected.parentElement || selected.parentElement === document.body} onClick={() => { const parent = selected.parentElement; if (parent && parent !== document.body) { setSelected(parent); setDraftText(parent.children.length === 0 ? parent.textContent ?? '' : ''); } }} className="rounded-lg bg-sky-900 px-3 py-2 disabled:opacity-40">Батьківське вікно</button>
-          <button type="button" onClick={() => { selected.style.outline = ''; setSelected(null); }} className="rounded-lg bg-white/10 px-3 py-2">Зняти вибір</button>
+  return <div data-admin-editor className="fixed bottom-2 right-2 z-[9999] w-[min(290px,calc(100vw-16px))] text-white" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+    <div className="flex items-center justify-end gap-2">
+      {enabled && <span className="rounded-lg border border-amber-300/40 bg-black/80 px-2 py-1 text-[10px] font-bold text-amber-200">РЕЖИМ РЕДАГУВАННЯ</span>}
+      <button type="button" onClick={() => { setPanelOpen((open) => !open); if (panelOpen) setSelected(null); }} className="rounded-xl border border-amber-300/60 bg-[#17130f]/95 px-3 py-2 text-xs font-black shadow-xl">
+        {panelOpen ? 'ЗГОРНУТИ ▲' : '⚙ МАКЕТ'}
+      </button>
+    </div>
+    {panelOpen && <div className="mt-2 max-h-[42dvh] space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-amber-300/45 bg-[#100d09]/95 p-3 text-xs shadow-2xl backdrop-blur">
+      <div className="flex items-center justify-between gap-2">
+        <strong className="text-amber-200">Налаштування інтерфейсу</strong>
+        <button type="button" onClick={() => { setEnabled((value) => !value); setSelected(null); }} className={`rounded-lg px-2 py-1.5 font-black ${enabled ? 'bg-red-900' : 'bg-emerald-800'}`}>
+          {enabled ? 'ЗАВЕРШИТИ' : 'УВІМКНУТИ'}
+        </button>
+      </div>
+      <p className="leading-snug text-white/70">{enabled ? 'Перетягуй пальцем саме вікно або кнопку. Елемент одразу рухатиметься за пальцем.' : 'Увімкни режим, щоб переміщувати елементи безпосередньо на екрані.'}</p>
+      {enabled && selected && entry && <>
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-amber-100">Вибрано: {selected.tagName.toLowerCase()}{selected.id ? ` #${selected.id}` : ''}</span>
+          <button type="button" onClick={() => setSelected(null)} className="shrink-0 rounded-md bg-white/10 px-2 py-1">Зняти</button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <label className="block">Зсув X: {Math.round(entry.x)} px
-            <input className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-2 text-white" type="number" min="-2000" max="2000" step="1" value={Math.round(entry.x)} onChange={(e) => updateEntry({ x: Math.max(-2000, Math.min(2000, Number(e.target.value) || 0)) })} />
+          <label>X, px
+            <input className="mt-1 w-full rounded-lg border border-white/20 bg-black/60 px-2 py-2 text-white" type="number" value={Math.round(entry.x)} onChange={(e) => updateEntry({ x: Math.max(-2000, Math.min(2000, Number(e.target.value) || 0)) })} />
           </label>
-          <label className="block">Зсув Y: {Math.round(entry.y)} px
-            <input className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-2 text-white" type="number" min="-2000" max="2000" step="1" value={Math.round(entry.y)} onChange={(e) => updateEntry({ y: Math.max(-2000, Math.min(2000, Number(e.target.value) || 0)) })} />
+          <label>Y, px
+            <input className="mt-1 w-full rounded-lg border border-white/20 bg-black/60 px-2 py-2 text-white" type="number" value={Math.round(entry.y)} onChange={(e) => updateEntry({ y: Math.max(-2000, Math.min(2000, Number(e.target.value) || 0)) })} />
           </label>
         </div>
-        <label className="block">Розмір по ширині: {Math.round(entry.sx * 100)}%
+        <label className="block">Ширина: {Math.round(entry.sx * 100)}%
           <input className="w-full accent-amber-400" type="range" min="50" max="180" value={Math.round(entry.sx * 100)} onChange={(e) => updateEntry({ sx: Number(e.target.value) / 100 })} />
         </label>
-        <label className="block">Розмір по висоті: {Math.round(entry.sy * 100)}%
+        <label className="block">Висота: {Math.round(entry.sy * 100)}%
           <input className="w-full accent-amber-400" type="range" min="50" max="180" value={Math.round(entry.sy * 100)} onChange={(e) => updateEntry({ sy: Number(e.target.value) / 100 })} />
         </label>
         {selected.children.length === 0 && <>
-          <label className="block">Редагувати напис
-            <input className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-2 text-white" value={draftText} onChange={(e) => setDraftText(e.target.value)} />
+          <label className="block">Текст
+            <input className="mt-1 w-full rounded-lg border border-white/20 bg-black/60 px-2 py-2 text-white" value={draftText} onChange={(e) => setDraftText(e.target.value)} />
           </label>
-          <button type="button" onClick={() => updateEntry({ text: draftText })} className="w-full rounded-lg bg-emerald-800 px-3 py-2 font-bold">Застосувати напис</button>
+          <button type="button" onClick={() => updateEntry({ text: draftText })} className="w-full rounded-lg bg-emerald-800 px-3 py-2 font-bold">Застосувати текст</button>
         </>}
-        <button type="button" onClick={() => { if (!selected) return; setConfig((current) => { const next = { ...current }; const key = selectorFor(selected); const old = next[key] ?? { x: 0, y: 0, sx: 1, sy: 1 }; next[key] = { ...old, x: 0, y: 0, sx: 1, sy: 1 }; delete next[key].text; return next; }); }} className="w-full rounded-lg bg-white/10 px-3 py-2">Скинути це вікно</button>
+        <button type="button" onClick={() => setConfig((current) => { const next = { ...current }; delete next[selector]; return next; })} className="w-full rounded-lg bg-white/10 px-3 py-2">Скинути позицію та розмір</button>
       </>}
-      <button type="button" disabled={saving} onClick={save} className="w-full rounded-lg bg-amber-500 px-3 py-2 font-black text-black disabled:opacity-50">{saving ? 'ЗБЕРЕЖЕННЯ…' : 'ЗБЕРЕГТИ ЯК ОСНОВУ ДЛЯ ВСІХ'}</button>
+      <button type="button" disabled={saving} onClick={save} className="w-full rounded-lg bg-amber-500 px-3 py-2 font-black text-black disabled:opacity-50">{saving ? 'ЗБЕРЕЖЕННЯ…' : 'ЗБЕРЕГТИ ДЛЯ ВСІХ ГРАВЦІВ'}</button>
       {message && <p className="break-words text-emerald-200">{message}</p>}
-      <p className="text-[10px] leading-relaxed text-white/55">Під час редагування натискання по грі перехоплюються. Вимкни редактор, щоб знову грати.</p>
     </div>}
   </div>;
 }
