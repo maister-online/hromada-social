@@ -1143,8 +1143,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         className="p-3.5 rounded-xl border border-cyan-400/35 bg-[#091815] flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-14 h-11 bg-[#040706] border border-white/10 rounded p-1 shrink-0 flex items-center justify-center">
-                            <ItemIllustration item={def} className="w-12 h-9" />
+                          <div className="w-24 h-20 bg-[#040706] border border-white/10 rounded-lg p-1 shrink-0 overflow-hidden">
+                            {(() => { const photo = detectorPhotoSearch(def.id, def.name); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} alt={def.name} className="w-full h-full rounded-md" />; })()}
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-cyan-100 truncate">
