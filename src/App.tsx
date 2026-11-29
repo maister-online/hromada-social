@@ -10,6 +10,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
 import { CityView } from './components/CityView';
 import { PlayerProfileModal } from './online/PlayerProfileModal';
+import { CityChat } from './online/CityChat';
 import { WindowSystem } from './online/WindowSystem';
 import { audioEngine } from './game/audio';
 import { useOnlineGame } from './online/OnlineGame';
@@ -2057,6 +2058,8 @@ export default function App() {
           )}
         </nav>
       )}
+
+      {screen !== 'TITLE' && cloudSaveReady && <CityChat />}
 
       {showProfile && (
         <PlayerProfileModal
