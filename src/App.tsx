@@ -2056,7 +2056,7 @@ export default function App() {
           muted={muted} onToggleMute={handleToggleMute}
           onOpenHome={() => { setShowBunkerMap(false); setScreen('HOME'); }}
           onOpenInventory={openInventory} onOpenQuests={openQuests}
-          onOpenBestiary={openBestiary} onOpenJournal={openJournal}
+          onOpenJournal={openJournal}
         />
       )}
 
