@@ -523,37 +523,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
             )}
           </div>
 
-          {/* Робочі кнопки масштабу */}
-          <div className="absolute bottom-4 left-3 z-30 flex items-center gap-1 rounded-md border border-emerald-500/25 bg-[#080d0b]/85 p-1.5 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() => applyZoomAtPoint(zoom - 0.35)}
-              className="btn-tactile btn-field min-w-10 min-h-10 rounded-md text-lg font-bold text-slate-100"
-              aria-label="Віддалити карту"
-            >
-              −
-            </button>
-            <span className="font-mono-num min-w-12 px-1 text-center text-[11px] font-semibold text-emerald-200">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={() => applyZoomAtPoint(zoom + 0.35)}
-              className="btn-tactile btn-field min-w-10 min-h-10 rounded-md text-lg font-bold text-slate-100"
-              aria-label="Наблизити карту"
-            >
-              +
-            </button>
-            <button
-              type="button"
-              onClick={resetView}
-              className="btn-tactile btn-field min-h-10 rounded-md px-2 text-[10px] font-semibold text-emerald-200"
-              aria-label="Скинути масштаб карти"
-            >
-              Центр
-            </button>
-          </div>
-
           {/* Floating Quick Enter Action on Mobile/Touch */}
           <div className="absolute bottom-4 right-4 z-30 lg:hidden">
             <button
