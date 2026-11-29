@@ -19,7 +19,7 @@ const DETECTOR_JUNK_IDS = [
   'md_stove_frame','md_rail','md_stove_door','md_bearing','md_spade_piece','md_buckle','md_badge',
   'md_copper_coin','md_polish_2grosze','md_copper_medal','md_iron_weight','md_brass_shell','md_rail_spike',
   'md_bullet_belt','md_pipe_wrench',
-  'md_roman_as','md_roman_dupondius','md_roman_sestertius','md_roman_denarius','md_roman_antoninianus','md_roman_aureus','md_poland_1_grosz','md_poland_2_grosze','md_poland_5_groszy','md_poland_10_groszy','md_poland_20_groszy','md_poland_50_groszy','md_poland_zloty_silver','md_poland_2_zlote_silver','md_poland_5_zlotych','md_poland_solidus','md_poland_grosz_commonwealth','md_poland_szostak','md_poland_trojak','md_poland_ort','md_poland_dukat','md_ussr_1_kopeck','md_ussr_2_kopecks','md_ussr_3_kopecks','md_ussr_5_kopecks','md_ussr_10_kopecks','md_ussr_15_kopecks','md_ussr_20_kopecks','md_ussr_50_kopecks','md_ussr_ruble','md_ussr_jubilee_ruble','md_ussr_silver_ruble','md_imperial_half_kopeck','md_imperial_denga','md_imperial_1_kopeck','md_imperial_2_kopecks','md_imperial_5_kopecks','md_imperial_silver_5','md_imperial_silver_20','md_imperial_silver_50','md_imperial_ruble','md_ukraine_1_kopeck','md_ukraine_2_kopecks','md_ukraine_5_kopecks','md_ukraine_10_kopecks','md_ukraine_25_kopecks','md_ukraine_50_kopecks','md_ukraine_1_hryvnia','md_ukraine_2_hryvnia','md_ukraine_commemorative','md_mil_ww1_button','md_mil_ww2_button','md_mil_polish_eagle','md_mil_soviet_star','md_mil_helmet_badge','md_mil_belt_buckle','md_mil_canteen_cap','md_mil_canteen','md_mil_mess_tin','md_mil_compass','md_mil_binoculars','md_mil_medal','md_mil_order_fragment','md_mil_dog_tag','md_mil_map_case','md_mil_radio_part','md_mil_radio_dial','md_mil_shovel_head','md_mil_boot_spur','md_mil_shell_casing_large','md_mil_uniform_insignia','md_mil_officer_whistle','md_mil_lighter','md_mil_medical_case','md_mil_shoulder_board','md_mil_soviet_badge','md_mil_polish_badge','md_figurine_bronze_horse','md_figurine_brass_eagle','md_figurine_cast_iron_dog','md_figurine_bronze_angel','md_figurine_brass_soldier','md_figurine_bronze_owl','md_house_candlestick','md_house_pocket_watch','md_house_padlock','md_house_copper_kettle','md_house_bell','md_house_samovar_part','md_jewelry_silver_spoon','md_jewelry_brooch','md_jewelry_signet','md_polissia_amber_pendant','md_polissia_cross','md_polissia_horse_harness'
+  'md_roman_as','md_roman_dupondius','md_poland_1_grosz','md_poland_2_grosze','md_poland_5_groszy','md_poland_10_groszy','md_poland_20_groszy','md_poland_50_groszy','md_poland_5_zlotych','md_ussr_1_kopeck','md_ussr_2_kopecks','md_ussr_3_kopecks','md_ussr_5_kopecks','md_ussr_10_kopecks','md_ussr_15_kopecks','md_ussr_20_kopecks','md_ussr_50_kopecks','md_ussr_ruble','md_ussr_jubilee_ruble','md_ussr_silver_ruble','md_imperial_half_kopeck','md_imperial_denga','md_imperial_1_kopeck','md_imperial_2_kopecks','md_imperial_5_kopecks','md_ukraine_1_kopeck','md_ukraine_2_kopecks','md_ukraine_5_kopecks','md_ukraine_10_kopecks','md_ukraine_25_kopecks','md_ukraine_50_kopecks','md_ukraine_1_hryvnia','md_ukraine_2_hryvnia','md_ukraine_commemorative','md_mil_ww1_button','md_mil_ww2_button','md_mil_soviet_star','md_mil_helmet_badge','md_mil_belt_buckle','md_mil_canteen_cap','md_mil_canteen','md_mil_mess_tin','md_mil_dog_tag','md_mil_map_case','md_mil_radio_part','md_mil_radio_dial','md_mil_shovel_head','md_mil_boot_spur','md_mil_shell_casing_large','md_mil_uniform_insignia','md_mil_officer_whistle','md_mil_lighter','md_mil_medical_case','md_mil_shoulder_board','md_mil_soviet_badge','md_figurine_cast_iron_dog','md_figurine_brass_soldier','md_house_candlestick','md_house_padlock','md_house_copper_kettle','md_house_bell','md_house_samovar_part','md_jewelry_brooch','md_polissia_cross','md_polissia_horse_harness'
 ];
 const DETECTOR_VALUABLE_IDS = [
   'md_gold_catherine',
@@ -29,6 +29,36 @@ const DETECTOR_VALUABLE_IDS = [
   'md_polish_silver',
   'md_military_map',
   'md_old_photo',
+  'md_roman_sestertius',
+  'md_roman_denarius',
+  'md_roman_antoninianus',
+  'md_roman_aureus',
+  'md_poland_zloty_silver',
+  'md_poland_2_zlote_silver',
+  'md_poland_solidus',
+  'md_poland_grosz_commonwealth',
+  'md_poland_szostak',
+  'md_poland_trojak',
+  'md_poland_ort',
+  'md_poland_dukat',
+  'md_imperial_silver_5',
+  'md_imperial_silver_20',
+  'md_imperial_silver_50',
+  'md_imperial_ruble',
+  'md_mil_polish_eagle',
+  'md_mil_compass',
+  'md_mil_binoculars',
+  'md_mil_medal',
+  'md_mil_order_fragment',
+  'md_mil_polish_badge',
+  'md_figurine_bronze_horse',
+  'md_figurine_brass_eagle',
+  'md_figurine_bronze_angel',
+  'md_figurine_bronze_owl',
+  'md_house_pocket_watch',
+  'md_jewelry_silver_spoon',
+  'md_jewelry_signet',
+  'md_polissia_amber_pendant',
     'md_roman_sestertius',
   'md_roman_denarius',
   'md_roman_antoninianus',
@@ -66,7 +96,7 @@ const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 140 }, (_, index
   // Рівно 7 зі 140 точок (5%) мають колекційну або документальну знахідку.
   // Золоті монети — лише 2 зі 140 точок.
   itemId: index % 20 === 0
-    ? DETECTOR_VALUABLE_IDS[Math.floor(index / 20)]
+    ? DETECTOR_VALUABLE_IDS[(Math.floor(index / 20) * 17) % DETECTOR_VALUABLE_IDS.length]
     : DETECTOR_JUNK_IDS[(index * 7 + Math.floor(index / 3)) % DETECTOR_JUNK_IDS.length],
   x: 8 + ((index * 37 + index * index * 3) % 89),
   y: 8 + ((index * 53 + index * index * 5) % 89),
