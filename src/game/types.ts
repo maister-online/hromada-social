@@ -163,6 +163,7 @@ export interface LootItemDef {
   hungerRestore?: number;
   staminaRestore?: boolean;
   isFood?: boolean;
+  containerContents?: string[];
 }
 
 export interface MarketBundleDef {
@@ -186,6 +187,7 @@ export interface FoundLootEntry {
   conditionPct?: number;
   mapX?: number;
   mapY?: number;
+  contents?: { itemId: string; count: number }[];
 }
 
 export interface RodDef {
