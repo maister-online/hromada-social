@@ -1957,7 +1957,6 @@ export default function App() {
           onOpenHome={() => setScreen('HOME')}
           onOpenInventory={openInventory}
           onOpenQuests={openQuests}
-          onOpenBestiary={openBestiary}
           onOpenJournal={openJournal}
           onToggleMute={handleToggleMute}
         />
