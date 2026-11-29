@@ -1103,9 +1103,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                               <div className="text-xs font-semibold text-slate-100 truncate">
                                 {def.name}
                               </div>
-                              <div className="text-[11px] text-slate-400 truncate">
-                                День {entry.foundDay} · Стан {entry.conditionPct ?? 100}%
+                              <div className="text-[11px] text-slate-400">
+                                День {entry.foundDay} · Стан {entry.conditionPct ?? 100}% · {def.weightKg < 1 ? `${Math.round(def.weightKg * 1000)} г` : `${def.weightKg.toFixed(2)} кг`}
                               </div>
+                              <div className="mt-0.5 text-[10px] text-amber-200/80">
+                                {({ common: 'Звичайна', uncommon: 'Незвичайна', rare: 'Рідкісна', epic: 'Епічна', legendary: 'Легендарна' } as Record<string, string>)[def.rarity]} · {def.marketGroup === 'scrap' ? 'Брухт' : def.marketGroup === 'jewelry' ? 'Прикраса' : def.marketGroup === 'relics' ? 'Реліквія' : 'Артефакт'}
+                              </div>
+                              <div className="mt-0.5 text-[10px] leading-snug text-slate-500 line-clamp-2">{def.description}</div>
                             </div>
                           </div>
                           <span className="font-mono-num text-xs font-semibold text-amber-300 shrink-0">
