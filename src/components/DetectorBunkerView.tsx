@@ -67,9 +67,9 @@ function weightedDetectorPick(pool: LootItemDef[], random: () => number): LootIt
 
 function rollDetectorLoot(random: () => number, detectorLevel = 1): LootItemDef | null {
   const detectorItems = LOOT_ITEMS.filter((item) => item.id.startsWith('md_') || item.id.startsWith('mdx_'));
-  const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id));
+  const junkPool = detectorItems.filter((item) => DETECTOR_JUNK_IDS.includes(item.id) || item.id.startsWith('mdx_junk_'));
   const commonPool = detectorItems.filter((item) =>
-    !DETECTOR_JUNK_IDS.includes(item.id) && (item.rarity === 'common' || item.rarity === 'uncommon')
+    !DETECTOR_JUNK_IDS.includes(item.id) && !item.id.startsWith('mdx_junk_') && (item.rarity === 'common' || item.rarity === 'uncommon')
   );
   const rarePool = detectorItems.filter((item) => item.rarity === 'rare');
   const epicPool = detectorItems.filter((item) => item.rarity === 'epic');
