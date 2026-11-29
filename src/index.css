@@ -2360,3 +2360,42 @@ html, body, #root {
   outline: 2px solid rgba(255,255,255,.65);
   outline-offset: 2px;
 }
+
+
+/* Bottom-left navigation dock with a one-tap collapse handle. */
+#root .game-primary-dock {
+  top: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  left: max(8px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+  transform: none !important;
+  width: 92px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+  padding: 7px !important;
+}
+#root .game-dock-toggle {
+  display: flex;
+  min-height: 32px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(185,145,73,.55);
+  border-radius: 9px;
+  color: #f0d69a;
+  background: linear-gradient(180deg,#514027,#211a12 60%,#15110d);
+  touch-action: manipulation;
+}
+#root .game-primary-dock-collapsed {
+  width: 46px !important;
+  padding: 5px !important;
+}
+#root .game-primary-dock-collapsed .game-dock-toggle {
+  min-height: 36px;
+}
+@media (max-width: 640px) {
+  #root .game-primary-dock { width: 76px !important; }
+  #root .game-primary-dock-collapsed { width: 44px !important; }
+}
