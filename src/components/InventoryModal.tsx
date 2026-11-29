@@ -81,6 +81,20 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'artifacts', label: 'Артефакти' },
 ];
 
+function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[] } {
+  const id = itemId.toLowerCase();
+  if (id.includes('roman')) return { query: 'ancient Roman coin ' + itemName + ' museum', fallback: ['Roman denarius sestertius aureus coin obverse reverse'] };
+  if (id.includes('poland') || id.includes('polish')) return { query: 'historical Polish coin ' + itemName + ' numismatic', fallback: ['Polish historical coins museum collection'] };
+  if (id.includes('ussr')) return { query: 'Soviet Union coin ' + itemName + ' numismatic', fallback: ['Soviet kopeck coin 1961 1991'] };
+  if (id.includes('imperial') || id.includes('catherine')) return { query: 'Russian Empire coin ' + itemName + ' numismatic', fallback: ['Russian Empire copper silver kopeck coin'] };
+  if (id.includes('ukraine')) return { query: 'Ukrainian coin ' + itemName + ' National Bank', fallback: ['Ukraine circulation commemorative coins'] };
+  if (id.includes('mil_')) return { query: 'historical military relic ' + itemName + ' museum', fallback: ['antique military equipment artifact collection'] };
+  if (id.includes('figurine')) return { query: 'antique bronze figurine ' + itemName, fallback: ['antique bronze brass figurines museum'] };
+  if (id.includes('jewelry') || id.includes('polissia')) return { query: 'antique jewelry artifact ' + itemName + ' museum', fallback: ['historical silver bronze jewelry collection'] };
+  if (id.includes('house')) return { query: 'antique household object ' + itemName + ' museum', fallback: ['antique brass copper household objects'] };
+  return { query: 'archaeological metal detecting find ' + itemName + ' museum', fallback: ['historical metal artifacts archaeological finds'] };
+}
+
 export const InventoryModal: React.FC<InventoryModalProps> = ({
   gameState,
   initialTab = 'equipment',
@@ -1082,7 +1096,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-24 h-20 bg-[#040706] border border-white/10 rounded-lg p-1 shrink-0 overflow-hidden">
-                              <CatalogPhoto query={def.name + ' historical coin antique artifact museum'} fallbackQueries={['historical metal detecting find museum']} alt={def.name} className="w-full h-full rounded-md" />
+                              {(() => { const photo = detectorPhotoSearch(def.id, def.name); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} alt={def.name} className="w-full h-full rounded-md" />; })()}
                             </div>
                             <div className="min-w-0">
                               <div className="text-xs font-semibold text-slate-100 truncate">
