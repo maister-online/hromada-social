@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
 
@@ -24,7 +24,7 @@ function selectorFor(element: HTMLElement): string {
 }
 
 function normalizeLayout(value: unknown): LayoutConfig {
-  if (!value === false || typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const normalized: LayoutConfig = {};
   for (const [selector, raw] of Object.entries(value as Record<string, unknown>)) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
@@ -64,6 +64,8 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
   const [draftText, setDraftText] = useState('');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const configRef = useRef(config);
+  configRef.current = config;
   const selector = selected ? selectorFor(selected) : '';
   const entry = selected ? config[selector] ?? { x: 0, y: 0, sx: 1, sy: 1 } : null;
 
@@ -97,7 +99,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
       cleanupDrag?.();
       const element = target;
       const key = selectorFor(element);
-      const initial = config[key] ?? { x: 0, y: 0, sx: 1, sy: 1 };
+      const initial = configRef.current[key] ?? { x: 0, y: 0, sx: 1, sy: 1 };
       setSelected(element);
       setDraftText(element.children.length === 0 ? element.textContent ?? '' : '');
       setPanelOpen(true);
@@ -139,7 +141,7 @@ export function AdminLayoutEditor({ uid }: { uid: string }) {
       document.removeEventListener('pointerdown', selectAndDrag, true);
       cleanupDrag?.();
     };
-  }, [enabled, isAdmin, config]);
+  }, [enabled, isAdmin]);
 
   useEffect(() => {
     if (!selected) return;
