@@ -33,8 +33,8 @@ const DETECTOR_TARGETS: DetectorTarget[] = Array.from({ length: 100 }, (_, index
   itemId: index % 20 === 0
     ? DETECTOR_VALUABLE_IDS[Math.floor(index / 20)]
     : DETECTOR_JUNK_IDS[(index * 7 + Math.floor(index / 3)) % DETECTOR_JUNK_IDS.length],
-  x: 8 + ((index * 37) % 84),
-  y: 8 + ((index * 53) % 84),
+  x: 8 + ((index * 37) % 89),
+  y: 8 + ((index * 53) % 89),
   depth: ['мілко', 'середньо', 'глибоко', 'дуже глибоко'][index % 4],
 }));
 
