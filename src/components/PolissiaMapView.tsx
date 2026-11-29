@@ -554,7 +554,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                 {mapCopyStatus && <span className="max-w-56 text-right text-[10px] text-emerald-200">{mapCopyStatus}</span>}
                 {mapSaveStatus && <span role="status" className="max-w-56 text-right text-[10px] text-emerald-200">{mapSaveStatus}</span>}
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* Floating Quick Enter Action on Mobile/Touch */}
