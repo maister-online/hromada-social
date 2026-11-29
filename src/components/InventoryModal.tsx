@@ -85,6 +85,7 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
   const id = itemId.toLowerCase();
   if (id.includes('roman')) return { query: 'ancient Roman coin ' + itemName + ' museum', fallback: ['Roman denarius sestertius aureus coin obverse reverse'] };
   if (id.includes('poland') || id.includes('polish')) return { query: 'historical Polish coin ' + itemName + ' numismatic', fallback: ['Polish historical coins museum collection'] };
+  if (id === 'md_ussr_silver_ruble') return { query: 'Russian Empire silver ruble coin numismatic museum', fallback: ['Russian imperial silver ruble coin'] };
   if (id.includes('ussr')) return { query: 'Soviet Union coin ' + itemName + ' numismatic', fallback: ['Soviet kopeck coin 1961 1991'] };
   if (id.includes('imperial') || id.includes('catherine')) return { query: 'Russian Empire coin ' + itemName + ' numismatic', fallback: ['Russian Empire copper silver kopeck coin'] };
   if (id.includes('ukraine')) return { query: 'Ukrainian coin ' + itemName + ' National Bank', fallback: ['Ukraine circulation commemorative coins'] };
