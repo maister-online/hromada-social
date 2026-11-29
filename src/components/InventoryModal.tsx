@@ -83,6 +83,16 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[] } {
   const id = itemId.toLowerCase();
+  if (id.startsWith('mdx_junk')) return { query: 'rusty metal scrap small found objects nails washers bottle caps', fallback: ['rusted iron scrap metal objects archaeological finds'] };
+  if (id.startsWith('mdx_tools')) return { query: 'antique hand tools pliers hammer wrench old tool collection', fallback: ['antique hand tools museum collection'] };
+  if (id.startsWith('mdx_crockery')) return { query: 'antique metal kitchenware enamel bowl copper kettle spoon', fallback: ['antique kitchen utensils metalware collection'] };
+  if (id.startsWith('mdx_personal')) return { query: 'antique personal accessories belt buckle brooch pocket items', fallback: ['antique personal effects museum collection'] };
+  if (id.startsWith('mdx_coins')) return { query: 'historical European coins numismatic collection obverse reverse', fallback: ['old European coins museum collection'] };
+  if (id.startsWith('mdx_military')) return { query: 'historical military field equipment insignia canteen buckle museum', fallback: ['historical military equipment collection'] };
+  if (id.startsWith('mdx_awards')) return { query: 'historical medals badges orders decorations collection', fallback: ['antique medals and badges museum'] };
+  if (id.startsWith('mdx_arms')) return { query: 'historical deactivated rifle bayonet scabbard museum collection', fallback: ['historical military edged weapons museum display'] };
+  if (id.startsWith('mdx_containers')) return { query: 'antique leather purse clay jug wooden chest treasure finds', fallback: ['antique purse jug chest collection'] };
+  if (id.startsWith('mdx_misc')) return { query: 'antique brass tools seals plaques old documents artifacts', fallback: ['antique metal artifacts museum collection'] };
   if (id.includes('roman')) return { query: 'ancient Roman coin ' + itemName + ' museum', fallback: ['Roman denarius sestertius aureus coin obverse reverse'] };
   if (id.includes('poland') || id.includes('polish')) return { query: 'historical Polish coin ' + itemName + ' numismatic', fallback: ['Polish historical coins museum collection'] };
   if (id === 'md_ussr_silver_ruble') return { query: 'Russian Empire silver ruble coin numismatic museum', fallback: ['Russian imperial silver ruble coin'] };
@@ -1131,6 +1141,19 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                                 {({ common: 'Звичайна', uncommon: 'Незвичайна', rare: 'Рідкісна', epic: 'Епічна', legendary: 'Легендарна' } as Record<string, string>)[def.rarity]} · {def.marketGroup === 'scrap' ? 'Брухт' : def.marketGroup === 'jewelry' ? 'Прикраса' : def.marketGroup === 'relics' ? 'Реліквія' : 'Артефакт'}
                               </div>
                               <div className="mt-0.5 text-[10px] leading-snug text-slate-500 line-clamp-2">{def.description}</div>
+                              {entry.contents && entry.contents.length > 0 && (
+                                <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/5 p-2">
+                                  <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-amber-200">Вміст знахідки</div>
+                                  <ul className="space-y-0.5">
+                                    {entry.contents.map((content) => (
+                                      <li key={content.itemId} className="flex items-start justify-between gap-2 text-[10px] text-slate-300">
+                                        <span>{LOOT_MAP[content.itemId]?.name ?? 'Невідомий предмет'}</span>
+                                        <b className="shrink-0 text-amber-100">×{content.count}</b>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
                             </div>
                           </div>
                           <span className="font-mono-num text-xs font-semibold text-amber-300 shrink-0">
