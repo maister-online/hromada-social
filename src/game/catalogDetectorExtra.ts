@@ -1520,4 +1520,17 @@ export const EXTRA_DETECTOR_LOOT_CATALOG: LootItemDef[] = EXTRA_ROWS.map((item, 
   iconKey: item.icon,
   description: item.group + '. ' + item.name + '. Стан і збереженість впливають на оцінку знахідки.',
   ...(CONTAINER_CONTENTS[item.id] ? { containerContents: CONTAINER_CONTENTS[item.id] } : {}),
-}));
+})),
+  {
+    id: 'mdx_treasure_map',
+    name: 'Карта скарбів Полісся',
+    category: 'consumable',
+    rarity: 'rare',
+    sellValue: 0,
+    minAnomalyReq: 0,
+    weightKg: 0.03,
+    accentColor: '#d6a84f',
+    iconKey: 'map',
+    description: 'Стара карта з позначеним районом пошуку. Використай у рюкзаку: наступне розкопування матиме на 50% вищий шанс знайти корисну річ. Карта зникає після однієї спроби.',
+  },
+);
