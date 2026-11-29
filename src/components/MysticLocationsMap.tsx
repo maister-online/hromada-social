@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getIdToken, onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../online/firebase';
 import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
 
 type Zone = { id: number; name: string; x: number; y: number; w: number; h: number };
-type DragState = { id: number; mode: 'move' | 'resize'; startX: number; startY: number; original: Zone; frameWidth: number; frameHeight: number };
 
 const FIREBASE_API_KEY = 'AIzaSyDFhw3i0Xa6_UeN7fjSMAHxS7kcfbQbuMo';
 const FIREBASE_PROJECT_ID = 'rokitne--yahmyrov';
@@ -32,8 +31,6 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
   const [syncMessage, setSyncMessage] = useState('Завантаження спільної карти…');
   const [currentUid, setCurrentUid] = useState('');
   const [saving, setSaving] = useState(false);
-  const imageFrameRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<DragState | null>(null);
   const isAdmin = currentUid === ADMIN_UID;
 
   useEffect(() => onAuthStateChanged(auth, (user) => {
@@ -98,30 +95,6 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
     }
   };
 
-  const beginDrag = (event: React.PointerEvent<HTMLDivElement>, zone: Zone, mode: 'move' | 'resize') => {
-    if (!editing || !imageFrameRef.current) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const rect = imageFrameRef.current.getBoundingClientRect();
-    dragRef.current = { id: zone.id, mode, startX: event.clientX, startY: event.clientY, original: { ...zone }, frameWidth: rect.width, frameHeight: rect.height };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const dx = ((event.clientX - drag.startX) / drag.frameWidth) * 100;
-    const dy = ((event.clientY - drag.startY) / drag.frameHeight) * 100;
-    setZones((current) => current.map((zone) => {
-      if (zone.id !== drag.id) return zone;
-      if (drag.mode === 'move') {
-        return { ...zone, x: Math.max(0, Math.min(100 - zone.w, drag.original.x + dx)), y: Math.max(0, Math.min(100 - zone.h, drag.original.y + dy)) };
-      }
-      return { ...zone, w: Math.max(8, Math.min(100 - zone.x, drag.original.w + dx)), h: Math.max(8, Math.min(100 - zone.y, drag.original.h + dy)) };
-    }));
-  };
-
-  const endDrag = () => { dragRef.current = null; };
   const updateName = () => {
     if (!selected || !isAdmin) return;
     setZones((current) => current.map((zone) => zone.id === selected.id ? { ...zone, name: draftName.trim() || `Місце ${zone.id}` } : zone));
@@ -130,14 +103,13 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
       <div className="absolute inset-0 flex items-center justify-center p-1">
-        <div ref={imageFrameRef} className="relative inline-block max-h-full max-w-full">
+        <div className="relative inline-block max-h-full max-w-full">
           <img src={mysticLocationsMap} alt="Карта Ігоревої пущі" className="block max-h-[100dvh] max-w-[100vw] h-auto w-auto object-contain" draggable={false} />
           {zones.map((zone) => (
-            <div key={zone.id} onPointerDown={(event) => beginDrag(event, zone, 'move')} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={() => setSelectedId(zone.id)}
-              className={`absolute flex items-center justify-center border-2 rounded-md text-center overflow-visible touch-none ${selectedId === zone.id ? 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300/40' : 'border-emerald-300/80 bg-emerald-950/25'} ${editing ? 'cursor-move' : 'cursor-pointer'}`}
+            <div key={zone.id} onClick={() => setSelectedId(zone.id)}
+              className={`absolute flex items-center justify-center border-2 rounded-md text-center overflow-visible touch-none ${selectedId === zone.id ? 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300/40' : 'border-emerald-300/80 bg-emerald-950/25'} ${editing ? 'cursor-text' : 'cursor-pointer'}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}>
               <span className="pointer-events-none rounded bg-black/70 px-1.5 py-1 text-[10px] sm:text-xs font-bold leading-tight text-white shadow-lg">{zone.id}. {zone.name}</span>
-              {editing && selectedId === zone.id && <div onPointerDown={(event) => beginDrag(event, zone, 'resize')} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full border-2 border-white bg-amber-400 shadow-lg touch-none cursor-nwse-resize" aria-label="Змінити розмір зони" />}
             </div>
           ))}
         </div>
@@ -147,13 +119,13 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         <div className="min-w-0">
           <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">Дике Полісся</div>
           <h1 className="mt-1 text-base font-bold text-white drop-shadow-lg">Ігорева пуща · Сновидовичі</h1>
-          <p className="text-[11px] text-white/75">{editing ? 'Перетягуй зони та змінюй їхній розмір' : 'Обери одне з дев’яти таємничих місць'}</p>
+          <p className="text-[11px] text-white/75">{editing ? 'Обери назву локації, щоб змінити її' : 'Обери одне з дев’яти таємничих місць'}</p>
           <p className="mt-1 text-[10px] text-emerald-200/80">{loading ? 'Синхронізація…' : syncMessage}</p>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
           {isAdmin ? (
             <>
-              <button type="button" onClick={() => setEditing((value) => !value)} className="rounded-xl border border-amber-300/60 bg-amber-500/90 px-3 py-2 text-xs font-bold text-black shadow-lg">{editing ? 'Готово' : 'Редагувати'}</button>
+              <button type="button" onClick={() => setEditing((value) => !value)} className="rounded-xl border border-amber-300/60 bg-amber-500/90 px-3 py-2 text-xs font-bold text-black shadow-lg">{editing ? 'Готово' : 'Редагувати назви'}</button>
               <button type="button" onClick={saveSharedMap} disabled={saving} className="rounded-xl border border-emerald-300/60 bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-lg">{saving ? 'Збереження…' : 'Зберегти для всіх'}</button>
             </>
           ) : (
@@ -167,16 +139,12 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         <div className="panel-window absolute inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-30 rounded-2xl border border-white/20 bg-[#07110eeF] p-3 shadow-2xl backdrop-blur-md">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold text-emerald-300">ЗОНА {selected.id} · НАЛАШТУВАННЯ</span>
-            <span className="text-[10px] text-white/60">Тягни прямокутник або куток</span>
+            <span className="text-[10px] text-white/60">Зміна лише назви локації</span>
           </div>
           <label className="mb-1 block text-[10px] text-white/65">Назва місця</label>
           <div className="flex gap-2">
             <input value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') updateName(); }} className="min-w-0 flex-1 rounded-lg border border-white/20 bg-black/50 px-3 py-2 text-sm text-white outline-none focus:border-amber-300" placeholder="Введи назву місця" />
             <button type="button" onClick={updateName} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">Застосувати</button>
-          </div>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <div className="text-[10px] text-white/60">Ширина {Math.round(selected.w)}% · Висота {Math.round(selected.h)}%</div>
-            <button type="button" onClick={() => setZones(DEFAULT_ZONES)} className="text-[10px] font-semibold text-rose-300 underline">Скинути всі зони</button>
           </div>
         </div>
       )}
