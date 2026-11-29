@@ -30,9 +30,10 @@ interface MysticLocationsMapProps {
   onDamageTackle: (deltas: Record<string, number>) => void;
   onOpenInventory: () => void;
   onUpgradeDetector: () => void;
+  onConsumeTreasureMap: () => void;
 }
 
-export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot, onRecordMiss, onDamageTackle, onOpenInventory, onUpgradeDetector }) => {
+export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot, onRecordMiss, onDamageTackle, onOpenInventory, onUpgradeDetector, onConsumeTreasureMap }) => {
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
   const [showBunkerGame, setShowBunkerGame] = useState(false);
 
@@ -107,6 +108,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
           onDamageTackle={onDamageTackle}
           onOpenInventory={onOpenInventory}
           onUpgradeDetector={onUpgradeDetector}
+          onConsumeTreasureMap={onConsumeTreasureMap}
           onBack={() => setShowBunkerGame(false)}
         />
       )}
