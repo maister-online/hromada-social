@@ -135,6 +135,7 @@ interface FishingViewProps {
   onOpenQuests: () => void;
   onOpenMap: () => void;
   onGoToBunker: () => void;
+  onOpenDetector?: () => void;
 }
 
 export const FishingView: React.FC<FishingViewProps> = ({
@@ -167,6 +168,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onOpenQuests,
   onOpenMap,
   onGoToBunker,
+  onOpenDetector,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<ShoreFishingScene | null>(null);
@@ -1680,6 +1682,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <button type="button" onClick={() => { setShowLocationMenu(false); setShowKeepnet(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Package className="mr-2 inline h-4 w-4 text-amber-300" />Садок ({gameState.keepnet.length})</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); onOpenQuests(); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><ScrollText className="mr-2 inline h-4 w-4 text-emerald-300" />Завдання</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); onOpenMap(); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Map className="mr-2 inline h-4 w-4 text-teal-300" />Карта</button>
+              {location.id === 'snovydovychi' && <button type="button" onClick={() => { setShowLocationMenu(false); onOpenDetector?.(); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Radar className="mr-2 inline h-4 w-4 text-amber-300" />Металошукач · розкопки</button>}
+
               <button type="button" onClick={() => { setShowLocationMenu(false); onGoToBunker(); }} className="btn-tactile btn-primary-emerald col-span-2 min-h-[48px] rounded-xl px-3 text-sm font-bold"><Warehouse className="mr-2 inline h-4 w-4" />Повернутися до бункера</button>
                     <button type="button" onClick={onToggleMute} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-xs font-semibold">{muted ? 'Звук вимкнено' : 'Звук'}</button>
             </div>
