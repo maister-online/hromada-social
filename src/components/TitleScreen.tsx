@@ -1,24 +1,17 @@
 import React from 'react';
-import { BookOpen } from 'lucide-react';
 
 interface TitleScreenProps {
   menuVisible: boolean;
   hasSave: boolean;
-  discoveredCount: number;
-  totalSpeciesCount: number;
   onNewGame: () => void;
   onContinue: () => void;
-  onOpenBestiary: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   menuVisible,
   hasSave,
-  discoveredCount,
-  totalSpeciesCount,
   onNewGame,
   onContinue,
-  onOpenBestiary,
 }) => {
   return (
     <div className="relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-transparent">
@@ -52,16 +45,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
       </main>
 
-      <div className={`relative z-10 flex items-center justify-center gap-2 px-3 pb-3 sm:pb-5 transition-opacity duration-700 ${menuVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-        <button
-          type="button"
-          onClick={onOpenBestiary}
-          className="btn-tactile btn-field min-h-[44px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer bg-black/70 border border-white/20 text-white"
-        >
-          <BookOpen className="w-4 h-4 text-teal-300" />
-          Бестіарій ({discoveredCount}/{totalSpeciesCount})
-        </button>
-      </div>
     </div>
   );
 };
