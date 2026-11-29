@@ -110,7 +110,7 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
     setSelectedId(zone.id);
   };
 
-  const moveOrResize = (event: React.PointerEvent<HTMLDivElement>) => {
+  const moveOrResize = (event: React.PointerEvent<HTMLElement>) => {
     const transform = transformRef.current;
     const rect = mapRef.current?.getBoundingClientRect();
     if (!transform || !rect) return;
@@ -151,6 +151,21 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
               className={`absolute flex items-center justify-center border-2 rounded-md text-center overflow-visible touch-none ${selectedId === zone.id ? 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300/40' : 'border-emerald-300/80 bg-emerald-950/25'} ${editing && isAdmin ? 'cursor-move' : 'cursor-pointer'}`}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}>
               <span className="pointer-events-none rounded bg-black/70 px-1.5 py-1 text-[10px] sm:text-xs font-bold leading-tight text-white shadow-lg">{zone.id}. {zone.name}</span>
+              {nameDialogOpen && isAdmin && selectedId === zone.id && (
+                <div role="dialog" aria-label="Редагування назви локації"
+                  className="absolute left-1/2 top-1/2 z-50 w-52 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-amber-300/60 bg-[#101a16] p-2.5 shadow-2xl"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={(event) => event.stopPropagation()}>
+                  <div className="mb-2 text-left text-[11px] font-bold text-white">Назва локації {zone.id}</div>
+                  <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)}
+                    onKeyDown={(event) => { if (event.key === 'Enter') updateName(); if (event.key === 'Escape') setNameDialogOpen(false); }}
+                    className="w-full rounded-lg border border-white/20 bg-black/60 px-2 py-2 text-xs text-white outline-none focus:border-amber-300" />
+                  <div className="mt-2 flex justify-end gap-1.5">
+                    <button type="button" onClick={() => setNameDialogOpen(false)} className="rounded-lg bg-white/10 px-2 py-1.5 text-[10px] font-semibold text-white">Скасувати</button>
+                    <button type="button" onClick={updateName} className="rounded-lg bg-emerald-700 px-2 py-1.5 text-[10px] font-bold text-white">Застосувати</button>
+                  </div>
+                </div>
+              )}
               {editing && isAdmin && selectedId === zone.id && (
                 <button type="button" aria-label="Змінити розмір локації"
                   onPointerDown={(event) => beginTransform(event, zone, 'resize')}
@@ -165,7 +180,7 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         </div>
       </div>
 
-      <div className="panel-window absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 bg-gradient-to-b from-black/90 to-transparent px-3 pb-8 pt-[max(.75rem,env(safe-area-inset-top))]">
+      <div className="mystic-map-toolbar absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 bg-gradient-to-b from-black/90 to-transparent px-3 pb-8 pt-[max(.75rem,env(safe-area-inset-top))]">
         <div className="min-w-0">
           <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">Дике Полісся</div>
           <h1 className="mt-1 text-base font-bold text-white drop-shadow-lg">Ігорева пуща · Сновидовичі</h1>
@@ -186,20 +201,6 @@ export const MysticLocationsMap: React.FC<{ onBack: () => void }> = ({ onBack })
         </div>
       </div>
 
-      {nameDialogOpen && isAdmin && selected && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/45 p-4" onClick={() => setNameDialogOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Редагування назви локації" className="w-full max-w-xs rounded-2xl border border-amber-300/50 bg-[#101a16] p-4 shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <h2 className="mb-3 text-sm font-bold text-white">Назва локації {selected.id}</h2>
-            <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)}
-              onKeyDown={(event) => { if (event.key === 'Enter') updateName(); if (event.key === 'Escape') setNameDialogOpen(false); }}
-              className="w-full rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-sm text-white outline-none focus:border-amber-300" />
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" onClick={() => setNameDialogOpen(false)} className="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white">Скасувати</button>
-              <button type="button" onClick={updateName} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Застосувати</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
