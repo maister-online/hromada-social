@@ -90,15 +90,16 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapAc
   const epicPool = detectorItems.filter((item) => item.rarity === 'epic');
   const legendaryPool = detectorItems.filter((item) => item.rarity === 'legendary');
 
-  // Шанс порожньої ями однаковий на всіх рівнях — 48%.
-  // Апгрейд поступово перерозподіляє шанс зі звичайного брухту на цінніші знахідки.
-  // Відсотки наведені від усіх розкопок; цвяхи, шурупи й пробки лишаються частими.
+  // Порожня яма — 28%: частіше знаходимо звичайний металобрухт.
+  // На кожному рівні сума категорій знахідок дорівнює 72%; рідкісні
+  // предмети залишаються рідкісними, а апгрейд поступово покращує шанси.
+  const EMPTY_PIT_CHANCE = 28;
   const chancesByLevel = [
-    { junk: 45.5, common: 5, rare: 1.1, epic: 0.3, legendary: 0.1 },
-    { junk: 44, common: 5.5, rare: 1.5, epic: 0.4, legendary: 0.1 },
-    { junk: 42, common: 6, rare: 2.2, epic: 0.6, legendary: 0.2 },
-    { junk: 39, common: 7, rare: 3.2, epic: 0.9, legendary: 0.4 },
-    { junk: 36, common: 8, rare: 4, epic: 1.4, legendary: 0.6 },
+    { junk: 64.5, common: 6, rare: 1.1, epic: 0.3, legendary: 0.1 },
+    { junk: 63, common: 7, rare: 1.5, epic: 0.4, legendary: 0.1 },
+    { junk: 60.5, common: 8.5, rare: 2.2, epic: 0.6, legendary: 0.2 },
+    { junk: 57.5, common: 10, rare: 3.2, epic: 0.9, legendary: 0.4 },
+    { junk: 55, common: 11, rare: 4, epic: 1.4, legendary: 0.6 },
   ];
   const baseChances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
   const baseNormal = baseChances.common + baseChances.rare + baseChances.epic + baseChances.legendary;
@@ -107,8 +108,8 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapAc
     ? { ...baseChances, junk: Math.max(0, baseChances.junk - (bonusNormal - baseNormal)), common: baseChances.common * 1.5, rare: baseChances.rare * 1.5, epic: baseChances.epic * 1.5, legendary: baseChances.legendary * 1.5 }
     : baseChances;
   const roll = random() * 100;
-  if (roll < 48) return null;
-  const findRoll = roll - 48;
+  if (roll < EMPTY_PIT_CHANCE) return null;
+  const findRoll = roll - EMPTY_PIT_CHANCE;
   const pool = findRoll < chances.junk ? junkPool
     : findRoll < chances.junk + chances.common ? commonPool
     : findRoll < chances.junk + chances.common + chances.rare ? rarePool
@@ -238,7 +239,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       .sort((a, b) => a.distance - b.distance)[0];
   }, [availableTargets, player]);
 
-  const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / detectorStats.range)) : 0;
+  // Координати карти задані у відсотках, а дальність приладу — у метрах.
+  // Переводимо дальність у масштаб карти (1 м ≈ 1.5 умовної одиниці),
+  // щоб сигнал змінювався плавно й не залишався майже всюди слабким.
+  const signalRangeOnMap = detectorStats.range * 1.5;
+  const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / signalRangeOnMap)) : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
   const foundCount = detectorTargets.filter((target) =>
     gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`) ||
