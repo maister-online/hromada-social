@@ -139,25 +139,29 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
     mdx_junk_15: scrapAsset('rusty-metal.jpg'),
   };
   const id = itemId.toLowerCase();
-  const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('polish') || id.includes('ussr') || id.includes('ukraine') || id.includes('roman') || id.includes('catherine') || id.includes('imperial') || id.includes('kopeck') || id.includes('grosz') || id.includes('zlot')
+  const name = itemName.toLocaleLowerCase('uk-UA');
+  const isCoin = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('polish') || id.includes('ussr') || id.includes('ukraine') || id.includes('roman') || id.includes('catherine') || id.includes('imperial') || id.includes('kopeck') || id.includes('grosz') || id.includes('zlot') || /монет|жетон|пфеніг|крейцер|грош|злот|дукат|денар|ауреус|копійк|гривенник/.test(name);
+  const context = isCoin
     ? 'historical coin numismatic collection obverse reverse'
-    : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle') || id.includes('weapon')
+    : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle') || id.includes('weapon') || /збро|багнет|гвинтівк/.test(name)
       ? 'historical weapon museum collection'
-      : id.startsWith('mdx_military') || id.includes('mil_') || id.includes('dogtag')
+      : id.startsWith('mdx_military') || id.includes('mil_') || id.includes('dogtag') || /військов|армійськ|солдатськ/.test(name)
         ? 'historical military relic museum collection'
-        : id.startsWith('mdx_awards') || id.includes('medal') || id.includes('badge')
+        : id.startsWith('mdx_awards') || id.includes('medal') || id.includes('badge') || /медал|нагород|значок|орден/.test(name)
           ? 'historical medal badge decoration museum'
-          : id.startsWith('mdx_containers')
+          : id.startsWith('mdx_containers') || /скрин|сейф|футляр|скарбниц|ємніст/.test(name)
             ? 'antique container purse jug chest museum'
             : id.startsWith('mdx_junk')
               ? 'rusted metal object archaeological find'
-              : id.startsWith('mdx_tools')
+              : id.startsWith('mdx_tools') || /інструмент|ключ|молот|плоскогубц|зубил/.test(name)
                 ? 'antique hand tool museum'
-                : id.startsWith('mdx_crockery')
+                : id.startsWith('mdx_crockery') || /посуд|ложк|виделк|чайник|миска|кружк|казан/.test(name)
                   ? 'antique crockery kitchenware museum'
-                  : id.startsWith('mdx_personal') || id.includes('jewelry') || id.includes('signet') || id.includes('brooch') || id.includes('amber') || id.includes('cross')
+                  : id.startsWith('mdx_personal') || id.includes('jewelry') || id.includes('signet') || id.includes('brooch') || id.includes('amber') || id.includes('cross') || /прикрас|перст|брош|кулон|сереж|браслет|хрест|бурштин|коштов/.test(name)
                     ? 'antique jewelry pendant ring brooch museum'
-                    : 'historical artifact museum collection';
+                    : /артефакт|аномал|ізотоп|кристал/.test(name)
+                      ? 'anomalous artifact mineral museum specimen'
+                      : 'historical artifact museum collection';
   const exact = itemName.trim();
   return { query: exact + ' ' + context, fallback: [exact + ' antique historical object', exact], src: directPhotos[id] };
 }
