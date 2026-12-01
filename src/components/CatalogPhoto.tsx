@@ -22,9 +22,9 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
 }) => {
   const { ref, src: commonsSrc, failed, retry } = useCommonsPhoto(query, fallbackQueries, strict);
   const [fixedFailed, setFixedFailed] = useState(false);
-  const imageSrc = fixedSrc && !fixedFailed ? fixedSrc : commonsSrc;
+  const imageSrc = fixedSrc ? (!fixedFailed ? fixedSrc : null) : commonsSrc;
   const handleImageError = () => {
-    if (fixedSrc && !fixedFailed) setFixedFailed(true);
+    if (fixedSrc) setFixedFailed(true);
     else retry();
   };
   return (
