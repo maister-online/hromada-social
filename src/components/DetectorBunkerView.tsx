@@ -24,7 +24,7 @@ const DETECTOR_JUNK_IDS = [
 const DETECTOR_RARITY_CHANCE = [1.5, 2, 3, 4.5, 6]; // рідкісні + епічні + легендарні, від усіх розкопок
 
 const DETECTOR_CYCLE_MS = 5 * 60 * 1000;
-const DETECTOR_TARGET_COUNT = 140;
+const DETECTOR_TARGET_COUNT = 500;
 
 function createDetectorTargets(cycle: number): DetectorTarget[] {
   const random = seededRandom(cycle ^ 0x5f3759df);
