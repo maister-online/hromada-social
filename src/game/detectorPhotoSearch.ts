@@ -47,9 +47,13 @@ export function detectorPhotoSearch(itemId: string, itemName: string): { query: 
     mdx_junk_15: scrapAsset('rusty-metal.jpg'),
   };
   const id = itemId.toLowerCase();
-  const name = itemName.trim();
-  const lower = name.toLocaleLowerCase('uk-UA');
+  const lower = itemName.trim().toLocaleLowerCase('uk-UA');
   const isCoin = /coin|poland|polish|ussr|ukraine|roman|catherine|imperial|kopeck|grosz|zlot|numis|денар|ауреус|копійк|гривенник|пфеніг|крейцер|грош|злот|монет|жетон/.test(id + ' ' + lower);
+  // Для монет не запускаємо пошук схожих зображень: до появи перевіреного музейного
+  // відповідника показуємо стан «Фото не знайдено», а не випадкову монету.
+  if (isCoin) return { query: `museum-only:${itemId}`, fallback: [] };
+
+  const name = itemName.trim();
   const context = isCoin
     ? 'historical numismatic coin'
     : /перст|каблуч|обручк|ланцюж|сереж|браслет|кулон|брош|хрест|бурштин|підвіс|jewel|ring|chain/.test(lower + ' ' + id)
