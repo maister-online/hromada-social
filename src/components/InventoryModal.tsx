@@ -93,7 +93,6 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
     loot_boot: 'https://commons.wikimedia.org/wiki/Special:FilePath/Neglected_boot.jpg',
     loot_fishing_net: 'https://commons.wikimedia.org/wiki/Special:FilePath/Derelict_Fishing_Nets_(32651155722).jpg',
     md_chain: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_chain.jpg',
-    md_hinge: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
     md_stove_frame: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
     md_rail: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
     md_stove_door: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
