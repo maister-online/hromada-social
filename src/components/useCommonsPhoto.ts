@@ -26,7 +26,7 @@ async function searchCommons(query: string): Promise<string | null> {
       if (!response.ok) return null;
       const data = await response.json();
       const pages = Object.values(data?.query?.pages ?? {}) as Array<any>;
-      const stop = new Set(['antique','historical','history','museum','collection','object','objects','find','finds','photo','image','old','rare','metal','detecting','detector','the','and','with']);
+      const stop = new Set(['antique','historical','history','museum','collection','object','objects','find','finds','photo','image','old','rare','metal','detecting','detector','the','and','with','photograph','artifact','artifacts','relic','relics','numismatic','obverse','reverse']);
       const terms = key.split(/[^a-z0-9а-яіїєґ]+/i).filter((term) => term.length > 2 && !stop.has(term));
       const candidates = pages
         .map((page) => {
@@ -45,14 +45,15 @@ async function searchCommons(query: string): Promise<string | null> {
             .join(' ');
           const titleMatches = terms.filter((term) => title.includes(term)).length;
           const descriptionMatches = terms.filter((term) => description.includes(term)).length;
+          const matchedTerms = new Set([...terms.filter((term) => title.includes(term)), ...terms.filter((term) => description.includes(term))]).size;
           const ratio = width && height ? width / height : 1;
           const composition = ratio >= 0.55 && ratio <= 2.8 ? 1 : 0;
-          const score = titleMatches * 5 + descriptionMatches * 1.5 + composition + Math.min(1, width * height / 1600000);
-          return { url, score, matches: titleMatches + descriptionMatches };
+          const score = titleMatches * 7 + descriptionMatches * 2 + composition + Math.min(1, width * height / 1600000);
+          return { url, score, matches: matchedTerms, titleMatches };
         })
-        .filter((item): item is { url: string; score: number; matches: number } => Boolean(item))
+        .filter((item): item is { url: string; score: number; matches: number; titleMatches: number } => Boolean(item))
         .filter((item) => !terms.length || item.matches > 0)
-        .sort((a, b) => b.score - a.score);
+        .sort((a, b) => b.score - a.score || b.titleMatches - a.titleMatches);
       return candidates[0]?.url ?? null;
     } catch {
       return null;
