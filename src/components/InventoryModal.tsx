@@ -84,6 +84,14 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[]; src?: string } {
   const scrapAsset = (file: string) => `${import.meta.env.BASE_URL}assets/scrap/${file}`;
   const directPhotos: Record<string, string> = {
+    md_milkfoil: 'https://commons.wikimedia.org/wiki/Special:FilePath/1940s_milk_bottle_cap_National_Savings.jpg',
+    md_bullet_case: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cartridge32sw.JPG',
+    md_pipe: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_pipe_(52363906206).jpg',
+    md_hinge: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_hinge_of_weather_worn_barn_gate.jpg',
+    md_rail_spike: 'https://commons.wikimedia.org/wiki/Special:FilePath/OLD_RAILROAD_SPIKES.jpg',
+    md_brass_shell: 'https://commons.wikimedia.org/wiki/Special:FilePath/An_old_brass_lantern_1.jpg',
+    loot_boot: 'https://commons.wikimedia.org/wiki/Special:FilePath/Neglected_boot.jpg',
+    loot_fishing_net: 'https://commons.wikimedia.org/wiki/Special:FilePath/Derelict_Fishing_Nets_(32651155722).jpg',
     md_chain: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_chain.jpg',
     md_hinge: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
     md_stove_frame: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
