@@ -496,7 +496,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   ));
   const sonarProfile = useMemo(() => {
     return Array.from({ length: 21 }, (_, index) => {
-      const distM = 3 + (index / 20) * Math.max(8, maxCastM - 3);
+      const distM = 3 + (index / 20) * Math.max(1, maxCastM - 3);
       const spot = getWaterSpotInfo(location, aimYaw, distM, maxCastM);
       return { x: index * 6, y: 18 + (spot.depthM / sonarMaxDepth) * 112 };
     });
