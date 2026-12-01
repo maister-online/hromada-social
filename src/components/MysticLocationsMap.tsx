@@ -203,7 +203,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
         />
       )}
 
-      {!showBunkerGame && (
+      {!showBunkerGame && !showBlackSwamp && (
         <button type="button" onClick={onBack}
           className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-[90] rounded-lg border border-white/25 bg-black/85 px-4 py-3 text-xs font-bold text-white shadow-xl backdrop-blur"
           style={{ paddingBottom: 'max(.5rem, env(safe-area-inset-bottom))' }}>Назад</button>
