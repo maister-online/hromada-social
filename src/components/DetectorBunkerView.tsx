@@ -26,13 +26,14 @@ const DETECTOR_RARITY_CHANCE = [1.5, 2, 3, 4.5, 6]; // рідкісні + епі
 const DETECTOR_CYCLE_MS = 5 * 60 * 1000;
 const DETECTOR_TARGET_COUNT = 500;
 
-function createDetectorTargets(cycle: number): DetectorTarget[] {
-  const random = seededRandom(cycle ^ 0x5f3759df);
+function createDetectorTargets(cycle: number, locationId: string): DetectorTarget[] {
+  const locationSeed = Array.from(locationId).reduce((seed, char) => Math.imul(seed ^ char.charCodeAt(0), 16777619), 2166136261);
+  const random = seededRandom((cycle ^ 0x5f3759df ^ locationSeed) >>> 0);
   return Array.from({ length: DETECTOR_TARGET_COUNT }, (_, index): DetectorTarget => {
     const siteRoll = random();
     return {
       // Новий ID кожного п'ятихвилинного циклу: старі розкопки не блокують нові точки.
-      id: `bunker-spot-${index + 1}-c${cycle}`,
+      id: `${locationId === 'bunker' ? 'bunker' : locationId}-spot-${index + 1}-c${cycle}`,
       x: 8 + random() * 84,
       y: 8 + random() * 84,
       depth: (['мілко', 'середньо', 'глибоко', 'дуже глибоко'] as const)[Math.floor(random() * 4)],
@@ -42,7 +43,7 @@ function createDetectorTargets(cycle: number): DetectorTarget[] {
 }
 
 function detectorSpotIndex(targetId: string): number {
-  return Number(targetId.match(/^bunker-spot-(\d+)/)?.[1]) || 1;
+  return Number(targetId.match(/-spot-(\d+)/)?.[1]) || 1;
 }
 
 function seededRandom(seed: number): () => number {
@@ -170,6 +171,8 @@ function detectorPhotoSearch(item: LootItemDef): { query: string; fallback: stri
 
 interface DetectorBunkerViewProps {
   mapImageUrl: string;
+  locationId: string;
+  locationName: string;
   gameState: SaveState;
   muted: boolean;
   onFindLoot: (item: LootItemDef, entry: FoundLootEntry) => void;
@@ -183,6 +186,8 @@ interface DetectorBunkerViewProps {
 
 export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   mapImageUrl,
+  locationId,
+  locationName,
   gameState,
   muted,
   onFindLoot,
@@ -209,7 +214,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1];
   const nextUpgrade = DETECTOR_UPGRADES[detectorLevel] ?? null;
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
-  const detectorTargets = useMemo(() => createDetectorTargets(cycleNow), [cycleNow]);
+  const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
 
   // Цикл перемикається за реальним часом кожні 5 хвилин, навіть якщо вікно гри відкрите.
   useEffect(() => {
@@ -223,7 +228,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const availableTargets = useMemo(
     () => detectorTargets.filter((target) =>
       depthLabels.indexOf(target.depth) + 1 <= detectorStats.maxDepth &&
-      !gameState.foundLoot.some((entry) => entry.uid === `md_bunker_${target.id}`) &&
+      !gameState.foundLoot.some((entry) => entry.uid === `md_${locationId}_${target.id}`) &&
       !(gameState.detectorMissedSpotIds ?? []).includes(target.id)
     ),
     [detectorTargets, gameState.foundLoot, gameState.detectorMissedSpotIds, detectorStats.maxDepth]
@@ -381,7 +386,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         const conditionPct = 55 + Math.floor(Math.random() * 46);
         const value = Math.round(item.sellValue * (0.5 + conditionPct / 200));
         const contents = rollContainerContents(item, seededRandom((cycleNow * 7919 + spotIndex) ^ 98117));
-        const entry: FoundLootEntry = { uid: `md_bunker_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y, ...(contents.length ? { contents } : {}) };
+        const entry: FoundLootEntry = { uid: `md_${locationId}_${target.id}`, itemId: item.id, locationId, foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y, ...(contents.length ? { contents } : {}) };
         onFindLoot(item, entry);
         setResult({ item, value, conditionPct, message: contents.length ? `Знахідка: ${item.name}. Усередині ${contents.length} видів речей — перевір список у рюкзаку.` : `Знахідка: ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
         setStatus(`Знайдено: ${item.name} · вага ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}.`);
@@ -396,12 +401,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     <div className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070b09] text-white select-none">
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 border-b border-amber-200/15 bg-[#0b120e]/75 px-3 py-2.5 backdrop-blur-md sm:px-5">
         <button type="button" onClick={onBack} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold">
-          <ArrowLeft className="h-4 w-4" /> До Сновидовичів
+          <ArrowLeft className="h-4 w-4" /> До карти Сновидовичів
         </button>
         <div className="flex min-w-0 items-center gap-2">
           <div className="hidden min-w-0 text-right sm:block">
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Тестова зона пошуку</div>
-            <div className="truncate text-sm font-extrabold sm:text-base">Пошук у Сновидовичах</div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">ЛОКАЦІЯ ДЛЯ ПОШУКУ</div>
+            <div className="truncate text-sm font-extrabold sm:text-base">Пошук · {locationName}</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
           <button type="button" onClick={() => setShowUpgradeShop(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-emerald-300/35 bg-emerald-400/10 px-3 text-xs font-bold text-emerald-100">
@@ -467,7 +472,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           >
             <img
               src={mapImageUrl}
-              alt="План підземного бункера для пошуку металошукачем"
+              alt={`Місцевість «${locationName}» для пошуку металошукачем`}
               onError={() => setImageFailed(true)}
               draggable={false}
               className="block h-full w-full object-cover"
@@ -507,7 +512,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         ) : (
           <div className="rounded-xl border border-amber-200/20 bg-[#111a14] p-6 text-center text-sm">
             <p className="font-bold text-amber-200">Не вдалося завантажити план бункера</p>
-            <p className="mt-2 text-xs text-slate-400">Перевір файл карти у public/assets.</p>
+            <p className="mt-2 text-xs text-slate-400">Перевір файл зображення локації у проєкті.</p>
           </div>
         )}
 
