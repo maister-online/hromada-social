@@ -163,7 +163,17 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
                       ? 'anomalous artifact mineral museum specimen'
                       : 'historical artifact museum collection';
   const exact = itemName.trim();
-  return { query: exact + ' ' + context, fallback: [exact + ' antique historical object', exact], src: directPhotos[id] };
+  const idTerms = id.replace(/^(?:mdx?|loot)_/, '').replace(/_/g, ' ').replace(/\b\d+\b/g, '').trim();
+  const query = [exact, idTerms, context].filter(Boolean).join(' ');
+  return {
+    query,
+    fallback: [
+      [idTerms, context].filter(Boolean).join(' '),
+      exact + ' historical object',
+      exact,
+    ],
+    src: directPhotos[id],
+  };
 }
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
