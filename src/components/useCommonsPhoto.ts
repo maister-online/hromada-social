@@ -91,7 +91,7 @@ export function useCommonsPhoto(query: string, fallbackQueries: string[] = [], s
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const terms = [query, ...fallbackQueries].map((term) => term.trim()).filter(Boolean);
+  const terms = (strict ? [query] : [query, ...fallbackQueries]).map((term) => term.trim()).filter(Boolean);
 
   useEffect(() => {
     const node = ref.current;
