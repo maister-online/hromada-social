@@ -83,6 +83,8 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[]; src?: string } {
   const scrapAsset = (file: string) => `${import.meta.env.BASE_URL}assets/scrap/${file}`;
+  // Keep only image links whose subject is the same object. Uncertain items use
+  // the item-specific Commons search instead of a misleading shared photograph.
   const directPhotos: Record<string, string> = {
     md_bearing: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ball_bearing.jpg',
     md_iron_weight: 'https://commons.wikimedia.org/wiki/Special:FilePath/Metal_Scale_Weight.jpg',
@@ -92,14 +94,9 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
     md_pipe: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_pipe_(52363906206).jpg',
     md_hinge: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_hinge_of_weather_worn_barn_gate.jpg',
     md_rail_spike: 'https://commons.wikimedia.org/wiki/Special:FilePath/OLD_RAILROAD_SPIKES.jpg',
-    md_brass_shell: 'https://commons.wikimedia.org/wiki/Special:FilePath/An_old_brass_lantern_1.jpg',
     loot_boot: 'https://commons.wikimedia.org/wiki/Special:FilePath/Neglected_boot.jpg',
     loot_fishing_net: 'https://commons.wikimedia.org/wiki/Special:FilePath/Derelict_Fishing_Nets_(32651155722).jpg',
     md_chain: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_chain.jpg',
-    md_stove_frame: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
-    md_rail: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
-    md_stove_door: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
-    md_pipe_wrench: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
     loot_bottle: 'https://commons.wikimedia.org/wiki/Special:FilePath/Old_Glass_Soft_Drink_Bottles.jpg',
     loot_tire: 'https://commons.wikimedia.org/wiki/Special:FilePath/Abandoned_tire.jpg',
     loot_pot: 'https://commons.wikimedia.org/wiki/Special:FilePath/Old_cooking_pot.jpg',
@@ -111,12 +108,8 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
     md_spoon: 'https://commons.wikimedia.org/wiki/Special:FilePath/Broken_aluminium_spoon.jpg',
     md_key: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_keys.jpg',
     md_can: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_can.jpg',
-    md_plate: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusted_metal.jpg',
-    md_poker: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
-    md_spade_piece: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
     loot_bicycle: 'https://commons.wikimedia.org/wiki/Special:FilePath/Old_bicycleML.jpg',
     loot_bucket: 'https://commons.wikimedia.org/wiki/Special:FilePath/A_metal_bucket.jpg',
-    loot_metal_scrap: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
     loot_horseshoe: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rust,_an_old_horseshoe.jpg',
     loot_tin_can: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_can.jpg',
     md_horseshoe: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rust,_an_old_horseshoe.jpg',
@@ -139,43 +132,30 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
     mdx_junk_15: scrapAsset('rusty-metal.jpg'),
   };
   const id = itemId.toLowerCase();
-  const name = itemName.toLocaleLowerCase('uk-UA');
-  const isCoin = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('polish') || id.includes('ussr') || id.includes('ukraine') || id.includes('roman') || id.includes('catherine') || id.includes('imperial') || id.includes('kopeck') || id.includes('grosz') || id.includes('zlot') || /монет|жетон|пфеніг|крейцер|грош|злот|дукат|денар|ауреус|копійк|гривенник/.test(name);
+  const name = itemName.trim();
+  const lower = name.toLocaleLowerCase('uk-UA');
+  const isCoin = id.includes('coin') || id.includes('poland') || id.includes('polish') || id.includes('ussr') || id.includes('ukraine') || id.includes('roman') || id.includes('catherine') || id.includes('imperial') || id.includes('kopeck') || id.includes('grosz') || id.includes('zlot') || /монет|жетон|пфеніг|крейцер|грош|злот|дукат|денар|ауреус|копійк|гривенник/.test(lower);
   const context = isCoin
-    ? 'historical coin numismatic collection obverse reverse'
-    : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle') || id.includes('weapon') || /збро|багнет|гвинтівк/.test(name)
-      ? 'historical weapon museum collection'
-      : id.startsWith('mdx_military') || id.includes('mil_') || id.includes('dogtag') || /військов|армійськ|солдатськ/.test(name)
-        ? 'historical military relic museum collection'
-        : id.startsWith('mdx_awards') || id.includes('medal') || id.includes('badge') || /медал|нагород|значок|орден/.test(name)
-          ? 'historical medal badge decoration museum'
-          : id.startsWith('mdx_containers') || /скрин|сейф|футляр|скарбниц|ємніст/.test(name)
-            ? 'antique container purse jug chest museum'
-            : id.startsWith('mdx_junk')
-              ? 'rusted metal object archaeological find'
-              : id.startsWith('mdx_tools') || /інструмент|ключ|молот|плоскогубц|зубил/.test(name)
-                ? 'antique hand tool museum'
-                : id.startsWith('mdx_crockery') || /посуд|ложк|виделк|чайник|миска|кружк|казан/.test(name)
-                  ? 'antique crockery kitchenware museum'
-                  : id.startsWith('mdx_personal') || id.includes('jewelry') || id.includes('signet') || id.includes('brooch') || id.includes('amber') || id.includes('cross') || /прикрас|перст|брош|кулон|сереж|браслет|хрест|бурштин|коштов/.test(name)
-                    ? 'antique jewelry pendant ring brooch museum'
-                    : /артефакт|аномал|ізотоп|кристал/.test(name)
-                      ? 'anomalous artifact mineral museum specimen'
-                      : 'historical artifact museum collection';
-  const exact = itemName.trim();
-  const idTerms = id.replace(/^(?:mdx?|loot)_/, '').replace(/_/g, ' ').replace(/\b\d+\b/g, '').trim();
-  const query = [exact, idTerms, context].filter(Boolean).join(' ');
-  return {
-    query,
-    fallback: [
-      [idTerms, context].filter(Boolean).join(' '),
-      exact + ' historical object',
-      exact,
-    ],
-    src: directPhotos[id],
-  };
+    ? 'coin old currency coin closeup'
+    : /перст|каблуч|обручк|ланцюж|сереж|браслет|кулон|брош|хрест|бурштин|підвіс/.test(lower)
+      ? 'jewelry ring pendant necklace brooch'
+      : /медал|нагород|значок|жетон|кокард|орел|емблем/.test(lower)
+        ? 'medal badge insignia'
+        : /військов|армійськ|солдат|фляг|казанок|амуніц|бінокл|радіостанц|гвинтівк|багнет|шабл/.test(lower)
+          ? 'military equipment historical'
+          : /скрин|сейф|глечик|скарб|коробк|футляр|гаманець/.test(lower)
+            ? 'old chest box container'
+            : /ложк|виделк|чайник|мис|круж|казан|посуд|ополн|свічник|самовар/.test(lower)
+              ? 'antique kitchen utensil'
+              : /ключ|молот|плоскогуб|зубил|напил|секатор|пилк|рубан|інструмент/.test(lower)
+                ? 'old hand tool'
+                : /артефакт|аномал|ізотоп|кристал|бурштин/.test(lower)
+                  ? 'artifact mineral specimen'
+                  : 'historical object';
+  const query = name;
+  const fallback = [`${name} ${context}`];
+  return { query, fallback, src: directPhotos[id] };
 }
-
 export const InventoryModal: React.FC<InventoryModalProps> = ({
   gameState,
   initialTab = 'equipment',
