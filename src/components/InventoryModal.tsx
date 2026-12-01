@@ -84,6 +84,16 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[]; src?: string } {
   const scrapAsset = (file: string) => `${import.meta.env.BASE_URL}assets/scrap/${file}`;
   const directPhotos: Record<string, string> = {
+    md_chain: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_chain.jpg',
+    md_hinge: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
+    md_stove_frame: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
+    md_rail: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
+    md_stove_door: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
+    md_pipe_wrench: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
+    loot_bottle: 'https://commons.wikimedia.org/wiki/Special:FilePath/Old_Glass_Soft_Drink_Bottles.jpg',
+    loot_tire: 'https://commons.wikimedia.org/wiki/Special:FilePath/Abandoned_tire.jpg',
+    loot_pot: 'https://commons.wikimedia.org/wiki/Special:FilePath/Old_cooking_pot.jpg',
+    loot_chain: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_chain.jpg',
     md_screw: 'https://commons.wikimedia.org/wiki/Special:FilePath/An_old_and_rusted_screw_(original).jpg',
     md_beercap: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bottle_cap_texture.jpg',
     md_can_tab: 'https://commons.wikimedia.org/wiki/Special:FilePath/A_steel_pull-off_bottle_cap.jpg',
