@@ -83,8 +83,6 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[]; src?: string } {
   const scrapAsset = (file: string) => `${import.meta.env.BASE_URL}assets/scrap/${file}`;
-  // Keep only image links whose subject is the same object. Uncertain items use
-  // the item-specific Commons search instead of a misleading shared photograph.
   const directPhotos: Record<string, string> = {
     md_bearing: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ball_bearing.jpg',
     md_iron_weight: 'https://commons.wikimedia.org/wiki/Special:FilePath/Metal_Scale_Weight.jpg',
@@ -134,28 +132,70 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
   const id = itemId.toLowerCase();
   const name = itemName.trim();
   const lower = name.toLocaleLowerCase('uk-UA');
-  const isCoin = id.includes('coin') || id.includes('poland') || id.includes('polish') || id.includes('ussr') || id.includes('ukraine') || id.includes('roman') || id.includes('catherine') || id.includes('imperial') || id.includes('kopeck') || id.includes('grosz') || id.includes('zlot') || /монет|жетон|пфеніг|крейцер|грош|злот|дукат|денар|ауреус|копійк|гривенник/.test(lower);
+  const isCoin = /coin|poland|polish|ussr|ukraine|roman|catherine|imperial|kopeck|grosz|zlot|numis|денар|ауреус|копійк|гривенник|пфеніг|крейцер|грош|злот|монет|жетон/.test(id + ' ' + lower);
   const context = isCoin
-    ? 'coin old currency coin closeup'
-    : /перст|каблуч|обручк|ланцюж|сереж|браслет|кулон|брош|хрест|бурштин|підвіс/.test(lower)
-      ? 'jewelry ring pendant necklace brooch'
-      : /медал|нагород|значок|жетон|кокард|орел|емблем/.test(lower)
-        ? 'medal badge insignia'
-        : /військов|армійськ|солдат|фляг|казанок|амуніц|бінокл|радіостанц|гвинтівк|багнет|шабл/.test(lower)
-          ? 'military equipment historical'
-          : /скрин|сейф|глечик|скарб|коробк|футляр|гаманець/.test(lower)
-            ? 'old chest box container'
-            : /ложк|виделк|чайник|мис|круж|казан|посуд|ополн|свічник|самовар/.test(lower)
-              ? 'antique kitchen utensil'
+    ? 'historical numismatic coin'
+    : /перст|каблуч|обручк|ланцюж|сереж|браслет|кулон|брош|хрест|бурштин|підвіс|jewel|ring|chain/.test(lower + ' ' + id)
+      ? 'antique jewelry ring pendant necklace brooch'
+      : /медал|нагород|значок|жетон|кокард|орел|емблем|medal|badge/.test(lower + ' ' + id)
+        ? 'historical medal badge insignia'
+        : /військов|армійськ|солдат|фляг|казанок|амуніц|бінокл|радіостанц|шолом|military/.test(lower + ' ' + id)
+          ? 'military equipment relic'
+          : /скрин|сейф|глечик|скарб|коробк|футляр|гаманець|chest|safe/.test(lower + ' ' + id)
+            ? 'antique chest container'
+            : /ложк|виделк|чайник|мис|круж|казан|посуд|ополон|свічник|самовар/.test(lower)
+              ? 'antique metal kitchen utensil'
               : /ключ|молот|плоскогуб|зубил|напил|секатор|пилк|рубан|інструмент/.test(lower)
                 ? 'old hand tool'
-                : /артефакт|аномал|ізотоп|кристал|бурштин/.test(lower)
-                  ? 'artifact mineral specimen'
-                  : 'historical object';
-  const query = name;
-  const fallback = [`${name} ${context}`];
+                : /артефакт|аномал|ізотоп|кристал/.test(lower + ' ' + id)
+                  ? 'fictional anomaly artifact crystal'
+                  : 'historical metal object';
+  const idSearch: Array<[RegExp, string]> = [
+    [/md_roman_(as|dupondius|sestertius|denarius|antoninianus|aureus)/, 'ancient Roman coin'],
+    [/md_(poland|polish|poland_)/, 'historical Polish coin'],
+    [/md_ussr|soviet/, 'Soviet Union coin'],
+    [/md_(imperial|catherine)/, 'Russian Empire coin'],
+    [/md_ukraine/, 'Ukrainian hryvnia coin'],
+    [/mdx_coins_/, 'European antique coin'],
+    [/mdx_jewelry|md_jewelry/, 'antique jewelry'],
+    [/mdx_military|md_mil_/, 'historical military insignia equipment'],
+    [/mdx_tools_/, 'antique hand tool'],
+    [/mdx_crockery_/, 'antique metal kitchenware'],
+    [/mdx_personal_/, 'antique personal accessory'],
+    [/mdx_new_1[6-9][0-9]|mdx_new_200/, 'antique gold silver jewelry historical collectible'],
+    [/mdx_new_12[1-9]|mdx_new_13[0-9]|mdx_new_14[0-9]|mdx_new_15[0-9]/, 'European historical coin token'],
+    [/mdx_new_0[0-9][0-9]|mdx_new_1[0-1][0-9]/, 'antique metal relic collectible'],
+    [/loot_/, 'historical recovered object'],
+  ];
+  const idHint = idSearch.find(([pattern]) => pattern.test(id))?.[1] ?? '';
+  const wordMap: Array<[RegExp, string]> = [
+    [/цвях|цвяхи/, 'rusty nail'], [/шуруп/, 'rusted screw'], [/пробк|ковпач/, 'bottle cap'],
+    [/дрот|кабель/, 'metal wire cable'], [/ґудзик|гудзик/, 'antique button'],
+    [/гільз/, 'cartridge case'], [/ложк/, 'spoon'], [/ключ/, 'old key'],
+    [/банка|бляшан/, 'tin can'], [/труб/, 'metal pipe'], [/підков/, 'horseshoe'],
+    [/пряжк/, 'belt buckle'], [/значок|кокард/, 'military badge insignia'],
+    [/монет/, 'coin'], [/грош/, 'groschen coin'], [/злот/, 'Polish zloty coin'],
+    [/копійк/, 'kopeck coin'], [/денар/, 'Roman denarius coin'], [/ауреус/, 'Roman aureus coin'],
+    [/перстень|каблуч|обручк/, 'ring'], [/ланцюж/, 'chain necklace'], [/сережк/, 'earring'],
+    [/браслет/, 'bracelet'], [/кулон|підвіск/, 'pendant'], [/брош/, 'brooch'],
+    [/хрест/, 'cross pendant'], [/бурштин/, 'amber gemstone'], [/медал/, 'medal'],
+    [/компас/, 'brass field compass'], [/годинник/, 'antique pocket watch'],
+    [/свічник/, 'brass candlestick'], [/самовар/, 'antique samovar'], [/чайник/, 'metal kettle'],
+    [/виделк/, 'fork'], [/казанок/, 'military mess tin'], [/фляг/, 'military canteen'],
+    [/бінокл/, 'field binoculars'], [/радіостанц/, 'military field radio'],
+    [/сейф/, 'small antique safe'], [/скрин/, 'antique chest'], [/гаманець/, 'leather wallet'],
+    [/черевик/, 'old leather boot'], [/сітка/, 'abandoned fishing net'], [/велосипед/, 'old bicycle'],
+    [/пляшк/, 'old glass bottle'], [/шина/, 'abandoned tire'], [/каструл/, 'enamel cooking pot'],
+    [/відро/, 'metal bucket'], [/ніж/, 'folding knife'], [/телефон/, 'old mobile phone'],
+    [/документ|карт/, 'historical document map'], [/кристал|сльоза|артефакт/, 'fictional glowing crystal artifact'],
+  ];
+  const translated = wordMap.filter(([pattern]) => pattern.test(lower)).map(([, value]) => value);
+  const specific = [idHint, ...translated].filter(Boolean).join(' ').trim();
+  const query = specific || name;
+  const fallback = [...new Set([specific ? `${specific} ${context}` : '', `${name} ${context}`, name].filter(Boolean))];
   return { query, fallback, src: directPhotos[id] };
 }
+
 export const InventoryModal: React.FC<InventoryModalProps> = ({
   gameState,
   initialTab = 'equipment',
