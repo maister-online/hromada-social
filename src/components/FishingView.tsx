@@ -1699,7 +1699,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         <div className="pointer-events-none fixed left-2 top-2 z-[200] w-[min(154px,40vw)] select-none">
           <div className="relative aspect-[0.70/1] w-full overflow-hidden rounded-[22px] border border-slate-500/70 bg-gradient-to-br from-[#9ba3a5] via-[#51595d] to-[#202629] shadow-[0_8px_24px_rgba(0,0,0,.72)]">
             <img
-              src="https://regatta.vteximg.com.br/arquivos/ids/262871-565-565/Garmin-Striker-4-Com-Transducer-01.jpg?v=637318850082300000"
+              src="https://images.ctfassets.net/fbkgl98xrr9f/4JUK7FhV69iHi5Ti6G4RMR/7b1633b7624313dcdf66d571d83851b5/Garmin-Striker-4.jpg?fm=webp&q=75"
               alt="Реальний портативний ехолот Garmin Striker 4"
               referrerPolicy="no-referrer"
               draggable={false}
