@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -19,6 +19,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Download local scrap photos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets/scrap
+          curl -fL --retry 3 'https://cdn.pixabay.com/photo/2020/04/29/16/19/rust-5109523_1280.jpg' -o public/assets/scrap/rusty-metal.jpg
+          curl -fL --retry 3 'https://cdn.pixabay.com/photo/2014/10/27/08/29/horseshoe-504821_1280.jpg' -o public/assets/scrap/horseshoe.jpg
+          curl -fL --retry 3 'https://cdn.pixabay.com/photo/2020/04/01/10/27/box-4990721_1280.jpg' -o public/assets/scrap/tin-can.jpg
+          curl -fL --retry 3 'https://cdn.pixabay.com/photo/2017/08/16/22/09/nails-2649286_1280.jpg' -o public/assets/scrap/rusty-nails.jpg
+          curl -fL --retry 3 'https://cdn.pixabay.com/photo/2023/08/29/08/31/bottle-caps-8220744_1280.jpg' -o public/assets/scrap/bottle-caps.jpg
+          curl -fL --retry 3 'https://cdn.pixabay.com/photo/2016/09/05/09/47/steel-cable-1646051_1280.jpg' -o public/assets/scrap/steel-cable.jpg
+          file public/assets/scrap/*
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/scrap
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add local photos for metal detector scrap finds'
+            git push
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
