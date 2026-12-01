@@ -3,6 +3,7 @@ import { DetectorBunkerView } from './DetectorBunkerView';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
 import blackSwampPhoto from '../../Зроби_мега_чітке_фото_7daaab95_2K.jpg';
+import triznaRiverPhoto from '../../Зроби_ігрову_якість_і_кольори_5af0e7e7_2K.jpg';
 
 type Zone = { id: number; name: string; x: number; y: number; w: number; h: number };
 
@@ -12,7 +13,7 @@ const BUNKER_TOP_VIEW_URL = `${import.meta.env.BASE_URL}assets/${encodeURICompon
 
 const DEFAULT_ZONES: Zone[] = [
   { id: 1, name: 'Старий дуб', x: 5, y: 8, w: 25, h: 19 },
-  { id: 2, name: 'Княжий курган', x: 37, y: 6, w: 25, h: 19 },
+  { id: 2, name: 'Річка Тризна', x: 37, y: 6, w: 25, h: 19 },
   { id: 3, name: 'Чорне болото', x: 69, y: 8, w: 25, h: 19 },
   { id: 4, name: 'Забута каплиця', x: 5, y: 39, w: 25, h: 19 },
   { id: 5, name: 'Дерево шепоту', x: 37, y: 39, w: 25, h: 19 },
@@ -51,7 +52,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
         if (json) {
           const parsed = JSON.parse(json) as Zone[];
           if (Array.isArray(parsed) && parsed.length === 9) {
-            setZones(parsed.map((zone, index) => ({ ...DEFAULT_ZONES[index], ...zone, id: index + 1 })));
+            setZones(parsed.map((zone, index) => ({ ...DEFAULT_ZONES[index], ...zone, id: index + 1, ...(index === 1 ? { name: 'Річка Тризна' } : {}) })));
           }
         }
       })
@@ -94,7 +95,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       {activeZone && (
         <DetectorBunkerView
           key={activeZone.id}
-          mapImageUrl={activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : blackSwampPhoto}
+          mapImageUrl={activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : blackSwampPhoto}
           locationId={activeZone.id === 6 ? 'bunker' : `zone-${activeZone.id}`}
           locationName={activeZone.name}
           gameState={gameState}
