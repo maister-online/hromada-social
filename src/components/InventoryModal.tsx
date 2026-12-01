@@ -84,6 +84,9 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[]; src?: string } {
   const scrapAsset = (file: string) => `${import.meta.env.BASE_URL}assets/scrap/${file}`;
   const directPhotos: Record<string, string> = {
+    md_bearing: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ball_bearing.jpg',
+    md_iron_weight: 'https://commons.wikimedia.org/wiki/Special:FilePath/Metal_Scale_Weight.jpg',
+    md_bullet_belt: 'https://commons.wikimedia.org/wiki/Special:FilePath/U.S._M1910_Ammunition_Belt.jpg',
     md_milkfoil: 'https://commons.wikimedia.org/wiki/Special:FilePath/1940s_milk_bottle_cap_National_Savings.jpg',
     md_bullet_case: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cartridge32sw.JPG',
     md_pipe: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_pipe_(52363906206).jpg',
