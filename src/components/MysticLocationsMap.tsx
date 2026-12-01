@@ -59,15 +59,6 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    if (!showBunkerGame) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowBunkerGame(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showBunkerGame]);
-
   return (
     <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
       <div className="absolute inset-0 overflow-hidden">
