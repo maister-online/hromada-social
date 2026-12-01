@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const memoryCache = new Map<string, Promise<string | null>>();
 
-async function searchCommons(query: string): Promise<string | null> {
+async function searchCommons(query: string, strict = false): Promise<string | null> {
   const key = query.trim().toLowerCase();
   if (!key) return null;
   if (memoryCache.has(key)) return memoryCache.get(key)!;
@@ -63,9 +63,11 @@ async function searchCommons(query: string): Promise<string | null> {
         const ratio = width && height ? width / height : 1;
         const composition = ratio >= 0.45 && ratio <= 3.2 ? 1 : 0;
         // A candidate must match the actual item, not merely words like "antique" or "metal".
-        const relevant = terms.length === 1
-          ? titleMatches >= 1 || descriptionMatches >= 2
-          : (titleMatches >= 1 && totalMatches >= 2) || descriptionMatches >= 3;
+        const relevant = strict
+          ? (terms.length >= 2 ? titleMatches >= 2 || (titleMatches >= 1 && descriptionMatches >= 1) : titleMatches >= 1)
+          : terms.length === 1
+            ? titleMatches >= 1 || descriptionMatches >= 2
+            : (titleMatches >= 1 && totalMatches >= 2) || descriptionMatches >= 3;
         if (!relevant) return null;
         const score = titleMatches * 10 + descriptionMatches * 2 + composition + Math.min(1, width * height / 2000000);
         return { url, score, titleMatches, totalMatches };
@@ -83,7 +85,7 @@ async function searchCommons(query: string): Promise<string | null> {
   return result;
 }
 
-export function useCommonsPhoto(query: string, fallbackQueries: string[] = []) {
+export function useCommonsPhoto(query: string, fallbackQueries: string[] = [], strict = false) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
@@ -122,13 +124,13 @@ export function useCommonsPhoto(query: string, fallbackQueries: string[] = []) {
       return;
     }
     let cancelled = false;
-    searchCommons(terms[attempt]).then((url) => {
+    searchCommons(terms[attempt], strict).then((url) => {
       if (cancelled) return;
       if (url) setSrc(url);
       else setAttempt((current) => current + 1);
     });
     return () => { cancelled = true; };
-  }, [visible, attempt, query, fallbackQueries.join('|')]);
+  }, [visible, attempt, query, fallbackQueries.join('|'), strict]);
 
   const retry = () => {
     setSrc(null);
