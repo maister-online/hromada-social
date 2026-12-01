@@ -1705,7 +1705,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               draggable={false}
               className="pointer-events-none absolute inset-0 h-full w-full object-cover mix-blend-multiply opacity-95"
             />
-            <div className="absolute left-[25%] top-[17%] z-10 h-[37%] w-[50%] overflow-hidden rounded-[3px] border-[2px] border-[#0a1117] bg-[#031522] shadow-[0_0_0_1px_rgba(180,205,215,.7),inset_0_0_10px_rgba(0,0,0,.9)]">
+            <div className="absolute left-[29%] top-[14%] z-10 h-[40%] w-[42%] overflow-hidden rounded-[3px] border-[2px] border-[#0a1117] bg-[#031522] shadow-[0_0_0_1px_rgba(180,205,215,.7),inset_0_0_10px_rgba(0,0,0,.9)]">
               <svg viewBox="0 0 120 160" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Ехолот: фактична глибина, рельєф дна та рибні відбиття">
                 <defs>
                   <linearGradient id="realSonarWater" x1="0" y1="0" x2="0" y2="1">
