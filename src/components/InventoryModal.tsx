@@ -81,7 +81,18 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'artifacts', label: 'Артефакти' },
 ];
 
-function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[] } {
+function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[]; src?: string } {
+  const directPhotos: Record<string, string> = {
+    loot_metal_scrap: 'https://cdn.pixabay.com/photo/2020/04/29/16/19/rust-5109523_1280.jpg',
+    md_plate: 'https://cdn.pixabay.com/photo/2020/04/29/16/19/rust-5109523_1280.jpg',
+    loot_horseshoe: 'https://cdn.pixabay.com/photo/2014/10/27/08/29/horseshoe-504821_1280.jpg',
+    md_horseshoe: 'https://cdn.pixabay.com/photo/2014/10/27/08/29/horseshoe-504821_1280.jpg',
+    loot_tin_can: 'https://cdn.pixabay.com/photo/2020/04/01/10/27/box-4990721_1280.jpg',
+    md_can: 'https://cdn.pixabay.com/photo/2020/04/01/10/27/box-4990721_1280.jpg',
+    md_nail: 'https://cdn.pixabay.com/photo/2017/08/16/22/09/nails-2649286_1280.jpg',
+    md_beercap: 'https://cdn.pixabay.com/photo/2023/08/29/08/31/bottle-caps-8220744_1280.jpg',
+    md_wire: 'https://cdn.pixabay.com/photo/2016/09/05/09/47/steel-cable-1646051_1280.jpg',
+  };
   const id = itemId.toLowerCase();
   const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('ussr')
     ? 'historical coin numismatic museum'
@@ -103,7 +114,7 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
                     ? 'antique personal object museum'
                     : 'historical artifact museum collection';
   const exact = itemName.trim();
-  return { query: '"' + exact + '" ' + context, fallback: [exact + ' historical object', exact] };
+  return { query: '"' + exact + '" ' + context, fallback: [exact + ' historical object', exact], src: directPhotos[id] };
 }
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
@@ -1128,7 +1139,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-24 h-20 bg-[#040706] border border-white/10 rounded-lg p-1 shrink-0 overflow-hidden">
-                              {(() => { const photo = detectorPhotoSearch(def.id, def.name); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} alt={def.name} className="w-full h-full rounded-md" />; })()}
+                              {(() => { const photo = detectorPhotoSearch(def.id, def.name); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} alt={def.name} className="w-full h-full rounded-md" />; })()}
                             </div>
                             <div className="min-w-0">
                               <div className="text-xs font-semibold text-slate-100 truncate">
@@ -1194,7 +1205,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-24 h-20 bg-[#040706] border border-white/10 rounded-lg p-1 shrink-0 overflow-hidden">
-                            {(() => { const photo = detectorPhotoSearch(def.id, def.name); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} alt={def.name} className="w-full h-full rounded-md" />; })()}
+                            {(() => { const photo = detectorPhotoSearch(def.id, def.name); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} alt={def.name} className="w-full h-full rounded-md" />; })()}
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-cyan-100 truncate">
