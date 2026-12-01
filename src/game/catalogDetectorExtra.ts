@@ -1511,8 +1511,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_002",
@@ -1521,8 +1521,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_003",
@@ -1531,8 +1531,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_004",
@@ -1541,8 +1541,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_005",
@@ -1551,8 +1551,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_006",
@@ -1561,8 +1561,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_007",
@@ -1571,8 +1571,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_008",
@@ -1581,8 +1581,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_009",
@@ -1591,8 +1591,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_010",
@@ -1601,8 +1601,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_011",
@@ -1611,8 +1611,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_012",
@@ -1621,8 +1621,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_013",
@@ -1631,8 +1631,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_014",
@@ -1641,8 +1641,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_015",
@@ -1651,8 +1651,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_016",
@@ -1661,8 +1661,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_017",
@@ -1671,8 +1671,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_018",
@@ -1681,8 +1681,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_019",
@@ -1691,8 +1691,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_020",
@@ -1701,8 +1701,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 3,
     "weight": 0.09,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_021",
@@ -1711,8 +1711,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_022",
@@ -1721,8 +1721,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_023",
@@ -1731,8 +1731,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_024",
@@ -1741,8 +1741,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_025",
@@ -1751,8 +1751,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_026",
@@ -1761,8 +1761,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_027",
@@ -1771,8 +1771,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_028",
@@ -1781,8 +1781,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_029",
@@ -1791,8 +1791,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_030",
@@ -1801,8 +1801,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_031",
@@ -1811,8 +1811,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_032",
@@ -1821,8 +1821,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_033",
@@ -1831,8 +1831,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_034",
@@ -1841,8 +1841,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_035",
@@ -1851,8 +1851,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_036",
@@ -1861,8 +1861,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_037",
@@ -1871,8 +1871,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_038",
@@ -1881,8 +1881,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_039",
@@ -1891,8 +1891,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_040",
@@ -1901,8 +1901,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_041",
@@ -1911,8 +1911,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_042",
@@ -1921,8 +1921,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_043",
@@ -1931,8 +1931,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_044",
@@ -1941,8 +1941,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_045",
@@ -1951,8 +1951,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_046",
@@ -1961,8 +1961,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_047",
@@ -1971,8 +1971,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_048",
@@ -1981,8 +1981,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_049",
@@ -1991,8 +1991,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_050",
@@ -2001,8 +2001,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_051",
@@ -2011,8 +2011,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_052",
@@ -2021,8 +2021,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_053",
@@ -2031,8 +2031,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_054",
@@ -2041,8 +2041,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_055",
@@ -2051,8 +2051,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_056",
@@ -2061,8 +2061,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_057",
@@ -2071,8 +2071,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_058",
@@ -2081,8 +2081,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_059",
@@ -2091,8 +2091,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_060",
@@ -2101,8 +2101,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_061",
@@ -2111,8 +2111,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_062",
@@ -2121,8 +2121,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_063",
@@ -2131,8 +2131,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_064",
@@ -2141,8 +2141,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_065",
@@ -2151,8 +2151,8 @@ const EXTRA_ROWS = [
     "rarity": "common",
     "base": 24,
     "weight": 0.42,
-    "color": #78716c,
-    "icon": scrap
+    "color": "#78716c",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_066",
@@ -2161,8 +2161,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_067",
@@ -2171,8 +2171,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_068",
@@ -2181,8 +2181,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_069",
@@ -2191,8 +2191,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_070",
@@ -2201,8 +2201,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_071",
@@ -2211,8 +2211,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_072",
@@ -2221,8 +2221,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_073",
@@ -2231,8 +2231,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_074",
@@ -2241,8 +2241,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_075",
@@ -2251,8 +2251,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_076",
@@ -2261,8 +2261,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_077",
@@ -2271,8 +2271,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_078",
@@ -2281,8 +2281,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_079",
@@ -2291,8 +2291,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_080",
@@ -2301,8 +2301,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_081",
@@ -2311,8 +2311,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_082",
@@ -2321,8 +2321,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_083",
@@ -2331,8 +2331,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_084",
@@ -2341,8 +2341,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_085",
@@ -2351,8 +2351,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_086",
@@ -2361,8 +2361,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_087",
@@ -2371,8 +2371,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_088",
@@ -2381,8 +2381,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_089",
@@ -2391,8 +2391,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_090",
@@ -2401,8 +2401,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_091",
@@ -2411,8 +2411,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_092",
@@ -2421,8 +2421,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_093",
@@ -2431,8 +2431,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_094",
@@ -2441,8 +2441,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_095",
@@ -2451,8 +2451,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_096",
@@ -2461,8 +2461,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_097",
@@ -2471,8 +2471,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_098",
@@ -2481,8 +2481,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_099",
@@ -2491,8 +2491,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_100",
@@ -2501,8 +2501,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_101",
@@ -2511,8 +2511,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_102",
@@ -2521,8 +2521,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_103",
@@ -2531,8 +2531,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_104",
@@ -2541,8 +2541,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_105",
@@ -2551,8 +2551,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_106",
@@ -2561,8 +2561,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_107",
@@ -2571,8 +2571,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_108",
@@ -2581,8 +2581,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_109",
@@ -2591,8 +2591,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_110",
@@ -2601,8 +2601,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 55,
     "weight": 0.13,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_111",
@@ -2611,8 +2611,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_112",
@@ -2621,8 +2621,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_113",
@@ -2631,8 +2631,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_114",
@@ -2641,8 +2641,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_115",
@@ -2651,8 +2651,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_116",
@@ -2661,8 +2661,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_117",
@@ -2671,8 +2671,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_118",
@@ -2681,8 +2681,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_119",
@@ -2691,8 +2691,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_120",
@@ -2701,8 +2701,8 @@ const EXTRA_ROWS = [
     "rarity": "uncommon",
     "base": 62,
     "weight": 0.24,
-    "color": #cbd5e1,
-    "icon": scrap
+    "color": "#cbd5e1",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_121",
@@ -2711,8 +2711,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_122",
@@ -2721,8 +2721,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_123",
@@ -2731,8 +2731,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_124",
@@ -2741,8 +2741,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_125",
@@ -2751,8 +2751,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_126",
@@ -2761,8 +2761,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_127",
@@ -2771,8 +2771,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_128",
@@ -2781,8 +2781,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_129",
@@ -2791,8 +2791,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_130",
@@ -2801,8 +2801,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_131",
@@ -2811,8 +2811,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_132",
@@ -2821,8 +2821,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_133",
@@ -2831,8 +2831,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_134",
@@ -2841,8 +2841,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_135",
@@ -2851,8 +2851,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_136",
@@ -2861,8 +2861,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_137",
@@ -2871,8 +2871,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_138",
@@ -2881,8 +2881,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_139",
@@ -2891,8 +2891,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_140",
@@ -2901,8 +2901,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_141",
@@ -2911,8 +2911,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_142",
@@ -2921,8 +2921,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_143",
@@ -2931,8 +2931,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_144",
@@ -2941,8 +2941,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_145",
@@ -2951,8 +2951,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_146",
@@ -2961,8 +2961,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_147",
@@ -2971,8 +2971,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_148",
@@ -2981,8 +2981,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_149",
@@ -2991,8 +2991,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_150",
@@ -3001,8 +3001,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_151",
@@ -3011,8 +3011,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_152",
@@ -3021,8 +3021,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_153",
@@ -3031,8 +3031,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_154",
@@ -3041,8 +3041,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_155",
@@ -3051,8 +3051,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_156",
@@ -3061,8 +3061,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_157",
@@ -3071,8 +3071,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_158",
@@ -3081,8 +3081,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_159",
@@ -3091,8 +3091,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_160",
@@ -3101,8 +3101,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 95,
     "weight": 0.018,
-    "color": #60a5fa,
-    "icon": coin
+    "color": "#60a5fa",
+    "icon": "coin"
   },
   {
     "id": "mdx_new_161",
@@ -3111,8 +3111,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_162",
@@ -3121,8 +3121,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_163",
@@ -3131,8 +3131,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_164",
@@ -3141,8 +3141,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_165",
@@ -3151,8 +3151,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_166",
@@ -3161,8 +3161,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_167",
@@ -3171,8 +3171,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_168",
@@ -3181,8 +3181,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_169",
@@ -3191,8 +3191,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_170",
@@ -3201,8 +3201,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_171",
@@ -3211,8 +3211,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_172",
@@ -3221,8 +3221,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_173",
@@ -3231,8 +3231,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_174",
@@ -3241,8 +3241,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_175",
@@ -3251,8 +3251,8 @@ const EXTRA_ROWS = [
     "rarity": "rare",
     "base": 180,
     "weight": 0.012,
-    "color": #60a5fa,
-    "icon": scrap
+    "color": "#60a5fa",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_176",
@@ -3261,8 +3261,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_177",
@@ -3271,8 +3271,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_178",
@@ -3281,8 +3281,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_179",
@@ -3291,8 +3291,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_180",
@@ -3301,8 +3301,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_181",
@@ -3311,8 +3311,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_182",
@@ -3321,8 +3321,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_183",
@@ -3331,8 +3331,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_184",
@@ -3341,8 +3341,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_185",
@@ -3351,8 +3351,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_186",
@@ -3361,8 +3361,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_187",
@@ -3371,8 +3371,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_188",
@@ -3381,8 +3381,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_189",
@@ -3391,8 +3391,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_190",
@@ -3401,8 +3401,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_191",
@@ -3411,8 +3411,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_192",
@@ -3421,8 +3421,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_193",
@@ -3431,8 +3431,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_194",
@@ -3441,8 +3441,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_195",
@@ -3451,8 +3451,8 @@ const EXTRA_ROWS = [
     "rarity": "epic",
     "base": 420,
     "weight": 0.006,
-    "color": #c084fc,
-    "icon": scrap
+    "color": "#c084fc",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_196",
@@ -3461,8 +3461,8 @@ const EXTRA_ROWS = [
     "rarity": "legendary",
     "base": 1100,
     "weight": 0.004,
-    "color": #fbbf24,
-    "icon": scrap
+    "color": "#fbbf24",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_197",
@@ -3471,8 +3471,8 @@ const EXTRA_ROWS = [
     "rarity": "legendary",
     "base": 1100,
     "weight": 0.004,
-    "color": #fbbf24,
-    "icon": scrap
+    "color": "#fbbf24",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_198",
@@ -3481,8 +3481,8 @@ const EXTRA_ROWS = [
     "rarity": "legendary",
     "base": 1100,
     "weight": 0.004,
-    "color": #fbbf24,
-    "icon": scrap
+    "color": "#fbbf24",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_199",
@@ -3491,8 +3491,8 @@ const EXTRA_ROWS = [
     "rarity": "legendary",
     "base": 1100,
     "weight": 0.004,
-    "color": #fbbf24,
-    "icon": scrap
+    "color": "#fbbf24",
+    "icon": "scrap"
   },
   {
     "id": "mdx_new_200",
@@ -3501,8 +3501,8 @@ const EXTRA_ROWS = [
     "rarity": "legendary",
     "base": 1100,
     "weight": 0.004,
-    "color": #fbbf24,
-    "icon": scrap
+    "color": "#fbbf24",
+    "icon": "scrap"
   }
 ] as const;
 
