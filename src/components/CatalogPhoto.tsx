@@ -6,6 +6,7 @@ interface CatalogPhotoProps {
   fallbackQueries?: string[];
   alt: string;
   className?: string;
+  src?: string;
 }
 
 export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
@@ -13,8 +14,10 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
   fallbackQueries = ['historical artifact museum collection', 'metal detecting finds museum'],
   alt,
   className = 'w-full h-24',
+  src: fixedSrc,
 }) => {
-  const { ref, src, failed, retry } = useCommonsPhoto(query, fallbackQueries);
+  const { ref, src: commonsSrc, failed, retry } = useCommonsPhoto(query, fallbackQueries);
+  const imageSrc = fixedSrc || commonsSrc;
   return (
     <div
       ref={ref}
@@ -22,13 +25,13 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
       aria-label={alt}
       className={`catalog-photo-frame relative overflow-hidden bg-gradient-to-br from-slate-800 to-slate-950 ${className}`}
     >
-      {src ? (
+      {imageSrc ? (
         <img
-          src={src}
+          src={imageSrc}
           alt={alt}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={retry}
+          onError={fixedSrc ? undefined : retry}
           className="absolute inset-0 w-full h-full object-cover"
         />
       ) : (
