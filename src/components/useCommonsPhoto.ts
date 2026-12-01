@@ -14,11 +14,11 @@ async function searchCommons(query: string): Promise<string | null> {
         generator: 'search',
         gsrsearch: query,
         gsrnamespace: '6',
-        gsrlimit: '20',
+        gsrlimit: '30',
         gsrwhat: 'text',
         prop: 'imageinfo',
         iiprop: 'url|size|extmetadata',
-        iiurlwidth: '800',
+        iiurlwidth: '900',
         format: 'json',
         origin: '*',
       });
@@ -26,34 +26,52 @@ async function searchCommons(query: string): Promise<string | null> {
       if (!response.ok) return null;
       const data = await response.json();
       const pages = Object.values(data?.query?.pages ?? {}) as Array<any>;
-      const stop = new Set(['antique','historical','history','museum','collection','object','objects','find','finds','photo','image','old','rare','metal','detecting','detector','the','and','with','photograph','artifact','artifacts','relic','relics','numismatic','obverse','reverse']);
-      const terms = key.split(/[^a-z0-9а-яіїєґ]+/i).filter((term) => term.length > 2 && !stop.has(term));
-      const candidates = pages
-        .map((page) => {
-          const info = page?.imageinfo?.[0];
-          if (!info) return null;
-          const mime = String(info.mime ?? '');
-          const url = String(info.thumburl || info.url || '');
-          if (!url || (mime && !mime.startsWith('image/')) || mime.includes('svg') || /\.svg(?:\?|$)/i.test(url)) return null;
-          const width = Number(info.thumbwidth || info.width || 0);
-          const height = Number(info.thumbheight || info.height || 0);
-          if (width && height && (width < 180 || height < 130)) return null;
-          const title = String(page.title ?? '').replace(/^File:/i, '').toLowerCase().replace(/[_-]+/g, ' ');
-          const meta = info.extmetadata ?? {};
-          const description = [meta.ImageDescription?.value, meta.ObjectName?.value, meta.Categories?.value]
-            .map((value) => String(value ?? '').replace(/<[^>]*>/g, ' ').toLowerCase())
-            .join(' ');
-          const titleMatches = terms.filter((term) => title.includes(term)).length;
-          const descriptionMatches = terms.filter((term) => description.includes(term)).length;
-          const matchedTerms = new Set([...terms.filter((term) => title.includes(term)), ...terms.filter((term) => description.includes(term))]).size;
-          const ratio = width && height ? width / height : 1;
-          const composition = ratio >= 0.55 && ratio <= 2.8 ? 1 : 0;
-          const score = titleMatches * 7 + descriptionMatches * 2 + composition + Math.min(1, width * height / 1600000);
-          return { url, score, matches: matchedTerms, titleMatches };
-        })
-        .filter((item): item is { url: string; score: number; matches: number; titleMatches: number } => Boolean(item))
-        .filter((item) => !terms.length || item.matches > 0)
-        .sort((a, b) => b.score - a.score || b.titleMatches - a.titleMatches);
+      // Generic style/category words must not make an unrelated image look relevant.
+      const stop = new Set([
+        'antique','historical','history','museum','collection','object','objects','find','finds',
+        'photo','image','old','rare','metal','detecting','detector','the','and','with','photograph',
+        'artifact','artifacts','relic','relics','numismatic','obverse','reverse','ancient','modern',
+        'brass','iron','steel','metallic','vintage','rusty','rusted','damaged','broken','recovered',
+        'archaeological','archaeology','equipment','military','historical','polish','poland',
+        'european','silver','gold','golden','small','large','antique','hand','tool','utensil',
+        'kitchenware','collectible','collectibles','insignia','accessory','accessories'
+      ]);
+      const terms = [...new Set(key.split(/[^a-z0-9а-яіїєґ]+/i)
+        .filter((term) => term.length > 2 && !stop.has(term)))];
+      if (!terms.length) return null;
+
+      const candidates = pages.map((page) => {
+        const info = page?.imageinfo?.[0];
+        if (!info) return null;
+        const mime = String(info.mime ?? '');
+        const url = String(info.thumburl || info.url || '');
+        if (!url || (mime && !mime.startsWith('image/')) || mime.includes('svg') || /\.svg(?:\?|$)/i.test(url)) return null;
+        const width = Number(info.thumbwidth || info.width || 0);
+        const height = Number(info.thumbheight || info.height || 0);
+        if (width && height && (width < 240 || height < 160)) return null;
+        const title = String(page.title ?? '').replace(/^File:/i, '').toLowerCase().replace(/[_-]+/g, ' ');
+        const meta = info.extmetadata ?? {};
+        const description = [meta.ImageDescription?.value, meta.ObjectName?.value, meta.Categories?.value]
+          .map((value) => String(value ?? '').replace(/<[^>]*>/g, ' ').toLowerCase())
+          .join(' ');
+        const titleMatches = terms.filter((term) => title.includes(term)).length;
+        const descriptionMatches = terms.filter((term) => description.includes(term)).length;
+        const totalMatches = new Set([
+          ...terms.filter((term) => title.includes(term)),
+          ...terms.filter((term) => description.includes(term))
+        ]).size;
+        const ratio = width && height ? width / height : 1;
+        const composition = ratio >= 0.45 && ratio <= 3.2 ? 1 : 0;
+        // A candidate must match the actual item, not merely words like "antique" or "metal".
+        const relevant = terms.length === 1
+          ? titleMatches >= 1 || descriptionMatches >= 2
+          : (titleMatches >= 1 && totalMatches >= 2) || descriptionMatches >= 3;
+        if (!relevant) return null;
+        const score = titleMatches * 10 + descriptionMatches * 2 + composition + Math.min(1, width * height / 2000000);
+        return { url, score, titleMatches, totalMatches };
+      }).filter((item): item is { url: string; score: number; titleMatches: number; totalMatches: number } => Boolean(item));
+
+      candidates.sort((a, b) => b.score - a.score || b.totalMatches - a.totalMatches || b.titleMatches - a.titleMatches);
       return candidates[0]?.url ?? null;
     } catch {
       return null;
