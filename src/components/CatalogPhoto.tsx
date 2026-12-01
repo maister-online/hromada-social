@@ -7,6 +7,8 @@ interface CatalogPhotoProps {
   alt: string;
   className?: string;
   src?: string;
+  strict?: boolean;
+  emptyLabel?: string;
 }
 
 export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
@@ -15,8 +17,10 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
   alt,
   className = 'w-full h-24',
   src: fixedSrc,
+  strict = false,
+  emptyLabel = 'Фото не знайдено',
 }) => {
-  const { ref, src: commonsSrc, failed, retry } = useCommonsPhoto(query, fallbackQueries);
+  const { ref, src: commonsSrc, failed, retry } = useCommonsPhoto(query, fallbackQueries, strict);
   const [fixedFailed, setFixedFailed] = useState(false);
   const imageSrc = fixedSrc && !fixedFailed ? fixedSrc : commonsSrc;
   const handleImageError = () => {
@@ -41,7 +45,7 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center p-3 text-center text-[11px] text-slate-400">
-          {failed ? 'Фото не знайдено' : 'Шукаємо фото знахідки…'}
+          {failed ? emptyLabel : 'Шукаємо точне фото…'}
         </div>
       )}
     </div>
