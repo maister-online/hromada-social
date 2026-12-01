@@ -386,7 +386,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         const conditionPct = 55 + Math.floor(Math.random() * 46);
         const value = Math.round(item.sellValue * (0.5 + conditionPct / 200));
         const contents = rollContainerContents(item, seededRandom((cycleNow * 7919 + spotIndex) ^ 98117));
-        const entry: FoundLootEntry = { uid: `md_${locationId}_${target.id}`, itemId: item.id, locationId, foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y, ...(contents.length ? { contents } : {}) };
+        const entry: FoundLootEntry = { uid: `md_${locationId}_${target.id}`, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y, ...(contents.length ? { contents } : {}) };
         onFindLoot(item, entry);
         setResult({ item, value, conditionPct, message: contents.length ? `Знахідка: ${item.name}. Усередині ${contents.length} видів речей — перевір список у рюкзаку.` : `Знахідка: ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}. Предмет додано до рюкзака.` });
         setStatus(`Знайдено: ${item.name} · вага ${item.weightKg < 1 ? Math.round(item.weightKg * 1000) + ' г' : item.weightKg.toFixed(2) + ' кг'}.`);
