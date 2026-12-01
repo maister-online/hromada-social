@@ -888,8 +888,9 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
 
 const MARKET_DEMAND_CYCLE: { group: MarketGroup; label: string; bonusPct: number }[] = [
   { group: 'scrap', label: 'Металобрухт, інструменти та старі речі', bonusPct: 15 },
-  { group: 'jewelry', label: 'Монети, срібло, золото та прикраси', bonusPct: 18 },
-  { group: 'relics', label: 'Історичні речі, документи, жетони й компаси', bonusPct: 15 },
+  { group: 'coins', label: 'Старовинні монети та нумізматичні знахідки', bonusPct: 18 },
+  { group: 'jewelry', label: 'Срібло, золото, прикраси й коштовності', bonusPct: 18 },
+  { group: 'relics', label: 'Історичні речі, військові реліквії, документи й компаси', bonusPct: 15 },
   { group: 'artifacts', label: 'Аномальні артефакти та капсули', bonusPct: 18 },
 ];
 
