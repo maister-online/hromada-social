@@ -4,7 +4,7 @@ const memoryCache = new Map<string, Promise<string | null>>();
 
 async function searchCommons(query: string, strict = false): Promise<string | null> {
   const key = query.trim().toLowerCase();
-  if (!key) return null;
+  if (!key || key.startsWith('museum-only:')) return null;
   if (memoryCache.has(key)) return memoryCache.get(key)!;
 
   const request = (async () => {
