@@ -85,9 +85,9 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
   const scrapAsset = (file: string) => `${import.meta.env.BASE_URL}assets/scrap/${file}`;
   const directPhotos: Record<string, string> = {
     loot_metal_scrap: scrapAsset('rusty-metal.jpg'),
-    md_plate: scrapAsset('rusty-metal.jpg'),
-    loot_horseshoe: scrapAsset('horseshoe.jpg'),
-    md_horseshoe: scrapAsset('horseshoe.jpg'),
+    md_plate: 'https://upload.wikimedia.org/wikipedia/commons/0/0a/Rusted_metal.jpg',
+    loot_horseshoe: 'https://upload.wikimedia.org/wikipedia/commons/5/59/Rusted_horseshoe.jpg',
+    md_horseshoe: 'https://upload.wikimedia.org/wikipedia/commons/5/59/Rusted_horseshoe.jpg',
     loot_tin_can: scrapAsset('tin-can.jpg'),
     md_can: scrapAsset('tin-can.jpg'),
     md_nail: scrapAsset('rusty-nails.jpg'),
