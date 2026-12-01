@@ -1,488 +1,488 @@
-id,name,group,status
-md_nail,"Іржавий цвях","Основний каталог",mapped_url_needs_visual_license_check
-md_screw,"Старий шуруп","Основний каталог",manual_photo_selection
-md_beercap,"Пивна пробка","Основний каталог",manual_photo_selection
-md_milkfoil,"Фольга від молочної кришки","Основний каталог",manual_photo_selection
-md_wire,"Уривок мідного дроту","Основний каталог",manual_photo_selection
-md_can_tab,"Язичок від бляшанки","Основний каталог",manual_photo_selection
-md_button,"Залізний ґудзик","Основний каталог",manual_photo_selection
-md_bullet_case,"Порожня гільза","Основний каталог",manual_photo_selection
-md_spoon,"Погнута алюмінієва ложка","Основний каталог",manual_photo_selection
-md_key,"Старий ключ","Основний каталог",mapped_url_needs_visual_license_check
-md_can,"Зім’ята консервна банка","Основний каталог",manual_photo_selection
-md_pipe,"Уривок тонкої труби","Основний каталог",manual_photo_selection
-md_plate,"Шматок листового заліза","Основний каталог",manual_photo_selection
-md_chain,"Коротка ланка ланцюга","Основний каталог",mapped_url_needs_visual_license_check
-md_hinge,"Стара дверна завіса","Основний каталог",mapped_url_needs_visual_license_check
-md_horseshoe,"Іржава підкова","Основний каталог",manual_photo_selection
-md_poker,"Стара кочерга","Основний каталог",manual_photo_selection
-md_stove_frame,"Чавунний каркас від грубки","Основний каталог",manual_photo_selection
-md_rail,"Уламок вузькоколійної рейки","Основний каталог",manual_photo_selection
-md_stove_door,"Дверцята старої грубки","Основний каталог",manual_photo_selection
-md_bearing,"Сталевий підшипник","Основний каталог",manual_photo_selection
-md_spade_piece,"Уламок лопати","Основний каталог",manual_photo_selection
-md_buckle,"Латунна пряжка","Основний каталог",mapped_url_needs_visual_license_check
-md_badge,"Старий формений значок","Основний каталог",manual_photo_selection
-md_copper_coin,"Мідна дрібна монета XIX ст.","Основний каталог",manual_photo_selection
-md_catherine_2kop,"2 копійки 1766 року, Катерина II","Основний каталог",manual_photo_selection
-md_catherine_10kop,"Гривенник 1772 року, Катерина II","Основний каталог",manual_photo_selection
-md_polish_silver,"Польський срібний грош XVII ст.","Основний каталог",manual_photo_selection
-md_polish_2grosze,"2 гроші Польщі міжвоєнного періоду","Основний каталог",manual_photo_selection
-md_military_map,"Військова топографічна карта","Основний каталог",manual_photo_selection
-md_old_photo,"Старе фотo з поліської родини","Основний каталог",manual_photo_selection
-md_gold_catherine,"Золота монета Катерини II","Основний каталог",manual_photo_selection
-md_gold_polish,"Золота монета Речі Посполитої","Основний каталог",manual_photo_selection
-md_silver_cross,"Срібний натільний хрестик","Основний каталог",manual_photo_selection
-md_signet,"Срібний перстень-печатка","Основний каталог",manual_photo_selection
-md_copper_medal,"Мідна пам’ятна медаль","Основний каталог",mapped_url_needs_visual_license_check
-md_iron_weight,"Чавунна гирька від ваг","Основний каталог",manual_photo_selection
-md_brass_shell,"Латунний корпус ліхтаря","Основний каталог",manual_photo_selection
-md_rail_spike,"Костиль від рейки","Основний каталог",manual_photo_selection
-md_old_compass,"Польовий компас у футлярі","Основний каталог",manual_photo_selection
-md_bullet_belt,"Фрагмент металевої амуніції","Основний каталог",manual_photo_selection
-md_pipe_wrench,"Старий трубний ключ","Основний каталог",manual_photo_selection
-md_roman_as,"Римський мідний ас","Основний каталог",manual_photo_selection
-md_roman_dupondius,"Римський дупондій","Основний каталог",manual_photo_selection
-md_roman_sestertius,"Римський сестерцій","Основний каталог",mapped_url_needs_visual_license_check
-md_roman_denarius,"Римський срібний денарій","Основний каталог",mapped_url_needs_visual_license_check
-md_roman_antoninianus,"Римський антонініан","Основний каталог",manual_photo_selection
-md_roman_aureus,"Римський золотий ауреус","Основний каталог",mapped_url_needs_visual_license_check
-md_poland_1_grosz,"Польський 1 грош","Основний каталог",manual_photo_selection
-md_poland_2_grosze,"Польські 2 гроші","Основний каталог",manual_photo_selection
-md_poland_5_groszy,"Польські 5 грошів","Основний каталог",manual_photo_selection
-md_poland_10_groszy,"Польські 10 грошів","Основний каталог",manual_photo_selection
-md_poland_20_groszy,"Польські 20 грошів","Основний каталог",manual_photo_selection
-md_poland_50_groszy,"Польські 50 грошів","Основний каталог",manual_photo_selection
-md_poland_zloty_silver,"Срібний польський злотий","Основний каталог",manual_photo_selection
-md_poland_2_zlote_silver,"Срібні 2 злотих Польщі","Основний каталог",manual_photo_selection
-md_poland_5_zlotych,"Польські 5 злотих","Основний каталог",manual_photo_selection
-md_poland_solidus,"Польський солід XVII ст.","Основний каталог",manual_photo_selection
-md_poland_grosz_commonwealth,"Грош Речі Посполитої","Основний каталог",manual_photo_selection
-md_poland_szostak,"Шостак Речі Посполитої","Основний каталог",manual_photo_selection
-md_poland_trojak,"Трояк Речі Посполитої","Основний каталог",manual_photo_selection
-md_poland_ort,"Срібний орт Речі Посполитої","Основний каталог",manual_photo_selection
-md_poland_dukat,"Золотий польський дукат","Основний каталог",manual_photo_selection
-md_ussr_1_kopeck,"СРСР — 1 копійка","Основний каталог",manual_photo_selection
-md_ussr_2_kopecks,"СРСР — 2 копійки","Основний каталог",manual_photo_selection
-md_ussr_3_kopecks,"СРСР — 3 копійки","Основний каталог",manual_photo_selection
-md_ussr_5_kopecks,"СРСР — 5 копійок","Основний каталог",manual_photo_selection
-md_ussr_10_kopecks,"СРСР — 10 копійок","Основний каталог",manual_photo_selection
-md_ussr_15_kopecks,"СРСР — 15 копійок","Основний каталог",manual_photo_selection
-md_ussr_20_kopecks,"СРСР — 20 копійок","Основний каталог",manual_photo_selection
-md_ussr_50_kopecks,"СРСР — 50 копійок","Основний каталог",manual_photo_selection
-md_ussr_ruble,"СРСР — 1 рубль","Основний каталог",manual_photo_selection
-md_ussr_jubilee_ruble,"Ювілейний рубль СРСР","Основний каталог",manual_photo_selection
-md_ussr_silver_ruble,"Срібний рубль Російської імперії","Основний каталог",manual_photo_selection
-md_imperial_half_kopeck,"Полушка Російської імперії","Основний каталог",manual_photo_selection
-md_imperial_denga,"Деньга Російської імперії","Основний каталог",manual_photo_selection
-md_imperial_1_kopeck,"Мідна копійка царських часів","Основний каталог",manual_photo_selection
-md_imperial_2_kopecks,"2 копійки Російської імперії","Основний каталог",manual_photo_selection
-md_imperial_5_kopecks,"5 копійок Російської імперії","Основний каталог",manual_photo_selection
-md_imperial_silver_5,"Срібні 5 копійок","Основний каталог",manual_photo_selection
-md_imperial_silver_20,"Срібні 20 копійок","Основний каталог",manual_photo_selection
-md_imperial_silver_50,"Срібні 50 копійок","Основний каталог",manual_photo_selection
-md_imperial_ruble,"Срібний рубль імперії","Основний каталог",manual_photo_selection
-md_ukraine_1_kopeck,"Україна — 1 копійка","Основний каталог",manual_photo_selection
-md_ukraine_2_kopecks,"Україна — 2 копійки","Основний каталог",manual_photo_selection
-md_ukraine_5_kopecks,"Україна — 5 копійок","Основний каталог",manual_photo_selection
-md_ukraine_10_kopecks,"Україна — 10 копійок","Основний каталог",manual_photo_selection
-md_ukraine_25_kopecks,"Україна — 25 копійок","Основний каталог",manual_photo_selection
-md_ukraine_50_kopecks,"Україна — 50 копійок","Основний каталог",manual_photo_selection
-md_ukraine_1_hryvnia,"Україна — 1 гривня","Основний каталог",manual_photo_selection
-md_ukraine_2_hryvnia,"Україна — 2 гривні","Основний каталог",manual_photo_selection
-md_ukraine_commemorative,"Пам’ятна монета України","Основний каталог",manual_photo_selection
-md_mil_ww1_button,"Ґудзик військової форми Першої світової","Основний каталог",manual_photo_selection
-md_mil_ww2_button,"Ґудзик військової форми Другої світової","Основний каталог",manual_photo_selection
-md_mil_polish_eagle,"Польський військовий орел","Основний каталог",manual_photo_selection
-md_mil_soviet_star,"Радянська зірка з кашкета","Основний каталог",manual_photo_selection
-md_mil_helmet_badge,"Фрагмент кокарди з шолома","Основний каталог",manual_photo_selection
-md_mil_belt_buckle,"Військова пряжка ременя","Основний каталог",manual_photo_selection
-md_mil_canteen_cap,"Кришка фляги","Основний каталог",manual_photo_selection
-md_mil_canteen,"Стара військова фляга","Основний каталог",manual_photo_selection
-md_mil_mess_tin,"Армійський казанок","Основний каталог",manual_photo_selection
-md_mil_compass,"Військовий компас","Основний каталог",manual_photo_selection
-md_mil_binoculars,"Польовий бінокль","Основний каталог",manual_photo_selection
-md_mil_medal,"Військова медаль","Основний каталог",manual_photo_selection
-md_mil_order_fragment,"Фрагмент військової нагороди","Основний каталог",manual_photo_selection
-md_mil_dog_tag,"Особистий жетон військовослужбовця","Основний каталог",manual_photo_selection
-md_mil_map_case,"Металевий тубус для карти","Основний каталог",manual_photo_selection
-md_mil_radio_part,"Деталь військового радіоприймача","Основний каталог",manual_photo_selection
-md_mil_radio_dial,"Шкала польового радіо","Основний каталог",manual_photo_selection
-md_mil_shovel_head,"Головка саперної лопатки","Основний каталог",manual_photo_selection
-md_mil_boot_spur,"Металева пряжка або шпора","Основний каталог",manual_photo_selection
-md_mil_shell_casing_large,"Велика порожня гільза","Основний каталог",manual_photo_selection
-md_mil_uniform_insignia,"Військовий нарукавний знак","Основний каталог",manual_photo_selection
-md_mil_officer_whistle,"Офіцерський свисток","Основний каталог",manual_photo_selection
-md_mil_lighter,"Старий армійський запальничка","Основний каталог",manual_photo_selection
-md_mil_medical_case,"Металевий футляр санітарної сумки","Основний каталог",manual_photo_selection
-md_mil_shoulder_board,"Металева емблема погону","Основний каталог",manual_photo_selection
-md_mil_soviet_badge,"Радянський значок","Основний каталог",manual_photo_selection
-md_mil_polish_badge,"Польський військовий значок","Основний каталог",manual_photo_selection
-md_figurine_bronze_horse,"Бронзова статуетка коня","Основний каталог",manual_photo_selection
-md_figurine_brass_eagle,"Латунний орел","Основний каталог",manual_photo_selection
-md_figurine_cast_iron_dog,"Чавунна статуетка собаки","Основний каталог",manual_photo_selection
-md_figurine_bronze_angel,"Бронзовий янгол","Основний каталог",manual_photo_selection
-md_figurine_brass_soldier,"Латунний солдатик","Основний каталог",manual_photo_selection
-md_figurine_bronze_owl,"Бронзова сова","Основний каталог",manual_photo_selection
-md_house_candlestick,"Старий латунний свічник","Основний каталог",mapped_url_needs_visual_license_check
-md_house_pocket_watch,"Старий кишеньковий годинник","Основний каталог",mapped_url_needs_visual_license_check
-md_house_padlock,"Старий навісний замок","Основний каталог",mapped_url_needs_visual_license_check
-md_house_copper_kettle,"Мідний чайник","Основний каталог",mapped_url_needs_visual_license_check
-md_house_bell,"Мідний дзвіночок","Основний каталог",mapped_url_needs_visual_license_check
-md_house_samovar_part,"Деталь самовара","Основний каталог",manual_photo_selection
-md_jewelry_silver_spoon,"Срібна чайна ложка","Основний каталог",mapped_url_needs_visual_license_check
-md_jewelry_brooch,"Стара металева брошка","Основний каталог",mapped_url_needs_visual_license_check
-md_jewelry_signet,"Старовинний перстень-печатка","Основний каталог",mapped_url_needs_visual_license_check
-md_polissia_amber_pendant,"Бурштиновий кулон в оправі","Основний каталог",manual_photo_selection
-md_polissia_cross,"Старий натільний хрест","Основний каталог",manual_photo_selection
-md_polissia_horse_harness,"Латунна бляха кінської упряжі","Основний каталог",manual_photo_selection
-mdx_junk_01,"Зім’ятий алюмінієвий ковпачок","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_02,"Іржавий дротяний гачок","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_03,"Обломок цвяха","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_04,"Стара шайба","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_05,"Погнута гайка","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_06,"Уламок бляхи","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_07,"Залізна скоба","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_08,"Ржавий ланцюжковий карабін","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_09,"Фрагмент жерстяної банки","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_10,"Металева кришка","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_11,"Пружина від механізму","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_12,"Уламок латунної трубки","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_13,"Залізний обруч","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_14,"Стара заклепка","Брухт і дрібне сміття",manual_photo_selection
-mdx_junk_15,"Фрагмент металевої ручки","Брухт і дрібне сміття",manual_photo_selection
-mdx_tools_01,"Старий розвідний ключ","Інструменти та господарство",manual_photo_selection
-mdx_tools_02,"Ручні плоскогубці","Інструменти та господарство",manual_photo_selection
-mdx_tools_03,"Кусачки з дерев’яними ручками","Інструменти та господарство",manual_photo_selection
-mdx_tools_04,"Залізний молоток","Інструменти та господарство",manual_photo_selection
-mdx_tools_05,"Слюсарне зубило","Інструменти та господарство",manual_photo_selection
-mdx_tools_06,"Старий напилок","Інструменти та господарство",manual_photo_selection
-mdx_tools_07,"Ручна струбцина","Інструменти та господарство",manual_photo_selection
-mdx_tools_08,"Ключ від комори","Інструменти та господарство",manual_photo_selection
-mdx_tools_09,"Маслянка металева","Інструменти та господарство",manual_photo_selection
-mdx_tools_10,"Ручний свердлик","Інструменти та господарство",manual_photo_selection
-mdx_tools_11,"Ножиці кравецькі","Інструменти та господарство",manual_photo_selection
-mdx_tools_12,"Садовий секатор","Інструменти та господарство",manual_photo_selection
-mdx_tools_13,"Коса — фрагмент полотна","Інструменти та господарство",manual_photo_selection
-mdx_tools_14,"Ручна пилка","Інструменти та господарство",manual_photo_selection
-mdx_tools_15,"Старий рубанок","Інструменти та господарство",manual_photo_selection
-mdx_crockery_01,"Емальована миска з відбитим краєм","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_02,"Алюмінієва кружка","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_03,"Латунна ручка від чайника","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_04,"Срібляста виделка","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_05,"Стара столова ложка","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_06,"Фрагмент мідного казанка","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_07,"Кришка від глечика","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_08,"Металевий ополоник","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_09,"Бляшана тарілка","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_10,"Чавунна сковорідка","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_11,"Кавник з латунною ручкою","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_12,"Металева цукорниця","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_13,"Підставка під праску","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_14,"Фрагмент самоварного крана","Посуд і кухонні речі",manual_photo_selection
-mdx_crockery_15,"Стара форма для випічки","Посуд і кухонні речі",manual_photo_selection
-mdx_personal_01,"Бронзова пряжка ременя","Особисті речі та одяг",manual_photo_selection
-mdx_personal_02,"Мідний ґудзик із гербом","Особисті речі та одяг",manual_photo_selection
-mdx_personal_03,"Срібляста шпилька для краватки","Особисті речі та одяг",manual_photo_selection
-mdx_personal_04,"Стара запонка","Особисті речі та одяг",manual_photo_selection
-mdx_personal_05,"Металевий гребінець","Особисті речі та одяг",manual_photo_selection
-mdx_personal_06,"Портсигар із гравіюванням","Особисті речі та одяг",manual_photo_selection
-mdx_personal_07,"Футляр для окулярів","Особисті речі та одяг",manual_photo_selection
-mdx_personal_08,"Кишенькове дзеркальце","Особисті речі та одяг",manual_photo_selection
-mdx_personal_09,"Медальйон без вставки","Особисті речі та одяг",manual_photo_selection
-mdx_personal_10,"Підвіска у формі листка","Особисті речі та одяг",manual_photo_selection
-mdx_personal_11,"Годинниковий ланцюжок","Особисті речі та одяг",manual_photo_selection
-mdx_personal_12,"Застібка від сумочки","Особисті речі та одяг",manual_photo_selection
-mdx_personal_13,"Металева пряжка взуття","Особисті речі та одяг",manual_photo_selection
-mdx_personal_14,"Фрагмент окулярної оправи","Особисті речі та одяг",manual_photo_selection
-mdx_personal_15,"Старий компас-брелок","Особисті речі та одяг",manual_photo_selection
-mdx_coins_01,"Мідна монета Австро-Угорщини","Монети та жетони",manual_photo_selection
-mdx_coins_02,"Срібний польський злотий 1920-х","Монети та жетони",manual_photo_selection
-mdx_coins_03,"Німецький пфеніг початку XX ст.","Монети та жетони",manual_photo_selection
-mdx_coins_04,"Монета міжвоєнної Польщі","Монети та жетони",manual_photo_selection
-mdx_coins_05,"Мідний солід Речі Посполитої","Монети та жетони",manual_photo_selection
-mdx_coins_06,"Срібний півгрош","Монети та жетони",manual_photo_selection
-mdx_coins_07,"Російська імперська деньга","Монети та жетони",manual_photo_selection
-mdx_coins_08,"Мідна монета часів Миколи II","Монети та жетони",manual_photo_selection
-mdx_coins_09,"Срібна монета з короною","Монети та жетони",manual_photo_selection
-mdx_coins_10,"Ювілейний жетон радянського часу","Монети та жетони",manual_photo_selection
-mdx_coins_11,"Трамвайний жетон","Монети та жетони",manual_photo_selection
-mdx_coins_12,"Торговий жетон старої крамниці","Монети та жетони",manual_photo_selection
-mdx_coins_13,"Монета з невідомим гербом","Монети та жетони",manual_photo_selection
-mdx_coins_14,"Пошкоджена срібна монета","Монети та жетони",manual_photo_selection
-mdx_coins_15,"Невеликий монетний скарб","Монети та жетони",manual_photo_selection
-mdx_military_01,"Кокарда старої військової кашкети","Військове спорядження та знаки",manual_photo_selection
-mdx_military_02,"Польовий ґудзик із цифрою","Військове спорядження та знаки",manual_photo_selection
-mdx_military_03,"Фрагмент ременя амуніції","Військове спорядження та знаки",manual_photo_selection
-mdx_military_04,"Металева пряжка спорядження","Військове спорядження та знаки",manual_photo_selection
-mdx_military_05,"Піхотна фляга без кришки","Військове спорядження та знаки",manual_photo_selection
-mdx_military_06,"Кришка армійського казанка","Військове спорядження та знаки",manual_photo_selection
-mdx_military_07,"Сигнальний свисток","Військове спорядження та знаки",manual_photo_selection
-mdx_military_08,"Фрагмент польового ліхтаря","Військове спорядження та знаки",manual_photo_selection
-mdx_military_09,"Пластина від військового ранця","Військове спорядження та знаки",manual_photo_selection
-mdx_military_10,"Металевий футляр компаса","Військове спорядження та знаки",manual_photo_selection
-mdx_military_11,"Знак військової спеціальності","Військове спорядження та знаки",manual_photo_selection
-mdx_military_12,"Фрагмент польового телефону","Військове спорядження та знаки",manual_photo_selection
-mdx_military_13,"Ручка від саперної лопатки","Військове спорядження та знаки",manual_photo_selection
-mdx_military_14,"Польова ложка з клеймом","Військове спорядження та знаки",manual_photo_selection
-mdx_military_15,"Порожній металевий тубус","Військове спорядження та знаки",manual_photo_selection
-mdx_awards_01,"Медаль за вислугу років","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_02,"Пам’ятна медаль міського товариства","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_03,"Нагрудний знак залізничника","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_04,"Спортивний значок довоєнного часу","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_05,"Ювілейний знак на стрічці","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_06,"Фрагмент орденної колодки","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_07,"Стара відзнака пожежника","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_08,"Нагрудний знак навчального закладу","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_09,"Медальйон товариства мисливців","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_10,"Знак поштового службовця","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_11,"Відзнака за працю","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_12,"Пам’ятний жетон полку","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_13,"Медаль із пошкодженою стрічкою","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_14,"Сріблястий нагрудний знак","Нагороди та фалеристика",manual_photo_selection
-mdx_awards_15,"Рідкісний емальований знак","Нагороди та фалеристика",manual_photo_selection
-mdx_arms_01,"Стара гвинтівка — деактивований музейний предмет","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_02,"Іржавий штик-ніж у піхвах","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_03,"Піхви від багнета","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_04,"Дерев’яний приклад старої гвинтівки","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_05,"Металевий затильник приклада","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_06,"Фрагмент шабельних піхов","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_07,"Стара шабля без бойової придатності","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_08,"Руків’я церемоніального кинджала","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_09,"Кобура старого зразка","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_10,"Металевий ремінний підвіс","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_11,"Фрагмент мисливської рушниці","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_12,"Старий кремінний замок — музейна деталь","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_13,"Декоративний кортик без леза","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_14,"Пошкоджений шкіряний патронташ","Історичні предмети озброєння",manual_photo_selection
-mdx_arms_15,"Металева накладка від піхов","Історичні предмети озброєння",manual_photo_selection
-mdx_containers_01,"Шкіряний гаманець із монетами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_02,"Глиняний глечик із монетами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_03,"Невелика дерев’яна скринька зі змішаними речами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_04,"Стара дорожня скриня з посудом","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_05,"Польова сумка з особистими речами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_06,"Металева коробка з ґудзиками та жетонами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_07,"Дерев’яна скринька з прикрасами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_08,"Керамічний горщик із дрібними монетами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_09,"Скринька листоноші з листами й жетонами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_10,"Стара аптечна коробка з інструментами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_11,"Шкатулка з брошками та шпильками","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_12,"Скринька майстра з дрібним інструментом","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_13,"Портфель із документами та дрібними речами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_14,"Мішечок із різними монетами","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_containers_15,"Затонула скриня з домашнім начинням","Схованки та ємності зі вмістом",manual_photo_selection
-mdx_misc_01,"Латунна печатка з ініціалами","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_02,"Металева номерна табличка","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_03,"Старий ключ із біркою","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_04,"Пломба залізничного вантажу","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_05,"Латунна табличка майстерні","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_06,"Фрагмент друкарського набору","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_07,"Металева лінійка землеміра","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_08,"Складний метр із латунними вставками","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_09,"Стара фоторамка з металу","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_10,"Фрагмент друкарської машинки","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_11,"Печатка поштового відділення","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_12,"Невеликий дорожній підсвічник","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_13,"Мідний дзвінок велосипеда","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_14,"Стара кишенькова запальничка","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_misc_15,"Металева табличка з назвою вулиці","Документи, ремесла та дивні знахідки",manual_photo_selection
-mdx_new_001,"Зігнутий мідний цвяшок","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_002,"Алюмінієва заклепка","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_003,"Залізний шплінт","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_004,"Уламок тонкого дроту","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_005,"Стара металева скріпка","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_006,"Плоска шайба великого розміру","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_007,"Латунний гвинт","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_008,"Фрагмент жерстяного обідка","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_009,"Залізний затискач","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_010,"Обірвана ланка тонкого ланцюга","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_011,"Мідний наконечник дроту","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_012,"Стара пружинна скоба","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_013,"Погнутий металевий затискач","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_014,"Фрагмент оцинкованої пластини","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_015,"Залізний цвях із широкою шляпкою","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_016,"Маленька латунна гайка","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_017,"Уламок металевого хомута","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_018,"Стара скоба від ящика","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_019,"Фрагмент сталевого троса","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_020,"Залізна пластинка з отвором","Брухт і дрібне сміття",manual_photo_selection
-mdx_new_021,"Алюмінієвий кухоль із вм’ятиною","Побутові речі та посуд",manual_photo_selection
-mdx_new_022,"Емальована кришка каструлі","Побутові речі та посуд",manual_photo_selection
-mdx_new_023,"Мідна ручка від сковороди","Побутові речі та посуд",manual_photo_selection
-mdx_new_024,"Латунний носик чайника","Побутові речі та посуд",manual_photo_selection
-mdx_new_025,"Залізна решітка від плити","Побутові речі та посуд",manual_photo_selection
-mdx_new_026,"Металевий піднос","Побутові речі та посуд",manual_photo_selection
-mdx_new_027,"Алюмінієва ложка для взуття","Побутові речі та посуд",manual_photo_selection
-mdx_new_028,"Стара консервна відкривачка","Побутові речі та посуд",manual_photo_selection
-mdx_new_029,"Фрагмент м’ясорубки","Побутові речі та посуд",manual_photo_selection
-mdx_new_030,"Металева форма для печива","Побутові речі та посуд",manual_photo_selection
-mdx_new_031,"Кришка від цукорниці","Побутові речі та посуд",manual_photo_selection
-mdx_new_032,"Ручка від емальованого відра","Побутові речі та посуд",manual_photo_selection
-mdx_new_033,"Фрагмент металевого термоса","Побутові речі та посуд",manual_photo_selection
-mdx_new_034,"Стара ложка для морозива","Побутові речі та посуд",manual_photo_selection
-mdx_new_035,"Латунна ручка шухляди","Побутові речі та посуд",manual_photo_selection
-mdx_new_036,"Металевий гачок для рушника","Побутові речі та посуд",manual_photo_selection
-mdx_new_037,"Залізна підставка для чайника","Побутові речі та посуд",manual_photo_selection
-mdx_new_038,"Фрагмент кухонних ваг","Побутові речі та посуд",manual_photo_selection
-mdx_new_039,"Алюмінієва миска","Побутові речі та посуд",manual_photo_selection
-mdx_new_040,"Металева ручка від праски","Побутові речі та посуд",manual_photo_selection
-mdx_new_041,"Стара бляшана коробка","Побутові речі та посуд",manual_photo_selection
-mdx_new_042,"Кришка від кишенькової фляги","Побутові речі та посуд",manual_photo_selection
-mdx_new_043,"Металевий затискач для білизни","Побутові речі та посуд",manual_photo_selection
-mdx_new_044,"Мідна підставка під свічку","Побутові речі та посуд",manual_photo_selection
-mdx_new_045,"Фрагмент ручної кавомолки","Побутові речі та посуд",manual_photo_selection
-mdx_new_046,"Стара решітка для м’ясорубки","Побутові речі та посуд",manual_photo_selection
-mdx_new_047,"Металева ніжка від табурета","Побутові речі та посуд",manual_photo_selection
-mdx_new_048,"Латунна петля від скрині","Побутові речі та посуд",manual_photo_selection
-mdx_new_049,"Залізний гачок для казана","Побутові речі та посуд",manual_photo_selection
-mdx_new_050,"Фрагмент металевого друшляка","Побутові речі та посуд",manual_photo_selection
-mdx_new_051,"Стара ручка від самовара","Побутові речі та посуд",manual_photo_selection
-mdx_new_052,"Кришка від металевої банки","Побутові речі та посуд",manual_photo_selection
-mdx_new_053,"Підставка для прасувальної праски","Побутові речі та посуд",manual_photo_selection
-mdx_new_054,"Металева коробочка для сірників","Побутові речі та посуд",manual_photo_selection
-mdx_new_055,"Фрагмент мідного кухонного посуду","Побутові речі та посуд",manual_photo_selection
-mdx_new_056,"Алюмінієвий ополоник із тріщиною","Побутові речі та посуд",manual_photo_selection
-mdx_new_057,"Металевий кухонний вінчик","Побутові речі та посуд",manual_photo_selection
-mdx_new_058,"Стара тертка з жерсті","Побутові речі та посуд",manual_photo_selection
-mdx_new_059,"Залізний совок для печі","Побутові речі та посуд",manual_photo_selection
-mdx_new_060,"Фрагмент латунного свічника","Побутові речі та посуд",manual_photo_selection
-mdx_new_061,"Металева ручка від валізи","Побутові речі та посуд",manual_photo_selection
-mdx_new_062,"Стара пряжка фартуха","Побутові речі та посуд",manual_photo_selection
-mdx_new_063,"Залізний гачок для м’ясної лавки","Побутові речі та посуд",manual_photo_selection
-mdx_new_064,"Мідна накладка від скриньки","Побутові речі та посуд",manual_photo_selection
-mdx_new_065,"Старий металевий наперсток","Побутові речі та посуд",manual_photo_selection
-mdx_new_066,"Золотиста жіноча каблучка без каменя","Особисті речі та прикраси",manual_photo_selection
-mdx_new_067,"Бронзова каблучка з синім скельцем","Особисті речі та прикраси",manual_photo_selection
-mdx_new_068,"Мідний перстень із простим орнаментом","Особисті речі та прикраси",manual_photo_selection
-mdx_new_069,"Срібляста каблучка з чорним камінцем","Особисті речі та прикраси",manual_photo_selection
-mdx_new_070,"Стара обручка з гравіюванням","Особисті речі та прикраси",manual_photo_selection
-mdx_new_071,"Фрагмент тонкого золотистого ланцюжка","Особисті речі та прикраси",manual_photo_selection
-mdx_new_072,"Латунний кулон у формі серця","Особисті речі та прикраси",manual_photo_selection
-mdx_new_073,"Підвіска з бурштиновою крихтою","Особисті речі та прикраси",manual_photo_selection
-mdx_new_074,"Сріблястий медальйон із портретом","Особисті речі та прикраси",manual_photo_selection
-mdx_new_075,"Бронзова сережка-кільце","Особисті речі та прикраси",manual_photo_selection
-mdx_new_076,"Пара маленьких латунних сережок","Особисті речі та прикраси",manual_photo_selection
-mdx_new_077,"Срібляста шпилька для волосся","Особисті речі та прикраси",manual_photo_selection
-mdx_new_078,"Декоративна гребінка для волосся","Особисті речі та прикраси",manual_photo_selection
-mdx_new_079,"Кістяний гребінець із металевою оправою","Особисті речі та прикраси",manual_photo_selection
-mdx_new_080,"Стара кишенькова пудрениця","Особисті речі та прикраси",manual_photo_selection
-mdx_new_081,"Металева коробочка для пігулок","Особисті речі та прикраси",manual_photo_selection
-mdx_new_082,"Футляр для кишенькового годинника","Особисті речі та прикраси",manual_photo_selection
-mdx_new_083,"Латунна застібка намиста","Особисті речі та прикраси",manual_photo_selection
-mdx_new_084,"Бронзова брошка у формі квітки","Особисті речі та прикраси",manual_photo_selection
-mdx_new_085,"Мідний браслет із насічками","Особисті речі та прикраси",manual_photo_selection
-mdx_new_086,"Сріблястий браслет із ланками","Особисті речі та прикраси",manual_photo_selection
-mdx_new_087,"Застібка від жіночого гаманця","Особисті речі та прикраси",manual_photo_selection
-mdx_new_088,"Металевий затискач для краватки","Особисті речі та прикраси",manual_photo_selection
-mdx_new_089,"Стара шпилька з круглою голівкою","Особисті речі та прикраси",manual_photo_selection
-mdx_new_090,"Підвіска з кольоровим склом","Особисті речі та прикраси",manual_photo_selection
-mdx_new_091,"Медальйон із порожньою рамкою","Особисті речі та прикраси",manual_photo_selection
-mdx_new_092,"Бронзова пряжка жіночого ремінця","Особисті речі та прикраси",manual_photo_selection
-mdx_new_093,"Срібляста сережка з перламутром","Особисті речі та прикраси",manual_photo_selection
-mdx_new_094,"Маленький кулон із зеленим склом","Особисті речі та прикраси",manual_photo_selection
-mdx_new_095,"Фрагмент декоративного пояса","Особисті речі та прикраси",manual_photo_selection
-mdx_new_096,"Латунна монограма від сумочки","Особисті речі та прикраси",manual_photo_selection
-mdx_new_097,"Металевий гребінець для вусів","Особисті речі та прикраси",manual_photo_selection
-mdx_new_098,"Стара запонка з емаллю","Особисті речі та прикраси",manual_photo_selection
-mdx_new_099,"Кругла брошка з рослинним орнаментом","Особисті речі та прикраси",manual_photo_selection
-mdx_new_100,"Застібка від намиста з бісеру","Особисті речі та прикраси",manual_photo_selection
-mdx_new_101,"Бронзовий кулон із геометричним візерунком","Особисті речі та прикраси",manual_photo_selection
-mdx_new_102,"Фрагмент браслета з орнаментом","Особисті речі та прикраси",manual_photo_selection
-mdx_new_103,"Сріблястий ланцюжок для годинника","Особисті речі та прикраси",manual_photo_selection
-mdx_new_104,"Маленький медальйон на стрічці","Особисті речі та прикраси",manual_photo_selection
-mdx_new_105,"Стара пряжка від дамського черевика","Особисті речі та прикраси",manual_photo_selection
-mdx_new_106,"Декоративна шпилька з бурштиновим скельцем","Особисті речі та прикраси",manual_photo_selection
-mdx_new_107,"Металевий футляр для гребінця","Особисті речі та прикраси",manual_photo_selection
-mdx_new_108,"Кишенькове дзеркальце в латунній оправі","Особисті речі та прикраси",manual_photo_selection
-mdx_new_109,"Фрагмент оправи монокля","Особисті речі та прикраси",manual_photo_selection
-mdx_new_110,"Бронзова підвіска у формі птаха","Особисті речі та прикраси",manual_photo_selection
-mdx_new_111,"Срібляста чайна ложечка з візерунком","Столові прибори",manual_photo_selection
-mdx_new_112,"Стара десертна виделка","Столові прибори",manual_photo_selection
-mdx_new_113,"Латунна ложка для спецій","Столові прибори",manual_photo_selection
-mdx_new_114,"Мідна ложка з довгою ручкою","Столові прибори",manual_photo_selection
-mdx_new_115,"Срібна виделка з монограмою","Столові прибори",manual_photo_selection
-mdx_new_116,"Сріблястий ніж для масла","Столові прибори",manual_photo_selection
-mdx_new_117,"Десертна ложка з клеймом","Столові прибори",manual_photo_selection
-mdx_new_118,"Латунний ополоник малого розміру","Столові прибори",manual_photo_selection
-mdx_new_119,"Фрагмент срібного столового набору","Столові прибори",manual_photo_selection
-mdx_new_120,"Стара ложка для варення","Столові прибори",manual_photo_selection
-mdx_new_121,"Срібна монета Австро-Угорщини з орлом","Монети та жетони",manual_photo_selection
-mdx_new_122,"Мідний крейцер XIX століття","Монети та жетони",manual_photo_selection
-mdx_new_123,"Польська монета 1 злотий 1924 року","Монети та жетони",manual_photo_selection
-mdx_new_124,"Польські 2 злотих із жіночим профілем","Монети та жетони",manual_photo_selection
-mdx_new_125,"Німецька монета 10 пфенігів 1910 року","Монети та жетони",manual_photo_selection
-mdx_new_126,"Срібна марка Німецької імперії","Монети та жетони",manual_photo_selection
-mdx_new_127,"Монета Австрійської імперії з короною","Монети та жетони",manual_photo_selection
-mdx_new_128,"Мідний гелер початку XX століття","Монети та жетони",manual_photo_selection
-mdx_new_129,"Срібний півзлотий міжвоєнної Польщі","Монети та жетони",manual_photo_selection
-mdx_new_130,"Польський 10 злотих із пам’ятним гербом","Монети та жетони",manual_photo_selection
-mdx_new_131,"Литовський лит 1920-х років","Монети та жетони",manual_photo_selection
-mdx_new_132,"Латвійський сантим міжвоєнного часу","Монети та жетони",manual_photo_selection
-mdx_new_133,"Естонська монета з гербом","Монети та жетони",manual_photo_selection
-mdx_new_134,"Чеська крона довоєнного періоду","Монети та жетони",manual_photo_selection
-mdx_new_135,"Угорський філлер початку XX століття","Монети та жетони",manual_photo_selection
-mdx_new_136,"Румунська монета з королівським портретом","Монети та жетони",manual_photo_selection
-mdx_new_137,"Срібна монета з профілем монарха","Монети та жетони",manual_photo_selection
-mdx_new_138,"Мідна монета з двоголовим орлом","Монети та жетони",manual_photo_selection
-mdx_new_139,"Старий торговий жетон із номером","Монети та жетони",manual_photo_selection
-mdx_new_140,"Жетон залізничної станції","Монети та жетони",manual_photo_selection
-mdx_new_141,"Жетон міської лазні","Монети та жетони",manual_photo_selection
-mdx_new_142,"Жетон телефонної станції","Монети та жетони",manual_photo_selection
-mdx_new_143,"Жетон старого кінотеатру","Монети та жетони",manual_photo_selection
-mdx_new_144,"Мідна монета з отвором для підвішування","Монети та жетони",manual_photo_selection
-mdx_new_145,"Пошкоджений польський грош","Монети та жетони",manual_photo_selection
-mdx_new_146,"Срібний грош із нечітким роком","Монети та жетони",manual_photo_selection
-mdx_new_147,"Монета з гербом невідомого князівства","Монети та жетони",manual_photo_selection
-mdx_new_148,"Стара пам’ятна монета з будівлею","Монети та жетони",manual_photo_selection
-mdx_new_149,"Монета з профілем короля","Монети та жетони",manual_photo_selection
-mdx_new_150,"Монета з гербом губернії","Монети та жетони",manual_photo_selection
-mdx_new_151,"Срібна монета з рослинним орнаментом","Монети та жетони",manual_photo_selection
-mdx_new_152,"Мідний п’ятак із потертою датою","Монети та жетони",manual_photo_selection
-mdx_new_153,"Монета з подвійним ударом карбування","Монети та жетони",manual_photo_selection
-mdx_new_154,"Фрагмент срібного монетного скарбу","Монети та жетони",manual_photo_selection
-mdx_new_155,"Срібна монета з отвором","Монети та жетони",manual_photo_selection
-mdx_new_156,"Мідна монета з короною та щитом","Монети та жетони",manual_photo_selection
-mdx_new_157,"Монета з латинським написом","Монети та жетони",manual_photo_selection
-mdx_new_158,"Монета з польським орлом","Монети та жетони",manual_photo_selection
-mdx_new_159,"Старий жетон торгового складу","Монети та жетони",manual_photo_selection
-mdx_new_160,"Номерний жетон робітника","Монети та жетони",manual_photo_selection
-mdx_new_161,"Золота каблучка з маленьким гранатом","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_162,"Золотий ланцюжок із тонкими ланками","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_163,"Золота сережка з перламутром","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_164,"Золотий кулон із синім склом","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_165,"Золотий хрестик із потертою поверхнею","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_166,"Золота обручка з внутрішнім написом","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_167,"Золотий перстень із зеленим каменем","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_168,"Золота підвіска у формі конюшини","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_169,"Золотий браслет із пласкими ланками","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_170,"Золотий медальйон із фотокришкою","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_171,"Срібний ланцюжок із круглим замком","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_172,"Срібна каблучка з фіанітом старого огранювання","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_173,"Срібний перстень із гербом","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_174,"Срібна сережка з бурштином","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_175,"Срібний браслет із гравіюванням","Золоті та срібні прикраси",manual_photo_selection
-mdx_new_176,"Срібна табакерка з родинним гербом","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_177,"Бронзова печатка земського урядника","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_178,"Медальйон із портретом історичної постаті","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_179,"Срібна ложка з дворянською монограмою","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_180,"Бронзова фігурка поліського коня","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_181,"Старовинний церковний медальйон","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_182,"Рідкісний емальований жетон товариства","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_183,"Срібний хрест із майстерним карбуванням","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_184,"Латунний кишеньковий компас із футляром","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_185,"Печатка купецької родини з гербом","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_186,"Бронзова статуетка лісового птаха","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_187,"Срібна табличка від родинної реліквії","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_188,"Старовинний перстень із родовим знаком","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_189,"Медаль за участь у виставці XIX століття","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_190,"Пам’ятний жетон залізничного будівництва","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_191,"Срібний портсигар із гравіюванням","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_192,"Бронзовий медальйон із подвійним портретом","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_193,"Кишеньковий годинник із срібною кришкою","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_194,"Старовинна золочена брошка з емаллю","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_195,"Рідкісний жетон доброчинного товариства","Історичні та колекційні реліквії",manual_photo_selection
-mdx_new_196,"Золота гривна з давнім орнаментом","Легендарні коштовності",manual_photo_selection
-mdx_new_197,"Золотий дукат із рідкісним штемпелем","Легендарні коштовності",manual_photo_selection
-mdx_new_198,"Золотий перстень із великим бурштином","Легендарні коштовності",manual_photo_selection
-mdx_new_199,"Срібний скарб із трьох старовинних монет","Легендарні коштовності",manual_photo_selection
-mdx_new_200,"Золотий медальйон із прихованим портретом","Легендарні коштовності",manual_photo_selection
+id,name,group,status,museum_record_url,image_url,rights
+md_nail,"Іржавий цвях","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/471692,https://collectionapi.metmuseum.org/api/collection/v1/iiif/471692/968651/main-image,verify object-specific Public Domain/CC0
+md_screw,"Старий шуруп","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_beercap,"Пивна пробка","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_milkfoil,"Фольга від молочної кришки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_wire,"Уривок мідного дроту","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_can_tab,"Язичок від бляшанки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_button,"Залізний ґудзик","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_bullet_case,"Порожня гільза","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_spoon,"Погнута алюмінієва ложка","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_key,"Старий ключ","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/576270,https://collectionapi.metmuseum.org/api/collection/v1/iiif/576270/2298608/main-image,verify object-specific Public Domain/CC0
+md_can,"Зім’ята консервна банка","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_pipe,"Уривок тонкої труби","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_plate,"Шматок листового заліза","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_chain,"Коротка ланка ланцюга","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/471614,https://collectionapi.metmuseum.org/api/collection/v1/iiif/471614/968867/main-image,verify object-specific Public Domain/CC0
+md_hinge,"Стара дверна завіса","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/4298,https://collectionapi.metmuseum.org/api/collection/v1/iiif/4298/9232/main-image,verify object-specific Public Domain/CC0
+md_horseshoe,"Іржава підкова","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poker,"Стара кочерга","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_stove_frame,"Чавунний каркас від грубки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_rail,"Уламок вузькоколійної рейки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_stove_door,"Дверцята старої грубки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_bearing,"Сталевий підшипник","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_spade_piece,"Уламок лопати","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_buckle,"Латунна пряжка","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/33923,https://collectionapi.metmuseum.org/api/collection/v1/iiif/33923/1823334/main-image,verify object-specific Public Domain/CC0
+md_badge,"Старий формений значок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_copper_coin,"Мідна дрібна монета XIX ст.","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_catherine_2kop,"2 копійки 1766 року, Катерина II","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_catherine_10kop,"Гривенник 1772 року, Катерина II","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_polish_silver,"Польський срібний грош XVII ст.","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_polish_2grosze,"2 гроші Польщі міжвоєнного періоду","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_military_map,"Військова топографічна карта","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_old_photo,"Старе фотo з поліської родини","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_gold_catherine,"Золота монета Катерини II","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_gold_polish,"Золота монета Речі Посполитої","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_silver_cross,"Срібний натільний хрестик","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_signet,"Срібний перстень-печатка","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_copper_medal,"Мідна пам’ятна медаль","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/2160,https://collectionapi.metmuseum.org/api/collection/v1/iiif/2160/1586553/main-image,verify object-specific Public Domain/CC0
+md_iron_weight,"Чавунна гирька від ваг","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_brass_shell,"Латунний корпус ліхтаря","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_rail_spike,"Костиль від рейки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_old_compass,"Польовий компас у футлярі","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_bullet_belt,"Фрагмент металевої амуніції","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_pipe_wrench,"Старий трубний ключ","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_roman_as,"Римський мідний ас","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_roman_dupondius,"Римський дупондій","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_roman_sestertius,"Римський сестерцій","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/246889,https://collectionapi.metmuseum.org/api/collection/v1/iiif/246889/1392012/main-image,verify object-specific Public Domain/CC0
+md_roman_denarius,"Римський срібний денарій","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/248033,https://collectionapi.metmuseum.org/api/collection/v1/iiif/248033/536519/main-image,verify object-specific Public Domain/CC0
+md_roman_antoninianus,"Римський антонініан","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_roman_aureus,"Римський золотий ауреус","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/246869,https://collectionapi.metmuseum.org/api/collection/v1/iiif/246869/1391924/main-image,verify object-specific Public Domain/CC0
+md_poland_1_grosz,"Польський 1 грош","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_2_grosze,"Польські 2 гроші","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_5_groszy,"Польські 5 грошів","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_10_groszy,"Польські 10 грошів","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_20_groszy,"Польські 20 грошів","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_50_groszy,"Польські 50 грошів","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_zloty_silver,"Срібний польський злотий","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_2_zlote_silver,"Срібні 2 злотих Польщі","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_5_zlotych,"Польські 5 злотих","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_solidus,"Польський солід XVII ст.","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_grosz_commonwealth,"Грош Речі Посполитої","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_szostak,"Шостак Речі Посполитої","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_trojak,"Трояк Речі Посполитої","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_ort,"Срібний орт Речі Посполитої","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_poland_dukat,"Золотий польський дукат","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_1_kopeck,"СРСР — 1 копійка","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_2_kopecks,"СРСР — 2 копійки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_3_kopecks,"СРСР — 3 копійки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_5_kopecks,"СРСР — 5 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_10_kopecks,"СРСР — 10 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_15_kopecks,"СРСР — 15 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_20_kopecks,"СРСР — 20 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_50_kopecks,"СРСР — 50 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_ruble,"СРСР — 1 рубль","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_jubilee_ruble,"Ювілейний рубль СРСР","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ussr_silver_ruble,"Срібний рубль Російської імперії","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_half_kopeck,"Полушка Російської імперії","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_denga,"Деньга Російської імперії","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_1_kopeck,"Мідна копійка царських часів","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_2_kopecks,"2 копійки Російської імперії","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_5_kopecks,"5 копійок Російської імперії","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_silver_5,"Срібні 5 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_silver_20,"Срібні 20 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_silver_50,"Срібні 50 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_imperial_ruble,"Срібний рубль імперії","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_1_kopeck,"Україна — 1 копійка","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_2_kopecks,"Україна — 2 копійки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_5_kopecks,"Україна — 5 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_10_kopecks,"Україна — 10 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_25_kopecks,"Україна — 25 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_50_kopecks,"Україна — 50 копійок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_1_hryvnia,"Україна — 1 гривня","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_2_hryvnia,"Україна — 2 гривні","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_ukraine_commemorative,"Пам’ятна монета України","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_ww1_button,"Ґудзик військової форми Першої світової","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_ww2_button,"Ґудзик військової форми Другої світової","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_polish_eagle,"Польський військовий орел","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_soviet_star,"Радянська зірка з кашкета","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_helmet_badge,"Фрагмент кокарди з шолома","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_belt_buckle,"Військова пряжка ременя","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_canteen_cap,"Кришка фляги","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_canteen,"Стара військова фляга","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_mess_tin,"Армійський казанок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_compass,"Військовий компас","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_binoculars,"Польовий бінокль","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_medal,"Військова медаль","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_order_fragment,"Фрагмент військової нагороди","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_dog_tag,"Особистий жетон військовослужбовця","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_map_case,"Металевий тубус для карти","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_radio_part,"Деталь військового радіоприймача","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_radio_dial,"Шкала польового радіо","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_shovel_head,"Головка саперної лопатки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_boot_spur,"Металева пряжка або шпора","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_shell_casing_large,"Велика порожня гільза","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_uniform_insignia,"Військовий нарукавний знак","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_officer_whistle,"Офіцерський свисток","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_lighter,"Старий армійський запальничка","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_medical_case,"Металевий футляр санітарної сумки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_shoulder_board,"Металева емблема погону","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_soviet_badge,"Радянський значок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_mil_polish_badge,"Польський військовий значок","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_figurine_bronze_horse,"Бронзова статуетка коня","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_figurine_brass_eagle,"Латунний орел","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_figurine_cast_iron_dog,"Чавунна статуетка собаки","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_figurine_bronze_angel,"Бронзовий янгол","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_figurine_brass_soldier,"Латунний солдатик","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_figurine_bronze_owl,"Бронзова сова","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_house_candlestick,"Старий латунний свічник","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/1248,https://collectionapi.metmuseum.org/api/collection/v1/iiif/1248/1857172/main-image,verify object-specific Public Domain/CC0
+md_house_pocket_watch,"Старий кишеньковий годинник","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/206812,https://collectionapi.metmuseum.org/api/collection/v1/iiif/206812/1561597/main-image,verify object-specific Public Domain/CC0
+md_house_padlock,"Старий навісний замок","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/196991,https://collectionapi.metmuseum.org/api/collection/v1/iiif/196991/1969384/main-image,verify object-specific Public Domain/CC0
+md_house_copper_kettle,"Мідний чайник","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/2535,https://collectionapi.metmuseum.org/api/collection/v1/iiif/2535/20716/main-image,verify object-specific Public Domain/CC0
+md_house_bell,"Мідний дзвіночок","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/326580,https://collectionapi.metmuseum.org/api/collection/v1/iiif/326580/2306732/main-image,verify object-specific Public Domain/CC0
+md_house_samovar_part,"Деталь самовара","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_jewelry_silver_spoon,"Срібна чайна ложка","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/13502,https://collectionapi.metmuseum.org/api/collection/v1/iiif/13502/1420181/main-image,verify object-specific Public Domain/CC0
+md_jewelry_brooch,"Стара металева брошка","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/478174,https://collectionapi.metmuseum.org/api/collection/v1/iiif/478174/946656/main-image,verify object-specific Public Domain/CC0
+md_jewelry_signet,"Старовинний перстень-печатка","Основний каталог",mapped_url_needs_visual_license_check,https://www.metmuseum.org/art/collection/search/553209,https://collectionapi.metmuseum.org/api/collection/v1/iiif/553209/2216136/main-image,verify object-specific Public Domain/CC0
+md_polissia_amber_pendant,"Бурштиновий кулон в оправі","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_polissia_cross,"Старий натільний хрест","Основний каталог",manual_photo_selection,,,not found; manual selection
+md_polissia_horse_harness,"Латунна бляха кінської упряжі","Основний каталог",manual_photo_selection,,,not found; manual selection
+mdx_junk_01,"Зім’ятий алюмінієвий ковпачок","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_02,"Іржавий дротяний гачок","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_03,"Обломок цвяха","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_04,"Стара шайба","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_05,"Погнута гайка","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_06,"Уламок бляхи","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_07,"Залізна скоба","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_08,"Ржавий ланцюжковий карабін","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_09,"Фрагмент жерстяної банки","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_10,"Металева кришка","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_11,"Пружина від механізму","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_12,"Уламок латунної трубки","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_13,"Залізний обруч","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_14,"Стара заклепка","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_junk_15,"Фрагмент металевої ручки","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_tools_01,"Старий розвідний ключ","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_02,"Ручні плоскогубці","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_03,"Кусачки з дерев’яними ручками","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_04,"Залізний молоток","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_05,"Слюсарне зубило","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_06,"Старий напилок","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_07,"Ручна струбцина","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_08,"Ключ від комори","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_09,"Маслянка металева","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_10,"Ручний свердлик","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_11,"Ножиці кравецькі","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_12,"Садовий секатор","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_13,"Коса — фрагмент полотна","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_14,"Ручна пилка","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_tools_15,"Старий рубанок","Інструменти та господарство",manual_photo_selection,,,not found; manual selection
+mdx_crockery_01,"Емальована миска з відбитим краєм","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_02,"Алюмінієва кружка","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_03,"Латунна ручка від чайника","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_04,"Срібляста виделка","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_05,"Стара столова ложка","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_06,"Фрагмент мідного казанка","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_07,"Кришка від глечика","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_08,"Металевий ополоник","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_09,"Бляшана тарілка","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_10,"Чавунна сковорідка","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_11,"Кавник з латунною ручкою","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_12,"Металева цукорниця","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_13,"Підставка під праску","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_14,"Фрагмент самоварного крана","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_crockery_15,"Стара форма для випічки","Посуд і кухонні речі",manual_photo_selection,,,not found; manual selection
+mdx_personal_01,"Бронзова пряжка ременя","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_02,"Мідний ґудзик із гербом","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_03,"Срібляста шпилька для краватки","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_04,"Стара запонка","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_05,"Металевий гребінець","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_06,"Портсигар із гравіюванням","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_07,"Футляр для окулярів","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_08,"Кишенькове дзеркальце","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_09,"Медальйон без вставки","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_10,"Підвіска у формі листка","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_11,"Годинниковий ланцюжок","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_12,"Застібка від сумочки","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_13,"Металева пряжка взуття","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_14,"Фрагмент окулярної оправи","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_personal_15,"Старий компас-брелок","Особисті речі та одяг",manual_photo_selection,,,not found; manual selection
+mdx_coins_01,"Мідна монета Австро-Угорщини","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_02,"Срібний польський злотий 1920-х","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_03,"Німецький пфеніг початку XX ст.","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_04,"Монета міжвоєнної Польщі","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_05,"Мідний солід Речі Посполитої","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_06,"Срібний півгрош","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_07,"Російська імперська деньга","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_08,"Мідна монета часів Миколи II","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_09,"Срібна монета з короною","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_10,"Ювілейний жетон радянського часу","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_11,"Трамвайний жетон","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_12,"Торговий жетон старої крамниці","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_13,"Монета з невідомим гербом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_14,"Пошкоджена срібна монета","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_coins_15,"Невеликий монетний скарб","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_military_01,"Кокарда старої військової кашкети","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_02,"Польовий ґудзик із цифрою","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_03,"Фрагмент ременя амуніції","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_04,"Металева пряжка спорядження","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_05,"Піхотна фляга без кришки","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_06,"Кришка армійського казанка","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_07,"Сигнальний свисток","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_08,"Фрагмент польового ліхтаря","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_09,"Пластина від військового ранця","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_10,"Металевий футляр компаса","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_11,"Знак військової спеціальності","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_12,"Фрагмент польового телефону","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_13,"Ручка від саперної лопатки","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_14,"Польова ложка з клеймом","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_military_15,"Порожній металевий тубус","Військове спорядження та знаки",manual_photo_selection,,,not found; manual selection
+mdx_awards_01,"Медаль за вислугу років","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_02,"Пам’ятна медаль міського товариства","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_03,"Нагрудний знак залізничника","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_04,"Спортивний значок довоєнного часу","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_05,"Ювілейний знак на стрічці","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_06,"Фрагмент орденної колодки","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_07,"Стара відзнака пожежника","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_08,"Нагрудний знак навчального закладу","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_09,"Медальйон товариства мисливців","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_10,"Знак поштового службовця","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_11,"Відзнака за працю","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_12,"Пам’ятний жетон полку","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_13,"Медаль із пошкодженою стрічкою","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_14,"Сріблястий нагрудний знак","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_awards_15,"Рідкісний емальований знак","Нагороди та фалеристика",manual_photo_selection,,,not found; manual selection
+mdx_arms_01,"Стара гвинтівка — деактивований музейний предмет","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_02,"Іржавий штик-ніж у піхвах","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_03,"Піхви від багнета","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_04,"Дерев’яний приклад старої гвинтівки","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_05,"Металевий затильник приклада","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_06,"Фрагмент шабельних піхов","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_07,"Стара шабля без бойової придатності","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_08,"Руків’я церемоніального кинджала","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_09,"Кобура старого зразка","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_10,"Металевий ремінний підвіс","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_11,"Фрагмент мисливської рушниці","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_12,"Старий кремінний замок — музейна деталь","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_13,"Декоративний кортик без леза","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_14,"Пошкоджений шкіряний патронташ","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_arms_15,"Металева накладка від піхов","Історичні предмети озброєння",manual_photo_selection,,,not found; manual selection
+mdx_containers_01,"Шкіряний гаманець із монетами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_02,"Глиняний глечик із монетами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_03,"Невелика дерев’яна скринька зі змішаними речами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_04,"Стара дорожня скриня з посудом","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_05,"Польова сумка з особистими речами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_06,"Металева коробка з ґудзиками та жетонами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_07,"Дерев’яна скринька з прикрасами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_08,"Керамічний горщик із дрібними монетами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_09,"Скринька листоноші з листами й жетонами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_10,"Стара аптечна коробка з інструментами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_11,"Шкатулка з брошками та шпильками","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_12,"Скринька майстра з дрібним інструментом","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_13,"Портфель із документами та дрібними речами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_14,"Мішечок із різними монетами","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_containers_15,"Затонула скриня з домашнім начинням","Схованки та ємності зі вмістом",manual_photo_selection,,,not found; manual selection
+mdx_misc_01,"Латунна печатка з ініціалами","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_02,"Металева номерна табличка","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_03,"Старий ключ із біркою","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_04,"Пломба залізничного вантажу","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_05,"Латунна табличка майстерні","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_06,"Фрагмент друкарського набору","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_07,"Металева лінійка землеміра","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_08,"Складний метр із латунними вставками","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_09,"Стара фоторамка з металу","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_10,"Фрагмент друкарської машинки","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_11,"Печатка поштового відділення","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_12,"Невеликий дорожній підсвічник","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_13,"Мідний дзвінок велосипеда","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_14,"Стара кишенькова запальничка","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_misc_15,"Металева табличка з назвою вулиці","Документи, ремесла та дивні знахідки",manual_photo_selection,,,not found; manual selection
+mdx_new_001,"Зігнутий мідний цвяшок","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_002,"Алюмінієва заклепка","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_003,"Залізний шплінт","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_004,"Уламок тонкого дроту","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_005,"Стара металева скріпка","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_006,"Плоска шайба великого розміру","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_007,"Латунний гвинт","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_008,"Фрагмент жерстяного обідка","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_009,"Залізний затискач","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_010,"Обірвана ланка тонкого ланцюга","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_011,"Мідний наконечник дроту","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_012,"Стара пружинна скоба","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_013,"Погнутий металевий затискач","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_014,"Фрагмент оцинкованої пластини","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_015,"Залізний цвях із широкою шляпкою","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_016,"Маленька латунна гайка","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_017,"Уламок металевого хомута","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_018,"Стара скоба від ящика","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_019,"Фрагмент сталевого троса","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_020,"Залізна пластинка з отвором","Брухт і дрібне сміття",manual_photo_selection,,,not found; manual selection
+mdx_new_021,"Алюмінієвий кухоль із вм’ятиною","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_022,"Емальована кришка каструлі","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_023,"Мідна ручка від сковороди","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_024,"Латунний носик чайника","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_025,"Залізна решітка від плити","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_026,"Металевий піднос","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_027,"Алюмінієва ложка для взуття","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_028,"Стара консервна відкривачка","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_029,"Фрагмент м’ясорубки","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_030,"Металева форма для печива","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_031,"Кришка від цукорниці","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_032,"Ручка від емальованого відра","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_033,"Фрагмент металевого термоса","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_034,"Стара ложка для морозива","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_035,"Латунна ручка шухляди","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_036,"Металевий гачок для рушника","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_037,"Залізна підставка для чайника","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_038,"Фрагмент кухонних ваг","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_039,"Алюмінієва миска","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_040,"Металева ручка від праски","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_041,"Стара бляшана коробка","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_042,"Кришка від кишенькової фляги","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_043,"Металевий затискач для білизни","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_044,"Мідна підставка під свічку","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_045,"Фрагмент ручної кавомолки","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_046,"Стара решітка для м’ясорубки","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_047,"Металева ніжка від табурета","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_048,"Латунна петля від скрині","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_049,"Залізний гачок для казана","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_050,"Фрагмент металевого друшляка","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_051,"Стара ручка від самовара","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_052,"Кришка від металевої банки","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_053,"Підставка для прасувальної праски","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_054,"Металева коробочка для сірників","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_055,"Фрагмент мідного кухонного посуду","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_056,"Алюмінієвий ополоник із тріщиною","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_057,"Металевий кухонний вінчик","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_058,"Стара тертка з жерсті","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_059,"Залізний совок для печі","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_060,"Фрагмент латунного свічника","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_061,"Металева ручка від валізи","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_062,"Стара пряжка фартуха","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_063,"Залізний гачок для м’ясної лавки","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_064,"Мідна накладка від скриньки","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_065,"Старий металевий наперсток","Побутові речі та посуд",manual_photo_selection,,,not found; manual selection
+mdx_new_066,"Золотиста жіноча каблучка без каменя","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_067,"Бронзова каблучка з синім скельцем","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_068,"Мідний перстень із простим орнаментом","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_069,"Срібляста каблучка з чорним камінцем","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_070,"Стара обручка з гравіюванням","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_071,"Фрагмент тонкого золотистого ланцюжка","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_072,"Латунний кулон у формі серця","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_073,"Підвіска з бурштиновою крихтою","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_074,"Сріблястий медальйон із портретом","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_075,"Бронзова сережка-кільце","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_076,"Пара маленьких латунних сережок","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_077,"Срібляста шпилька для волосся","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_078,"Декоративна гребінка для волосся","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_079,"Кістяний гребінець із металевою оправою","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_080,"Стара кишенькова пудрениця","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_081,"Металева коробочка для пігулок","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_082,"Футляр для кишенькового годинника","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_083,"Латунна застібка намиста","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_084,"Бронзова брошка у формі квітки","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_085,"Мідний браслет із насічками","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_086,"Сріблястий браслет із ланками","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_087,"Застібка від жіночого гаманця","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_088,"Металевий затискач для краватки","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_089,"Стара шпилька з круглою голівкою","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_090,"Підвіска з кольоровим склом","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_091,"Медальйон із порожньою рамкою","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_092,"Бронзова пряжка жіночого ремінця","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_093,"Срібляста сережка з перламутром","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_094,"Маленький кулон із зеленим склом","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_095,"Фрагмент декоративного пояса","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_096,"Латунна монограма від сумочки","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_097,"Металевий гребінець для вусів","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_098,"Стара запонка з емаллю","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_099,"Кругла брошка з рослинним орнаментом","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_100,"Застібка від намиста з бісеру","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_101,"Бронзовий кулон із геометричним візерунком","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_102,"Фрагмент браслета з орнаментом","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_103,"Сріблястий ланцюжок для годинника","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_104,"Маленький медальйон на стрічці","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_105,"Стара пряжка від дамського черевика","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_106,"Декоративна шпилька з бурштиновим скельцем","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_107,"Металевий футляр для гребінця","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_108,"Кишенькове дзеркальце в латунній оправі","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_109,"Фрагмент оправи монокля","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_110,"Бронзова підвіска у формі птаха","Особисті речі та прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_111,"Срібляста чайна ложечка з візерунком","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_112,"Стара десертна виделка","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_113,"Латунна ложка для спецій","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_114,"Мідна ложка з довгою ручкою","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_115,"Срібна виделка з монограмою","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_116,"Сріблястий ніж для масла","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_117,"Десертна ложка з клеймом","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_118,"Латунний ополоник малого розміру","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_119,"Фрагмент срібного столового набору","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_120,"Стара ложка для варення","Столові прибори",manual_photo_selection,,,not found; manual selection
+mdx_new_121,"Срібна монета Австро-Угорщини з орлом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_122,"Мідний крейцер XIX століття","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_123,"Польська монета 1 злотий 1924 року","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_124,"Польські 2 злотих із жіночим профілем","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_125,"Німецька монета 10 пфенігів 1910 року","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_126,"Срібна марка Німецької імперії","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_127,"Монета Австрійської імперії з короною","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_128,"Мідний гелер початку XX століття","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_129,"Срібний півзлотий міжвоєнної Польщі","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_130,"Польський 10 злотих із пам’ятним гербом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_131,"Литовський лит 1920-х років","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_132,"Латвійський сантим міжвоєнного часу","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_133,"Естонська монета з гербом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_134,"Чеська крона довоєнного періоду","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_135,"Угорський філлер початку XX століття","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_136,"Румунська монета з королівським портретом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_137,"Срібна монета з профілем монарха","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_138,"Мідна монета з двоголовим орлом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_139,"Старий торговий жетон із номером","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_140,"Жетон залізничної станції","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_141,"Жетон міської лазні","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_142,"Жетон телефонної станції","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_143,"Жетон старого кінотеатру","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_144,"Мідна монета з отвором для підвішування","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_145,"Пошкоджений польський грош","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_146,"Срібний грош із нечітким роком","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_147,"Монета з гербом невідомого князівства","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_148,"Стара пам’ятна монета з будівлею","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_149,"Монета з профілем короля","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_150,"Монета з гербом губернії","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_151,"Срібна монета з рослинним орнаментом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_152,"Мідний п’ятак із потертою датою","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_153,"Монета з подвійним ударом карбування","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_154,"Фрагмент срібного монетного скарбу","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_155,"Срібна монета з отвором","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_156,"Мідна монета з короною та щитом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_157,"Монета з латинським написом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_158,"Монета з польським орлом","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_159,"Старий жетон торгового складу","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_160,"Номерний жетон робітника","Монети та жетони",manual_photo_selection,,,not found; manual selection
+mdx_new_161,"Золота каблучка з маленьким гранатом","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_162,"Золотий ланцюжок із тонкими ланками","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_163,"Золота сережка з перламутром","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_164,"Золотий кулон із синім склом","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_165,"Золотий хрестик із потертою поверхнею","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_166,"Золота обручка з внутрішнім написом","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_167,"Золотий перстень із зеленим каменем","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_168,"Золота підвіска у формі конюшини","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_169,"Золотий браслет із пласкими ланками","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_170,"Золотий медальйон із фотокришкою","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_171,"Срібний ланцюжок із круглим замком","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_172,"Срібна каблучка з фіанітом старого огранювання","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_173,"Срібний перстень із гербом","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_174,"Срібна сережка з бурштином","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_175,"Срібний браслет із гравіюванням","Золоті та срібні прикраси",manual_photo_selection,,,not found; manual selection
+mdx_new_176,"Срібна табакерка з родинним гербом","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_177,"Бронзова печатка земського урядника","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_178,"Медальйон із портретом історичної постаті","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_179,"Срібна ложка з дворянською монограмою","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_180,"Бронзова фігурка поліського коня","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_181,"Старовинний церковний медальйон","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_182,"Рідкісний емальований жетон товариства","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_183,"Срібний хрест із майстерним карбуванням","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_184,"Латунний кишеньковий компас із футляром","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_185,"Печатка купецької родини з гербом","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_186,"Бронзова статуетка лісового птаха","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_187,"Срібна табличка від родинної реліквії","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_188,"Старовинний перстень із родовим знаком","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_189,"Медаль за участь у виставці XIX століття","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_190,"Пам’ятний жетон залізничного будівництва","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_191,"Срібний портсигар із гравіюванням","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_192,"Бронзовий медальйон із подвійним портретом","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_193,"Кишеньковий годинник із срібною кришкою","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_194,"Старовинна золочена брошка з емаллю","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_195,"Рідкісний жетон доброчинного товариства","Історичні та колекційні реліквії",manual_photo_selection,,,not found; manual selection
+mdx_new_196,"Золота гривна з давнім орнаментом","Легендарні коштовності",manual_photo_selection,,,not found; manual selection
+mdx_new_197,"Золотий дукат із рідкісним штемпелем","Легендарні коштовності",manual_photo_selection,,,not found; manual selection
+mdx_new_198,"Золотий перстень із великим бурштином","Легендарні коштовності",manual_photo_selection,,,not found; manual selection
+mdx_new_199,"Срібний скарб із трьох старовинних монет","Легендарні коштовності",manual_photo_selection,,,not found; manual selection
+mdx_new_200,"Золотий медальйон із прихованим портретом","Легендарні коштовності",manual_photo_selection,,,not found; manual selection
