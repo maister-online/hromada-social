@@ -7,7 +7,7 @@ export const LOOT_ITEMS_CATALOG: LootItemDef[] = [
     id: 'loot_coin',
     name: 'Монети старовинні (Срібна копійка)',
     category: 'relic',
-    marketGroup: 'jewelry',
+    marketGroup: 'coins',
     rarity: 'uncommon',
     sellValue: 165,
     minAnomalyReq: 0,
