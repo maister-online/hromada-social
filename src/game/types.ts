@@ -144,7 +144,7 @@ export interface FishingJournalEntry {
 
 export type LootItemCategory = 'relic' | 'artifact' | 'consumable';
 
-export type MarketGroup = 'scrap' | 'jewelry' | 'relics' | 'artifacts';
+export type MarketGroup = 'scrap' | 'coins' | 'jewelry' | 'relics' | 'artifacts';
 
 export interface LootItemDef {
   id: string;
