@@ -84,6 +84,21 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 function detectorPhotoSearch(itemId: string, itemName: string): { query: string; fallback: string[]; src?: string } {
   const scrapAsset = (file: string) => `${import.meta.env.BASE_URL}assets/scrap/${file}`;
   const directPhotos: Record<string, string> = {
+    md_screw: 'https://commons.wikimedia.org/wiki/Special:FilePath/An_old_and_rusted_screw_(original).jpg',
+    md_beercap: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bottle_cap_texture.jpg',
+    md_can_tab: 'https://commons.wikimedia.org/wiki/Special:FilePath/A_steel_pull-off_bottle_cap.jpg',
+    md_button: 'https://commons.wikimedia.org/wiki/Special:FilePath/Post-Medieval_Button_(FindID_849329).jpg',
+    md_spoon: 'https://commons.wikimedia.org/wiki/Special:FilePath/Broken_aluminium_spoon.jpg',
+    md_key: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_keys.jpg',
+    md_can: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_can.jpg',
+    md_plate: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusted_metal.jpg',
+    md_poker: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
+    md_spade_piece: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_and_old_tools.jpg',
+    loot_bicycle: 'https://commons.wikimedia.org/wiki/Special:FilePath/Old_bicycleML.jpg',
+    loot_bucket: 'https://commons.wikimedia.org/wiki/Special:FilePath/A_metal_bucket.jpg',
+    loot_metal_scrap: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_scraps_of_iron.jpg',
+    loot_horseshoe: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rust,_an_old_horseshoe.jpg',
+    loot_tin_can: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rusty_can.jpg',
     loot_metal_scrap: scrapAsset('rusty-metal.jpg'),
     md_plate: 'https://upload.wikimedia.org/wikipedia/commons/0/0a/Rusted_metal.jpg',
     loot_horseshoe: 'https://upload.wikimedia.org/wikipedia/commons/5/59/Rusted_horseshoe.jpg',
