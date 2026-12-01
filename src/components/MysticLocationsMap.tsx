@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { DetectorBunkerView } from './DetectorBunkerView';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
+import blackSwampPhoto from '../../Зроби_мега_чітке_фото_7daaab95_2K.jpg';
 
 type Zone = { id: number; name: string; x: number; y: number; w: number; h: number };
 
@@ -36,6 +37,24 @@ interface MysticLocationsMapProps {
 export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot, onRecordMiss, onDamageTackle, onOpenInventory, onUpgradeDetector, onConsumeTreasureMap }) => {
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
   const [showBunkerGame, setShowBunkerGame] = useState(false);
+  const [showBlackSwamp, setShowBlackSwamp] = useState(false);
+  const [photoEditorOpen, setPhotoEditorOpen] = useState(false);
+  const [photoFrame, setPhotoFrame] = useState(() => {
+    try {
+      const saved = localStorage.getItem('blackSwampPhotoFrame');
+      return saved ? JSON.parse(saved) as { zoom: number; x: number; y: number } : { zoom: 1, x: 50, y: 50 };
+    } catch {
+      return { zoom: 1, x: 50, y: 50 };
+    }
+  });
+  const savePhotoFrame = () => {
+    try {
+      localStorage.setItem('blackSwampPhotoFrame', JSON.stringify(photoFrame));
+      setPhotoEditorOpen(false);
+    } catch (error) {
+      console.error('Не вдалося зберегти кадрування фото Чорного болота:', error);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -78,7 +97,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
           draggable={false}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30" />
-        {zones.map((zone) => (
+        {!showBlackSwamp && zones.map((zone) => (
             <div
               key={zone.id}
               className={zone.id === 6
@@ -86,6 +105,15 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
                 : "absolute rounded-md border border-transparent bg-transparent"}
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
             >
+              {zone.id === 3 && (
+                <button
+                  type="button"
+                  onClick={() => setShowBlackSwamp(true)}
+                  aria-label="Відкрити локацію Чорне болото"
+                  title="Відкрити Чорне болото"
+                  className="absolute inset-0 z-10 cursor-pointer rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-200"
+                />
+              )}
               {zone.id === 6 && (
                 <button
                   type="button"
@@ -101,6 +129,64 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
             </div>
           ))}
       </div>
+
+      {showBlackSwamp && (
+        <section className="fixed inset-0 z-[80] overflow-hidden bg-[#030806]">
+          <img
+            src={blackSwampPhoto}
+            alt="Чорне болото — Сновидовичі"
+            draggable={false}
+            className="absolute inset-0 h-full w-full select-none object-cover"
+            style={{
+              objectPosition: `${photoFrame.x}% ${photoFrame.y}%`,
+              transform: `scale(${photoFrame.zoom})`,
+              transformOrigin: `${photoFrame.x}% ${photoFrame.y}%`,
+            }}
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55" />
+          <header className="absolute left-3 right-3 top-3 z-10 flex items-start justify-between gap-2">
+            <div className="rounded-lg border border-emerald-300/30 bg-black/70 px-3 py-2 shadow-xl backdrop-blur-md">
+              <h2 className="text-sm font-extrabold tracking-wider text-emerald-100">ЧОРНЕ БОЛОТО</h2>
+              <p className="text-[10px] text-emerald-100/75">Сновидовичі · Ігорева пуща</p>
+            </div>
+            <button type="button" onClick={() => setPhotoEditorOpen((value) => !value)}
+              className="min-h-10 rounded-lg border border-amber-200/40 bg-black/75 px-3 py-2 text-xs font-bold text-amber-100 shadow-xl backdrop-blur-md">
+              {photoEditorOpen ? 'Закрити налаштування' : 'Налаштувати фото'}
+            </button>
+          </header>
+          {photoEditorOpen && (
+            <div className="absolute right-3 top-20 z-20 w-[min(290px,calc(100vw-24px))] space-y-3 rounded-xl border border-emerald-300/30 bg-[#06100deF] p-3 text-xs text-emerald-50 shadow-2xl backdrop-blur-md">
+              <div className="font-bold tracking-wide text-emerald-200">КАДРУВАННЯ ФОТО</div>
+              <label className="block">Масштаб · {photoFrame.zoom.toFixed(2)}×
+                <input type="range" min="1" max="2.2" step="0.01" value={photoFrame.zoom}
+                  onChange={(event) => setPhotoFrame((value) => ({ ...value, zoom: Number(event.target.value) }))}
+                  className="mt-1 w-full accent-emerald-400" />
+              </label>
+              <label className="block">Позиція по горизонталі · {photoFrame.x}%
+                <input type="range" min="0" max="100" value={photoFrame.x}
+                  onChange={(event) => setPhotoFrame((value) => ({ ...value, x: Number(event.target.value) }))}
+                  className="mt-1 w-full accent-emerald-400" />
+              </label>
+              <label className="block">Позиція по вертикалі · {photoFrame.y}%
+                <input type="range" min="0" max="100" value={photoFrame.y}
+                  onChange={(event) => setPhotoFrame((value) => ({ ...value, y: Number(event.target.value) }))}
+                  className="mt-1 w-full accent-emerald-400" />
+              </label>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setPhotoFrame({ zoom: 1, x: 50, y: 50 })}
+                  className="min-h-10 flex-1 rounded-lg border border-white/20 px-2 font-semibold">Скинути</button>
+                <button type="button" onClick={savePhotoFrame}
+                  className="min-h-10 flex-1 rounded-lg border border-emerald-300/50 bg-emerald-900/70 px-2 font-bold text-emerald-100">Зберегти</button>
+              </div>
+              <p className="text-[10px] leading-relaxed text-emerald-100/60">Збережене кадрування залишиться на цьому пристрої.</p>
+            </div>
+          )}
+          <button type="button" onClick={() => { setShowBlackSwamp(false); setPhotoEditorOpen(false); }}
+            className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-20 min-h-11 rounded-lg border border-white/30 bg-black/85 px-4 py-3 text-xs font-bold text-white shadow-xl backdrop-blur">
+            ← Назад до карти
+          </button>
+        </section>
+      )}
 
       {showBunkerGame && (
         <DetectorBunkerView
