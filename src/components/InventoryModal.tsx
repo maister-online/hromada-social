@@ -90,7 +90,7 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
     md_horseshoe: 'https://upload.wikimedia.org/wikipedia/commons/5/59/Rusted_horseshoe.jpg',
     loot_tin_can: scrapAsset('tin-can.jpg'),
     md_can: scrapAsset('tin-can.jpg'),
-    md_nail: scrapAsset('rusty-nails.jpg'),
+    md_nail: 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Rusted_Nails.jpeg',
     md_beercap: scrapAsset('bottle-caps.jpg'),
     md_wire: scrapAsset('steel-cable.jpg'),
     mdx_junk_01: scrapAsset('bottle-caps.jpg'),
