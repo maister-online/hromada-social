@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Backpack, BarChart3, BookOpen, Box, House, Package, Trophy, X } from 'lucide-react';
+import { ArrowLeft, Backpack, BarChart3, BookOpen, Box, House, Images, Package, Trophy, X } from 'lucide-react';
 import { FISH_MAP, LOCATIONS, LOOT_MAP, RODS, REELS, LINES } from '../game/data';
 import { CaughtFish, FoundLootEntry, SaveState, SavedTackleSet } from '../game/types';
 import { BestiaryModal } from './BestiaryModal';
+import { HomeGalleryModal } from './HomeGalleryModal';
 
 interface Props {
   gameState: SaveState; savedTackleSets: SavedTackleSet[]; discovered: SaveState['discovered']; onBack: () => void; onOpenInventory: () => void;
@@ -16,6 +17,7 @@ interface Props {
 export const HomeView: React.FC<Props> = (p) => {
   const [opened,setOpened]=useState<'storage'|'trophies'|'gear'|'progress'|null>(null);
   const [showBestiary,setShowBestiary]=useState(false);
+  const [showGallery,setShowGallery]=useState(false);
   const [tab,setTab]=useState<'fish'|'loot'|'currencies'>('fish');
   const [setName,setSetName]=useState('');
   const toggle=(key:'storage'|'trophies'|'gear'|'progress')=>setOpened(prev=>prev===key?null:key);
@@ -31,6 +33,7 @@ export const HomeView: React.FC<Props> = (p) => {
     <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] left-3 z-30 flex max-w-[calc(100vw-24px)] flex-wrap gap-2">
       <button onClick={p.onOpenInventory} className="flex items-center gap-2 rounded-lg border border-emerald-300/50 bg-[#26372b]/90 px-3 py-2 text-xs font-bold text-emerald-100 shadow-lg"><Backpack size={16}/>Рюкзак</button>
       <button onClick={()=>setShowBestiary(true)} className="flex items-center gap-2 rounded-lg border border-amber-300/60 bg-[#241b11]/90 px-3 py-2 text-xs font-bold text-amber-100 shadow-lg"><BookOpen size={16}/>Бестіарій</button>
+      <button onClick={()=>setShowGallery(true)} className="flex items-center gap-2 rounded-lg border border-cyan-300/50 bg-[#102c30]/90 px-3 py-2 text-xs font-bold text-cyan-100 shadow-lg"><Images size={16}/>Галерея</button>
       <button onClick={()=>toggle('storage')} className="flex items-center gap-2 rounded-lg border border-amber-200/40 bg-black/65 px-3 py-2 text-xs font-bold shadow-lg"><Box size={16}/>Сховище</button>
       <button onClick={()=>toggle('trophies')} className="flex items-center gap-2 rounded-lg border border-amber-200/40 bg-black/65 px-3 py-2 text-xs font-bold shadow-lg"><Trophy size={16}/>Трофейна кімната</button>
       <button onClick={()=>toggle('gear')} className="flex items-center gap-2 rounded-lg border border-amber-200/40 bg-black/65 px-3 py-2 text-xs font-bold shadow-lg"><Package size={16}/>Робочий стіл</button><button onClick={()=>toggle('progress')} className="flex items-center gap-2 rounded-lg border border-amber-200/40 bg-black/65 px-3 py-2 text-xs font-bold shadow-lg"><BarChart3 size={16}/>Особистий прогрес</button>
@@ -85,5 +88,6 @@ export const HomeView: React.FC<Props> = (p) => {
       </div>
     </section>}
     {showBestiary && <BestiaryModal discovered={p.discovered} onClose={()=>setShowBestiary(false)} />}
+    {showGallery && <HomeGalleryModal onClose={()=>setShowGallery(false)} />}
   </main>;
 };
