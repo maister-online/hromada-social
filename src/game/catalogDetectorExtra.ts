@@ -3512,7 +3512,7 @@ export const EXTRA_DETECTOR_LOOT_CATALOG: LootItemDef[] = [...EXTRA_ROWS.map((it
   id: item.id,
   name: item.name,
   category: 'relic' as const,
-  marketGroup: (item.group.toLocaleLowerCase('uk-UA').includes('брухт') ? 'scrap' : item.group.toLocaleLowerCase('uk-UA').includes('монет') || item.group.toLocaleLowerCase('uk-UA').includes('прикра') ? 'jewelry' : 'relics') as MarketGroup,
+  marketGroup: (item.group.toLocaleLowerCase('uk-UA').includes('брухт') ? 'scrap' : item.group.toLocaleLowerCase('uk-UA').includes('монет') ? 'coins' : item.group.toLocaleLowerCase('uk-UA').includes('прикра') || item.group.toLocaleLowerCase('uk-UA').includes('коштов') ? 'jewelry' : 'relics') as MarketGroup,
   rarity: item.rarity,
   sellValue: Math.max(1, Math.round(item.base * (0.82 + (index % 7) * 0.09))),
   minAnomalyReq: item.rarity === 'epic' ? 8 : 0,
