@@ -110,14 +110,14 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
     mdx_junk_15: scrapAsset('rusty-metal.jpg'),
   };
   const id = itemId.toLowerCase();
-  const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('ussr')
-    ? 'historical coin numismatic museum'
-    : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle')
+  const context = id.startsWith('mdx_coins') || id.includes('coin') || id.includes('poland') || id.includes('polish') || id.includes('ussr') || id.includes('ukraine') || id.includes('roman') || id.includes('catherine') || id.includes('imperial') || id.includes('kopeck') || id.includes('grosz') || id.includes('zlot')
+    ? 'historical coin numismatic collection obverse reverse'
+    : id.startsWith('mdx_arms') || id.includes('bayonet') || id.includes('rifle') || id.includes('weapon')
       ? 'historical weapon museum collection'
-      : id.startsWith('mdx_military') || id.includes('mil_')
+      : id.startsWith('mdx_military') || id.includes('mil_') || id.includes('dogtag')
         ? 'historical military relic museum collection'
-        : id.startsWith('mdx_awards') || id.includes('medal')
-          ? 'historical medal decoration museum'
+        : id.startsWith('mdx_awards') || id.includes('medal') || id.includes('badge')
+          ? 'historical medal badge decoration museum'
           : id.startsWith('mdx_containers')
             ? 'antique container purse jug chest museum'
             : id.startsWith('mdx_junk')
@@ -126,11 +126,11 @@ function detectorPhotoSearch(itemId: string, itemName: string): { query: string;
                 ? 'antique hand tool museum'
                 : id.startsWith('mdx_crockery')
                   ? 'antique crockery kitchenware museum'
-                  : id.startsWith('mdx_personal')
-                    ? 'antique personal object museum'
+                  : id.startsWith('mdx_personal') || id.includes('jewelry') || id.includes('signet') || id.includes('brooch') || id.includes('amber') || id.includes('cross')
+                    ? 'antique jewelry pendant ring brooch museum'
                     : 'historical artifact museum collection';
   const exact = itemName.trim();
-  return { query: '"' + exact + '" ' + context, fallback: [exact + ' historical object', exact], src: directPhotos[id] };
+  return { query: exact + ' ' + context, fallback: [exact + ' antique historical object', exact], src: directPhotos[id] };
 }
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
