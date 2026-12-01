@@ -11,7 +11,7 @@ interface CatalogPhotoProps {
 
 export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
   query,
-  fallbackQueries = ['historical artifact museum collection', 'metal detecting finds museum'],
+  fallbackQueries = [],
   alt,
   className = 'w-full h-24',
   src: fixedSrc,
@@ -31,7 +31,7 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
           alt={alt}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={fixedSrc ? undefined : retry}
+          onError={retry}
           className="absolute inset-0 w-full h-full object-cover"
         />
       ) : (
