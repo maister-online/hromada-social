@@ -46,7 +46,7 @@ export const LOOT_ITEMS_CATALOG: LootItemDef[] = [
     id: 'loot_old_weapon',
     name: 'Стара іржава зброя (ПМ / Обріз)',
     category: 'relic',
-    marketGroup: 'scrap',
+    marketGroup: 'relics',
     rarity: 'rare',
     sellValue: 530,
     minAnomalyReq: 0,
