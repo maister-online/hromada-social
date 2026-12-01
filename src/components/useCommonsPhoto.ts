@@ -17,7 +17,7 @@ async function searchCommons(query: string): Promise<string | null> {
         gsrlimit: '20',
         gsrwhat: 'text',
         prop: 'imageinfo',
-        iiprop: 'url|size',
+        iiprop: 'url|size|extmetadata',
         iiurlwidth: '800',
         format: 'json',
         origin: '*',
@@ -26,7 +26,8 @@ async function searchCommons(query: string): Promise<string | null> {
       if (!response.ok) return null;
       const data = await response.json();
       const pages = Object.values(data?.query?.pages ?? {}) as Array<any>;
-      const terms = key.split(/[^a-z0-9а-яіїєґ]+/i).filter((term) => term.length > 2);
+      const stop = new Set(['antique','historical','history','museum','collection','object','objects','find','finds','photo','image','old','rare','metal','detecting','detector','the','and','with']);
+      const terms = key.split(/[^a-z0-9а-яіїєґ]+/i).filter((term) => term.length > 2 && !stop.has(term));
       const candidates = pages
         .map((page) => {
           const info = page?.imageinfo?.[0];
@@ -36,14 +37,21 @@ async function searchCommons(query: string): Promise<string | null> {
           if (!url || (mime && !mime.startsWith('image/')) || mime.includes('svg') || /\.svg(?:\?|$)/i.test(url)) return null;
           const width = Number(info.thumbwidth || info.width || 0);
           const height = Number(info.thumbheight || info.height || 0);
-          if (width && height && (width < 140 || height < 100)) return null;
-          const title = String(page.title ?? '').replace(/^File:/i, '').toLowerCase();
-          const matches = terms.filter((term) => title.includes(term)).length;
+          if (width && height && (width < 180 || height < 130)) return null;
+          const title = String(page.title ?? '').replace(/^File:/i, '').toLowerCase().replace(/[_-]+/g, ' ');
+          const meta = info.extmetadata ?? {};
+          const description = [meta.ImageDescription?.value, meta.ObjectName?.value, meta.Categories?.value]
+            .map((value) => String(value ?? '').replace(/<[^>]*>/g, ' ').toLowerCase())
+            .join(' ');
+          const titleMatches = terms.filter((term) => title.includes(term)).length;
+          const descriptionMatches = terms.filter((term) => description.includes(term)).length;
           const ratio = width && height ? width / height : 1;
           const composition = ratio >= 0.55 && ratio <= 2.8 ? 1 : 0;
-          return { url, score: matches * 2 + composition + Math.min(2, width * height / 1000000) };
+          const score = titleMatches * 5 + descriptionMatches * 1.5 + composition + Math.min(1, width * height / 1600000);
+          return { url, score, matches: titleMatches + descriptionMatches };
         })
-        .filter((item): item is { url: string; score: number } => Boolean(item))
+        .filter((item): item is { url: string; score: number; matches: number } => Boolean(item))
+        .filter((item) => !terms.length || item.matches > 0)
         .sort((a, b) => b.score - a.score);
       return candidates[0]?.url ?? null;
     } catch {
