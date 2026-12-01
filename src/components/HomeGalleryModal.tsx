@@ -39,6 +39,73 @@ function isFishSpecies(species: FishSpeciesDef) {
   return kind === 'fish' || kind === 'mutant' || species.isMutant;
 }
 
+
+function getPreciseItemPhotoQuery(name: string): string {
+  const n = name.toLocaleLowerCase('uk-UA');
+  const rules: Array<[RegExp, string]> = [
+    [/мідн.*монет.*австро|австро-угор/, 'Austro Hungarian kreuzer coin'],
+    [/польськ.*злот/, 'Polish silver zloty coin'],
+    [/пфеніг/, 'German pfennig coin'],
+    [/міжвоєнн.*польщ|польщ.*монет/, 'Second Polish Republic coin'],
+    [/солід.*речі посполит/, 'Polish Lithuanian Commonwealth solidus coin'],
+    [/півгрош/, 'Polish półgrosz coin'],
+    [/російськ.*деньг/, 'Russian denga coin'],
+    [/микол.*ii/, 'Nicholas II Russian coin'],
+    [/монет.*корон|корон.*монет/, 'European silver crown coin'],
+    [/трамвайн.*жетон/, 'tram token coin'],
+    [/торгов.*жетон/, 'antique trade token'],
+    [/медал/, 'service medal'],
+    [/нагрудн.*знак залізничник/, 'railway badge'],
+    [/спортивн.*значок/, 'vintage sports pin badge'],
+    [/кокард/, 'military cockade cap badge'],
+    [/фляг/, 'military canteen flask'],
+    [/казанок|кришк.*казанк/, 'military mess tin'],
+    [/сигнальн.*свисток/, 'metal whistle'],
+    [/польов.*ліхтар/, 'vintage field lantern'],
+    [/компас/, 'vintage brass compass'],
+    [/саперн.*лопат/, 'military entrenching tool'],
+    [/гвинтівк/, 'antique rifle stock museum'],
+    [/штик|багнет/, 'bayonet knife scabbard'],
+    [/піхв/, 'bayonet scabbard'],
+    [/пряжк/, 'antique belt buckle'],
+    [/ґудзик|гудзик/, 'antique uniform button'],
+    [/шпильк.*крават/, 'vintage tie pin'],
+    [/запонк/, 'cufflink'],
+    [/гребінец/, 'metal hair comb'],
+    [/портсигар/, 'antique cigarette case'],
+    [/футляр.*окуляр/, 'vintage eyeglasses case'],
+    [/дзеркальц/, 'antique pocket mirror'],
+    [/медальйон/, 'antique medallion pendant'],
+    [/підвіск/, 'leaf pendant jewelry'],
+    [/ланцюж/, 'pocket watch chain'],
+    [/застібк.*сумоч/, 'antique purse clasp'],
+    [/оправ.*окуляр/, 'vintage eyeglasses frame'],
+    [/грош.*скарб|монетн.*скарб/, 'coin hoard'],
+    [/перстен|каблуч/, 'antique ring jewelry'],
+    [/сереж/, 'antique earring jewelry'],
+    [/браслет/, 'antique bracelet jewelry'],
+    [/кулон/, 'antique pendant jewelry'],
+    [/брош/, 'antique brooch jewelry'],
+    [/хрест/, 'antique cross pendant'],
+    [/бурштин/, 'amber gemstone'],
+    [/ложк/, 'metal spoon'],
+    [/виделк/, 'metal fork'],
+    [/казан|котел/, 'cast iron cooking pot'],
+    [/глечик/, 'ceramic jug'],
+    [/ополон/, 'metal ladle'],
+    [/тарілк/, 'metal plate'],
+    [/сковорід/, 'cast iron frying pan'],
+    [/кавник/, 'metal coffee pot'],
+    [/цукорниц/, 'metal sugar bowl'],
+    [/самовар/, 'antique samovar'],
+    [/чайник/, 'metal kettle'],
+    [/свічник/, 'brass candlestick'],
+    [/ключ/, 'antique key'],
+    [/годинник/, 'antique pocket watch'],
+  ];
+  return rules.find(([pattern]) => pattern.test(n))?.[1] ?? name;
+}
+
 interface Props { onClose: () => void; }
 
 export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
@@ -101,10 +168,11 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
             items.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {items.map((item) => {
                 const photo = detectorPhotoSearch(item.id, item.name);
+                const preciseQuery = group === 'scrap' ? photo.query : getPreciseItemPhotoQuery(item.name);
                 const group = getItemGroup(item);
                 return <article key={item.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0d1912]">
                   <div className="aspect-[4/3] bg-black/30 p-1.5">
-                    <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} alt={item.name} className="h-full w-full rounded-lg"/>
+                    <CatalogPhoto query={preciseQuery} src={photo.src} alt={item.name} strict={group !== 'scrap'} emptyLabel="Точне фото ще не додано" className="h-full w-full rounded-lg"/>
                   </div>
                   <div className="p-2.5">
                     <div className="mb-1 text-[9px] uppercase tracking-wide text-amber-300/80">{ITEM_GROUPS.find((g) => g.id === group)?.label}</div>
@@ -118,10 +186,11 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
             fish.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {fish.map((species) => {
                 const mutant = species.isMutant || species.faunaKind === 'mutant';
-                const search = `freshwater fish ${species.latinName}`;
+                const search = species.latinName.trim();
+                const mutantPhoto = mutant;
                 return <article key={species.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0d1912]">
                   <div className="aspect-[4/3] bg-black/30 p-1.5">
-                    <CatalogPhoto query={search} fallbackQueries={[`${species.latinName} fish`, `${species.name} freshwater fish`]} alt={species.name} className="h-full w-full rounded-lg"/>
+                    {mutantPhoto ? <div className="flex h-full items-center justify-center p-3 text-center text-[11px] text-cyan-200/80">Аномальний вид — реальне фото не використовується</div> : <CatalogPhoto query={search} alt={species.name} strict emptyLabel="Точне фото цього виду ще не додано" className="h-full w-full rounded-lg"/>}
                   </div>
                   <div className="p-2.5">
                     <div className={`mb-1 text-[9px] uppercase tracking-wide ${mutant ? 'text-cyan-300' : 'text-emerald-300'}`}>{mutant ? 'Мутант' : 'Прісноводна риба'}</div>
