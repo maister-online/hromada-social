@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCommonsPhoto } from './useCommonsPhoto';
 
 interface CatalogPhotoProps {
@@ -17,7 +17,12 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
   src: fixedSrc,
 }) => {
   const { ref, src: commonsSrc, failed, retry } = useCommonsPhoto(query, fallbackQueries);
-  const imageSrc = fixedSrc || commonsSrc;
+  const [fixedFailed, setFixedFailed] = useState(false);
+  const imageSrc = fixedSrc && !fixedFailed ? fixedSrc : commonsSrc;
+  const handleImageError = () => {
+    if (fixedSrc && !fixedFailed) setFixedFailed(true);
+    else retry();
+  };
   return (
     <div
       ref={ref}
@@ -31,7 +36,7 @@ export const CatalogPhoto: React.FC<CatalogPhotoProps> = ({
           alt={alt}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={retry}
+          onError={handleImageError}
           className="absolute inset-0 w-full h-full object-cover"
         />
       ) : (
