@@ -273,7 +273,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     pointerActive.current = true;
     event.currentTarget.setPointerCapture(event.pointerId);
     movePlayerToPointer(event.clientX, event.clientY);
-    setStatus('Веди позначку пальцем по плану бункера. Зупинись на ділянці та натисни «СКАНУВАТИ».');
+    setStatus('Веди позначку пальцем по місцевості. Зупинись на ділянці та натисни «СКАН».');
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -362,7 +362,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       return;
     }
     if (detectorDurability <= 0) {
-      setStatus('Металошукач зношений. Повернись до бункера та відремонтуй його у майстра Олега.');
+      setStatus('Металошукач зношений. Повернись на базу Сновидовичів та відремонтуй його у майстра Олега.');
       return;
     }
     if (!canDig || !nearest) {
@@ -454,7 +454,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 {gameState.credits >= nextUpgrade.price ? `ВСТАНОВИТИ ${nextUpgrade.name.toUpperCase()} · ₴ ${nextUpgrade.price.toLocaleString('uk-UA')}` : `ПОТРІБНО ЩЕ ₴ ${(nextUpgrade.price - gameState.credits).toLocaleString('uk-UA')}`}
               </button>
             ) : <div className="mt-4 rounded-xl bg-emerald-400/10 p-3 text-center text-sm font-bold text-emerald-200">Максимальний рівень досягнуто!</div>}
-            <p className="mt-2 text-center text-[10px] text-slate-500">Модернізація не ремонтує прилад. Зношення усувається окремо у майстра в бункері.</p>
+            <p className="mt-2 text-center text-[10px] text-slate-500">Модернізація не ремонтує прилад. Зношення усувається окремо у майстра на базі Сновидовичів.</p>
           </div>
         </div>
       )}
@@ -511,7 +511,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           </div>
         ) : (
           <div className="rounded-xl border border-amber-200/20 bg-[#111a14] p-6 text-center text-sm">
-            <p className="font-bold text-amber-200">Не вдалося завантажити план бункера</p>
+            <p className="font-bold text-amber-200">Не вдалося завантажити зображення локації</p>
             <p className="mt-2 text-xs text-slate-400">Перевір файл зображення локації у проєкті.</p>
           </div>
         )}
