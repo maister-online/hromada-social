@@ -30,7 +30,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onContinue}
-              className="btn-tactile btn-primary-emerald min-h-[48px] w-full px-5 py-3 text-left font-bold text-sm cursor-pointer"
+              className="btn-tactile btn-primary-forged min-h-[48px] w-full px-5 py-3 text-left font-bold text-sm cursor-pointer"
             >
               Завантажити
             </button>
@@ -38,7 +38,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <button
             type="button"
             onClick={onNewGame}
-            className="btn-tactile btn-primary-emerald min-h-[52px] px-7 py-3 font-bold text-sm rounded-xl cursor-pointer"
+            className="btn-tactile btn-primary-forged min-h-[52px] px-7 py-3 font-bold text-sm rounded-xl cursor-pointer"
           >
             Нова гра
           </button>
