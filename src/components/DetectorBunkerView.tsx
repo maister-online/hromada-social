@@ -232,6 +232,30 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
+  // Керований персонаж для тестової локації «Криниця бажань».
+  useEffect(() => {
+    if (locationId !== 'zone-9') return;
+    const timer = window.setInterval(() => {
+      setMoveVector((vector) => {
+        if (!vector.x && !vector.y) return vector;
+        setPlayer((current) => ({ x: Math.max(3, Math.min(97, current.x + vector.x * 0.42)), y: Math.max(3, Math.min(97, current.y + vector.y * 0.42)) }));
+        setScanning(false); setReadyTargetId(null); return vector;
+      });
+    }, 32);
+    return () => window.clearInterval(timer);
+  }, [locationId]);
+
+  const updateJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = joystickRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const length = Math.max(1, Math.hypot(dx, dy));
+    const magnitude = Math.min(1, length / (rect.width * 0.34));
+    const x = dx / length * magnitude; const y = dy / length * magnitude;
+    setMoveVector({ x, y }); setFacing(Math.atan2(y, x) * 180 / Math.PI + 90);
+  };
+
   const movePlayerToPointer = (clientX: number, clientY: number) => {
     if (!mapRef.current) return;
     const rect = mapRef.current.getBoundingClientRect();
@@ -374,6 +398,20 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   return (
     <div className="detector-game-screen fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070b09] text-white select-none">
+      {locationId === 'zone-9' && <style>{`
+.wishing-stalker{position:relative;width:24px;height:36px;filter:drop-shadow(0 2px 3px #000);transform-origin:50% 50%;}
+.wishing-stalker span{position:absolute;display:block;}
+.stalker-body{left:7px;top:12px;width:11px;height:16px;border:1px solid #9b8a62;border-radius:5px 5px 3px 3px;background:linear-gradient(90deg,#343d34,#66705a 48%,#252d27);z-index:3;}
+.stalker-head{left:8px;top:4px;width:9px;height:9px;border:1px solid #b4a078;border-radius:45%;background:radial-gradient(circle at 35% 30%,#b9a77a,#5b573f 65%,#292b25);z-index:5;}
+.stalker-backpack{left:3px;top:13px;width:7px;height:13px;border:1px solid #82724d;border-radius:3px;background:#514a32;z-index:2;}
+.stalker-legs{left:7px;top:26px;width:12px;height:8px;border-left:3px solid #252a25;border-right:3px solid #252a25;z-index:1;}
+.stalker-detector-rod{left:17px;top:17px;width:17px;height:2px;background:#b5a16c;transform:rotate(-28deg);transform-origin:left center;z-index:4;}
+.stalker-detector-coil{left:29px;top:10px;width:9px;height:5px;border:2px solid #d1b56e;border-radius:50%;background:#171a16;z-index:4;transform:rotate(-28deg);}
+.wishing-stalker.walking .stalker-legs{animation:stalker-step .22s infinite alternate;}
+.wishing-stalker.walking .stalker-body{animation:stalker-bob .22s infinite alternate;}
+@keyframes stalker-step{from{transform:translateX(-2px) rotate(-8deg)}to{transform:translateX(2px) rotate(8deg)}}
+@keyframes stalker-bob{from{translate:0 -1px}to{translate:0 1px}}
+        `}</style>}
       <header className="detector-topbar absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 border-b border-amber-200/15 bg-[#0b120e]/75 px-3 py-2.5 backdrop-blur-md sm:px-5">
         <button type="button" onClick={onBack} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold">
           <ArrowLeft className="h-4 w-4" /> До карти Сновидовичів
@@ -467,13 +505,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 }}
               />
             )}
-            <div
-              className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
-              style={{ left: `${player.x}%`, top: `${player.y}%` }}
-            >
-              <div className="detector-player-marker flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-black shadow-[0_0_18px_rgba(52,211,153,.8)]">
-                <Footprints className="h-4 w-4" />
-              </div>
+            <div className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${player.x}%`, top: `${player.y}%` }}>
+              {locationId === 'zone-9' ? <div className={moveVector.x || moveVector.y ? 'wishing-stalker walking' : 'wishing-stalker'} style={{ transform: `rotate(${facing}deg)` }} aria-label="Сталкер із металошукачем">
+                <span className="stalker-detector-rod" /><span className="stalker-detector-coil" /><span className="stalker-backpack" /><span className="stalker-body" /><span className="stalker-head" /><span className="stalker-legs" />
+              </div> : <div className="detector-player-marker flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-black shadow-[0_0_18px_rgba(52,211,153,.8)]"><Footprints className="h-4 w-4" /></div>}
               <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
             </div>
             {scanning && (
@@ -494,6 +529,15 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
       </div>
 
+      {locationId === 'zone-9' && !result && <div className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-30 select-none touch-none"
+        onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); updateJoystick(e); }}
+        onPointerMove={(e) => { if (e.buttons) updateJoystick(e); }}
+        onPointerUp={() => setMoveVector({ x: 0, y: 0 })} onPointerCancel={() => setMoveVector({ x: 0, y: 0 })}>
+        <div ref={joystickRef} className="relative h-[112px] w-[112px] rounded-full border border-amber-200/45 bg-[#080b0c]/65 shadow-xl backdrop-blur-sm">
+          <div className="absolute inset-[25%] rounded-full border border-amber-100/20 bg-white/[.04]" /><div className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-100/60 bg-gradient-to-br from-[#b58b4b] to-[#34291a] shadow-lg" />
+          <span className="absolute left-1/2 top-1 -translate-x-1/2 text-[9px] text-amber-100/70">▲</span><span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-amber-100/70">▼</span><span className="absolute left-1 top-1/2 -translate-y-1/2 text-[9px] text-amber-100/70">◀</span><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-amber-100/70">▶</span>
+        </div><div className="mt-1 text-center text-[9px] font-bold tracking-widest text-amber-100/75">РУХ</div>
+      </div>}
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
       {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-2 sm:bottom-5 sm:right-5">
