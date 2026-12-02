@@ -417,125 +417,70 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   }
 }
 
-
-
-/* UNIFIED POPUP WINDOWS — scoped to modal surfaces only; never styles scene photos/maps. */
-:root {
-  --popup-iron: #171b22;
-  --popup-iron-raised: #252b34;
-  --popup-brass: #b99659;
-  --popup-brass-light: #ead4a6;
-  --popup-text: #e7eaf0;
-  --popup-muted: #aeb7c4;
-}
-#root .rpg-window,
-#root .panel-window,
-#root .panel-field,
-#root .bunker-dialog,
-#root .city-detail-window,
-#root .egypt-profile-window,
-#root .home-egypt-panel {
-  color: var(--popup-text) !important;
+/* COMPLETE CLASSIC RPG WINDOW KIT — all popup surfaces share the supplied iron frame. */
+#root .rpg-window {
+  color: #eadfca !important;
+  border: 16px solid transparent !important;
+  border-image-source: url('/hromada-social/ui-kit/windows_panels/panel_iron_dark.svg') !important;
+  border-image-slice: 40 fill !important;
+  border-image-width: 16px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 0 !important;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(185,150,89,.13), transparent 48%),
-    linear-gradient(145deg, #303640 0%, #20252d 48%, #14181e 100%) !important;
-  border: 1px solid rgba(202,174,122,.72) !important;
-  border-image: none !important;
-  border-radius: 16px !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.10),
-    inset 0 0 0 1px rgba(0,0,0,.52),
-    0 22px 64px rgba(0,0,0,.78) !important;
+    radial-gradient(ellipse at 50% 0%, rgba(201,155,68,.12), transparent 46%),
+    linear-gradient(180deg, rgba(27,24,31,.98), rgba(10,9,13,.99)) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.88), inset 0 1px rgba(255,255,255,.06) !important;
   min-width: 0;
 }
-#root .rpg-window h1, #root .rpg-window h2, #root .rpg-window h3,
-#root .panel-window h1, #root .panel-window h2, #root .panel-window h3,
-#root .bunker-dialog h1, #root .bunker-dialog h2,
-#root .city-detail-window h1, #root .city-detail-window h2,
-#root .egypt-profile-window h1, #root .egypt-profile-window h2,
-#root .home-egypt-panel h1, #root .home-egypt-panel h2 {
-  color: var(--popup-brass-light) !important;
+#root .rpg-window h1,
+#root .rpg-window h2,
+#root .rpg-window h3 {
   font-family: Cinzel, Georgia, serif !important;
-  letter-spacing: .045em;
-  text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 14px rgba(185,150,89,.18);
+  color: #fae096 !important;
+  letter-spacing: .055em;
+  text-shadow: 0 2px 4px #000, 0 0 16px rgba(201,155,68,.18);
 }
 #root .rpg-window-header {
-  background: linear-gradient(180deg, rgba(87,72,49,.72), rgba(32,34,39,.96)) !important;
-  border-bottom: 1px solid rgba(202,174,122,.34) !important;
-  color: #f0dfbd !important;
+  position: relative;
+  background: linear-gradient(180deg, rgba(65,54,39,.86), rgba(21,18,22,.96)) !important;
+  color: #ffedbd !important;
+  border-bottom: 0 !important;
+  padding-bottom: 20px !important;
 }
-#root .rpg-window p, #root .rpg-window label,
-#root .panel-window p, #root .panel-window label,
-#root .bunker-dialog p, #root .city-detail-window p {
-  color: #d7dce4;
+#root .rpg-window-header::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 2px;
+  height: 12px;
+  background: url('/hromada-social/ui-kit/windows_panels/divider_ornate_gold.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
 }
-#root .rpg-window [class*="border-white/"],
-#root .panel-window [class*="border-white/"],
-#root .bunker-dialog [class*="border-white/"],
-#root .city-detail-window [class*="border-white/"],
-#root .egypt-profile-window [class*="border-white/"],
-#root .home-egypt-panel [class*="border-white/"] {
-  border-color: rgba(190,199,211,.22) !important;
+#root .rpg-window button {
+  color: #f4e5c4;
+  transition: filter .15s ease, transform .12s ease;
 }
-#root .rpg-window button, #root .panel-window button,
-#root .bunker-dialog button, #root .city-detail-window button,
-#root .egypt-profile-window button, #root .home-egypt-panel button {
-  border-radius: 9px;
-  transition: filter .15s ease, transform .12s ease, border-color .15s ease;
-}
-#root .rpg-window button:hover:not(:disabled),
-#root .panel-window button:hover:not(:disabled),
-#root .bunker-dialog button:hover:not(:disabled),
-#root .city-detail-window button:hover:not(:disabled),
-#root .egypt-profile-window button:hover:not(:disabled),
-#root .home-egypt-panel button:hover:not(:disabled) {
-  filter: brightness(1.13);
-}
-#root .rpg-window button:active:not(:disabled),
-#root .panel-window button:active:not(:disabled),
-#root .bunker-dialog button:active:not(:disabled),
-#root .city-detail-window button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-#root .rpg-window button:focus-visible,
-#root .panel-window button:focus-visible,
-#root .bunker-dialog button:focus-visible,
-#root .city-detail-window button:focus-visible {
-  outline: 2px solid var(--popup-brass-light) !important;
+#root .rpg-window button:hover:not(:disabled) { filter: brightness(1.2); }
+#root .rpg-window button:active:not(:disabled) { transform: translateY(1px); }
+#root .rpg-window button:focus-visible {
+  outline: 2px solid #fae096 !important;
   outline-offset: 2px;
 }
-#root .rpg-window input, #root .rpg-window select, #root .rpg-window textarea,
-#root .panel-window input, #root .panel-window select, #root .panel-window textarea,
-#root .bunker-dialog input, #root .bunker-dialog select, #root .bunker-dialog textarea {
-  color: #f2f3f6 !important;
-  background: #141920 !important;
-  border: 1px solid rgba(190,164,116,.52) !important;
-  border-radius: 8px !important;
-}
-#root .rpg-window input::placeholder,
-#root .panel-window input::placeholder,
-#root .panel-window textarea::placeholder {
-  color: #9da8b7 !important;
-}
-#root .rpg-window .custom-scroll::-webkit-scrollbar-thumb,
-#root .panel-window .custom-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,#d9c18f,#80683f) !important;
-  border: 1px solid #272b32;
-}
-#root .rpg-window .custom-scroll::-webkit-scrollbar-track,
-#root .panel-window .custom-scroll::-webkit-scrollbar-track {
-  background: #11151b !important;
-}
-/* A modal backdrop is styled only when it directly contains a popup surface. */
-#root .fixed.inset-0:has(> .rpg-window),
-#root .fixed.inset-0:has(> .panel-window) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+#root .rpg-window input,
+#root .rpg-window select,
+#root .rpg-window textarea {
+  color: #f2eadb !important;
+  background: #100e13 !important;
+  border: 1px solid rgba(201,155,68,.55) !important;
+  border-radius: 5px !important;
 }
 @media (max-width: 760px) {
-  #root .rpg-window, #root .panel-window, #root .egypt-profile-window {
+  #root .rpg-window {
     max-width: calc(100vw - 16px);
-    border-radius: 13px !important;
+    border-width: 12px !important;
+    border-image-width: 12px !important;
   }
+  #root .rpg-window-header { padding-bottom: 17px !important; }
+  #root .rpg-window-header::after { left: 10px; right: 10px; height: 9px; }
 }
