@@ -1,10 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Russo+One&family=Roboto+Condensed:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Playfair Display", Georgia, serif;
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Orbitron", "Exo 2", sans-serif;
+  --font-sans: "Exo 2", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -2539,4 +2538,227 @@ html, body, #root {
   color: #fff4d7 !important;
   background: linear-gradient(180deg,#6f8c42,#38532b 58%,#23351f) !important;
   border: 1px solid #d2ad62 !important;
+}
+
+
+/* POLISSIA ANOMALOUS FISHING — reference-matched dark field hardware UI */
+:root {
+  color-scheme: dark;
+  --ui-bg: #10130f;
+  --ui-panel: #20251b;
+  --ui-panel-deep: #121710;
+  --ui-panel-raised: #303729;
+  --ui-edge: rgba(156, 151, 119, .72);
+  --ui-edge-soft: rgba(156, 151, 119, .34);
+  --ui-text: #e9e8d9;
+  --ui-muted: #aaa995;
+  --ui-green: #8fbd36;
+  --ui-green-deep: #45651f;
+  --ui-amber: #d79b35;
+  --ui-danger: #b5322d;
+  --font-display: "Orbitron", "Exo 2", sans-serif;
+  --font-sans: "Exo 2", system-ui, sans-serif;
+}
+html, body, #root, button, input, select, textarea {
+  font-family: "Exo 2", system-ui, sans-serif !important;
+}
+h1, h2, h3, h4, .font-display {
+  font-family: "Orbitron", "Exo 2", sans-serif !important;
+  letter-spacing: .025em;
+}
+body { background: #10130f; color: var(--ui-text); }
+
+/* Main dialog frames: compact squared military-metal geometry, not oversized bubbles. */
+#root .panel-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .bunker-character-card,
+#root .city-chat-window,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  color: var(--ui-text) !important;
+  background:
+    linear-gradient(135deg, rgba(139,151,105,.13), transparent 34%),
+    linear-gradient(180deg, #303629 0%, #1d231a 42%, #121710 100%) !important;
+  border: 2px solid var(--ui-edge) !important;
+  border-radius: 8px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(245,240,205,.18),
+    inset 0 -2px 0 rgba(0,0,0,.55),
+    0 0 0 1px rgba(0,0,0,.75),
+    0 12px 30px rgba(0,0,0,.72) !important;
+}
+#root .panel-window,
+#root .bunker-dialog,
+#root .city-chat-window,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Every modal has one viewport-sized backdrop; content scrolls inside its own frame. */
+#root .fixed.inset-0:has(> .panel-window) {
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(9px, env(safe-area-inset-top, 0px))
+    max(9px, env(safe-area-inset-right, 0px))
+    max(9px, env(safe-area-inset-bottom, 0px))
+    max(9px, env(safe-area-inset-left, 0px));
+  background: rgba(0,0,0,.78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+#root .fixed.inset-0:has(> .panel-window) > .panel-window {
+  flex: 0 1 auto;
+  width: min(100%, 980px) !important;
+  max-height: calc(100dvh - max(18px, env(safe-area-inset-top, 0px)) - max(18px, env(safe-area-inset-bottom, 0px))) !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#root .panel-window > * { min-width: 0; max-width: 100%; }
+
+/* Header strips and section bars use the reference's raised olive metal finish. */
+#root .panel-window > header,
+#root .panel-window [class*="border-b"],
+#root .bunker-dialog-topbar,
+#root .bunker-main-header,
+#root .city-chat-window header,
+#root .city-detail-window header {
+  border-color: var(--ui-edge-soft) !important;
+}
+#root .bunker-dialog-topbar,
+#root .bunker-main-header {
+  background: linear-gradient(180deg, #424a35, #252d20 72%, #1a2118) !important;
+}
+#root .bunker-dialog-content {
+  background: linear-gradient(180deg, #20271d, #141a13) !important;
+}
+#root .bunker-dialog-backdrop {
+  background: rgba(0,0,0,.78) !important;
+  backdrop-filter: blur(5px) !important;
+}
+
+/* Internal cards, item tiles, list rows and tabs: dark inset compartments. */
+#root .panel-window [class*="bg-[#"],
+#root .panel-window [class*="bg-black/"],
+#root .panel-window [class*="bg-white/"],
+#root .bunker-dialog-content [class*="bg-[#"],
+#root .bunker-dialog-content [class*="bg-black/"],
+#root .bunker-dialog-content [class*="bg-white/"],
+#root .city-detail-window [class*="bg-[#"],
+#root .city-detail-window [class*="bg-black/"] {
+  background-color: rgba(12,17,11,.72) !important;
+}
+#root .panel-window [class*="border-white/"],
+#root .bunker-dialog-content [class*="border-white/"],
+#root .city-detail-window [class*="border-white/"] {
+  border-color: rgba(164,158,122,.30) !important;
+}
+#root .panel-window [class*="rounded-2xl"],
+#root .panel-window [class*="rounded-xl"],
+#root .panel-window [class*="rounded-lg"] {
+  border-radius: 5px !important;
+}
+#root .panel-window h1,
+#root .panel-window h2,
+#root .panel-window h3,
+#root .bunker-dialog h1,
+#root .bunker-dialog h2,
+#root .bunker-dialog h3,
+#root .city-detail-window h1,
+#root .city-detail-window h2,
+#root .city-detail-window h3 {
+  color: #e7d8a6 !important;
+  font-family: "Orbitron", "Exo 2", sans-serif !important;
+  text-shadow: 0 2px 3px rgba(0,0,0,.9);
+}
+
+/* Tactical controls: green is reserved for primary actions; amber for valuables. */
+#root .btn-primary-emerald,
+#root .panel-window button[class*="bg-emerald"],
+#root .bunker-dialog button[class*="bg-emerald"] {
+  background: linear-gradient(180deg, #a0cc45 0%, #648c2b 52%, #3c5c20 100%) !important;
+  border: 1px solid rgba(220,238,161,.66) !important;
+  color: #11170b !important;
+  text-shadow: 0 1px rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.32), 0 3px 0 #1a2512, 0 6px 12px rgba(0,0,0,.38) !important;
+}
+#root .btn-primary-amber,
+#root .panel-window button[class*="bg-amber"] {
+  background: linear-gradient(180deg, #e6b64e, #a66b22) !important;
+  border: 1px solid rgba(255,224,150,.62) !important;
+  color: #1b1408 !important;
+}
+#root .btn-field,
+#root .map-toolbar-button,
+#root .map-toolbar-icon,
+#root .map-dialog-secondary,
+#root .panel-window button:not(.btn-primary-emerald):not(.btn-primary-amber) {
+  background: linear-gradient(180deg, #424a39, #242b20) !important;
+  border: 1px solid rgba(170,164,128,.42) !important;
+  color: #e7e5d7 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 rgba(0,0,0,.35), 0 3px 0 rgba(0,0,0,.42) !important;
+}
+#root .panel-window button { min-width: 0; }
+#root input, #root select, #root textarea {
+  background: #121810 !important;
+  border: 1px solid rgba(166,160,124,.48) !important;
+  border-radius: 4px !important;
+  color: #f0eedf !important;
+}
+#root .custom-scroll::-webkit-scrollbar-track { background: #10150f; }
+#root .custom-scroll::-webkit-scrollbar-thumb { background: #69734c; border: 1px solid #303927; border-radius: 2px; }
+
+/* Bunker HUD is opaque enough for legibility while leaving the scene visible around it. */
+#root .bunker-scene .panel-field,
+#root .bunker-scene .panel-window,
+#root .bunker-scene .bunker-dialog,
+#root .bunker-scene .bunker-character-card,
+#root .bunker-scene .bunker-dialog-content {
+  background: linear-gradient(145deg, rgba(45,53,38,.97), rgba(15,21,14,.98)) !important;
+  background-image: linear-gradient(145deg, rgba(139,151,105,.12), transparent 36%), linear-gradient(180deg,#303629,#141a12) !important;
+  border-color: rgba(166,160,124,.62) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px rgba(255,255,255,.12), 0 14px 36px rgba(0,0,0,.68) !important;
+}
+#root .bunker-scene .bunker-dialog-backdrop { background: rgba(0,0,0,.78) !important; }
+#root .bunker-scene .bunker-dialog-topbar,
+#root .bunker-scene .bunker-main-header { background: linear-gradient(180deg,rgba(57,66,46,.98),rgba(28,35,24,.98)) !important; }
+
+/* Responsive window sizing: never place two dialogs side by side or outside the viewport. */
+@media (max-width: 640px) {
+  #root .fixed.inset-0:has(> .panel-window) { align-items: stretch; }
+  #root .fixed.inset-0:has(> .panel-window) > .panel-window {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - max(12px, env(safe-area-inset-bottom, 0px))) !important;
+    margin: auto 0;
+    border-radius: 6px !important;
+  }
+  #root .panel-window [class*="grid-cols-3"],
+  #root .panel-window [class*="grid-cols-4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 380px) {
+  #root .panel-window [class*="grid-cols-2"] { grid-template-columns: minmax(0,1fr) !important; }
+  #root .panel-window { padding-left: 10px; padding-right: 10px; }
+}
+@media (max-height: 560px) {
+  #root .fixed.inset-0:has(> .panel-window) { align-items: flex-start; }
+  #root .fixed.inset-0:has(> .panel-window) > .panel-window { max-height: calc(100dvh - 12px) !important; }
 }
