@@ -28,7 +28,7 @@ function makeMaterialsVisible(root: THREE.Object3D) {
   });
 }
 
-type BonePose = { bone: THREE.Bone; base: THREE.Quaternion; kind: 'leg' | 'arm' | 'body' | 'head'; side: number };
+type BonePose = { bone: THREE.Bone; base: THREE.Quaternion; kind: 'leg' | 'arm' | 'body' | 'head'; side: number; segment: 'upper' | 'lower' | 'other' };
 function collectRig(root: THREE.Object3D): BonePose[] {
   const result: BonePose[] = [];
   root.traverse((node) => {
@@ -41,9 +41,19 @@ function collectRig(root: THREE.Object3D): BonePose[] {
     else if (/(spine|hips|pelvis|chest|torso)/.test(name)) kind = 'body';
     else if (/(head|neck)/.test(name)) kind = 'head';
     if (!kind) return;
-    const side = /(left|_l|\.l|mixamorigl)/.test(node.name.toLowerCase()) ? -1
-      : /(right|_r|\.r|mixamorigr)/.test(node.name.toLowerCase()) ? 1 : 0;
-    result.push({ bone: node, base: node.quaternion.clone(), kind, side });
+    // Some auto-rig exports use names like "mixamorig:LeftUpLeg";
+    // when names do not encode a side, infer it from the bind-pose position.
+    const lowerName = node.name.toLowerCase();
+    let side = /(left|mixamorig:?l)/.test(lowerName) ? -1
+      : /(right|mixamorig:?r)/.test(lowerName) ? 1 : 0;
+    if (side === 0 && (kind === 'leg' || kind === 'arm')) {
+      const p = node.getWorldPosition(new THREE.Vector3());
+      if (Math.abs(p.x) > 0.025) side = p.x < 0 ? -1 : 1;
+    }
+    const segment: BonePose['segment'] = /(calf|shin|lowerleg|loleg|forearm|lowerarm|hand|foot|toe)/.test(name)
+      ? 'lower'
+      : /(upleg|upperleg|thigh|upperarm|shoulder)/.test(name) ? 'upper' : 'other';
+    result.push({ bone: node, base: node.quaternion.clone(), kind, side, segment });
   });
   return result;
 }
@@ -165,14 +175,23 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       const hasCompleteClipPair = Boolean(walkAction && idleAction);
       if (rig.length && !hasCompleteClipPair) {
         const phase = t * (moving ? 9.2 : 1.7);
-        rig.forEach(({ bone, base, kind, side }) => {
-          const stride = side === 0 ? 1 : side;
+        rig.forEach(({ bone, base, kind, side, segment }) => {
+          // Left/right limbs must swing in opposite phases. For centered or
+          // ambiguously named bones, alternate phase by bone order as a fallback.
+          const stride = side === -1 ? -1 : 1;
+          const limbPhase = phase * stride;
           let x = 0, z = 0;
-          if (kind === 'leg') x = moving ? Math.sin(phase * stride) * 0.62 : Math.sin(phase) * 0.018;
-          if (kind === 'arm') x = moving ? -Math.sin(phase * stride) * 0.42 : Math.sin(phase) * 0.012;
+          if (kind === 'leg') {
+            const amplitude = segment === 'lower' ? 0.22 : 0.78;
+            x = moving ? Math.sin(limbPhase + (segment === 'lower' ? 0.65 : 0)) * amplitude : Math.sin(t * 1.7) * 0.012;
+          }
+          if (kind === 'arm') {
+            const amplitude = segment === 'lower' ? 0.12 : 0.52;
+            x = moving ? -Math.sin(limbPhase) * amplitude : Math.sin(t * 1.7) * 0.01;
+          }
           if (kind === 'body') {
-            x = moving ? Math.sin(phase * 2) * 0.035 : Math.sin(phase) * 0.012;
-            z = moving ? Math.sin(phase) * 0.025 : 0;
+            x = moving ? Math.sin(phase * 2) * 0.045 : Math.sin(t * 1.7) * 0.012;
+            z = moving ? Math.sin(phase) * 0.035 : 0;
           }
           if (kind === 'head') z = Math.sin(phase * 0.5) * 0.018;
           bone.quaternion.copy(base).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z)));
