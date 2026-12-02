@@ -180,8 +180,8 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       }
       actor.rotation.y = THREE.MathUtils.damp(actor.rotation.y, THREE.MathUtils.degToRad(180 - facingRef.current), 10, delta);
       // A visible body gait remains even if the supplied GLB has no usable skeleton.
-      actor.position.y = moving ? Math.abs(Math.sin(t * 9.2)) * (rig.length ? 0.018 : 0.035) : Math.sin(t * 1.7) * 0.004;
-      actor.rotation.z = moving ? Math.sin(t * 9.2) * 0.025 : Math.sin(t * 1.7) * 0.006;
+      actor.position.y = moving ? Math.abs(Math.sin(t * 9.2)) * (rig.length ? 0.025 : 0.085) : Math.sin(t * 1.7) * 0.006;
+      actor.rotation.z = moving ? Math.sin(t * 9.2) * (rig.length ? 0.035 : 0.06) : Math.sin(t * 1.7) * 0.008;
       renderer.render(scene, camera);
       frame = window.requestAnimationFrame(render);
     };
