@@ -127,7 +127,7 @@ export const FishIllustration: React.FC<FishIllustrationProps> = ({
     return (
       <div className={`relative overflow-hidden bg-[#060c09] ${className}`}>
         <img
-          src={`${import.meta.env.BASE_URL}assets/fish/${species.id}.jpg`}
+          src={`${import.meta.env.BASE_URL}assets/fish/${species.id === 'catfish_glow' ? 'catfish' : species.id}.jpg`}
           alt={species.name}
           referrerPolicy="no-referrer"
           loading="lazy"
