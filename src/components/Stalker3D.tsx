@@ -24,10 +24,10 @@ async function loadDetectorFromZip(): Promise<{ scene: THREE.Group; urls: string
   const urls: string[] = [];
   const manager = new THREE.LoadingManager();
   manager.setURLModifier((requestedUrl) => {
-    const clean = decodeURIComponent(requestedUrl.split(/[?#]/, 1)[0]).replace(/\\\\/g, '/').replace(/^\.\\//, '');
+    const clean = decodeURIComponent(requestedUrl.split(/[?#]/, 1)[0]).replace(/\\/g, '/').replace(/^\.\//, '');
     const basename = clean.split('/').pop() ?? clean;
-    const match = entries.find((entry) => entry.replace(/\\\\/g, '/') === clean)
-      ?? entries.find((entry) => entry.replace(/\\\\/g, '/').endsWith('/' + basename))
+    const match = entries.find((entry) => entry.replace(/\\/g, '/') === clean)
+      ?? entries.find((entry) => entry.replace(/\\/g, '/').endsWith('/' + basename))
       ?? entries.find((entry) => entry.split('/').pop() === basename);
     if (!match) throw new Error(`У ZIP не знайдено ресурс металошукача: ${requestedUrl}`);
     const extension = match.split('.').pop()?.toLowerCase();
