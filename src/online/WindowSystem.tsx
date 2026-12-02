@@ -40,6 +40,7 @@ function installWindowControls(root: ParentNode) {
 
     if (header) {
       header.dataset.windowDragHandle = 'true';
+      if (!header.style.position) header.style.position = 'relative';
       header.style.cursor = 'grab';
       header.style.touchAction = 'none';
     }
@@ -81,7 +82,6 @@ export function WindowSystem() {
     const focusPanel = (panel: HTMLElement) => {
       nextLayer = Math.min(250, nextLayer + 1);
       panel.style.zIndex = String(nextLayer);
-      panel.dataset.windowFloating = 'true';
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -97,6 +97,7 @@ export function WindowSystem() {
       focusPanel(panel);
       const rect = panel.getBoundingClientRect();
       panel.style.position = 'fixed';
+      panel.dataset.windowFloating = 'true';
       panel.style.left = rect.left + 'px';
       panel.style.top = rect.top + 'px';
       panel.style.right = 'auto';
