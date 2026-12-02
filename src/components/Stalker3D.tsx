@@ -28,18 +28,22 @@ function makeMaterialsVisible(root: THREE.Object3D) {
   });
 }
 
-type BonePose = { bone: THREE.Bone; base: THREE.Quaternion; kind: 'leg' | 'arm' | 'body' | 'head' };
+type BonePose = { bone: THREE.Bone; base: THREE.Quaternion; kind: 'leg' | 'arm' | 'body' | 'head'; side: number };
 function collectRig(root: THREE.Object3D): BonePose[] {
   const result: BonePose[] = [];
   root.traverse((node) => {
     if (!(node instanceof THREE.Bone)) return;
     const name = node.name.toLowerCase().replace(/[^a-z0-9]/g, '');
     let kind: BonePose['kind'] | null = null;
-    if (/left.*(upleg|thigh|calf|shin|leg)|right.*(upleg|thigh|calf|shin|leg)|^(upleg|thigh|calf|shin|leg)[lr]?$/.test(name)) kind = 'leg';
-    else if (/left.*(arm|shoulder|forearm)|right.*(arm|shoulder|forearm)|^(upperarm|forearm|arm)[lr]?$/.test(name)) kind = 'arm';
-    else if (/spine|hips|pelvis|chest/.test(name)) kind = 'body';
-    else if (/head|neck/.test(name)) kind = 'head';
-    if (kind) result.push({ bone: node, base: node.quaternion.clone(), kind });
+    // Support Mixamo, Rigify, Blender and common auto-rig naming conventions.
+    if (/(upleg|thigh|calf|shin|lowerleg|upperleg|leg|foot)/.test(name)) kind = 'leg';
+    else if (/(upperarm|lowerarm|forearm|shoulder|arm|hand)/.test(name)) kind = 'arm';
+    else if (/(spine|hips|pelvis|chest|torso)/.test(name)) kind = 'body';
+    else if (/(head|neck)/.test(name)) kind = 'head';
+    if (!kind) return;
+    const side = /(left|_l|\.l|mixamorigl)/.test(node.name.toLowerCase()) ? -1
+      : /(right|_r|\.r|mixamorigr)/.test(node.name.toLowerCase()) ? 1 : 0;
+    result.push({ bone: node, base: node.quaternion.clone(), kind, side });
   });
   return result;
 }
@@ -156,21 +160,28 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
         }
         mixer.update(delta);
       }
-      // If the rig has no embedded locomotion clips, animate its bones directly instead of
-      // leaving a rigged character frozen. Preserve each bone's imported bind/rest pose.
-      if (rig.length && (!walkAction || !mixer)) {
-        const phase = t * (moving ? 8.5 : 1.6);
-        rig.forEach(({ bone, base, kind }) => {
+      // Prefer the embedded clips only when both locomotion and idle clips exist.
+      // A lone clip is often a bind-pose/preview animation, so drive the rig procedurally.
+      const hasCompleteClipPair = Boolean(walkAction && idleAction);
+      if (rig.length && !hasCompleteClipPair) {
+        const phase = t * (moving ? 9.2 : 1.7);
+        rig.forEach(({ bone, base, kind, side }) => {
+          const stride = side === 0 ? 1 : side;
           let x = 0, z = 0;
-          if (kind === 'leg') x = moving ? Math.sin(phase) * 0.48 : Math.sin(phase) * 0.012;
-          if (kind === 'arm') x = moving ? -Math.sin(phase) * 0.34 : Math.sin(phase) * 0.008;
-          if (kind === 'body') { x = moving ? Math.sin(phase * 2) * 0.025 : Math.sin(phase) * 0.008; z = moving ? Math.sin(phase) * 0.018 : 0; }
-          if (kind === 'head') z = Math.sin(phase * 0.5) * 0.012;
+          if (kind === 'leg') x = moving ? Math.sin(phase * stride) * 0.62 : Math.sin(phase) * 0.018;
+          if (kind === 'arm') x = moving ? -Math.sin(phase * stride) * 0.42 : Math.sin(phase) * 0.012;
+          if (kind === 'body') {
+            x = moving ? Math.sin(phase * 2) * 0.035 : Math.sin(phase) * 0.012;
+            z = moving ? Math.sin(phase) * 0.025 : 0;
+          }
+          if (kind === 'head') z = Math.sin(phase * 0.5) * 0.018;
           bone.quaternion.copy(base).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z)));
         });
       }
       actor.rotation.y = THREE.MathUtils.damp(actor.rotation.y, THREE.MathUtils.degToRad(180 - facingRef.current), 10, delta);
-      if (!mixer) actor.position.y = moving ? Math.abs(Math.sin(t * 8)) * 0.009 : 0;
+      // A visible body gait remains even if the supplied GLB has no usable skeleton.
+      actor.position.y = moving ? Math.abs(Math.sin(t * 9.2)) * (rig.length ? 0.018 : 0.035) : Math.sin(t * 1.7) * 0.004;
+      actor.rotation.z = moving ? Math.sin(t * 9.2) * 0.025 : Math.sin(t * 1.7) * 0.006;
       renderer.render(scene, camera);
       frame = window.requestAnimationFrame(render);
     };
