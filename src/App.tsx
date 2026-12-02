@@ -2086,24 +2086,16 @@ export default function App() {
 
 
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
-        <nav aria-label="Головна навігація гри" className={`game-primary-dock fixed left-[max(8px,env(safe-area-inset-left))] bottom-[max(10px,env(safe-area-inset-bottom))] z-[130] flex flex-col items-stretch gap-2 rounded-2xl border px-2 py-3 shadow-2xl ${dockCollapsed ? 'game-primary-dock-collapsed' : ''}`}>
-          <button type="button" onClick={() => setDockCollapsed((value) => !value)} className="game-dock-toggle" aria-label={dockCollapsed ? 'Розгорнути меню' : 'Згорнути меню'} title={dockCollapsed ? 'Розгорнути меню' : 'Згорнути меню'}>
-            {dockCollapsed ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+        <nav aria-label="Головна навігація гри" className="game-primary-dock fixed z-[130]">
+          <button type="button" onClick={openProfile} className="game-dock-button game-dock-profile" aria-label="Відкрити профіль гравця" title="Профіль">
+            <span className="game-dock-avatar">
+              {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : displayName.slice(0, 1).toUpperCase()}
+            </span>
+            <span>ПРОФІЛЬ</span>
           </button>
-          {!dockCollapsed && (
-            <>
-              <button type="button" onClick={openProfile} className="game-dock-button game-dock-profile" aria-label="Відкрити профіль гравця" title="Профіль">
-                <span className="game-dock-avatar">
-                  {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : displayName.slice(0, 1).toUpperCase()}
-                </span>
-                <span>ПРОФІЛЬ</span>
-                <span className="game-dock-account-name">{displayName}</span>
-              </button>
-              <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button" aria-label="Відкрити карту" title="Карта">
-                <MapPinned className="h-5 w-5" /><span>КАРТА</span>
-              </button>
-            </>
-          )}
+          <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button game-dock-map" aria-label="Відкрити карту" title="Карта">
+            <MapPinned className="h-5 w-5" /><span>КАРТА</span>
+          </button>
         </nav>
       )}
 
