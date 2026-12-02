@@ -90,6 +90,8 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     let soldierRoot: THREE.Group | null = null;
     let detectorRoot: THREE.Group | null = null;
     let handBone: THREE.Object3D | null = null;
+    let walkAction: THREE.AnimationAction | null = null;
+    let idleAction: THREE.AnimationAction | null = null;
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1.5, 1.5, 1.85, -1.85, 0.1, 80);
@@ -121,7 +123,7 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     scene.add(shadow);
 
     const loader = new GLTFLoader();
-    void loadGltf(loader, awaitFetchBuffer(SOLDIER_URL)).then(async (gltf) => {
+    void awaitFetchBuffer(SOLDIER_URL).then((buffer) => loadGltf(loader, buffer)).then(async (gltf) => {
       if (disposed) return;
       soldierRoot = gltf.scene as THREE.Group;
       soldierRoot.traverse((node) => {
@@ -147,6 +149,8 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       const clips: THREE.AnimationClip[] = gltf.animations ?? [];
       const walkClip = clips.find((clip) => /walk|run|move/i.test(clip.name));
       const idleClip = clips.find((clip) => /idle|stand|breath/i.test(clip.name));
+      if (walkClip) walkAction = mixer.clipAction(walkClip);
+      if (idleClip) idleAction = mixer.clipAction(idleClip);
       const initial = idleClip ?? walkClip ?? clips[0];
       if (initial) mixer.clipAction(initial).play();
       handBone = findHand(soldierRoot);
@@ -197,16 +201,13 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       const t = clock.elapsedTime;
       const moving = walkingRef.current;
       if (mixer) {
-        const clips = mixer._actions ?? [];
-        const walk = clips.find((action: THREE.AnimationAction) => /walk|run|move/i.test(action.getClip().name));
-        const idle = clips.find((action: THREE.AnimationAction) => /idle|stand|breath/i.test(action.getClip().name));
-        if (walk && idle) {
-          const target = moving ? walk : idle;
-          const other = moving ? idle : walk;
+        if (walkAction && idleAction) {
+          const target = moving ? walkAction : idleAction;
+          const other = moving ? idleAction : walkAction;
           if (!target.isRunning()) target.reset().fadeIn(0.18).play();
           other.fadeOut(0.18);
-        } else if (walk && moving && !walk.isRunning()) {
-          walk.reset().fadeIn(0.18).play();
+        } else if (walkAction && moving && !walkAction.isRunning()) {
+          walkAction.reset().fadeIn(0.18).play();
         }
         mixer.update(delta);
       }
