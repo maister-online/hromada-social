@@ -1,5 +1,7 @@
 name: Deploy Polissia Fishing to GitHub Pages
 
+# Build after repository cleanup and verify the restored map asset.
+
 on:
   push:
     branches: [main]
