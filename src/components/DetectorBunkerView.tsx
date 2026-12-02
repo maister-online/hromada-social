@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Footprints, Package, Pickaxe, Radar, ScanSearch, Settings2, Signal, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Footprints, Package, Pickaxe, Radar, ScanSearch, Settings2, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
 import { DETECTOR_UPGRADES } from '../game/catalogDetector';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
@@ -194,6 +194,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const mapRef = useRef<HTMLDivElement | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
   const [obstacleEditor, setObstacleEditor] = useState(false);
+  const [obstaclePanelOpen, setObstaclePanelOpen] = useState(true);
   const [obstacles, setObstacles] = useState<ObstaclePolygon[]>([]);
   const [draftObstacle, setDraftObstacle] = useState<ObstaclePoint[]>([]);
   const obstaclesRef = useRef<ObstaclePolygon[]>([]);
@@ -562,7 +563,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="truncate text-sm font-extrabold sm:text-base">Пошук · {locationName}</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
-          {locationId === 'zone-9' && <button type="button" onClick={() => { setObstacleEditor(value => !value); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
+          {locationId === 'zone-9' && <button type="button" onClick={() => { setObstacleEditor(value => { const next = !value; setObstaclePanelOpen(next); return next; }); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
           <button type="button" onClick={() => setShowUpgradeShop(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-emerald-300/35 bg-emerald-400/10 px-3 text-xs font-bold text-emerald-100">
             <Settings2 className="h-4 w-4" /> L{detectorLevel}
           </button>
@@ -673,8 +674,9 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
       </div>
 
-      {locationId === 'zone-9' && obstacleEditor && <div className="absolute left-1/2 top-[76px] z-40 w-[min(94vw,430px)] -translate-x-1/2 rounded-xl border border-sky-200/40 bg-[#08120f]/95 p-3 shadow-2xl backdrop-blur-md" onPointerDown={e => e.stopPropagation()}>
-        <div className="text-xs font-black text-sky-100">РЕДАКТОР НЕПРОХІДНИХ ЗОН</div>
+      {locationId === 'zone-9' && obstacleEditor && <div className={`absolute right-2 top-[76px] z-40 ${obstaclePanelOpen ? 'w-[min(92vw,390px)]' : 'w-11'}`} onPointerDown={e => e.stopPropagation()}>
+        {obstaclePanelOpen ? <div className="rounded-xl border border-sky-200/40 bg-[#08120f]/95 p-3 shadow-2xl backdrop-blur-md">
+        <div className="flex items-center justify-between gap-2"><div className="text-xs font-black text-sky-100">РЕДАКТОР НЕПРОХІДНИХ ЗОН</div><button type="button" aria-label="Згорнути редактор" title="Згорнути" onClick={() => setObstaclePanelOpen(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200/30 bg-sky-300/10 text-sky-100"><ChevronUp className="h-5 w-5" /></button></div>
         <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Проведи пальцем по контуру дерева, будинку, паркану чи іншої перешкоди. Відпусти палець — контур додасться. Червоні ділянки блокують рух.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" onClick={saveObstacles} className="rounded-lg border border-emerald-300/40 bg-emerald-400/15 px-3 py-2 text-[10px] font-bold text-emerald-100">ЗБЕРЕГТИ</button>
@@ -685,6 +687,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           <input ref={obstacleFileRef} type="file" accept="application/json,.json" className="hidden" onChange={e => { void importObstacles(e.target.files?.[0]); e.currentTarget.value = ''; }} />
         </div>
         <div className="mt-2 text-[10px] text-slate-400">Контурів: {obstacles.length} · Незбережені зміни зникнуть після перезавантаження.</div>
+        </div> : <button type="button" aria-label="Розгорнути редактор" title="Розгорнути редактор" onClick={() => setObstaclePanelOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/50 bg-[#08120f]/95 text-sky-100 shadow-xl backdrop-blur-md"><ChevronDown className="h-6 w-6" /></button>}
       </div>}
       {locationId === 'zone-9' && !obstacleEditor && !result && <div
         className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-30 select-none touch-none"
