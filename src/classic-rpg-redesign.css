@@ -567,3 +567,216 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 @media (max-width: 760px) {
   #root .city-detail-window { border-top-width: 12px !important; border-image-width: 12px !important; }
 }
+
+
+/* -------------------------------------------------------------------------
+   FULL WINDOW PASS — unify every popup, location dialogue and home panel.
+   Scope is deliberately limited to window surfaces; map, scene and photo
+   artwork outside these windows is not recolored or filtered.
+   ------------------------------------------------------------------------- */
+:root {
+  --rpg-obsidian-deep: #0b090d;
+  --rpg-obsidian-mid: #19151b;
+  --rpg-iron-edge: #514638;
+  --rpg-brass-edge: rgba(201,155,68,.48);
+  --rpg-gold-soft: #dfbd78;
+  --rpg-parchment: #e8dcc5;
+  --rpg-muted: #b8aa92;
+}
+
+/* One common frame and surface for every existing modal naming convention. */
+#root .panel-window,
+#root .rpg-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  color: var(--rpg-parchment) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,155,68,.11), transparent 48%),
+    linear-gradient(160deg, #26212a 0%, #17131a 48%, #0b090d 100%) !important;
+  border-color: transparent !important;
+  border-style: solid !important;
+  border-image-source: url('/hromada-social/ui-kit/windows_panels/panel_iron_dark.svg') !important;
+  border-image-slice: 40 fill !important;
+  border-image-repeat: stretch !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), 0 22px 65px rgba(0,0,0,.82) !important;
+}
+
+/* Ornate header band: applied to real modal headers without touching artwork. */
+#root .panel-window > :first-child,
+#root .rpg-window > header,
+#root .rpg-window > .rpg-window-header,
+#root .bunker-dialog-topbar,
+#root .egypt-profile-window > :first-child,
+#root .city-detail-window > :first-child,
+#root .home-egypt-panel > :first-child {
+  color: #f5dfb2 !important;
+  background: linear-gradient(180deg, #51412d 0%, #30251d 48%, #19141a 100%) !important;
+  border-color: rgba(201,155,68,.34) !important;
+}
+
+/* Brass titles and parchment copy across every window, including nested dialogs. */
+#root .panel-window h1, #root .panel-window h2, #root .panel-window h3,
+#root .rpg-window h1, #root .rpg-window h2, #root .rpg-window h3,
+#root .bunker-dialog h1, #root .bunker-dialog h2, #root .bunker-dialog h3,
+#root .city-detail-window h1, #root .city-detail-window h2, #root .city-detail-window h3,
+#root .egypt-profile-window h1, #root .egypt-profile-window h2, #root .egypt-profile-window h3,
+#root .home-egypt-panel h1, #root .home-egypt-panel h2, #root .home-egypt-panel h3 {
+  color: #f4d995 !important;
+  font-family: Cinzel, Georgia, serif !important;
+  text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 14px rgba(201,155,68,.16) !important;
+}
+#root .panel-window p, #root .panel-window label,
+#root .rpg-window p, #root .rpg-window label,
+#root .bunker-dialog p, #root .city-detail-window p,
+#root .egypt-profile-window p, #root .home-egypt-panel p {
+  color: #d9cbb2;
+}
+
+/* Replace the old emerald/teal UI palette inside windows with brass.
+   This intentionally does not select location backdrops or scene artwork. */
+#root .panel-window [class*="text-emerald-"],
+#root .rpg-window [class*="text-emerald-"],
+#root .bunker-dialog [class*="text-emerald-"],
+#root .city-detail-window [class*="text-emerald-"],
+#root .egypt-profile-window [class*="text-emerald-"],
+#root .home-egypt-panel [class*="text-emerald-"] {
+  color: #d9b66d !important;
+}
+#root .panel-window [class*="border-emerald-"],
+#root .rpg-window [class*="border-emerald-"],
+#root .bunker-dialog [class*="border-emerald-"],
+#root .city-detail-window [class*="border-emerald-"],
+#root .egypt-profile-window [class*="border-emerald-"],
+#root .home-egypt-panel [class*="border-emerald-"] {
+  border-color: rgba(201,155,68,.48) !important;
+}
+#root .panel-window [class*="border-white/"],
+#root .rpg-window [class*="border-white/"],
+#root .bunker-dialog [class*="border-white/"],
+#root .city-detail-window [class*="border-white/"],
+#root .egypt-profile-window [class*="border-white/"],
+#root .home-egypt-panel [class*="border-white/"] {
+  border-color: rgba(201,155,68,.27) !important;
+}
+
+/* Re-skin the old green card surfaces inside the windows. */
+#root .panel-window [class*="bg-emerald-"],
+#root .rpg-window [class*="bg-emerald-"],
+#root .bunker-dialog [class*="bg-emerald-"],
+#root .city-detail-window [class*="bg-emerald-"],
+#root .egypt-profile-window [class*="bg-emerald-"],
+#root .home-egypt-panel [class*="bg-emerald-"] {
+  background: linear-gradient(145deg, rgba(93,68,35,.52), rgba(28,22,19,.96)) !important;
+}
+#root .panel-window [class*="bg-[#0"],
+#root .panel-window [class*="bg-[#1"],
+#root .rpg-window [class*="bg-[#0"],
+#root .rpg-window [class*="bg-[#1"],
+#root .bunker-dialog [class*="bg-[#0"],
+#root .bunker-dialog [class*="bg-[#1"],
+#root .city-detail-window [class*="bg-[#0"],
+#root .city-detail-window [class*="bg-[#1"],
+#root .egypt-profile-window [class*="bg-[#0"],
+#root .egypt-profile-window [class*="bg-[#1"],
+#root .home-egypt-panel [class*="bg-[#0"],
+#root .home-egypt-panel [class*="bg-[#1"] {
+  background-color: #17131a !important;
+}
+#root .panel-window [class*="bg-white/"],
+#root .rpg-window [class*="bg-white/"],
+#root .bunker-dialog [class*="bg-white/"],
+#root .city-detail-window [class*="bg-white/"],
+#root .egypt-profile-window [class*="bg-white/"],
+#root .home-egypt-panel [class*="bg-white/"] {
+  background-color: rgba(201,155,68,.075) !important;
+}
+
+/* Nested content cards become inset iron plates, not green/grey Tailwind tiles. */
+#root .panel-window [class*="rounded-xl"][class*="border"],
+#root .panel-window [class*="rounded-lg"][class*="border"],
+#root .rpg-window [class*="rounded-xl"][class*="border"],
+#root .rpg-window [class*="rounded-lg"][class*="border"],
+#root .bunker-dialog [class*="rounded-xl"][class*="border"],
+#root .bunker-dialog [class*="rounded-lg"][class*="border"],
+#root .city-detail-window [class*="rounded-xl"][class*="border"],
+#root .city-detail-window [class*="rounded-lg"][class*="border"],
+#root .egypt-profile-window [class*="rounded-xl"][class*="border"],
+#root .home-egypt-panel [class*="rounded-xl"][class*="border"] {
+  border-color: rgba(201,155,68,.34) !important;
+  box-shadow: inset 0 1px rgba(255,230,180,.035), 0 3px 12px rgba(0,0,0,.2);
+}
+
+/* Buttons, tabs and close controls use a common iron/brass treatment. */
+#root .panel-window button,
+#root .rpg-window button,
+#root .bunker-dialog button,
+#root .city-detail-window button,
+#root .egypt-profile-window button,
+#root .home-egypt-panel button {
+  color: #ead9b8;
+}
+#root .panel-window button[class*="bg-emerald-"],
+#root .panel-window button[class*="bg-slate-"],
+#root .panel-window button[class*="bg-white/"],
+#root .rpg-window button[class*="bg-emerald-"],
+#root .rpg-window button[class*="bg-white/"],
+#root .bunker-dialog button[class*="bg-emerald-"],
+#root .bunker-dialog button[class*="bg-slate-"],
+#root .city-detail-window button[class*="bg-emerald-"],
+#root .home-egypt-panel button[class*="bg-emerald-"] {
+  background: linear-gradient(180deg, #51402a, #241b16) !important;
+  border-color: rgba(218,177,103,.58) !important;
+  color: #f5e4c1 !important;
+}
+#root .panel-window button[class*="text-slate-"],
+#root .rpg-window button[class*="text-slate-"],
+#root .bunker-dialog button[class*="text-slate-"],
+#root .city-detail-window button[class*="text-slate-"],
+#root .home-egypt-panel button[class*="text-slate-"] {
+  color: #e4d5bb !important;
+}
+#root .panel-window input, #root .panel-window select, #root .panel-window textarea,
+#root .rpg-window input, #root .rpg-window select, #root .rpg-window textarea,
+#root .bunker-dialog input, #root .bunker-dialog select, #root .bunker-dialog textarea {
+  color: #f1e5d0 !important;
+  background: #100d12 !important;
+  border: 1px solid rgba(201,155,68,.52) !important;
+}
+#root .panel-window input::placeholder,
+#root .rpg-window input::placeholder { color: #9e927f !important; }
+
+/* Location dialogue inner surfaces: same kit, without overlaying scene imagery. */
+#root .bunker-scene .bunker-dialog-content {
+  background: linear-gradient(180deg, #211a19, #100d10) !important;
+  color: #eadcc5 !important;
+}
+#root .bunker-scene .bunker-dialog-content [class*="bg-[#0"],
+#root .bunker-scene .bunker-dialog-content [class*="bg-[#1"],
+#root .bunker-scene .bunker-dialog-content [class*="bg-emerald-"] {
+  background: linear-gradient(145deg, rgba(76,57,34,.48), rgba(21,17,17,.97)) !important;
+}
+#root .bunker-scene .bunker-dialog-content [class*="border-emerald-"],
+#root .bunker-scene .bunker-dialog-content [class*="border-white/"] {
+  border-color: rgba(201,155,68,.34) !important;
+}
+
+/* Fish inspection and all fishing overlays use the same modal frame. */
+#root .game-viewport .panel-window,
+#root .game-viewport .rpg-window {
+  border-image-source: url('/hromada-social/ui-kit/windows_panels/panel_iron_dark.svg') !important;
+}
+#root .panel-window .custom-scroll::-webkit-scrollbar-thumb,
+#root .rpg-window .custom-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg,#f0d28b,#8a6526) !important;
+}
+@media (max-width: 760px) {
+  #root .panel-window, #root .rpg-window, #root .bunker-dialog,
+  #root .city-detail-window, #root .egypt-profile-window,
+  #root .home-egypt-panel {
+    border-width: 12px !important;
+    border-image-width: 12px !important;
+  }
+}
