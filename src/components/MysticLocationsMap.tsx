@@ -62,7 +62,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
   }, []);
 
   return (
-    <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
+    <div className="mystic-location-interface fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
       <div className="absolute inset-0 overflow-hidden">
         <img
           src={mysticLocationsMap}
@@ -113,7 +113,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
 
       {!activeZone && (
         <button type="button" onClick={onBack}
-          className="fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-[90] rounded-lg border border-white/25 bg-black/85 px-4 py-3 text-xs font-bold text-white shadow-xl backdrop-blur"
+          className="mystic-map-back fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-[90] rounded-lg border border-white/25 bg-black/85 px-4 py-3 text-xs font-bold text-white shadow-xl backdrop-blur"
           style={{ paddingBottom: 'max(.5rem, env(safe-area-inset-bottom))' }}>Назад</button>
       )}
     </div>
