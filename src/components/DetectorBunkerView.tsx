@@ -395,8 +395,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       mapDragStart.current = { x: event.clientX, y: event.clientY, panX: mapPan.x, panY: mapPan.y };
       pointerActive.current = false;
     }
-    if (mapPointers.current.size === 2 && !obstacleEditor) {
+    if (mapPointers.current.size === 2) {
       mapDragStart.current = null;
+      // Два пальці завжди керують масштабом, навіть коли відкритий редактор перешкод.
+      // Якщо почали малювати одним пальцем, скасовуємо незавершений контур.
+      if (obstacleEditor) {
+        drawingObstacleRef.current = false;
+        setDraftObstacle([]);
+      }
       const pts = [...mapPointers.current.values()];
       const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
       pinchStart.current = { distance: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), zoom: mapZoom, panX: mapPan.x, panY: mapPan.y, midX, midY };
@@ -421,7 +427,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setMapPan({ x: mapDragStart.current.panX + event.clientX - mapDragStart.current.x, y: mapDragStart.current.panY + event.clientY - mapDragStart.current.y });
       return;
     }
-    if (pinchStart.current && mapPointers.current.size >= 2 && !obstacleEditor) {
+    if (pinchStart.current && mapPointers.current.size >= 2) {
       const pts = [...mapPointers.current.values()];
       const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
       const distance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
