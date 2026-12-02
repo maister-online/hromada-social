@@ -456,3 +456,63 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
     font-size: 11px;
   }
 }
+
+
+/* UNIFIED WORLD PRESENTATION: the supplied iron-and-brass frame surrounds every playable location. */
+#root .classic-scene-frame {
+  isolation: isolate;
+}
+#root .classic-scene-frame::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 120;
+  pointer-events: none;
+  border: 15px solid transparent;
+  border-image-source: url('/hromada-social/ui-kit/windows_panels/panel_iron_dark.svg');
+  border-image-slice: 40 fill;
+  border-image-width: 15px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.85));
+}
+#root .classic-scene-frame > * {
+  min-width: 0;
+}
+#root .classic-scene-frame .city-detail-window,
+#root .classic-scene-frame .bunker-dialog,
+#root .classic-scene-frame .panel-window,
+#root .classic-scene-frame .panel-field,
+#root .classic-scene-frame .egypt-profile-window,
+#root .classic-scene-frame .home-egypt-panel {
+  color: #eadfca;
+}
+#root .classic-scene-frame button:not(.city-location-marker):not([aria-label="Закрити"]) {
+  accent-color: #c99b44;
+}
+#root .classic-scene-frame header:not(.unstyled),
+#root .classic-scene-frame [class*="rounded-xl"][class*="bg-black/"],
+#root .classic-scene-frame [class*="rounded-lg"][class*="bg-black/"] {
+  --tw-ring-color: rgba(201,155,68,.35);
+}
+#root .classic-scene-frame .city-detail-window,
+#root .classic-scene-frame .bunker-dialog,
+#root .classic-scene-frame .panel-window,
+#root .classic-scene-frame .egypt-profile-window,
+#root .classic-scene-frame .home-egypt-panel {
+  border-color: transparent;
+}
+#root .classic-scene-frame .city-detail-window h1,
+#root .classic-scene-frame .city-detail-window h2,
+#root .classic-scene-frame .city-detail-window h3,
+#root .classic-scene-frame .bunker-dialog h1,
+#root .classic-scene-frame .bunker-dialog h2 {
+  color: var(--rpg-gold);
+  font-family: Cinzel, Georgia, serif;
+}
+@media (max-width: 760px) {
+  #root .classic-scene-frame::after {
+    inset: 2px;
+    border-width: 9px;
+    border-image-width: 9px;
+  }
+}
