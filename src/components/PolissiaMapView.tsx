@@ -383,7 +383,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const radWarning = selectedLoc.radiationLevel > radSuitLevel;
 
   return (
-    <div className={compact ? 'classic-scene-frame fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'classic-scene-frame fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
+    <div className={compact ? 'fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
       <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-[#060a09]">
       {/* Main Interactive Zoomable Map + Tactical Inspector */}
       <div className="absolute inset-0 bg-[#060a09]">
