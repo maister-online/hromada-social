@@ -256,9 +256,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setObstacles(valid);
       obstaclesRef.current = valid;
     } catch {
-      const fallback = locationId === 'zone-9' ? [...ZONE_9_OBSTACLES] : [];
-      setObstacles(fallback as ObstaclePolygon[]);
-      obstaclesRef.current = fallback as ObstaclePolygon[];
+      const fallback: ObstaclePolygon[] = locationId === 'zone-9'
+        ? ZONE_9_OBSTACLES.map((item) => ({
+            id: item.id,
+            points: item.points.map((point) => ({ x: point.x, y: point.y })),
+          }))
+        : [];
+      setObstacles(fallback);
+      obstaclesRef.current = fallback;
     }
     setDraftObstacle([]);
     setObstacleEditor(false);
