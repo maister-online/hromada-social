@@ -749,10 +749,16 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 }}
               />
             )}
-            <div className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${player.x}%`, top: `${player.y}%` }}>
-              <Stalker3D walking={Boolean(moveVector.x || moveVector.y)} facing={facing} />
-              <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
-            </div>
+            {locationId === 'zone-9' && (
+              <div
+                className="pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+                style={{ left: `${player.x}%`, top: `${player.y}%` }}
+                aria-label="Гравець у локації Сновидовичі — Криниця бажань"
+              >
+                <Stalker3D walking={Boolean(moveVector.x || moveVector.y)} facing={facing} />
+                <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
+              </div>
+            )}
             {scanning && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
                 <div className="rounded-full border border-emerald-300/50 bg-black/75 px-3 py-1 text-[10px] font-bold tracking-wider text-emerald-200">
