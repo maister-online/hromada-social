@@ -470,7 +470,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   pointer-events: none;
   border: 15px solid transparent;
   border-image-source: url('/hromada-social/ui-kit/windows_panels/panel_iron_dark.svg');
-  border-image-slice: 40 fill;
+  border-image-slice: 40;
   border-image-width: 15px;
   border-image-repeat: stretch;
   filter: drop-shadow(0 2px 5px rgba(0,0,0,.85));
