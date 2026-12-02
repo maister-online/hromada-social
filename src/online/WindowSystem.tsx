@@ -14,10 +14,11 @@ export function WindowSystem() {
       const backdrops = Array.from(document.querySelectorAll<HTMLElement>(
         '.fixed.inset-0:has(> .panel-window), .egypt-profile-backdrop, .bunker-dialog-backdrop'
       ));
-      return backdrops.filter((element) => {
+      const visible = backdrops.filter((element) => {
         const style = window.getComputedStyle(element);
         return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
-      }).at(-1) ?? null;
+      });
+      return visible[visible.length - 1] ?? null;
     };
 
     const previousOverflow = document.body.style.overflow;
