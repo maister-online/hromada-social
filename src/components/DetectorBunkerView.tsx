@@ -184,8 +184,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [showUpgradeShop, setShowUpgradeShop] = useState(false);
   const [digging, setDigging] = useState(false);
   const [moveVector, setMoveVector] = useState({ x: 0, y: 0 });
+  const moveVectorRef = useRef({ x: 0, y: 0 });
+  const [joystickPosition, setJoystickPosition] = useState({ x: 0, y: 0 });
   const [facing, setFacing] = useState(180);
   const joystickRef = useRef<HTMLDivElement | null>(null);
+  const joystickActive = useRef(false);
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string; value?: number; conditionPct?: number } | null>(null);
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
@@ -236,17 +239,30 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
-  // Керований персонаж для тестової локації «Криниця бажань».
+  // Плавний рух: швидкість не залежить від частоти кадрів, діагональ не швидша за прямий напрямок.
   useEffect(() => {
     if (locationId !== 'zone-9') return;
-    const timer = window.setInterval(() => {
-      setMoveVector((vector) => {
-        if (!vector.x && !vector.y) return vector;
-        setPlayer((current) => ({ x: Math.max(3, Math.min(97, current.x + vector.x * 0.42)), y: Math.max(3, Math.min(97, current.y + vector.y * 0.42)) }));
-        setScanning(false); setReadyTargetId(null); return vector;
-      });
-    }, 32);
-    return () => window.clearInterval(timer);
+    let frame = 0;
+    let previousTime = 0;
+    const speed = 5.2; // відсотків карти за секунду на повному відхиленні джойстика
+    const tick = (time: number) => {
+      if (previousTime) {
+        const delta = Math.min((time - previousTime) / 1000, 0.05);
+        const vector = moveVectorRef.current;
+        if (Math.abs(vector.x) > 0.01 || Math.abs(vector.y) > 0.01) {
+          setPlayer(current => ({
+            x: Math.max(3, Math.min(97, current.x + vector.x * speed * delta)),
+            y: Math.max(3, Math.min(97, current.y + vector.y * speed * delta)),
+          }));
+          setScanning(false);
+          setReadyTargetId(null);
+        }
+      }
+      previousTime = time;
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
   }, [locationId]);
 
   const updateJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -254,14 +270,20 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     if (!rect) return;
     const dx = event.clientX - (rect.left + rect.width / 2);
     const dy = event.clientY - (rect.top + rect.height / 2);
-    const length = Math.max(1, Math.hypot(dx, dy));
-    const magnitude = Math.min(1, length / (rect.width * 0.34));
-    const x = dx / length * magnitude; const y = dy / length * magnitude;
-    setMoveVector({ x, y }); setFacing(Math.atan2(y, x) * 180 / Math.PI + 90);
+    const radius = rect.width * 0.36;
+    const length = Math.hypot(dx, dy);
+    const scale = length > radius ? radius / Math.max(length, 1) : 1;
+    const x = (dx * scale) / radius;
+    const y = (dy * scale) / radius;
+    const vector = { x, y };
+    moveVectorRef.current = vector;
+    setMoveVector(vector);
+    setJoystickPosition({ x: x * 27, y: y * 27 });
+    if (Math.hypot(x, y) > 0.08) setFacing(Math.atan2(y, x) * 180 / Math.PI + 90);
   };
 
   const movePlayerToPointer = (clientX: number, clientY: number) => {
-    if (!mapRef.current) return;
+    if (locationId === 'zone-9' || !mapRef.current) return;
     const rect = mapRef.current.getBoundingClientRect();
     const x = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
     const y = Math.max(4, Math.min(96, ((clientY - rect.top) / rect.height) * 100));
@@ -531,12 +553,39 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
       </div>
 
-      {locationId === 'zone-9' && !result && <div className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-30 select-none touch-none"
-        onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); updateJoystick(e); }}
-        onPointerMove={(e) => { if (e.buttons) updateJoystick(e); }}
-        onPointerUp={() => setMoveVector({ x: 0, y: 0 })} onPointerCancel={() => setMoveVector({ x: 0, y: 0 })}>
+      {locationId === 'zone-9' && !result && <div
+        className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-30 select-none touch-none"
+        style={{ touchAction: 'none' }}
+        onPointerDown={(e) => {
+          e.preventDefault(); e.stopPropagation();
+          joystickActive.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          updateJoystick(e);
+        }}
+        onPointerMove={(e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (joystickActive.current) updateJoystick(e);
+        }}
+        onPointerUp={(e) => {
+          e.preventDefault(); e.stopPropagation();
+          joystickActive.current = false;
+          moveVectorRef.current = { x: 0, y: 0 };
+          setMoveVector({ x: 0, y: 0 });
+          setJoystickPosition({ x: 0, y: 0 });
+        }}
+        onPointerCancel={() => {
+          joystickActive.current = false;
+          moveVectorRef.current = { x: 0, y: 0 };
+          setMoveVector({ x: 0, y: 0 });
+          setJoystickPosition({ x: 0, y: 0 });
+        }}
+      >
         <div ref={joystickRef} className="relative h-[112px] w-[112px] rounded-full border border-amber-200/45 bg-[#080b0c]/65 shadow-xl backdrop-blur-sm">
-          <div className="absolute inset-[25%] rounded-full border border-amber-100/20 bg-white/[.04]" /><div className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-100/60 bg-gradient-to-br from-[#b58b4b] to-[#34291a] shadow-lg" />
+          <div className="absolute inset-[25%] rounded-full border border-amber-100/20 bg-white/[.04]" />
+          <div
+            className="absolute left-1/2 top-1/2 h-9 w-9 rounded-full border border-amber-100/60 bg-gradient-to-br from-[#b58b4b] to-[#34291a] shadow-lg"
+            style={{ transform: `translate(calc(-50% + ${joystickPosition.x}px), calc(-50% + ${joystickPosition.y}px))` }}
+          />
           <span className="absolute left-1/2 top-1 -translate-x-1/2 text-[9px] text-amber-100/70">▲</span><span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-amber-100/70">▼</span><span className="absolute left-1 top-1/2 -translate-y-1/2 text-[9px] text-amber-100/70">◀</span><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-amber-100/70">▶</span>
         </div><div className="mt-1 text-center text-[9px] font-bold tracking-widest text-amber-100/75">РУХ</div>
       </div>}
