@@ -1144,3 +1144,112 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .bunker-dialog-content [class*="text-emerald-"],#root .bunker-dialog-content [class*="text-green-"] { color:#dfbd78 !important; }
 #root .bunker-dialog [class*="border-emerald-"],#root .bunker-dialog [class*="border-green-"],
 #root .bunker-dialog-content [class*="border-emerald-"],#root .bunker-dialog-content [class*="border-green-"] { border-color:rgba(201,155,68,.4) !important; }
+
+
+/* COMPLETE PASS — all remaining standalone windows and tool overlays use the forged-metal palette. */
+:root {
+  --rpg-iron-0:#09080c;
+  --rpg-iron-1:#100e13;
+  --rpg-iron-2:#1b181e;
+  --rpg-iron-3:#302b32;
+  --rpg-brass:#c99b4d;
+  --rpg-gold:#dfbd78;
+  --rpg-parchment:#eadcc2;
+}
+/* Window surfaces: one material language across every modal, tab, card and nested dialog. */
+#root .rpg-window,#root .panel-window,#root .title-menu-panel,
+#root .home-gallery-window,#root .mystic-location-interface,
+#root .online-window,#root [role="dialog"] {
+  color:var(--rpg-parchment);
+  border-color:rgba(201,155,68,.56);
+}
+#root .rpg-window,#root .panel-window,#root .title-menu-panel,
+#root .home-gallery-window,#root .mystic-location-interface {
+  background:linear-gradient(155deg,#29252c 0%,#1a171e 48%,#0b090e 100%);
+  box-shadow:inset 0 1px rgba(255,239,203,.08),inset 0 0 0 1px rgba(0,0,0,.7),0 14px 38px rgba(0,0,0,.68);
+}
+#root .rpg-window header,#root .panel-window header,
+#root .home-gallery-window header {
+  border-color:rgba(201,155,68,.34)!important;
+  background:linear-gradient(100deg,rgba(72,54,35,.68),rgba(20,17,22,.96))!important;
+}
+#root .rpg-window button,#root .panel-window button,
+#root .home-gallery-window button,#root .mystic-location-interface button,
+#root .title-menu-panel button {
+  border-color:rgba(201,155,68,.48);
+}
+#root .rpg-window button:not(:disabled):hover,#root .panel-window button:not(:disabled):hover,
+#root .home-gallery-window button:not(:disabled):hover,#root .mystic-location-interface button:not(:disabled):hover,
+#root .title-menu-panel button:not(:disabled):hover {
+  border-color:rgba(223,189,120,.86)!important;
+  filter:brightness(1.12);
+}
+#root .rpg-window button:focus-visible,#root .panel-window button:focus-visible,
+#root .home-gallery-window button:focus-visible,#root .mystic-location-interface button:focus-visible,
+#root .title-menu-panel button:focus-visible {
+  outline:2px solid #dfbd78!important;outline-offset:2px;
+}
+/* Replace leftover cool accent colors only inside interface chrome, never scene art or map imagery. */
+#root .rpg-window [class*="text-emerald-"],#root .rpg-window [class*="text-green-"],
+#root .rpg-window [class*="text-teal-"],#root .rpg-window [class*="text-cyan-"],
+#root .rpg-window [class*="text-sky-"],#root .rpg-window [class*="text-blue-"],
+#root .rpg-window [class*="text-indigo-"],#root .rpg-window [class*="text-violet-"],
+#root .panel-window [class*="text-emerald-"],#root .panel-window [class*="text-green-"],
+#root .panel-window [class*="text-teal-"],#root .panel-window [class*="text-cyan-"],
+#root .panel-window [class*="text-sky-"],#root .panel-window [class*="text-blue-"],
+#root .panel-window [class*="text-indigo-"],#root .panel-window [class*="text-violet-"],
+#root .home-gallery-window [class*="text-emerald-"],#root .home-gallery-window [class*="text-green-"],
+#root .home-gallery-window [class*="text-teal-"],#root .home-gallery-window [class*="text-cyan-"],
+#root .home-gallery-window [class*="text-sky-"],#root .home-gallery-window [class*="text-blue-"] {
+  color:var(--rpg-gold)!important;
+}
+#root .rpg-window [class*="border-emerald-"],#root .rpg-window [class*="border-green-"],
+#root .rpg-window [class*="border-teal-"],#root .rpg-window [class*="border-cyan-"],
+#root .rpg-window [class*="border-sky-"],#root .rpg-window [class*="border-blue-"],
+#root .panel-window [class*="border-emerald-"],#root .panel-window [class*="border-green-"],
+#root .panel-window [class*="border-teal-"],#root .panel-window [class*="border-cyan-"],
+#root .panel-window [class*="border-sky-"],#root .panel-window [class*="border-blue-"],
+#root .home-gallery-window [class*="border-emerald-"],#root .home-gallery-window [class*="border-green-"],
+#root .home-gallery-window [class*="border-cyan-"] {
+  border-color:rgba(201,155,68,.46)!important;
+}
+#root .rpg-window [class*="bg-emerald-"],#root .rpg-window [class*="bg-green-"],
+#root .rpg-window [class*="bg-teal-"],#root .rpg-window [class*="bg-cyan-"],
+#root .rpg-window [class*="bg-sky-"],#root .rpg-window [class*="bg-blue-"],
+#root .panel-window [class*="bg-emerald-"],#root .panel-window [class*="bg-green-"],
+#root .panel-window [class*="bg-teal-"],#root .panel-window [class*="bg-cyan-"],
+#root .panel-window [class*="bg-sky-"],#root .panel-window [class*="bg-blue-"],
+#root .home-gallery-window [class*="bg-emerald-"],#root .home-gallery-window [class*="bg-green-"],
+#root .home-gallery-window [class*="bg-cyan-"] {
+  background:linear-gradient(145deg,rgba(79,59,37,.52),rgba(23,18,19,.97))!important;
+}
+/* Inputs and sliders in all windows. */
+#root .rpg-window input,#root .rpg-window select,#root .rpg-window textarea,
+#root .panel-window input,#root .panel-window select,#root .panel-window textarea,
+#root .home-gallery-window input {
+  color:#eadcc2!important;background:linear-gradient(180deg,#100e13,#08070a)!important;
+  border-color:rgba(201,155,68,.42)!important;
+}
+#root .rpg-window input:focus,#root .rpg-window select:focus,#root .rpg-window textarea:focus,
+#root .panel-window input:focus,#root .panel-window select:focus,#root .panel-window textarea:focus,
+#root .home-gallery-window input:focus {outline:1px solid rgba(223,189,120,.8)!important;border-color:#dfbd78!important;}
+#root .rpg-window input[type="range"],#root .panel-window input[type="range"] {accent-color:#dfbd78!important;}
+/* Title screen: the menu is a forged plaque, not emerald buttons. */
+#root .title-menu-panel {border:1px solid rgba(201,155,68,.68)!important;border-radius:13px;background:linear-gradient(150deg,rgba(48,42,48,.96),rgba(15,12,17,.97))!important;padding:14px!important;}
+#root .title-menu-panel button {color:#f0e2c6!important;background:linear-gradient(180deg,#51402a,#292027 54%,#100d12)!important;border:1px solid rgba(223,189,120,.62)!important;border-radius:8px!important;box-shadow:inset 0 1px rgba(255,239,203,.12),0 5px 14px rgba(0,0,0,.58)!important;}
+#root .title-menu-panel button svg {color:#dfbd78!important;}
+/* Gallery modal tabs/cards: keep photographs untouched, restyle only their frames and controls. */
+#root .home-gallery-window article {background:linear-gradient(155deg,#211c22,#0c0a0e)!important;border-color:rgba(201,155,68,.34)!important;}
+#root .home-gallery-window article>div:first-child {background:#08070a!important;border-color:rgba(201,155,68,.24)!important;}
+#root .home-gallery-window .gallery-tab-active {color:#f0e2c6!important;background:linear-gradient(145deg,#59452b,#21191b)!important;border-color:#dfbd78!important;}
+/* Detector map: keep the original map painting and zone geometry unchanged. */
+#root .mystic-location-interface .mystic-map-back {color:#eadcc2!important;background:linear-gradient(180deg,#343137,#100e13)!important;border:1px solid rgba(201,155,68,.65)!important;box-shadow:0 5px 16px rgba(0,0,0,.65)!important;}
+#root .mystic-location-interface button:focus-visible {outline-color:#dfbd78!important;}
+#root .city-location-screen .city-location-marker>span:first-child svg {color:#dfbd78!important;stroke:#dfbd78!important;}
+#root .city-location-screen .city-detail-window button {color:#eadcc2!important;background:linear-gradient(180deg,#343137,#100e13)!important;border-color:rgba(201,155,68,.52)!important;}
+#root .city-location-screen .city-detail-window button svg {color:#dfbd78!important;}
+/* Small-screen window sizing and scrolling remain usable on phones. */
+@media(max-width:520px){
+ #root .title-menu-panel{max-width:min(310px,88vw)!important}
+ #root .rpg-window,#root .panel-window,#root .home-gallery-window{max-height:calc(100dvh - 16px)!important}
+}
