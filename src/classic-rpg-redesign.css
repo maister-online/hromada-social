@@ -780,3 +780,158 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
     border-image-width: 12px !important;
   }
 }
+
+
+/* LOCATION HUD + NAVIGATION REDESIGN
+   Restyle the actual in-location control bars (profile/map/backpack/menu/status),
+   not the location photography, map artwork, or scene background. */
+:root {
+  --location-hud-bg: rgba(16,13,17,.94);
+  --location-hud-bg-soft: rgba(29,23,25,.92);
+  --location-hud-border: rgba(201,155,68,.58);
+  --location-hud-gold: #e5c27c;
+  --location-hud-text: #f0e4cc;
+  --location-hud-muted: #b8a98f;
+}
+
+/* Main profile/map dock used throughout the world. */
+#root .game-primary-dock {
+  background: linear-gradient(155deg,rgba(65,49,31,.97),rgba(18,14,17,.98) 58%,rgba(8,7,10,.98)) !important;
+  border: 1px solid rgba(218,177,103,.68) !important;
+  border-radius: 13px !important;
+  box-shadow: inset 0 1px rgba(255,235,190,.13), inset 0 0 0 2px rgba(0,0,0,.55), 0 12px 35px rgba(0,0,0,.72) !important;
+  backdrop-filter: blur(14px) saturate(.8);
+}
+#root .game-dock-button {
+  color: #e9d4aa !important;
+  background: linear-gradient(180deg,rgba(87,67,42,.92),rgba(31,24,22,.98)) !important;
+  border: 1px solid rgba(211,170,96,.58) !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 1px rgba(255,238,194,.12), 0 3px 8px rgba(0,0,0,.48) !important;
+  font-family: Cinzel, Georgia, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: .055em;
+  text-shadow: 0 1px 3px #000;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease, filter .16s ease;
+}
+#root .game-dock-button svg { color: #e5bd70 !important; }
+#root .game-dock-button:hover,
+#root .game-dock-button:focus-visible {
+  background: linear-gradient(180deg,#765a32,#38291e) !important;
+  border-color: #f0cd83 !important;
+  color: #fff0cf !important;
+  filter: brightness(1.12);
+}
+#root .game-dock-button:active { transform: translateY(1px) scale(.985); }
+#root .game-dock-avatar {
+  border: 2px solid #c99b4d !important;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.75),0 0 12px rgba(201,155,68,.3) !important;
+  color: #f4dfb5 !important;
+  background: #282027 !important;
+}
+
+/* Every location's top HUD/header: dark forged iron with a narrow brass edge. */
+#root .bunker-scene > header,
+#root .city-detail-window ~ header,
+#root main > header.absolute.inset-x-0.top-0,
+#root main > header.absolute.top-0,
+#root .bunker-scene header.absolute.top-0 {
+  color: var(--location-hud-text);
+}
+#root .bunker-scene > header > div > div,
+#root .bunker-scene > header .pointer-events-auto,
+#root main > header.absolute.inset-x-0.top-0 > div,
+#root main > header.absolute.top-0 > div {
+  border-color: var(--location-hud-border) !important;
+  background: linear-gradient(155deg,rgba(61,47,34,.94),rgba(19,15,18,.96) 62%,rgba(9,8,11,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,236,193,.08),0 6px 20px rgba(0,0,0,.58) !important;
+  backdrop-filter: blur(12px) saturate(.75);
+}
+#root .bunker-scene > header h1,
+#root main > header.absolute.inset-x-0.top-0 h1,
+#root main > header.absolute.top-0 h1 {
+  color: #f0d69e !important;
+  text-shadow: 0 2px 4px rgba(0,0,0,.9);
+}
+#root .bunker-scene > header [class*="text-emerald-"],
+#root main > header.absolute.inset-x-0.top-0 [class*="text-emerald-"],
+#root main > header.absolute.top-0 [class*="text-emerald-"] {
+  color: #d9b66d !important;
+}
+#root .bunker-scene > header [class*="border-emerald-"],
+#root main > header.absolute.inset-x-0.top-0 [class*="border-emerald-"],
+#root main > header.absolute.top-0 [class*="border-emerald-"],
+#root .bunker-scene > header [class*="border-white/"],
+#root main > header.absolute.inset-x-0.top-0 [class*="border-white/"],
+#root main > header.absolute.top-0 [class*="border-white/"] {
+  border-color: rgba(201,155,68,.48) !important;
+}
+
+/* Detector location header: back, upgrade level and backpack controls. */
+#root .detector-location-header,
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 {
+  color: var(--location-hud-text);
+}
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 {
+  background: linear-gradient(180deg,rgba(50,39,29,.96),rgba(16,13,17,.96)) !important;
+  border-bottom: 1px solid rgba(201,155,68,.62) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.42),inset 0 1px rgba(255,230,180,.08) !important;
+  backdrop-filter: blur(14px);
+}
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 button,
+#root .bunker-scene header button,
+#root main > header.absolute.inset-x-0.top-0 button {
+  color: #f0dfbd !important;
+  background: linear-gradient(180deg,rgba(91,68,39,.95),rgba(34,25,21,.98)) !important;
+  border: 1px solid rgba(218,177,103,.65) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 1px rgba(255,235,190,.1),0 3px 8px rgba(0,0,0,.38) !important;
+}
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 button svg,
+#root .bunker-scene header button svg,
+#root main > header.absolute.inset-x-0.top-0 button svg {
+  color: #e5bd70 !important;
+}
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 button[class*="border-emerald-"],
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 button[class*="bg-emerald-"] {
+  color: #f0dfbd !important;
+  border-color: rgba(218,177,103,.65) !important;
+  background: linear-gradient(180deg,rgba(91,68,39,.95),rgba(34,25,21,.98)) !important;
+}
+
+/* Fishing screen compact MENU button and its top-right location control. */
+#root button[aria-label="Відкрити меню локації"] {
+  color: #f0dfbd !important;
+  background: linear-gradient(180deg,rgba(88,66,39,.97),rgba(28,22,20,.98)) !important;
+  border: 1px solid rgba(218,177,103,.72) !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 1px rgba(255,235,190,.12),0 6px 18px rgba(0,0,0,.58) !important;
+  font-family: Cinzel, Georgia, serif !important;
+  letter-spacing: .07em;
+}
+#root button[aria-label="Відкрити меню локації"] svg { color: #e7bf72 !important; }
+
+/* Status chips in the bunker/location HUD become muted brass instead of green/teal. */
+#root .bunker-scene header [class*="border-emerald-"],
+#root .bunker-scene header [class*="border-sky-"],
+#root .bunker-scene header [class*="border-violet-"],
+#root .bunker-scene header [class*="border-amber-"] {
+  border-color: rgba(201,155,68,.42) !important;
+}
+#root .bunker-scene header [class*="text-emerald-"],
+#root .bunker-scene header [class*="text-sky-"],
+#root .bunker-scene header [class*="text-violet-"] {
+  color: #d8bd88 !important;
+}
+
+/* Mobile: keep the control dock compact, readable and thumb-friendly. */
+@media (max-width: 760px) {
+  #root .game-primary-dock {
+    background: linear-gradient(155deg,rgba(54,42,30,.98),rgba(12,10,13,.99)) !important;
+    border-color: rgba(218,177,103,.72) !important;
+    box-shadow: 0 8px 26px rgba(0,0,0,.76),inset 0 1px rgba(255,235,190,.12) !important;
+  }
+  #root .game-dock-button { min-height: 54px !important; }
+  #root .bunker-scene > header,
+  #root main > header.absolute.inset-x-0.top-0 { padding-left: 9px; padding-right: 9px; }
+}
