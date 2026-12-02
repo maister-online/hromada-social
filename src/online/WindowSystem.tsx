@@ -18,27 +18,34 @@ function isCloseAction(button: HTMLButtonElement): boolean {
  */
 function installWindowControls(root: ParentNode) {
   root.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach((panel) => {
-    const parentWindow = panel.parentElement?.closest<HTMLElement>(WINDOW_SELECTOR);
-    if (parentWindow) return;
-
     if (panel.dataset.windowSystemReady === 'true') return;
-    panel.dataset.windowSystemReady = 'true';
 
     const header = panel.classList.contains('bunker-dialog')
       ? panel.querySelector<HTMLElement>(':scope > .bunker-dialog-topbar')
       : panel.firstElementChild as HTMLElement | null;
     if (!header) return;
 
-    const headerButtons = Array.from(header.querySelectorAll<HTMLButtonElement>(':scope > button'));
-    const closeActions = headerButtons.filter(isCloseAction);
+    const parentWindow = panel.parentElement?.closest<HTMLElement>(WINDOW_SELECTOR);
+    if (parentWindow) {
+      // Embedded content is part of its parent's window, not another window.
+      header.querySelectorAll<HTMLButtonElement>(':scope > button.window-system-close')
+        .forEach((button) => button.remove());
+      return;
+    }
 
-    // Remove duplicate system-generated controls left by older builds.
-    const generated = header.querySelectorAll<HTMLButtonElement>(':scope > button.window-system-close');
+    panel.dataset.windowSystemReady = 'true';
+    const headerButtons = Array.from(header.querySelectorAll<HTMLButtonElement>(':scope > button'));
+    const authoredCloseActions = headerButtons.filter(
+      (button) => !button.classList.contains('window-system-close') && isCloseAction(button)
+    );
+
+    // Keep at most one system-generated control, and prefer an authored close/back action.
+    const generated = Array.from(header.querySelectorAll<HTMLButtonElement>(':scope > button.window-system-close'));
     generated.forEach((button, index) => {
-      if (closeActions.length > 0 || index > 0) button.remove();
+      if (authoredCloseActions.length > 0 || index > 0) button.remove();
     });
 
-    const hasClose = closeActions.length > 0 ||
+    const hasClose = authoredCloseActions.length > 0 ||
       !!header.querySelector(':scope > button[data-window-close]');
 
     if (!hasClose) {
