@@ -1,15 +1,72 @@
 import { useEffect } from 'react';
 
+const WINDOW_SELECTOR = '.panel-window, .egypt-profile-window, .home-egypt-panel, .bunker-dialog, .city-detail-window';
+
+function isCloseAction(button: HTMLButtonElement): boolean {
+  const label = [
+    button.getAttribute('aria-label') ?? '',
+    button.getAttribute('title') ?? '',
+    button.textContent ?? '',
+  ].join(' ').toLocaleLowerCase('uk');
+  return /(закрити|close|назад|повернути|до бункера|вихід|вийти)/i.test(label);
+}
+
 /**
- * Central modal behavior:
- * - App.tsx owns the modal state and guarantees a single secondary window.
- * - Components own their close buttons and close callbacks.
- * - This component adds Escape-to-close and body scroll locking only.
- * It deliberately does not inject controls or make panels draggable: both
- * behaviors caused duplicate close buttons and windows moving off-screen.
+ * Exactly one close action per visible top-level window.
+ * Embedded panels (for example the journal inside the player profile) are
+ * deliberately not given their own close button: their parent owns closing.
  */
+function installWindowControls(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach((panel) => {
+    const parentWindow = panel.parentElement?.closest<HTMLElement>(WINDOW_SELECTOR);
+    if (parentWindow) return;
+
+    if (panel.dataset.windowSystemReady === 'true') return;
+    panel.dataset.windowSystemReady = 'true';
+
+    const header = panel.classList.contains('bunker-dialog')
+      ? panel.querySelector<HTMLElement>(':scope > .bunker-dialog-topbar')
+      : panel.firstElementChild as HTMLElement | null;
+    if (!header) return;
+
+    const headerButtons = Array.from(header.querySelectorAll<HTMLButtonElement>(':scope > button'));
+    const closeActions = headerButtons.filter(isCloseAction);
+
+    // Remove duplicate system-generated controls left by older builds.
+    const generated = header.querySelectorAll<HTMLButtonElement>(':scope > button.window-system-close');
+    generated.forEach((button, index) => {
+      if (closeActions.length > 0 || index > 0) button.remove();
+    });
+
+    const hasClose = closeActions.length > 0 ||
+      !!header.querySelector(':scope > button[data-window-close]');
+
+    if (!hasClose) {
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.dataset.windowClose = 'true';
+      close.setAttribute('aria-label', 'Закрити вікно');
+      close.title = 'Закрити вікно';
+      close.textContent = '×';
+      close.className = 'window-system-close';
+      header.appendChild(close);
+      close.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const backdrop = panel.parentElement;
+        if (backdrop instanceof HTMLElement) {
+          backdrop.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+      });
+    }
+  });
+}
+
 export function WindowSystem() {
   useEffect(() => {
+    installWindowControls(document);
+    const observer = new MutationObserver(() => installWindowControls(document));
+    observer.observe(document.body, { childList: true, subtree: true });
+
     const getTopBackdrop = (): HTMLElement | null => {
       const backdrops = Array.from(document.querySelectorAll<HTMLElement>(
         '.fixed.inset-0:has(> .panel-window), .egypt-profile-backdrop, .bunker-dialog-backdrop'
@@ -25,8 +82,10 @@ export function WindowSystem() {
     const updateScrollLock = () => {
       document.body.style.overflow = getTopBackdrop() ? 'hidden' : previousOverflow;
     };
-    const observer = new MutationObserver(updateScrollLock);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    const scrollObserver = new MutationObserver(updateScrollLock);
+    scrollObserver.observe(document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'],
+    });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -41,6 +100,7 @@ export function WindowSystem() {
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
       observer.disconnect();
+      scrollObserver.disconnect();
       document.removeEventListener('keydown', onKeyDown, true);
       document.body.style.overflow = previousOverflow;
     };
