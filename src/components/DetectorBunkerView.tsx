@@ -195,6 +195,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [mapZoom, setMapZoom] = useState(1);
   const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
   const mapPointers = useRef(new Map<number, { x: number; y: number }>());
+  const mapDragStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
   const [obstacleEditor, setObstacleEditor] = useState(false);
@@ -390,7 +391,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     event.preventDefault();
     mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
+    if (mapPointers.current.size === 1 && mapZoom > 1 && !obstacleEditor) {
+      mapDragStart.current = { x: event.clientX, y: event.clientY, panX: mapPan.x, panY: mapPan.y };
+      pointerActive.current = false;
+    }
     if (mapPointers.current.size === 2 && !obstacleEditor) {
+      mapDragStart.current = null;
       const pts = [...mapPointers.current.values()];
       const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
       pinchStart.current = { distance: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), zoom: mapZoom, panX: mapPan.x, panY: mapPan.y, midX, midY };
@@ -411,6 +417,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (mapPointers.current.has(event.pointerId)) mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (mapPointers.current.size === 1 && mapDragStart.current && !obstacleEditor) {
+      setMapPan({ x: mapDragStart.current.panX + event.clientX - mapDragStart.current.x, y: mapDragStart.current.panY + event.clientY - mapDragStart.current.y });
+      return;
+    }
     if (pinchStart.current && mapPointers.current.size >= 2 && !obstacleEditor) {
       const pts = [...mapPointers.current.values()];
       const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
@@ -445,6 +455,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
     mapPointers.current.delete(event.pointerId);
     if (mapPointers.current.size < 2) pinchStart.current = null;
+    if (mapPointers.current.size === 0) mapDragStart.current = null;
     if (mapPointers.current.size > 0 && !obstacleEditor) {
       pointerActive.current = false;
       return;
