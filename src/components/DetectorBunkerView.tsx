@@ -729,8 +729,9 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               className="block h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
-            {locationId === 'zone-9' && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-              {obstacles.map(poly => <polygon key={poly.id} points={poly.points.map(p => `${p.x},${p.y}`).join(' ')} fill="rgba(239,68,68,.24)" stroke="#fb7185" strokeWidth=".35" vectorEffect="non-scaling-stroke" />)}
+            {locationId === 'zone-9' && obstacleEditor && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              {/* Збережені зони не зафарбовують карту: під час редагування видно лише тонкий контур. */}
+              {obstacles.map(poly => <polygon key={poly.id} points={poly.points.map(p => `${p.x},${p.y}`).join(' ')} fill="transparent" stroke="rgba(250,204,21,.85)" strokeWidth=".22" vectorEffect="non-scaling-stroke" />)}
               {draftObstacle.length > 0 && <><polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#facc15" strokeWidth=".45" strokeDasharray="1 0.5" vectorEffect="non-scaling-stroke" />{draftObstacle.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r=".5" fill="#fde68a" />)}</>}
             </svg>}
             
