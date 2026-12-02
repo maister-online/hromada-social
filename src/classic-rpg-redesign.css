@@ -484,3 +484,86 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   #root .rpg-window-header { padding-bottom: 17px !important; }
   #root .rpg-window-header::after { left: 10px; right: 10px; height: 9px; }
 }
+
+
+/* LOCATION POPUPS — restyle the actual panels inside places, not the location artwork. */
+#root .city-detail-window {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(190,145,66,.14), transparent 58%),
+    linear-gradient(180deg, rgba(31,26,22,.98), rgba(12,10,11,.99)) !important;
+  color: #eadfca !important;
+  border-color: transparent !important;
+  border-top-width: 16px !important;
+  border-image-source: url('/hromada-social/ui-kit/windows_panels/panel_iron_dark.svg') !important;
+  border-image-slice: 40 fill !important;
+  border-image-width: 16px !important;
+  box-shadow: 0 -18px 60px rgba(0,0,0,.8) !important;
+  backdrop-filter: blur(14px);
+}
+#root .city-detail-window h2 { color: #fae096 !important; }
+#root .city-detail-window .text-emerald-300,
+#root .city-detail-window .text-emerald-200,
+#root .city-detail-window .text-emerald-100 { color: #d9b66d !important; }
+#root .city-detail-window .border-emerald-200\/25,
+#root .city-detail-window .border-white\/15,
+#root .city-detail-window .border-white\/10 { border-color: rgba(190,151,91,.34) !important; }
+#root .city-detail-window .bg-emerald-950\/70,
+#root .city-detail-window .bg-white\/[.045] {
+  background: linear-gradient(145deg, rgba(78,58,34,.48), rgba(20,17,17,.92)) !important;
+}
+#root .city-detail-window .bg-white\/5 { background: rgba(190,151,91,.10) !important; }
+#root .city-detail-window .border-t { border-color: rgba(190,151,91,.38) !important; }
+
+#root .bunker-scene .bunker-dialog {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(190,145,66,.12), transparent 55%),
+    linear-gradient(180deg, #211c19 0%, #100e0e 100%) !important;
+  border-color: transparent !important;
+}
+#root .bunker-scene .bunker-dialog-topbar {
+  background: linear-gradient(180deg, #493a28 0%, #211a16 100%) !important;
+  border-bottom: 1px solid rgba(205,169,105,.45) !important;
+}
+#root .bunker-scene .bunker-dialog-topbar [class*="text-emerald-"] {
+  color: #d9b66d !important;
+}
+#root .bunker-scene .bunker-dialog-content {
+  background: linear-gradient(180deg, rgba(23,19,17,.98), rgba(12,11,11,.99)) !important;
+  color: #eadfca !important;
+}
+#root .bunker-scene .bunker-character-card,
+#root .bunker-scene .bunker-dialogue-bubble,
+#root .bunker-scene .panel-field {
+  background: linear-gradient(145deg, rgba(71,54,34,.48), rgba(24,20,18,.96)) !important;
+  border: 1px solid rgba(190,151,91,.42) !important;
+  box-shadow: inset 0 1px rgba(255,230,180,.06), 0 8px 22px rgba(0,0,0,.24);
+}
+#root .bunker-scene .bunker-dialogue-bubble { padding: 12px 14px; border-radius: 10px; }
+#root .bunker-scene .bunker-dialog-content [class*="bg-[#0b130f]"],
+#root .bunker-scene .bunker-dialog-content [class*="bg-[#0a130f]"],
+#root .bunker-scene .bunker-dialog-content [class*="bg-[#070d0a]"],
+#root .bunker-scene .bunker-dialog-content [class*="bg-[#060a08]"],
+#root .bunker-scene .bunker-dialog-content [class*="bg-[#050907]"] {
+  background: linear-gradient(145deg, rgba(61,47,31,.56), rgba(19,17,16,.96)) !important;
+  border-color: rgba(190,151,91,.3) !important;
+}
+#root .bunker-scene .bunker-dialog-content [class*="border-white/10"],
+#root .bunker-scene .bunker-dialog-content [class*="border-white/15"] {
+  border-color: rgba(190,151,91,.3) !important;
+}
+#root .bunker-scene .bunker-dialog-content .text-emerald-300,
+#root .bunker-scene .bunker-dialog-content .text-emerald-200,
+#root .bunker-scene .bunker-dialog-content .text-amber-300 {
+  color: #dfbd78 !important;
+}
+#root .bunker-scene .bunker-dialog-content .text-slate-100,
+#root .bunker-scene .bunker-dialog-content .text-slate-200 {
+  color: #f0e5d1 !important;
+}
+#root .bunker-scene .bunker-dialog-content .text-slate-400,
+#root .bunker-scene .bunker-dialog-content .text-slate-500 {
+  color: #b7a990 !important;
+}
+@media (max-width: 760px) {
+  #root .city-detail-window { border-top-width: 12px !important; border-image-width: 12px !important; }
+}
