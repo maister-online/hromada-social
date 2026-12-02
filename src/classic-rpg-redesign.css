@@ -418,251 +418,124 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 }
 
 
-/* GRAPHITE UI PASS — replace green/brown surfaces with a restrained dark-game metal palette. */
-#root .panel-window, #root .panel-field, #root .bunker-dialog,
-#root .city-detail-window, #root .egypt-profile-window, #root .home-egypt-panel {
-  color: #dce1e8 !important;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(150,162,178,.10), transparent 48%),
-    linear-gradient(155deg, #292e36 0%, #191d24 48%, #101318 100%) !important;
-  border-color: rgba(164,175,190,.62) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08),
-    inset 0 0 0 1px rgba(0,0,0,.72), 0 24px 70px rgba(0,0,0,.82) !important;
+
+/* UNIFIED POPUP WINDOWS — scoped to modal surfaces only; never styles scene photos/maps. */
+:root {
+  --popup-iron: #171b22;
+  --popup-iron-raised: #252b34;
+  --popup-brass: #b99659;
+  --popup-brass-light: #ead4a6;
+  --popup-text: #e7eaf0;
+  --popup-muted: #aeb7c4;
 }
+#root .rpg-window,
+#root .panel-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  color: var(--popup-text) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(185,150,89,.13), transparent 48%),
+    linear-gradient(145deg, #303640 0%, #20252d 48%, #14181e 100%) !important;
+  border: 1px solid rgba(202,174,122,.72) !important;
+  border-image: none !important;
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.10),
+    inset 0 0 0 1px rgba(0,0,0,.52),
+    0 22px 64px rgba(0,0,0,.78) !important;
+  min-width: 0;
+}
+#root .rpg-window h1, #root .rpg-window h2, #root .rpg-window h3,
 #root .panel-window h1, #root .panel-window h2, #root .panel-window h3,
-#root .panel-window h4, #root .bunker-dialog h1, #root .bunker-dialog h2,
+#root .bunker-dialog h1, #root .bunker-dialog h2,
 #root .city-detail-window h1, #root .city-detail-window h2,
 #root .egypt-profile-window h1, #root .egypt-profile-window h2,
 #root .home-egypt-panel h1, #root .home-egypt-panel h2 {
-  color: #e4e9f0 !important;
+  color: var(--popup-brass-light) !important;
   font-family: Cinzel, Georgia, serif !important;
-  text-shadow: 0 2px 5px #000, 0 0 12px rgba(190,202,218,.12) !important;
+  letter-spacing: .045em;
+  text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 14px rgba(185,150,89,.18);
 }
-#root .panel-window, #root .bunker-dialog, #root .egypt-profile-window,
-#root .city-detail-window, #root .home-egypt-panel {
-  font-family: "Crimson Text", Georgia, serif !important;
-  color: #d4dae3 !important;
+#root .rpg-window-header {
+  background: linear-gradient(180deg, rgba(87,72,49,.72), rgba(32,34,39,.96)) !important;
+  border-bottom: 1px solid rgba(202,174,122,.34) !important;
+  color: #f0dfbd !important;
 }
+#root .rpg-window p, #root .rpg-window label,
 #root .panel-window p, #root .panel-window label,
-#root .bunker-dialog p, #root .city-detail-window p,
-#root .egypt-profile-window p { color: #c5ccd6 !important; }
-#root .panel-window > :first-child, #root .bunker-dialog-topbar,
-#root .egypt-profile-window > :first-child {
-  background: linear-gradient(180deg, rgba(75,83,96,.58), rgba(25,29,36,.88)) !important;
+#root .bunker-dialog p, #root .city-detail-window p {
+  color: #d7dce4;
 }
-#root .panel-window button, #root .bunker-dialog button,
-#root .city-detail-window button, #root .egypt-profile-window button,
-#root .home-egypt-panel button {
-  color: #e1e6ed !important;
-  background: linear-gradient(180deg, #454c57 0%, #2b3039 52%, #1b1f26 100%) !important;
-  border: 1px solid rgba(177,188,202,.48) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 3px 8px rgba(0,0,0,.38) !important;
-  font-family: "Crimson Text", Georgia, serif !important;
-  font-weight: 700;
-  text-shadow: 0 1px 2px #000 !important;
+#root .rpg-window [class*="border-white/"],
+#root .panel-window [class*="border-white/"],
+#root .bunker-dialog [class*="border-white/"],
+#root .city-detail-window [class*="border-white/"],
+#root .egypt-profile-window [class*="border-white/"],
+#root .home-egypt-panel [class*="border-white/"] {
+  border-color: rgba(190,199,211,.22) !important;
 }
+#root .rpg-window button, #root .panel-window button,
+#root .bunker-dialog button, #root .city-detail-window button,
+#root .egypt-profile-window button, #root .home-egypt-panel button {
+  border-radius: 9px;
+  transition: filter .15s ease, transform .12s ease, border-color .15s ease;
+}
+#root .rpg-window button:hover:not(:disabled),
 #root .panel-window button:hover:not(:disabled),
 #root .bunker-dialog button:hover:not(:disabled),
 #root .city-detail-window button:hover:not(:disabled),
 #root .egypt-profile-window button:hover:not(:disabled),
 #root .home-egypt-panel button:hover:not(:disabled) {
-  background: linear-gradient(180deg, #596270, #343b46) !important;
-  border-color: rgba(218,226,236,.72) !important;
-  filter: brightness(1.08);
+  filter: brightness(1.13);
 }
+#root .rpg-window button:active:not(:disabled),
 #root .panel-window button:active:not(:disabled),
 #root .bunker-dialog button:active:not(:disabled),
 #root .city-detail-window button:active:not(:disabled) {
-  background: linear-gradient(180deg, #20252c, #363d48) !important;
   transform: translateY(1px);
 }
-#root .panel-window button:disabled, #root .bunker-dialog button:disabled {
-  color: #7f8792 !important; opacity: .52;
+#root .rpg-window button:focus-visible,
+#root .panel-window button:focus-visible,
+#root .bunker-dialog button:focus-visible,
+#root .city-detail-window button:focus-visible {
+  outline: 2px solid var(--popup-brass-light) !important;
+  outline-offset: 2px;
 }
-#root .panel-window button[class*="bg-emerald"],
-#root .panel-window button[class*="bg-green"],
-#root .panel-window button[class*="bg-lime"],
-#root .bunker-dialog button[class*="bg-emerald"],
-#root .bunker-dialog button[class*="bg-green"] {
-  color: #e1e6ed !important;
-  background: linear-gradient(180deg,#454c57,#242932) !important;
-  border-color: rgba(177,188,202,.48) !important;
+#root .rpg-window input, #root .rpg-window select, #root .rpg-window textarea,
+#root .panel-window input, #root .panel-window select, #root .panel-window textarea,
+#root .bunker-dialog input, #root .bunker-dialog select, #root .bunker-dialog textarea {
+  color: #f2f3f6 !important;
+  background: #141920 !important;
+  border: 1px solid rgba(190,164,116,.52) !important;
+  border-radius: 8px !important;
 }
-#root .panel-window button[class*="bg-amber"],
-#root .panel-window button[class*="bg-yellow"],
-#root .bunker-dialog button[class*="bg-amber"] {
-  color: #f0f2f5 !important;
-  background: linear-gradient(180deg,#626b78,#343b46) !important;
-  border-color: rgba(210,219,230,.62) !important;
+#root .rpg-window input::placeholder,
+#root .panel-window input::placeholder,
+#root .panel-window textarea::placeholder {
+  color: #9da8b7 !important;
 }
-#root .panel-window input, #root .panel-window select,
-#root .panel-window textarea, #root .bunker-dialog input,
-#root .bunker-dialog select, #root .bunker-dialog textarea {
-  color: #e3e7ed !important;
-  background: #11151b !important;
-  border: 1px solid rgba(160,173,190,.48) !important;
-}
-#root .panel-window input::placeholder, #root .panel-window textarea::placeholder {
-  color: #858f9d !important;
-}
-#root .panel-window [class*="border-white/"],
-#root .bunker-dialog [class*="border-white/"],
-#root .city-detail-window [class*="border-white/"] {
-  border-color: rgba(166,178,194,.24) !important;
-}
-#root .panel-window [class*="rounded-xl"][class*="border"],
-#root .panel-window [class*="rounded-lg"][class*="border"],
-#root .bunker-dialog [class*="rounded-xl"][class*="border"] {
-  border-color: rgba(160,173,190,.34) !important;
-}
-#root .panel-window svg, #root .bunker-dialog svg,
-#root .city-detail-window svg, #root .egypt-profile-window svg,
-#root .home-egypt-panel svg {
-  color: #b9c3d0;
-}
-#root .panel-window svg [stroke], #root .bunker-dialog svg [stroke],
-#root .city-detail-window svg [stroke], #root .egypt-profile-window svg [stroke] {
-  stroke: currentColor;
-}
-#root .panel-window svg [fill]:not([fill="none"]),
-#root .bunker-dialog svg [fill]:not([fill="none"]),
-#root .city-detail-window svg [fill]:not([fill="none"]) {
-  fill: currentColor;
-}
-#root .panel-window .text-emerald-300, #root .panel-window .text-emerald-400,
-#root .panel-window .text-green-300, #root .panel-window .text-green-400,
-#root .panel-window .text-lime-300, #root .bunker-dialog .text-emerald-300 {
-  color: #c5ccd6 !important;
-}
-#root .panel-window .bg-emerald-950, #root .panel-window .bg-green-950,
-#root .panel-window .bg-lime-950, #root .bunker-dialog .bg-emerald-950 {
-  background: #20252d !important;
-}
+#root .rpg-window .custom-scroll::-webkit-scrollbar-thumb,
 #root .panel-window .custom-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg,#aeb8c6,#535d6b) !important;
-  border-color: #252b34 !important;
+  background: linear-gradient(180deg,#d9c18f,#80683f) !important;
+  border: 1px solid #272b32;
 }
-#root .game-primary-dock {
-  background: linear-gradient(145deg,rgba(48,54,64,.99),rgba(13,16,21,.99)) !important;
-  border-color: rgba(164,177,194,.7) !important;
+#root .rpg-window .custom-scroll::-webkit-scrollbar-track,
+#root .panel-window .custom-scroll::-webkit-scrollbar-track {
+  background: #11151b !important;
 }
-#root .game-dock-button, #root .game-dock-toggle {
-  color: #e1e6ed !important;
-  background: linear-gradient(180deg,#454c57,#242932 58%,#151920) !important;
-  border-color: rgba(164,177,194,.55) !important;
+/* A modal backdrop is styled only when it directly contains a popup surface. */
+#root .fixed.inset-0:has(> .rpg-window),
+#root .fixed.inset-0:has(> .panel-window) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-#root .game-dock-avatar {
-  background: #171c23 !important;
-  color: #dce2ea !important;
-  border-color: rgba(164,177,194,.65) !important;
-}
-#root .window-system-close {
-  background: linear-gradient(180deg,#626b78,#343b46) !important;
-  color: #fff !important;
-  border-color: rgba(210,219,230,.65) !important;
-}
-/* CONTRAST FIX: graphite stays dark, but window contents and controls must be clearly readable. */
-#root .panel-window, #root .panel-field, #root .bunker-dialog,
-#root .city-detail-window, #root .egypt-profile-window, #root .home-egypt-panel {
-  background: linear-gradient(145deg,#414852 0%,#303640 52%,#252b34 100%) !important;
-  color: #f1f3f6 !important;
-}
-#root .panel-window > :not(:first-child),
-#root .bunker-dialog-content,
-#root .city-detail-window > :not(header),
-#root .egypt-profile-window > :not(:first-child),
-#root .home-egypt-panel > :not(:first-child) {
-  color: #e6eaf0;
-}
-#root .panel-window p, #root .panel-window span, #root .panel-window label,
-#root .panel-window li, #root .panel-window small,
-#root .bunker-dialog p, #root .bunker-dialog span, #root .bunker-dialog label,
-#root .city-detail-window p, #root .city-detail-window span,
-#root .egypt-profile-window p, #root .egypt-profile-window span,
-#root .home-egypt-panel p, #root .home-egypt-panel span {
-  color: #e0e5ec;
-}
-#root .panel-window [class*="bg-black"],
-#root .panel-window [class*="bg-gray-"],
-#root .panel-window [class*="bg-slate-"],
-#root .panel-window [class*="bg-zinc-"],
-#root .bunker-dialog [class*="bg-black"],
-#root .bunker-dialog [class*="bg-gray-"],
-#root .bunker-dialog [class*="bg-slate-"],
-#root .city-detail-window [class*="bg-black"],
-#root .city-detail-window [class*="bg-gray-"],
-#root .egypt-profile-window [class*="bg-black"],
-#root .home-egypt-panel [class*="bg-black"] {
-  background-color: #252b34 !important;
-}
-#root .panel-window [class*="bg-emerald-"],
-#root .panel-window [class*="bg-green-"],
-#root .panel-window [class*="bg-lime-"],
-#root .bunker-dialog [class*="bg-emerald-"],
-#root .bunker-dialog [class*="bg-green-"] {
-  background-color: #303741 !important;
-}
-#root .panel-window [class*="text-gray-"],
-#root .panel-window [class*="text-slate-"],
-#root .panel-window [class*="text-zinc-"],
-#root .bunker-dialog [class*="text-gray-"],
-#root .bunker-dialog [class*="text-slate-"],
-#root .city-detail-window [class*="text-gray-"],
-#root .egypt-profile-window [class*="text-gray-"] {
-  color: #d9e0e9 !important;
-}
-#root .panel-window button, #root .bunker-dialog button,
-#root .city-detail-window button, #root .egypt-profile-window button,
-#root .home-egypt-panel button {
-  min-height: 40px;
-  background: linear-gradient(180deg,#626c79 0%,#454e5b 55%,#343c47 100%) !important;
-  color: #fff !important;
-  border: 1px solid #9da9b8 !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.2),0 3px 7px rgba(0,0,0,.35) !important;
-  text-shadow: 0 1px 2px #15191f !important;
-}
-#root .panel-window button:hover:not(:disabled),
-#root .bunker-dialog button:hover:not(:disabled),
-#root .city-detail-window button:hover:not(:disabled) {
-  background: linear-gradient(180deg,#788493,#525d6b) !important;
-  border-color: #d1d9e3 !important;
-}
-#root .panel-window button:disabled, #root .bunker-dialog button:disabled {
-  background: #343a43 !important;
-  color: #aeb6c2 !important;
-  opacity: .75 !important;
-}
-#root .panel-window input, #root .panel-window select,
-#root .panel-window textarea, #root .bunker-dialog input,
-#root .bunker-dialog select, #root .bunker-dialog textarea {
-  background: #171c23 !important;
-  color: #fff !important;
-  border-color: #9aa6b5 !important;
-}
-#root .panel-window input::placeholder, #root .panel-window textarea::placeholder {
-  color: #b4bdc9 !important;
-}
-#root .panel-window svg, #root .bunker-dialog svg,
-#root .city-detail-window svg, #root .egypt-profile-window svg,
-#root .home-egypt-panel svg { color: #d4dce6 !important; }
-#root .panel-window svg [stroke], #root .bunker-dialog svg [stroke],
-#root .city-detail-window svg [stroke], #root .egypt-profile-window svg [stroke] {
-  stroke: currentColor !important;
-}
-#root .panel-window [class*="border-"],
-#root .bunker-dialog [class*="border-"],
-#root .city-detail-window [class*="border-"],
-#root .egypt-profile-window [class*="border-"] {
-  border-color: rgba(190,202,216,.42) !important;
-}
-#root .panel-window .text-emerald-300, #root .panel-window .text-emerald-400,
-#root .panel-window .text-green-300, #root .panel-window .text-green-400,
-#root .panel-window .text-lime-300, #root .panel-window .text-amber-300,
-#root .panel-window .text-yellow-300 {
-  color: #e0e5ec !important;
-}
-#root .inventory-modal-window button[class*="text-left"][class*="border"] {
-  background: linear-gradient(145deg,#454d59,#292f38) !important;
-  color: #f0f3f7 !important;
-  filter: grayscale(1) brightness(1.12);
+@media (max-width: 760px) {
+  #root .rpg-window, #root .panel-window, #root .egypt-profile-window {
+    max-width: calc(100vw - 16px);
+    border-radius: 13px !important;
+  }
 }
