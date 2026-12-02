@@ -1696,8 +1696,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
       {/* Компактний горизонтальний ехолот за зразком Garmin STRIKER Vivid 5cv */}
       {showSonar ? (
-        <div className="pointer-events-none fixed left-2 top-2 z-[200] w-[min(188px,49vw)] select-none">
-          <div className="relative aspect-[1.64/1] w-full overflow-hidden rounded-[13px] border border-slate-500/80 bg-[#202a31] shadow-[0_6px_20px_rgba(0,0,0,.72)]">
+        <div className="sonar-device-shell pointer-events-none fixed left-2 top-2 z-[200] w-[min(188px,49vw)] select-none">
+          <div className="sonar-device-frame relative aspect-[1.64/1] w-full overflow-hidden rounded-[13px] border border-slate-500/80 bg-[#202a31] shadow-[0_6px_20px_rgba(0,0,0,.72)]">
             <img
               src="https://cdn11.bigcommerce.com/s-s2ydjd5yv9/images/stencil/original/products/12738/15839/media__70229.1719503976.jpg?c=1"
               alt="Горизонтальний ехолот Garmin STRIKER Vivid 5cv"
@@ -1705,7 +1705,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               draggable={false}
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center mix-blend-normal"
             />
-            <div className="absolute left-[7%] top-[17%] z-10 h-[67%] w-[68%] overflow-hidden rounded-[2px] border border-[#9baeb7] bg-[#031522] shadow-[inset_0_0_8px_rgba(0,0,0,.9)]">
+            <div className="sonar-display absolute left-[7%] top-[17%] z-10 h-[67%] w-[68%] overflow-hidden rounded-[2px] border border-[#9baeb7] bg-[#031522] shadow-[inset_0_0_8px_rgba(0,0,0,.9)]">
               <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Ехолот: вода, поплавок, рибні сигнали та рельєф дна">
                 <defs>
                   <linearGradient id="realSonarWater" x1="0" y1="0" x2="0" y2="1">
@@ -1735,7 +1735,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <text x="3" y="77" fontSize="4.8" fill="#fff2c6">ДНО · {currentWaterSpot.bottomLabel.slice(0,18)}</text>
               </svg>
             </div>
-            <div className="pointer-events-auto absolute right-[7%] top-[20%] bottom-[18%] z-20 flex w-[15%] flex-col items-center justify-center gap-1">
+            <div className="sonar-controls pointer-events-auto absolute right-[7%] top-[20%] bottom-[18%] z-20 flex w-[15%] flex-col items-center justify-center gap-1">
               <button type="button" onClick={() => setShowSonar(false)} aria-label="Вимкнути ехолот" className="flex h-4 w-4 items-center justify-center rounded border border-slate-400/70 bg-[#18232b] text-[8px] font-bold text-white shadow">⏻</button>
               <button type="button" disabled={rigStats.hasBottomRig} onClick={() => handleChangeFishingDepth(currentWaterSpot.depthM, !bottomLock)} className="h-4 w-full rounded border border-amber-300/50 bg-[#18232b] px-0.5 text-[5px] font-black text-amber-100 disabled:opacity-50">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'ДНО ✓' : 'ДО ДНА'}</button>
               <input aria-label="Глибина гачка" title="Змінити глибину гачка" type="range" min="0.4" max={Math.max(0.4,currentWaterSpot.depthM-0.1)} step="0.1" value={effectiveFishingDepthM} disabled={rigStats.hasBottomRig || bottomLock} onChange={(event)=>handleChangeFishingDepth(Number(event.target.value))} className="mt-0.5 h-1 w-full accent-emerald-300" style={{touchAction:'none'}}/>
@@ -1743,7 +1743,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setShowSonar(true)} aria-label="Увімкнути ехолот" className="pointer-events-auto fixed left-2 top-2 z-[60] flex h-7 w-7 items-center justify-center rounded-lg border border-slate-400/40 bg-[#101820]/85 text-slate-300 shadow backdrop-blur-sm"><Radar className="h-4 w-4"/></button>
+        <button type="button" onClick={() => setShowSonar(true)} aria-label="Увімкнути ехолот" className="sonar-power-restore pointer-events-auto fixed left-2 top-2 z-[60] flex h-7 w-7 items-center justify-center rounded-lg border border-slate-400/40 bg-[#101820]/85 text-slate-300 shadow backdrop-blur-sm"><Radar className="h-4 w-4"/></button>
       )}
       {/* CENTER STATUS, FIGHTING, SNAGGED & LANDING NET GAUGES */}
       <div className="pointer-events-none fixed inset-x-0 bottom-20 sm:bottom-24 z-20 flex flex-col items-center gap-2.5 px-4">
