@@ -73,7 +73,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020604]/90 p-2 sm:p-4" onClick={onClose}>
-      <section className="rpg-window flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-200/25 bg-[#09120e] text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <section className="home-gallery-window rpg-window flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-200/25 bg-[#09120e] text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#3b3020] to-[#101a14] px-4 py-3 sm:px-5">
           <div>
             <h2 className="text-lg font-bold text-amber-100">Галерея знахідок і риб</h2>
@@ -84,8 +84,8 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
 
         <div className="shrink-0 border-b border-white/10 bg-[#060d09] p-3">
           <div className="mb-3 grid grid-cols-2 gap-2">
-            <button onClick={() => { setMainTab('items'); setQuery(''); }} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${mainTab === 'items' ? 'border-amber-300/50 bg-amber-900/40 text-amber-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>Предмети металошукачем</button>
-            <button onClick={() => { setMainTab('fish'); setQuery(''); }} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${mainTab === 'fish' ? 'border-emerald-300/50 bg-emerald-900/40 text-emerald-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>Риби</button>
+            <button onClick={() => { setMainTab('items'); setQuery(''); }} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${mainTab === 'items' ? 'gallery-tab-active border-amber-300/50 bg-amber-900/40 text-amber-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>Предмети металошукачем</button>
+            <button onClick={() => { setMainTab('fish'); setQuery(''); }} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${mainTab === 'fish' ? 'gallery-tab-active border-emerald-300/50 bg-emerald-900/40 text-emerald-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>Риби</button>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {subGroups.map((group) => <button key={group.id} onClick={() => setGroup(group.id)} className={`rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${selectedGroup === group.id ? 'border-emerald-300/50 bg-emerald-800/60 text-emerald-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>{group.label}</button>)}
