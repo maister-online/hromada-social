@@ -1,13 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { unzipSync } from 'fflate';
 
 type Stalker3DProps = { walking: boolean; facing: number };
 
 const BASE = '/hromada-social/';
-const SOLDIER_URL = BASE + 'assets/aiprintgen_Post-Apocalyptic%20Assault%20Survivor%20Character%20Model%20-%20Rigged-preview.glb';
-const DETECTOR_ZIP_URL = BASE + 'assets/metal_detector_2k.gltf.zip';
+const SOLDIER_URL = BASE + 'aiprintgen_Post-Apocalyptic%20Assault%20Survivor%20Character%20Model%20-%20Rigged-preview.glb';
+const DETECTOR_URL = BASE + 'assets/swarm-metal-detector-stalker.glb';
 
 function loadGltf(loader: GLTFLoader, source: ArrayBuffer | string, path = '') {
   return new Promise<any>((resolve, reject) => loader.parse(source, path, resolve, reject));
@@ -22,31 +21,6 @@ function findHand(root: THREE.Object3D): THREE.Object3D | null {
   return candidates[0] ?? null;
 }
 
-async function loadDetectorFromZip(): Promise<{ scene: THREE.Group; urls: string[] }> {
-  const response = await fetch(DETECTOR_ZIP_URL);
-  if (!response.ok) throw new Error('Не вдалося завантажити metal_detector_2k.gltf.zip');
-  const zip = unzipSync(new Uint8Array(await response.arrayBuffer()));
-  const keys = Object.keys(zip);
-  const gltfKey = keys.find((key) => key.toLowerCase().endsWith('.gltf'));
-  if (!gltfKey) throw new Error('В архіві metal_detector_2k.gltf.zip не знайдено .gltf');
-  const urls: string[] = [];
-  const manager = new THREE.LoadingManager();
-  manager.setURLModifier((url) => {
-    const clean = decodeURIComponent(url.split('?')[0]).replace(/\\\\/g, '/');
-    const basename = clean.split('/').pop();
-    const match = keys.find((key) => key === clean || key.endsWith('/' + basename) || key === basename);
-    if (!match) return url;
-    const ext = match.split('.').pop()?.toLowerCase();
-    const mime = ext === 'png' ? 'image/png' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : 'application/octet-stream';
-    const objectUrl = URL.createObjectURL(new Blob([zip[match]], { type: mime }));
-    urls.push(objectUrl);
-    return objectUrl;
-  });
-  const loader = new GLTFLoader(manager);
-  const json = new TextDecoder().decode(zip[gltfKey]);
-  const gltf = await loadGltf(loader, json, '');
-  return { scene: gltf.scene as THREE.Group, urls };
-}
 
 function makeFallbackDetector(): THREE.Group {
   const group = new THREE.Group();
@@ -155,10 +129,10 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       if (initial) mixer.clipAction(initial).play();
       handBone = findHand(soldierRoot);
       try {
-        const loadedDetector = await loadDetectorFromZip();
-        if (disposed) { loadedDetector.urls.forEach(URL.revokeObjectURL); return; }
-        detectorUrls = loadedDetector.urls;
-        detectorRoot = loadedDetector.scene;
+        const detectorBuffer = await awaitFetchBuffer(DETECTOR_URL);
+        const loadedDetector = await loadGltf(loader, detectorBuffer);
+        if (disposed) return;
+        detectorRoot = loadedDetector.scene as THREE.Group;
         detectorRoot.traverse((node) => {
           if (node instanceof THREE.Mesh) { node.castShadow = true; node.receiveShadow = true; }
         });
@@ -181,7 +155,7 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
           holder.rotation.set(-0.15, 0, -0.28);
         }
       } catch (error) {
-        console.warn('metal_detector_2k.gltf.zip could not be loaded; using fallback model.', error);
+        console.warn('3D-модель металошукача не завантажилась; використовую резервну модель.', error);
         const fallback = makeFallbackDetector();
         if (handBone) {
           handBone.add(fallback);
@@ -246,7 +220,6 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
           mats.forEach((material) => material.dispose());
         }
       });
-      detectorUrls.forEach(URL.revokeObjectURL);
       renderer.dispose();
       renderer.domElement.remove();
     };
