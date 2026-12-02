@@ -182,12 +182,14 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
           const limbPhase = phase * stride;
           let x = 0, z = 0;
           if (kind === 'leg') {
-            const amplitude = segment === 'lower' ? 0.22 : 0.78;
-            x = moving ? Math.sin(limbPhase + (segment === 'lower' ? 0.65 : 0)) * amplitude : Math.sin(t * 1.7) * 0.012;
+            // In this GLB the limb bones run along their local Y axis.
+            // Swing around local Z (not local X, which only twists the limb).
+            const amplitude = segment === 'lower' ? 0.34 : 0.9;
+            z = moving ? Math.sin(limbPhase + (segment === 'lower' ? 0.7 : 0)) * amplitude : Math.sin(t * 1.7) * 0.012;
           }
           if (kind === 'arm') {
-            const amplitude = segment === 'lower' ? 0.12 : 0.52;
-            x = moving ? -Math.sin(limbPhase) * amplitude : Math.sin(t * 1.7) * 0.01;
+            const amplitude = segment === 'lower' ? 0.2 : 0.62;
+            z = moving ? -Math.sin(limbPhase) * amplitude : Math.sin(t * 1.7) * 0.01;
           }
           if (kind === 'body') {
             x = moving ? Math.sin(phase * 2) * 0.045 : Math.sin(t * 1.7) * 0.012;
