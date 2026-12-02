@@ -397,17 +397,13 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
     if (obstacleEditor && drawingObstacleRef.current) {
       drawingObstacleRef.current = false;
-      setDraftObstacle(current => {
-        if (current.length >= 3) {
-          setObstacles(existing => {
-            const next = [...existing, { id: `obstacle-${Date.now()}`, points: current }];
-            obstaclesRef.current = next;
-            return next;
-          });
-          setStatus('Контур додано. Можеш намалювати наступну перешкоду або зберегти всі контури.');
-        } else setStatus('Для перешкоди потрібно обвести замкнену ділянку хоча б трьома точками.');
-        return [];
-      });
+      if (draftObstacle.length >= 3) {
+        const next = [...obstaclesRef.current, { id: `obstacle-${Date.now()}`, points: draftObstacle }];
+        obstaclesRef.current = next;
+        setObstacles(next);
+        setStatus('Контур додано. Можеш намалювати наступну перешкоду або зберегти всі контури.');
+      } else setStatus('Для перешкоди потрібно обвести замкнену ділянку хоча б трьома точками.');
+      setDraftObstacle([]);
     }
     pointerActive.current = false;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
