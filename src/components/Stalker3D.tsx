@@ -6,8 +6,10 @@ import { unzipSync } from 'fflate';
 type Stalker3DProps = { walking: boolean; facing: number };
 
 const ASSET_BASE = `${import.meta.env.BASE_URL}assets/`;
-const SOLDIER_URL = `${ASSET_BASE}aiprintgen_Post-Apocalyptic-Assault-Survivor.glb`;
-const DETECTOR_URL = `${import.meta.env.BASE_URL}metal_detector_2k.gltf.zip`;
+// Load the exact character file uploaded to the repository root. The Pages workflow copies it into public/assets.
+const SOLDIER_URL = `${ASSET_BASE}${encodeURIComponent('aiprintgen_Post-Apocalyptic Assault Survivor Character Model - Rigged-preview.glb')}`;
+// The Pages workflow also copies the detector ZIP into public/assets (not the site root).
+const DETECTOR_URL = `${ASSET_BASE}metal_detector_2k.gltf.zip`;
 
 function loadGltf(loader: GLTFLoader, source: ArrayBuffer | string, path = '') {
   return new Promise<any>((resolve, reject) => loader.parse(source, path, resolve, reject));
@@ -108,9 +110,9 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     let idleAction: THREE.AnimationAction | null = null;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1.25, 1.25, 1.35, -1.05, 0.1, 80);
-    camera.position.set(0, 2.8, 5.6);
-    camera.lookAt(0, 0.9, 0);
+    const camera = new THREE.OrthographicCamera(-1.15, 1.15, 1.45, -0.95, 0.1, 80);
+    camera.position.set(0, 2.65, 5.8);
+    camera.lookAt(0, 0.88, 0);
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(host.clientWidth || 88, host.clientHeight || 100);
@@ -150,8 +152,10 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       });
       const bounds = new THREE.Box3().setFromObject(soldierRoot);
       const size = bounds.getSize(new THREE.Vector3());
-      const height = Math.max(size.y, size.x, size.z);
-      const scale = 1.78 / (height || 1);
+      // Character height must come from the model's vertical axis; using its longest
+      // dimension can shrink a lying/rotated preview into a tiny dot.
+      const height = size.y > 0.001 ? size.y : Math.max(size.x, size.z);
+      const scale = 1.82 / (height || 1);
       soldierRoot.scale.setScalar(scale);
       const scaledBounds = new THREE.Box3().setFromObject(soldierRoot);
       soldierRoot.position.y -= scaledBounds.min.y;
@@ -239,10 +243,10 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       const height = Math.max(1, host.clientHeight);
       renderer.setSize(width, height, false);
       const aspect = width / height;
-      camera.left = -1.2 * aspect;
-      camera.right = 1.2 * aspect;
-      camera.top = 1.35;
-      camera.bottom = -1.05;
+      camera.left = -1.15 * aspect;
+      camera.right = 1.15 * aspect;
+      camera.top = 1.45;
+      camera.bottom = -0.95;
       camera.updateProjectionMatrix();
     };
     const observer = new ResizeObserver(resize);
@@ -266,7 +270,7 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     };
   }, []);
 
-  return <div ref={hostRef} className="h-[112px] w-[92px] overflow-visible" aria-label="3D-модель сталкера з металошукачем" />;
+  return <div ref={hostRef} className="h-[164px] w-[124px] overflow-visible" aria-label="3D-модель сталкера з металошукачем" />;
 };
 
 async function awaitFetchBuffer(url: string): Promise<ArrayBuffer> {
