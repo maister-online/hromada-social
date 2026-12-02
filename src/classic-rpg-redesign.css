@@ -1,0 +1,290 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Text:wght@400;600;700&display=swap');
+
+/* Classic RPG UI — additive skin. Game mechanics and scene styles remain untouched. */
+:root {
+  --rpg-ink: #11130f;
+  --rpg-iron: #1b201b;
+  --rpg-iron-raised: #272d25;
+  --rpg-iron-deep: #0c100d;
+  --rpg-brass: #b99250;
+  --rpg-brass-bright: #e2c27d;
+  --rpg-parchment: #eadfc2;
+  --rpg-muted: #b7aa8c;
+  --rpg-moss: #71834c;
+  --rpg-danger: #9e3e36;
+  --rpg-safe-top: env(safe-area-inset-top, 0px);
+  --rpg-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html, body, #root {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--rpg-ink);
+}
+body {
+  color: var(--rpg-parchment);
+  font-family: 'Crimson Text', Georgia, serif !important;
+  font-size: 16px;
+}
+h1, h2, h3, h4, .font-display {
+  font-family: 'Cinzel', Georgia, serif !important;
+  letter-spacing: .025em;
+}
+button, input, select, textarea {
+  font-family: 'Crimson Text', Georgia, serif !important;
+}
+button { -webkit-tap-highlight-color: transparent; }
+#root * { box-sizing: border-box; }
+
+/* One consistent forged-metal frame for every game window. */
+#root .panel-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .bunker-dialog-content,
+#root .city-chat-window,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel,
+#root [role="dialog"] {
+  color: var(--rpg-parchment) !important;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(191,157,91,.14), transparent 48%),
+    linear-gradient(145deg, rgba(47,52,43,.98), rgba(25,29,23,.99) 52%, rgba(12,15,12,.99)) !important;
+  border: 1px solid rgba(201,166,99,.78) !important;
+  border-radius: 12px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,239,195,.16),
+    inset 0 0 0 3px rgba(0,0,0,.24),
+    0 18px 52px rgba(0,0,0,.78),
+    0 0 0 1px rgba(0,0,0,.8) !important;
+  min-width: 0;
+}
+#root .panel-window h1, #root .panel-window h2, #root .panel-window h3,
+#root .bunker-dialog h1, #root .bunker-dialog h2,
+#root .city-detail-window h1, #root .city-detail-window h2,
+#root .home-egypt-panel h1, #root .home-egypt-panel h2,
+#root .egypt-profile-window h1, #root .egypt-profile-window h2 {
+  color: #f1d99f !important;
+  font-family: 'Cinzel', Georgia, serif !important;
+  text-shadow: 0 2px 4px #000, 0 0 14px rgba(207,166,88,.18);
+}
+#root .panel-window p, #root .panel-window label,
+#root .bunker-dialog p, #root .city-detail-window p {
+  color: #d7c9a8;
+}
+#root .panel-window [class*="border-white/"],
+#root .bunker-dialog [class*="border-white/"],
+#root .city-detail-window [class*="border-white/"] {
+  border-color: rgba(201,166,99,.25) !important;
+}
+#root .panel-window input, #root .panel-window select, #root .panel-window textarea,
+#root .city-chat-window input, #root .egypt-profile-window input {
+  color: #f1e5c8 !important;
+  background: #111610 !important;
+  border: 1px solid rgba(201,166,99,.6) !important;
+  border-radius: 8px !important;
+}
+#root .panel-window button, #root .bunker-dialog button,
+#root .city-detail-window button, #root .home-egypt-panel button {
+  border-radius: 8px !important;
+}
+#root .panel-window button[class*="bg-emerald"],
+#root .bunker-dialog button[class*="bg-emerald"],
+#root .city-detail-window button[class*="bg-emerald"] {
+  color: #fff2d2 !important;
+  background: linear-gradient(180deg,#71834c,#3b4c2b 58%,#222e1d) !important;
+  border: 1px solid #c7a15e !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.2), 0 3px 9px rgba(0,0,0,.45) !important;
+}
+#root .panel-window button[class*="bg-amber"],
+#root .bunker-dialog button[class*="bg-amber"] {
+  color: #21180c !important;
+  background: linear-gradient(180deg,#f0d28c,#b48642 65%,#795321) !important;
+  border: 1px solid #f2d89e !important;
+}
+#root .panel-window button:focus-visible,
+#root .game-dock-button:focus-visible,
+#root .game-dock-toggle:focus-visible {
+  outline: 2px solid var(--rpg-brass-bright) !important;
+  outline-offset: 2px;
+}
+
+/* Every modal fits the actual visual viewport, including Android browser chrome. */
+#root .fixed.inset-0.z-50 {
+  z-index: 130 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding:
+    max(10px, var(--rpg-safe-top))
+    max(10px, env(safe-area-inset-right, 0px))
+    max(10px, var(--rpg-safe-bottom))
+    max(10px, env(safe-area-inset-left, 0px)) !important;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+}
+#root .panel-window,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  width: min(100%, 1080px);
+  max-width: calc(100vw - 20px) !important;
+  max-height: calc(100dvh - max(20px, var(--rpg-safe-top)) - max(20px, var(--rpg-safe-bottom))) !important;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+#root .panel-window > :first-child,
+#root .bunker-dialog > :first-child,
+#root .city-detail-window > :first-child {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+#root .panel-window > :not(:first-child),
+#root .bunker-dialog > :not(:first-child) {
+  min-width: 0;
+}
+#root .panel-window .overflow-y-auto,
+#root .bunker-dialog .overflow-y-auto,
+#root .city-detail-window .overflow-y-auto {
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#root .panel-window img { max-width: 100%; }
+
+/* Tabs stay on one scrollable rail instead of pushing the dialog wider. */
+#root .panel-window nav,
+#root .panel-window [role="tablist"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+#root .panel-window .grid {
+  min-width: 0;
+}
+#root .panel-window .grid > * {
+  min-width: 0;
+}
+
+/* Inventory cards: tidy grid, stable item slots, readable labels. */
+#root .panel-window .grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-3 > * {
+  min-width: 0;
+}
+#root .panel-window [class*="truncate"] { min-width: 0; }
+#root .panel-window button { overflow-wrap: anywhere; }
+
+/* Shared permanent navigation: compact horizontal dock on phones, vertical on desktop. */
+#root .game-primary-dock {
+  z-index: 90 !important;
+  background:
+    linear-gradient(135deg, rgba(65,56,38,.98), rgba(21,23,17,.99)) !important;
+  border: 1px solid rgba(201,166,99,.82) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px rgba(255,239,195,.16), 0 8px 28px rgba(0,0,0,.78) !important;
+  backdrop-filter: blur(12px);
+}
+#root .game-dock-button,
+#root .game-dock-toggle {
+  color: #f1d99f !important;
+  background: linear-gradient(180deg,#4c4937,#292c21 62%,#171b14) !important;
+  border: 1px solid rgba(201,166,99,.55) !important;
+  border-radius: 8px !important;
+  font-family: 'Cinzel', Georgia, serif !important;
+  text-shadow: 0 1px 3px #000;
+}
+#root .game-dock-button:hover,
+#root .game-dock-toggle:hover { filter: brightness(1.18); }
+#root .window-system-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(226,194,125,.75) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg,#743d32,#3b211c) !important;
+  color: #fff0d0 !important;
+  font: 700 23px/1 'Crimson Text', Georgia, serif !important;
+}
+
+/* Small status and rarity treatments that use the supplied CC0 UI kit asset. */
+#root .rpg-rarity-rare {
+  border: 2px solid transparent;
+  border-image: url('/hromada-social/ui-kit/rarity_rare.png') 18 fill / 9px / 0 stretch;
+}
+#root .rpg-divider {
+  min-height: 12px;
+  background: url('/hromada-social/ui-kit/divider_ornate_gold.png') center / 100% 12px no-repeat;
+  opacity: .86;
+}
+
+/* Desktop: keep the sidebar clear of centered dialogs. */
+@media (min-width: 761px) {
+  #root .game-primary-dock {
+    left: max(10px, env(safe-area-inset-left)) !important;
+    bottom: 14px !important;
+    top: auto !important;
+    width: 86px !important;
+    padding: 7px !important;
+  }
+  #root .game-dock-button { min-height: 56px !important; }
+  #root .panel-window { width: min(100%, 1080px); }
+}
+@media (max-width: 760px) {
+  #root .game-primary-dock {
+    left: max(8px, env(safe-area-inset-left)) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    bottom: max(7px, var(--rpg-safe-bottom)) !important;
+    top: auto !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: space-around !important;
+    gap: 4px !important;
+    padding: 5px !important;
+  }
+  #root .game-dock-button {
+    flex: 1 1 0;
+    min-width: 0 !important;
+    min-height: 48px !important;
+    padding: 4px 3px !important;
+    font-size: 8px !important;
+    gap: 3px !important;
+  }
+  #root .game-dock-profile { min-height: 48px !important; }
+  #root .game-dock-avatar { width: 25px !important; height: 25px !important; }
+  #root .game-primary-dock-collapsed { width: 44px !important; right: auto !important; }
+  #root .panel-window,
+  #root .bunker-dialog,
+  #root .city-detail-window,
+  #root .egypt-profile-window,
+  #root .home-egypt-panel {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - var(--rpg-safe-top) - var(--rpg-safe-bottom) - 16px) !important;
+    border-radius: 10px !important;
+  }
+  #root .panel-window > :first-child { padding-left: 12px; padding-right: 12px; }
+  #root .panel-window .p-5 { padding: 12px !important; }
+  #root .panel-window .px-5 { padding-left: 12px !important; padding-right: 12px !important; }
+  #root .panel-window .gap-4 { gap: 10px !important; }
+  #root .panel-window .text-2xl { font-size: 1.15rem !important; line-height: 1.35 !important; }
+  #root .panel-window .text-xl { font-size: 1.05rem !important; }
+  #root .panel-window .grid { gap: 8px !important; }
+}
+@media (max-height: 520px) {
+  #root .fixed.inset-0.z-50 { align-items: flex-start !important; }
+  #root .panel-window,
+  #root .bunker-dialog,
+  #root .city-detail-window {
+    max-height: calc(100dvh - 12px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
