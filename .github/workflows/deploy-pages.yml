@@ -47,6 +47,12 @@ jobs:
         run: npm audit --audit-level=high
       - name: TypeScript check
         run: npm run typecheck
+      - name: Copy uploaded 3D models into public assets
+        run: |
+          mkdir -p public/assets
+          cp "aiprintgen_Post-Apocalyptic Assault Survivor Character Model - Rigged-preview.glb" public/assets/
+          cp "metal_detector_2k.gltf.zip" public/assets/
+
       - name: Build game
         run: npm run build
       - name: Upload Pages artifact

@@ -750,7 +750,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               />
             )}
             <div className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${player.x}%`, top: `${player.y}%` }}>
-              {locationId === 'zone-9' ? <Stalker3D walking={Boolean(moveVector.x || moveVector.y)} facing={facing} /> : <div className="detector-player-marker flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-black shadow-[0_0_18px_rgba(52,211,153,.8)]"><Footprints className="h-4 w-4" /></div>}
+              <Stalker3D walking={Boolean(moveVector.x || moveVector.y)} facing={facing} />
               <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
             </div>
             {scanning && (
