@@ -14,6 +14,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { LOCATIONS, MAP_IMAGE_URL, formatClock } from '../game/data';
+import { Stalker3D } from './Stalker3D';
 import { LocationDef, LocationId, WeatherType } from '../game/types';
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../online/firebase';
@@ -535,6 +536,34 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                 </button>
               );
             })}
+
+            {/* Player stalker: compact animated 3D actor anchored to the current map location. */}
+            {(() => {
+              const playerLoc = LOCATIONS[currentLocationId] ?? selectedLoc;
+              const playerPos = getMapPosition(playerLoc.id, playerLoc.mapX, playerLoc.mapY);
+              const invScale = 1 / Math.max(1, Math.pow(zoom, 0.52));
+              return (
+                <div
+                  key={playerLoc.id}
+                  aria-label="Гравець — сталкер"
+                  title="Ти тут"
+                  className="absolute z-40 pointer-events-none"
+                  style={{
+                    left: `${playerPos.x}%`,
+                    top: `${playerPos.y}%`,
+                    width: 56,
+                    height: 76,
+                    transform: `translate(-50%, -88%) scale(${invScale})`,
+                    transformOrigin: 'center bottom',
+                    transition: 'left 1.1s ease, top 1.1s ease',
+                    filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.9))',
+                  }}
+                >
+                  <Stalker3D walking facing={0} />
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/75 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-emerald-200">ТИ</span>
+                </div>
+              );
+            })()}
 
           </div>
 
