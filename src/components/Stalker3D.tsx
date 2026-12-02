@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 type Stalker3DProps = { walking: boolean; facing: number };
 
-const MODEL_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('aiprintgen_Post-Apocalyptic Assault Survivor Character Model - Rigged-preview.glb')}`;
+const MODEL_URL = `${import.meta.env.BASE_URL}assets/${'aiprintgen_Post-Apocalyptic-Assault-Survivor.glb'}`;
 const TARGET_HEIGHT = 1.78; // gameplay scale: keep the same world height as the previous stalker
 
 function makeMaterialsVisible(root: THREE.Object3D) {
@@ -206,5 +206,5 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     };
   }, []);
 
-  return <div ref={hostRef} className="h-[220px] w-[180px] overflow-visible" aria-label="3D-модель сталкера" />;
+  return <div ref={hostRef} className="h-[76px] w-[56px] overflow-visible" aria-label="3D-модель сталкера на карті" />;
 };
