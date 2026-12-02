@@ -3006,3 +3006,34 @@ html, body, #root {
 @media (max-width:380px) {
   #root .panel-window [class*="grid-cols-2"] { grid-template-columns: minmax(0,1fr) !important; }
 }
+
+
+/* Harmonize legacy accent utilities inside game windows without flattening
+   gameplay meters, rarity colors, fish art or location illustrations. */
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="text-emerald-"],
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="text-green-"] {
+  color: #b9c3a7 !important;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="text-amber-"] {
+  color: #e0c69d !important;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="border-emerald-"],
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="border-green-"] {
+  border-color: rgba(145,157,126,.34) !important;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) :is(button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible) {
+  outline: 2px solid #c6a875 !important;
+  outline-offset: 2px;
+}
