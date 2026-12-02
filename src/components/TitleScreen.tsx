@@ -32,7 +32,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               onClick={onContinue}
               className="btn-tactile btn-primary-emerald min-h-[48px] w-full px-5 py-3 text-left font-bold text-sm cursor-pointer"
             >
-              Продовжити
+              Завантажити
             </button>
           )}
           <button

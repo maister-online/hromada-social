@@ -1,9 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Orbitron", "Exo 2", sans-serif;
-  --font-sans: "Exo 2", system-ui, sans-serif;
+  --font-display: "IM Fell English", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Cormorant Garamond", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -1957,410 +1957,42 @@ html, body, #root {
 }
 
 
-/* Final Egyptian window layout: one clear top-right close control on every game panel. */
+/* One close/back control per top-level panel. Embedded panels never get a second close button. */
 #root .panel-window,
 #root .egypt-profile-window,
 #root .bunker-dialog,
-#root .bunker-dialog-content {
+#root .bunker-dialog-content { position: relative !important; }
+#root .panel-window > div:first-child:has(> button[aria-label*="Закрити" i]),
+#root .egypt-profile-window > header:has(> button[aria-label*="Закрити" i]),
+#root .bunker-dialog > .bunker-dialog-topbar:has(> button[aria-label*="Закрити" i]) {
   position: relative !important;
+  padding-right: 58px !important;
 }
-#root .panel-window > div:first-child,
-#root .egypt-profile-window > header,
-#root .bunker-dialog > header,
-#root .bunker-dialog-content > header {
-  position: relative !important;
-  padding-right: 64px !important;
-}
-#root .panel-window > div:first-child > button[aria-label^="Закрити"],
-#root .egypt-profile-window > header > button[aria-label^="Закрити"],
-#root .bunker-dialog button[aria-label^="Закрити"],
-#root .bunker-dialog-content button[aria-label^="Закрити"] {
+#root .panel-window > div:first-child > button[aria-label*="Закрити" i],
+#root .egypt-profile-window > header > button[aria-label*="Закрити" i],
+#root .bunker-dialog > .bunker-dialog-topbar > button[aria-label*="Закрити" i] {
   position: absolute !important;
   top: 8px !important;
   right: 8px !important;
   z-index: 30 !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border: 1px solid #f0c66d !important;
-  border-radius: 10px !important;
-  color: #fff4d5 !important;
-  background: linear-gradient(145deg,#a53c22,#682014) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.25), 0 3px 10px rgba(52,25,8,.4) !important;
+  border: 1px solid var(--wild-edge) !important;
+  border-radius: 3px !important;
+  color: var(--wild-text) !important;
+  background: #17181a !important;
 }
-#root .panel-window > div:first-child,
-#root .egypt-profile-window > header {
-  min-height: 60px;
+#root .egypt-profile-backdrop { align-items: center !important; }
+#root .egypt-profile-window { align-self: center !important; margin: auto !important; }
+#root .city-chat-window header { position: relative; padding-right: 54px; }
+#root .city-chat-window header > button[aria-label="Закрити чат"] {
+  position: absolute; top: 6px; right: 6px;
 }
-#root .egypt-profile-window > header {
-  flex-shrink: 0;
-}
-#root .egypt-profile-window {
-  align-self: flex-end;
-  margin-top: auto;
-}
-#root .egypt-profile-backdrop {
-  display: flex;
-  align-items: flex-end !important;
-  justify-content: center;
-}
-#root .egypt-profile-window > header > button[aria-label^="Закрити"]:hover,
-#root .panel-window > div:first-child > button[aria-label^="Закрити"]:hover {
-  filter: brightness(1.16);
-  transform: translateY(-1px);
-}
-#root .city-chat-window header {
-  position: relative;
-  padding-right: 54px;
-}
-#root .city-chat-window header button[aria-label="Закрити чат"] {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 40px;
-  height: 40px;
-  color: #fff4d5 !important;
-  background: linear-gradient(145deg,#a53c22,#682014) !important;
-  border: 1px solid #f0c66d !important;
-}
-
-
-/* === DARK MEDIEVAL / OLD POLISSIAN RELIC UI ===
-   Visual skin only: no image, video, canvas, or scene assets are modified. */
-#root .panel-window,
-#root .panel-field,
-#root .egypt-profile-window,
-#root .bunker-dialog,
-#root .bunker-dialog-content {
-  color: #e8d9b5 !important;
-  background-color: #17130f !important;
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(170,126,54,.16), transparent 48%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
-    linear-gradient(145deg,#29231b 0%,#100e0c 48%,#211a13 100%) !important;
-  border: 2px solid #8c6b35 !important;
-  box-shadow: inset 0 0 0 1px rgba(232,197,120,.25), inset 0 0 28px rgba(0,0,0,.82), 0 18px 55px rgba(0,0,0,.82) !important;
-}
-#root .panel-window h1,
-#root .panel-window h2,
-#root .panel-window h3,
-#root .egypt-profile-window h1,
-#root .egypt-profile-window h2,
-#root .egypt-profile-window h3,
-#root .bunker-dialog h1,
-#root .bunker-dialog h2 {
-  color: #f0d69a !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
-  font-weight: 800 !important;
-  letter-spacing: .035em;
-  text-shadow: 0 2px 2px #000, 0 0 12px rgba(202,158,75,.2) !important;
-}
-#root .panel-window p,
-#root .panel-window span,
-#root .panel-window label,
-#root .egypt-profile-window p,
-#root .egypt-profile-window span,
-#root .egypt-profile-window label,
-#root .bunker-dialog p,
-#root .bunker-dialog span {
-  color: #d6c5a1;
-}
-#root .panel-window [class*="text-slate-"],
-#root .panel-window [class*="text-white/"],
-#root .egypt-profile-window [class*="text-white/"],
-#root .bunker-dialog [class*="text-slate-"] {
-  color: #c7b896 !important;
-}
-#root .panel-window button,
-#root .egypt-profile-window button,
-#root .bunker-dialog button {
-  border-color: rgba(196,155,79,.58);
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif;
-}
-#root .panel-window button[class*="bg-emerald"],
-#root .egypt-profile-window button[class*="bg-emerald"],
-#root .bunker-dialog button[class*="bg-emerald"] {
-  color: #f7e7c0 !important;
-  background: linear-gradient(180deg,#76572a,#352718 55%,#1c1711) !important;
-  border: 1px solid #c49a50 !important;
-  box-shadow: inset 0 1px rgba(255,232,173,.25), inset 0 -2px rgba(0,0,0,.7), 0 3px 10px rgba(0,0,0,.55) !important;
-}
-#root .panel-window button[class*="bg-amber"],
-#root .egypt-profile-window button[class*="bg-amber"] {
-  color: #21170b !important;
-  background: linear-gradient(180deg,#f0d28c,#a97931 58%,#68451d) !important;
-  border: 1px solid #f3d99a !important;
-}
-#root .panel-window input,
-#root .panel-window select,
-#root .panel-window textarea,
-#root .egypt-profile-window input {
-  color: #f0dfbb !important;
-  background: #17130f !important;
-  border: 1px solid #80602f !important;
-}
-#root .egypt-profile-window {
-  max-height: min(68dvh,680px) !important;
-  width: min(390px,calc(100vw - 24px)) !important;
-  border-radius: 14px !important;
-}
-#root .egypt-profile-window > header,
-#root .egypt-profile-window > nav {
-  background: linear-gradient(180deg,#514027,#211a12 60%,#15110d) !important;
-  border-color: #98733a !important;
-}
-#root .egypt-profile-window > header *,
-#root .egypt-profile-window > nav * {
-  color: #f1dba7 !important;
-}
-#root .egypt-profile-window > div:nth-of-type(1) {
-  background: linear-gradient(110deg,#282016,#100e0b 65%,#49351d) !important;
-  border-color: #80602f !important;
-}
-#root .egypt-profile-window > div:nth-of-type(1) * {
-  color: #e8d4a9 !important;
-}
-#root .panel-window .border-b,
-#root .egypt-profile-window .border-b {
-  border-color: rgba(178,137,67,.38) !important;
-}
-#root .panel-window .bg-\\[\\#060b09\\],
-#root .panel-window .bg-\\[\\#060c09\\],
-#root .panel-window .bg-\\[\\#070d0a\\],
-#root .panel-window .bg-\\[\\#0b1510\\],
-#root .egypt-profile-window .bg-white\\/\\[\\.04\\] {
-  background: rgba(8,7,6,.52) !important;
-}
-#root .panel-window .text-emerald-300,
-#root .panel-window .text-emerald-400,
-#root .egypt-profile-window .text-emerald-300 {
-  color: #d2a95d !important;
-}
-#root .panel-window .text-amber-300,
-#root .panel-window .text-amber-200,
-#root .egypt-profile-window .text-amber-200 {
-  color: #f0d28c !important;
-}
-
-/* The three permanent game destinations stay available above every screen. */
-#root .game-primary-dock {
-  background: linear-gradient(180deg,rgba(56,43,26,.97),rgba(13,11,9,.98)) !important;
-  border: 1px solid #b18a48 !important;
-  box-shadow: inset 0 1px rgba(255,228,165,.24), 0 8px 28px rgba(0,0,0,.8) !important;
-  backdrop-filter: blur(10px);
-}
-#root .game-dock-button {
-  display: flex;
-  min-width: 76px;
-  min-height: 48px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 4px 9px;
-  border: 1px solid rgba(185,145,73,.42);
-  border-radius: 10px;
-  color: #f0d69a !important;
-  background: linear-gradient(180deg,#514027,#211a12 60%,#15110d) !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .06em;
-  text-shadow: 0 2px 3px #000;
-}
-#root .game-dock-button:active {
-  transform: translateY(1px);
-  filter: brightness(1.2);
-}
-@media (max-width: 640px) {
-  #root .egypt-profile-backdrop {
-    left: 8px !important;
-    top: calc(env(safe-area-inset-top) + 4rem) !important;
-  }
-  #root .egypt-profile-window {
-    width: min(360px,calc(100vw - 16px)) !important;
-    max-height: 58dvh !important;
-  }
-  #root .game-primary-dock {
-    gap: 3px;
-    padding: 5px;
-  }
-  #root .game-dock-button {
-    min-width: 68px;
-    min-height: 46px;
-    padding: 3px 6px;
-    font-size: 8px;
-  }
-}
-
-/* Keep secondary panels above the map, while the permanent dock stays highest. */
-#root .fixed.inset-0.z-50 { z-index: 105 !important; }
-
-
-/* Center the profile as a true modal. It must not sit over map widgets or the bottom dock. */
-#root .egypt-profile-backdrop.egypt-profile-backdrop-centered {
-  position: fixed !important;
-  inset: 0 !important;
-  left: 0 !important;
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-sizing: border-box !important;
-  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) !important;
-  overflow: hidden !important;
-  pointer-events: auto !important;
-  z-index: 150 !important;
-}
-#root .egypt-profile-backdrop-centered .egypt-profile-window {
-  width: min(420px, calc(100vw - 24px)) !important;
-  max-height: min(90dvh, 760px) !important;
-  margin: 0 !important;
-  border-radius: 18px !important;
-}
-@media (max-width: 640px) {
-  #root .egypt-profile-backdrop-centered .egypt-profile-window {
-    width: min(420px, calc(100vw - 24px)) !important;
-    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))) !important;
-  }
-}
-
-
-/* Egyptian papyrus-and-lapis treatment for the Home room's floating panels. */
-#root .home-egypt-panel {
-  background: linear-gradient(155deg, rgba(66,45,20,.985), rgba(25,18,11,.99) 58%, rgba(12,10,8,.995)) !important;
-  border: 1px solid rgba(231,193,108,.82) !important;
-  box-shadow: inset 0 1px 0 rgba(255,230,170,.16), 0 24px 80px rgba(0,0,0,.88), 0 0 24px rgba(185,137,49,.13) !important;
-}
-#root .home-egypt-panel > div:first-child {
-  background: linear-gradient(90deg, #174b78, #126b70 58%, #70491d) !important;
-  border-color: rgba(239,194,91,.72) !important;
-}
-#root .home-egypt-panel .text-slate-100,
-#root .home-egypt-panel .text-white { color: #fff0c5 !important; }
-#root .home-egypt-panel .text-slate-400,
-#root .home-egypt-panel .text-slate-500 { color: #d2bd91 !important; }
-#root .home-egypt-panel .text-emerald-200,
-#root .home-egypt-panel .text-emerald-100 { color: #f0d28c !important; }
-#root .home-egypt-panel .border-white\/10,
-#root .home-egypt-panel .border-white\/5 { border-color: rgba(220,183,104,.24) !important; }
-#root .home-egypt-panel .bg-white\/5,
-#root .home-egypt-panel .bg-black\/40 { background: rgba(255,225,164,.09) !important; }
-#root .home-egypt-panel button:not(:first-child) {
-  border-color: rgba(226,190,111,.48);
-}
-#root .home-egypt-panel input {
-  color: #34200f !important;
-  background: rgba(255,239,196,.92) !important;
-  border: 1px solid #b58a43 !important;
-}
-
-
-/* Left-side vertical navigation: account identity lives inside the Profile tab. */
-#root .game-primary-dock {
-  top: 50% !important;
-  left: max(8px, env(safe-area-inset-left)) !important;
-  right: auto !important;
-  bottom: auto !important;
-  transform: translateY(-50%) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 8px !important;
-  width: 92px;
-  padding: 8px !important;
-  border-radius: 15px !important;
-}
-#root .game-dock-button {
-  width: 100%;
-  min-width: 0 !important;
-  min-height: 62px !important;
-  padding: 7px 4px !important;
-  gap: 5px !important;
-  white-space: normal;
-}
-#root .game-dock-profile { min-height: 92px !important; }
-#root .game-dock-avatar {
-  display: flex;
-  width: 34px;
-  height: 34px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 1px solid rgba(240,214,154,.8);
-  border-radius: 999px;
-  background: #2b2115;
-  color: #f0d69a;
-  font-size: 14px;
-  font-weight: 900;
-}
-#root .game-dock-account-name {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  color: #d9c18f;
-  font-size: 8px;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 640px) {
-  #root .game-primary-dock {
-    left: max(5px, env(safe-area-inset-left)) !important;
-    width: 76px;
-    gap: 6px !important;
-    padding: 6px !important;
-  }
-  #root .game-dock-button {
-    min-height: 58px !important;
-    padding: 6px 3px !important;
-    font-size: 8px !important;
-  }
-  #root .game-dock-profile { min-height: 86px !important; }
-  #root .game-dock-avatar { width: 30px; height: 30px; }
-}
-@media (max-height: 480px) {
-  #root .game-primary-dock { gap: 4px !important; padding: 5px !important; }
-  #root .game-dock-button { min-height: 48px !important; }
-  #root .game-dock-profile { min-height: 70px !important; }
-  #root .game-dock-avatar { width: 24px; height: 24px; }
-}
-
-
-/* Universal Windows-style close control for game panels that lack their own close action. */
-.window-system-close {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  z-index: 30;
-  display: inline-flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255,255,255,.22);
-  border-radius: 9px;
-  background: rgba(0,0,0,.58);
-  color: #fff;
-  font-size: 26px;
-  line-height: 1;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.window-system-close:hover,
-.window-system-close:focus-visible {
-  background: rgba(190,45,45,.82);
-  outline: 2px solid rgba(255,255,255,.65);
-  outline-offset: 2px;
-}
-
-
 /* Bottom-left navigation dock with a one-tap collapse handle. */
 #root .game-primary-dock {
   top: auto !important;
@@ -2795,4 +2427,245 @@ body { background: #10130f; color: var(--ui-text); }
     max-width: min(100%, 340px);
     margin: auto auto 4px;
   }
+}
+
+
+
+/* ДИКЕ ПОЛІССЯ — unified weathered-iron interface.
+   Scene artwork, location geometry and gameplay styles are intentionally untouched. */
+:root {
+  color-scheme: dark;
+  --wild-bg: #101113;
+  --wild-panel: #242528;
+  --wild-panel-deep: #17181a;
+  --wild-panel-raised: #303236;
+  --wild-edge: #77736b;
+  --wild-edge-soft: rgba(173, 165, 148, .28);
+  --wild-text: #e9e3d6;
+  --wild-muted: #b9b1a3;
+  --wild-amber: #c69a55;
+  --wild-moss: #68745a;
+}
+html, body, #root {
+  background: var(--wild-bg);
+  color: var(--wild-text);
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+}
+#root button, #root input, #root select, #root textarea {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+}
+#root :is(.panel-window,.panel-field,.bunker-dialog,.bunker-dialog-content,
+  .bunker-character-card,.city-chat-window,.city-detail-window,
+  .egypt-profile-window,.home-egypt-panel,.window-system-panel,
+  [role="dialog"],[data-game-window]) {
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--wild-text) !important;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.045), transparent 38%),
+    linear-gradient(180deg, #343538 0%, #252629 48%, #191a1c 100%) !important;
+  border: 2px solid var(--wild-edge) !important;
+  border-radius: 5px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    inset 0 -2px 0 rgba(0,0,0,.55),
+    0 0 0 1px rgba(0,0,0,.85),
+    0 14px 34px rgba(0,0,0,.68) !important;
+  overscroll-behavior: contain;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) :is(h1,h2,h3,h4,[data-window-title]) {
+  color: #e8d4ae !important;
+  font-family: "IM Fell English", "Cormorant Garamond", Georgia, serif !important;
+  font-weight: 600;
+  letter-spacing: .015em;
+  text-shadow: 0 2px 3px rgba(0,0,0,.9);
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) :is(p,label,small) { color: #d2cabc; }
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) :is(header,[class*="border-b"],[class*="border-t"]) {
+  border-color: var(--wild-edge-soft) !important;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) :is(button,[role="button"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 3px !important;
+  border-color: rgba(181,169,146,.42) !important;
+  overflow-wrap: anywhere;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) :is(input,select,textarea) {
+  min-width: 0;
+  max-width: 100%;
+  color: #f1eadf !important;
+  background: #141517 !important;
+  border: 1px solid rgba(173,165,148,.55) !important;
+  border-radius: 3px !important;
+}
+#root .btn-primary-emerald,
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) button[class*="bg-emerald"] {
+  color: #f3eadb !important;
+  background: linear-gradient(180deg,#59624f,#343b30 55%,#252a23) !important;
+  border: 1px solid #858d75 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.45), 0 3px 0 #111 !important;
+}
+#root .btn-primary-amber,
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) button[class*="bg-amber"] {
+  color: #21190f !important;
+  background: linear-gradient(180deg,#d4b47d,#9b7746) !important;
+  border: 1px solid #e1c89f !important;
+}
+/* One modal at a time is already enforced by App state; this layer only sizes the active surface. */
+#root .fixed.inset-0:has(> .panel-window),
+#root .fixed.inset-0:has(> .egypt-profile-window),
+#root .egypt-profile-backdrop {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px))
+    max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  background: rgba(0,0,0,.82) !important;
+  backdrop-filter: blur(4px);
+  overflow: auto;
+}
+#root .fixed.inset-0:has(> .panel-window) > .panel-window {
+  width: fit-content !important;
+  max-width: min(1040px,100%) !important;
+  max-height: calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-gutter: stable;
+}
+#root .fixed.inset-0:has(> .panel-window) > .panel-window:has(nav),
+#root .fixed.inset-0:has(> .panel-window) > .panel-window:has([class*="overflow-x-auto"]) {
+  width: min(1040px,100%) !important;
+}
+#root .fixed.inset-0:has(> .egypt-profile-window) > .egypt-profile-window {
+  width: min(560px,100%) !important;
+  max-width: 100% !important;
+  max-height: calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
+}
+#root .bunker-dialog-backdrop { background: rgba(0,0,0,.82) !important; backdrop-filter: blur(4px); }
+#root .bunker-dialog-topbar,#root .bunker-main-header,
+#root .city-chat-window header,#root .city-detail-window header {
+  background: linear-gradient(180deg,#414246,#292a2d 72%,#202124) !important;
+  border-color: var(--wild-edge-soft) !important;
+}
+/* The game world remains visible; only its controls adopt the same iron-and-parchment language. */
+#root :is(.bunker-scene,.game-viewport,.city-location-marker) { color: var(--wild-text); }
+#root :is(.bunker-scene,.game-viewport,.city-view,.detector-bunker-view) :is(.panel-field,.panel-window,.btn-field,.btn-tactile,.map-toolbar-button,.map-toolbar-icon) {
+  border-color: var(--wild-edge) !important;
+}
+#root :is(.bunker-scene,.game-viewport,.city-view,.detector-bunker-view) :is(.btn-field,.btn-tactile,.map-toolbar-button,.map-toolbar-icon) {
+  color: #e8e0d2 !important;
+  background: linear-gradient(180deg,#414246,#252629) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.4),0 2px 0 rgba(0,0,0,.65) !important;
+  border-radius: 3px !important;
+}
+#root .game-primary-dock {
+  background: linear-gradient(180deg,#303135,#17181a) !important;
+  border: 2px solid var(--wild-edge) !important;
+  border-radius: 4px !important;
+}
+#root .game-dock-button,#root .game-dock-toggle {
+  color: #e8d4ae !important;
+  background: linear-gradient(180deg,#414246,#252629) !important;
+  border: 1px solid var(--wild-edge-soft) !important;
+  border-radius: 3px !important;
+}
+#root .title-menu-panel {
+  width: min(290px, calc(100vw - 32px));
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--wild-edge) !important;
+  border-radius: 4px !important;
+  background: linear-gradient(145deg,rgba(48,49,52,.96),rgba(22,23,25,.98) 68%,rgba(12,13,14,.99)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14),0 14px 36px rgba(0,0,0,.72) !important;
+}
+#root .title-menu-panel::before {
+  content: "ДИКЕ ПОЛІССЯ";
+  display: block;
+  padding: 2px 4px 8px;
+  color: #e2c99f;
+  font: 600 15px/1.2 "IM Fell English","Cormorant Garamond",serif;
+  letter-spacing: .12em;
+  text-align: center;
+  border-bottom: 1px solid var(--wild-edge-soft);
+  margin-bottom: 2px;
+}
+#root .title-menu-panel button {
+  min-height: 44px;
+  border-radius: 3px !important;
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 17px !important;
+  font-weight: 700;
+}
+#root .window-system-close {
+  width: 36px; height: 36px; border-radius: 3px !important;
+  color: #fff !important; background: rgba(10,11,12,.92) !important;
+  border: 1px solid var(--wild-edge) !important;
+}
+@media (max-width:640px) {
+  #root .fixed.inset-0:has(> .panel-window),
+  #root .fixed.inset-0:has(> .egypt-profile-window) { align-items: center; }
+  #root .fixed.inset-0:has(> .panel-window) > .panel-window,
+  #root .fixed.inset-0:has(> .egypt-profile-window) > .egypt-profile-window {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
+    margin: auto 0;
+    border-radius: 4px !important;
+  }
+  #root :is(.panel-window,.bunker-dialog,.city-chat-window,.city-detail-window) [class*="grid-cols-3"],
+  #root :is(.panel-window,.bunker-dialog,.city-chat-window,.city-detail-window) [class*="grid-cols-4"] {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:380px) {
+  #root .panel-window [class*="grid-cols-2"] { grid-template-columns: minmax(0,1fr) !important; }
+}
+
+
+/* Harmonize legacy accent utilities inside game windows without flattening
+   gameplay meters, rarity colors, fish art or location illustrations. */
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="text-emerald-"],
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="text-green-"] {
+  color: #b9c3a7 !important;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="text-amber-"] {
+  color: #e0c69d !important;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="border-emerald-"],
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) [class*="border-green-"] {
+  border-color: rgba(145,157,126,.34) !important;
+}
+#root :is(.panel-window,.bunker-dialog,.bunker-dialog-content,
+  .city-chat-window,.city-detail-window,.egypt-profile-window,
+  .home-egypt-panel) :is(button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible) {
+  outline: 2px solid #c6a875 !important;
+  outline-offset: 2px;
 }
