@@ -61,7 +61,7 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     let soldierRoot: THREE.Group | null = null;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1.05, 1.05, 1.35, -0.35, 0.01, 100);
+    const camera = new THREE.OrthographicCamera(-1.25, 1.25, 1.55, -0.85, 0.01, 100);
     camera.position.set(0, 2.25, 5.2);
     camera.lookAt(0, 0.9, 0);
 
@@ -184,7 +184,7 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
         10,
         delta
       );
-      if (!mixer) actor.position.y = moving ? Math.abs(Math.sin(t * 10)) * 0.018 : 0;
+      if (!mixer) actor.position.y = moving ? Math.abs(Math.sin(t * 8)) * 0.009 : 0;
       renderer.render(scene, camera);
       frame = window.requestAnimationFrame(render);
     };
@@ -195,10 +195,10 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       const height = Math.max(1, host.clientHeight);
       renderer.setSize(width, height, false);
       const aspect = width / height;
-      camera.left = -1.05 * aspect;
-      camera.right = 1.05 * aspect;
-      camera.top = 1.35;
-      camera.bottom = -0.35;
+      camera.left = -1.25 * aspect;
+      camera.right = 1.25 * aspect;
+      camera.top = 1.55;
+      camera.bottom = -0.85;
       camera.updateProjectionMatrix();
     };
     const observer = new ResizeObserver(resize);
@@ -221,5 +221,5 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     };
   }, []);
 
-  return <div ref={hostRef} className="h-[184px] w-[144px] overflow-visible" aria-label="3D-модель сталкера" />;
+  return <div ref={hostRef} className="h-[220px] w-[180px] overflow-visible" aria-label="3D-модель сталкера" />;
 };
