@@ -2103,7 +2103,7 @@ export default function App() {
       )}
 
 
-      {screen !== 'TITLE' && screen !== 'HOME' && screen !== 'DETECTOR' && currentLoc.id !== 'snovydovychi' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
+      {screen !== 'TITLE' && screen !== 'HOME' && screen !== 'DETECTOR' && (screen === 'MAP' || currentLoc.id !== 'snovydovychi') && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <nav aria-label="Головна навігація гри" className="game-primary-dock fixed z-[130]">
           <button type="button" onClick={openProfile} className="game-dock-button game-dock-profile" aria-label="Відкрити профіль гравця" title="Профіль">
             <span className="game-dock-avatar">
@@ -2122,7 +2122,7 @@ export default function App() {
         </nav>
       )}
 
-      {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat hidden={showProfile || showInventory || showJournal || showQuests || showBunkerMap || (screen === 'FISHING' && currentLoc.id === 'snovydovychi')} />}
+      {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat hidden={screen === 'DETECTOR' || showProfile || showInventory || showJournal || showQuests || showBunkerMap || (screen === 'FISHING' && currentLoc.id === 'snovydovychi')} />}
 
       {showProfile && (
         <PlayerProfileModal
