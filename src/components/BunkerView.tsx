@@ -393,7 +393,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
           onClick={() => setActiveNpc(null)}
         >
           <div
-            className="bunker-dialog w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col"
+            className="rpg-window bunker-dialog w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="bunker-dialog-topbar px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
