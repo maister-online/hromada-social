@@ -544,7 +544,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
               const invScale = 1 / Math.max(1, Math.pow(zoom, 0.52));
               return (
                 <div
-                  key={playerLoc.id}
                   aria-label="Гравець — сталкер"
                   title="Ти тут"
                   className="absolute z-40 pointer-events-none"
