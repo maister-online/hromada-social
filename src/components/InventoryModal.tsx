@@ -221,7 +221,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl max-h-[92vh] panel-window rounded-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-5xl max-h-[92vh] panel-window inventory-modal-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
