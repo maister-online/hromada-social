@@ -161,6 +161,22 @@ function pointInsideObstacle(point: ObstaclePoint, polygon: ObstaclePolygon): bo
   return inside;
 }
 
+// Перевіряємо не лише центр персонажа, а й точки навколо його корпуса.
+// Це не дає проходити крізь тонкі контури та торкатися перешкоди плечем.
+function isPlayerBlocked(x: number, y: number, polygons: ObstaclePolygon[]): boolean {
+  const radius = 0.48; // відсотки розміру карти
+  const samples: ObstaclePoint[] = [
+    { x, y },
+    { x: x - radius, y }, { x: x + radius, y },
+    { x, y: y - radius }, { x, y: y + radius },
+    { x: x - radius * 0.707, y: y - radius * 0.707 },
+    { x: x + radius * 0.707, y: y - radius * 0.707 },
+    { x: x - radius * 0.707, y: y + radius * 0.707 },
+    { x: x + radius * 0.707, y: y + radius * 0.707 },
+  ];
+  return polygons.some((polygon) => samples.some((sample) => pointInsideObstacle(sample, polygon)));
+}
+
 const obstacleStorageKey = (locationId: string) => `detector-obstacles-v1-${locationId}`;
 
 interface DetectorBunkerViewProps {
@@ -350,10 +366,24 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         if (magnitude > 0.012) {
           // Захист від швидшого руху по діагоналі через похибки джойстика.
           const factor = magnitude > 1 ? 1 / magnitude : 1;
-          setPlayer(current => ({
-            x: Math.max(3, Math.min(97, current.x + velocity.x * factor * speed * delta)),
-            y: Math.max(3, Math.min(97, current.y + velocity.y * factor * speed * delta)),
-          }));
+          setPlayer(current => {
+            const dx = velocity.x * factor * speed * delta;
+            const dy = velocity.y * factor * speed * delta;
+            const desiredX = Math.max(3, Math.min(97, current.x + dx));
+            const desiredY = Math.max(3, Math.min(97, current.y + dy));
+            const activeObstacles = obstaclesRef.current;
+
+            // Окремо перевіряємо осі: якщо стіна перекриває рух по діагоналі,
+            // персонаж зможе ковзати вздовж неї, а не застрягатиме.
+            const nextX = isPlayerBlocked(desiredX, current.y, activeObstacles)
+              ? current.x
+              : desiredX;
+            const nextY = isPlayerBlocked(nextX, desiredY, activeObstacles)
+              ? current.y
+              : desiredY;
+
+            return { x: nextX, y: nextY };
+          });
           setScanning(false);
           setReadyTargetId(null);
         }
