@@ -24,13 +24,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       />
       <div className="absolute inset-0 bg-black/20 pointer-events-none" />
       <style>{`@keyframes menuReveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }`}</style>
-      <main className={`relative z-10 flex-1 flex items-end justify-center px-4 pb-3 sm:pb-5 transition-all duration-700 ease-out ${menuVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}>
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-black/55 border border-white/15 p-3 backdrop-blur-sm animate-[menuReveal_900ms_ease-out_both]">
+      <main className={`relative z-10 flex-1 flex items-center justify-start px-4 py-4 sm:px-8 transition-all duration-700 ease-out ${menuVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}>
+        <div className="title-menu-panel flex w-full max-w-[310px] flex-col items-stretch gap-2 p-3 animate-[menuReveal_900ms_ease-out_both]">
           {hasSave && (
             <button
               type="button"
               onClick={onContinue}
-              className="btn-tactile btn-primary-emerald min-h-[52px] px-7 py-3 font-bold text-sm rounded-xl cursor-pointer"
+              className="btn-tactile btn-primary-emerald min-h-[48px] w-full px-5 py-3 text-left font-bold text-sm cursor-pointer"
             >
               Продовжити
             </button>
