@@ -145,6 +145,23 @@ function detectorPhotoSearch(item: LootItemDef) {
   return getDetectorPhoto(item.id, item.name);
 }
 
+type ObstaclePoint = { x: number; y: number };
+type ObstaclePolygon = { id: string; points: ObstaclePoint[] };
+
+function pointInsideObstacle(point: ObstaclePoint, polygon: ObstaclePolygon): boolean {
+  let inside = false;
+  const points = polygon.points;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[i], b = points[j];
+    const crosses = ((a.y > point.y) !== (b.y > point.y)) &&
+      (point.x < ((b.x - a.x) * (point.y - a.y)) / ((b.y - a.y) || 0.000001) + a.x);
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+const obstacleStorageKey = (locationId: string) => `detector-obstacles-v1-${locationId}`;
+
 interface DetectorBunkerViewProps {
   mapImageUrl: string;
   locationId: string;
