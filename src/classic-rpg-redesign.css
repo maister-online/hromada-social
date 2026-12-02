@@ -1058,3 +1058,40 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 [class*="border-emerald-"] {
   border-color: var(--rpg-window-brass) !important;
 }
+
+/* FIELD TOOLS — unified forged-iron / brass interface. Scene imagery and sonar data remain intact. */
+#root .detector-game-screen { color:#e8dcc5 !important; }
+#root .detector-game-screen .detector-topbar { background:linear-gradient(160deg,#26212a,#17131a 55%,#0b090d) !important; border-bottom:1px solid rgba(201,155,68,.55) !important; box-shadow:0 8px 26px rgba(0,0,0,.62),inset 0 1px rgba(255,239,203,.07) !important; backdrop-filter:blur(14px) !important; }
+#root .detector-game-screen .detector-topbar button,#root .detector-game-screen .rpg-window button { color:#eadcc2 !important; background:linear-gradient(180deg,#343137,#1b181e 58%,#100e13) !important; border:1px solid rgba(201,155,68,.46) !important; border-radius:7px !important; box-shadow:inset 0 1px rgba(255,239,203,.07),0 3px 9px rgba(0,0,0,.48) !important; }
+#root .detector-game-screen .detector-topbar button svg,#root .detector-game-screen .rpg-window button svg { color:#dfbd78 !important; }
+#root .detector-game-screen .detector-action-button { min-height:48px !important; color:#f0e2c6 !important; border:1px solid rgba(201,155,68,.62) !important; border-radius:8px !important; background:linear-gradient(180deg,#393137,#211a1e 55%,#100d12) !important; box-shadow:inset 0 1px rgba(255,239,203,.09),inset 0 -2px rgba(0,0,0,.5),0 5px 16px rgba(0,0,0,.58) !important; letter-spacing:.08em; }
+#root .detector-game-screen .detector-action-button svg { color:#dfbd78 !important; }
+#root .detector-game-screen .detector-action-button:active { transform:translateY(1px) scale(.98); }
+#root .detector-game-screen .detector-action-button:disabled { opacity:.38 !important; filter:grayscale(.45); }
+#root .detector-game-screen .detector-player-marker { background:linear-gradient(145deg,#f1d28e,#8e642b) !important; color:#171117 !important; border:2px solid #f3dfb4 !important; box-shadow:0 0 0 3px rgba(12,9,12,.72),0 0 18px rgba(223,189,120,.72) !important; }
+#root .detector-game-screen .detector-scan-pulse { border-color:rgba(223,189,120,.88) !important; background:rgba(223,189,120,.12) !important; box-shadow:0 0 24px rgba(223,189,120,.52) !important; }
+#root .detector-game-screen .detector-instrument { border:2px solid rgba(201,155,68,.82) !important; background:linear-gradient(155deg,#353039,#1b171e 50%,#09080c) !important; box-shadow:inset 0 1px rgba(255,239,203,.12),inset 0 0 0 1px rgba(0,0,0,.8),0 10px 30px rgba(0,0,0,.78) !important; }
+#root .detector-game-screen .detector-instrument-screen { border:1px solid rgba(201,155,68,.42) !important; background:linear-gradient(180deg,#19151b,#09080c) !important; box-shadow:inset 0 0 18px rgba(223,189,120,.09) !important; }
+#root .detector-game-screen .detector-instrument-screen [class*="text-emerald-"],#root .detector-game-screen .detector-instrument-screen [class*="text-green-"] { color:#dfbd78 !important; }
+#root .detector-game-screen .detector-instrument-screen [class*="border-emerald-"] { border-color:rgba(201,155,68,.35) !important; }
+#root .detector-game-screen .detector-instrument-screen [class*="text-amber-"] { color:#f0d69e !important; }
+#root .detector-game-screen .rpg-window { color:#e8dcc5 !important; background:linear-gradient(160deg,#26212a,#17131a 54%,#0b090d) !important; border-color:rgba(201,155,68,.58) !important; }
+#root .detector-game-screen .rpg-window [class*="bg-emerald-"],#root .detector-game-screen .rpg-window [class*="bg-green-"] { background:linear-gradient(145deg,rgba(76,57,34,.48),rgba(21,17,17,.97)) !important; }
+#root .detector-game-screen .rpg-window [class*="text-emerald-"],#root .detector-game-screen .rpg-window [class*="text-green-"] { color:#dfbd78 !important; }
+#root .detector-game-screen .rpg-window [class*="border-emerald-"],#root .detector-game-screen .rpg-window [class*="border-green-"] { border-color:rgba(201,155,68,.42) !important; }
+
+/* Sonar: forged-metal housing; retain the blue echo display and actual depth profile. */
+#root .sonar-device-shell .sonar-device-frame { border:2px solid rgba(201,155,68,.82) !important; border-radius:12px !important; background:linear-gradient(155deg,#39333a,#211b22 48%,#0b090e) !important; box-shadow:inset 0 1px rgba(255,239,203,.14),inset 0 0 0 1px rgba(0,0,0,.72),0 10px 30px rgba(0,0,0,.78) !important; }
+#root .sonar-device-shell .sonar-display { border:1px solid rgba(201,155,68,.62) !important; box-shadow:inset 0 0 12px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.85) !important; }
+#root .sonar-device-shell .sonar-controls button { color:#f0e2c6 !important; background:linear-gradient(180deg,#51402a,#21191a) !important; border:1px solid rgba(201,155,68,.72) !important; box-shadow:inset 0 1px rgba(255,239,203,.1),0 2px 6px rgba(0,0,0,.6) !important; }
+#root .sonar-device-shell .sonar-controls input[type="range"] { accent-color:#dfbd78 !important; }
+#root .sonar-power-restore { color:#eadcc2 !important; background:linear-gradient(160deg,#343137,#100e13) !important; border:1px solid rgba(201,155,68,.7) !important; box-shadow:inset 0 1px rgba(255,239,203,.1),0 4px 12px rgba(0,0,0,.62) !important; }
+#root .sonar-power-restore svg { color:#dfbd78 !important; }
+
+/* Remaining green/blue accents inside inventory, journal, quests, bestiary and shop windows. */
+#root .panel-window [class*="bg-emerald-"],#root .panel-window [class*="bg-green-"],#root .rpg-window [class*="bg-emerald-"],#root .rpg-window [class*="bg-green-"] { background:linear-gradient(145deg,rgba(76,57,34,.42),rgba(21,17,17,.96)) !important; }
+#root .panel-window [class*="text-emerald-"],#root .panel-window [class*="text-green-"],#root .panel-window [class*="text-sky-"],#root .rpg-window [class*="text-emerald-"],#root .rpg-window [class*="text-green-"],#root .rpg-window [class*="text-sky-"] { color:#dfbd78 !important; }
+#root .panel-window [class*="border-emerald-"],#root .panel-window [class*="border-green-"],#root .panel-window [class*="border-sky-"],#root .rpg-window [class*="border-emerald-"],#root .rpg-window [class*="border-green-"],#root .rpg-window [class*="border-sky-"] { border-color:rgba(201,155,68,.38) !important; }
+#root .panel-window [class*="hover:border-emerald-"]:hover,#root .rpg-window [class*="hover:border-emerald-"]:hover { border-color:rgba(223,189,120,.72) !important; }
+#root .inventory-modal-window > div:first-child,#root .inventory-modal-window > div:nth-child(2) { border-color:rgba(201,155,68,.32) !important; }
+@media (max-width:420px) { #root .detector-game-screen .detector-instrument { width:min(174px,45vw) !important; } #root .detector-game-screen .detector-action-button { min-width:60px !important; } #root .sonar-device-shell { width:min(188px,49vw) !important; } }
