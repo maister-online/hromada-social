@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, MapPinned } from 'lucide-react';
+import { MapPinned } from 'lucide-react';
 import { BunkerView } from './components/BunkerView';
 import { FishingView } from './components/FishingView';
 import { InventoryModal } from './components/InventoryModal';
@@ -297,7 +297,6 @@ export default function App() {
   const [showJournal, setShowJournal] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showBunkerMap, setShowBunkerMap] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const stateRef = useRef(gameState);
