@@ -1,15 +1,55 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { unzipSync } from 'fflate';
 
 type Stalker3DProps = { walking: boolean; facing: number };
 
 const BASE = '/hromada-social/';
 const SOLDIER_URL = BASE + 'assets/aiprintgen_Post-Apocalyptic-Assault-Survivor.glb';
-const DETECTOR_URL = BASE + 'assets/swarm-metal-detector-stalker.glb';
+const DETECTOR_URL = BASE + 'assets/metal_detector_2k.gltf.zip';
 
 function loadGltf(loader: GLTFLoader, source: ArrayBuffer | string, path = '') {
   return new Promise<any>((resolve, reject) => loader.parse(source, path, resolve, reject));
+}
+
+async function loadDetectorFromZip(): Promise<{ scene: THREE.Group; urls: string[] }> {
+  const response = await fetch(DETECTOR_URL);
+  if (!response.ok) throw new Error(`Металошукач: HTTP ${response.status} при завантаженні ZIP`);
+  const zip = unzipSync(new Uint8Array(await response.arrayBuffer()));
+  const entries = Object.keys(zip);
+  const gltfPath = entries.find((entry) => entry.toLowerCase().endsWith('.gltf'));
+  if (!gltfPath) throw new Error('У metal_detector_2k.gltf.zip немає файлу .gltf');
+
+  const urls: string[] = [];
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((requestedUrl) => {
+    const clean = decodeURIComponent(requestedUrl.split(/[?#]/, 1)[0]).replace(/\\\\/g, '/').replace(/^\.\\//, '');
+    const basename = clean.split('/').pop() ?? clean;
+    const match = entries.find((entry) => entry.replace(/\\\\/g, '/') === clean)
+      ?? entries.find((entry) => entry.replace(/\\\\/g, '/').endsWith('/' + basename))
+      ?? entries.find((entry) => entry.split('/').pop() === basename);
+    if (!match) throw new Error(`У ZIP не знайдено ресурс металошукача: ${requestedUrl}`);
+    const extension = match.split('.').pop()?.toLowerCase();
+    const mime = extension === 'png' ? 'image/png'
+      : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
+      : extension === 'webp' ? 'image/webp'
+      : extension === 'ktx2' ? 'image/ktx2'
+      : 'application/octet-stream';
+    const objectUrl = URL.createObjectURL(new Blob([zip[match]], { type: mime }));
+    urls.push(objectUrl);
+    return objectUrl;
+  });
+
+  try {
+    const loader = new GLTFLoader(manager);
+    const json = new TextDecoder().decode(zip[gltfPath]);
+    const gltf = await loadGltf(loader, json, '');
+    return { scene: gltf.scene as THREE.Group, urls };
+  } catch (error) {
+    urls.forEach((url) => URL.revokeObjectURL(url));
+    throw error;
+  }
 }
 
 function findHand(root: THREE.Object3D): THREE.Object3D | null {
@@ -68,9 +108,9 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     let idleAction: THREE.AnimationAction | null = null;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1.5, 1.5, 1.85, -1.85, 0.1, 80);
-    camera.position.set(0, 9.2, 2.46);
-    camera.lookAt(0, 0.95, 0);
+    const camera = new THREE.OrthographicCamera(-1.25, 1.25, 1.35, -1.05, 0.1, 80);
+    camera.position.set(0, 2.8, 5.6);
+    camera.lookAt(0, 0.9, 0);
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(host.clientWidth || 88, host.clientHeight || 100);
@@ -129,9 +169,9 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       if (initial) mixer.clipAction(initial).play();
       handBone = findHand(soldierRoot);
       try {
-        const detectorBuffer = await awaitFetchBuffer(DETECTOR_URL);
-        const loadedDetector = await loadGltf(loader, detectorBuffer);
-        if (disposed) return;
+        const loadedDetector = await loadDetectorFromZip();
+        if (disposed) { loadedDetector.urls.forEach(URL.revokeObjectURL); return; }
+        detectorUrls = loadedDetector.urls;
         detectorRoot = loadedDetector.scene as THREE.Group;
         detectorRoot.traverse((node) => {
           if (node instanceof THREE.Mesh) { node.castShadow = true; node.receiveShadow = true; }
@@ -199,10 +239,10 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       const height = Math.max(1, host.clientHeight);
       renderer.setSize(width, height, false);
       const aspect = width / height;
-      camera.left = -1.55 * aspect;
-      camera.right = 1.55 * aspect;
-      camera.top = 1.85;
-      camera.bottom = -1.85;
+      camera.left = -1.2 * aspect;
+      camera.right = 1.2 * aspect;
+      camera.top = 1.35;
+      camera.bottom = -1.05;
       camera.updateProjectionMatrix();
     };
     const observer = new ResizeObserver(resize);
@@ -220,12 +260,13 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
           mats.forEach((material) => material.dispose());
         }
       });
+      detectorUrls.forEach(URL.revokeObjectURL);
       renderer.dispose();
       renderer.domElement.remove();
     };
   }, []);
 
-  return <div ref={hostRef} className="h-[88px] w-[76px] overflow-visible" aria-label="3D-модель сталкера з металошукачем" />;
+  return <div ref={hostRef} className="h-[112px] w-[92px] overflow-visible" aria-label="3D-модель сталкера з металошукачем" />;
 };
 
 async function awaitFetchBuffer(url: string): Promise<ArrayBuffer> {
