@@ -125,7 +125,8 @@ export function WindowSystem() {
       drag.handle.style.cursor = 'grab';
       drag = null;
     };
-    const onResize = () => document.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach(clampPanel);\n    const onBlur = () => finishDrag();
+    const onResize = () => document.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach(clampPanel);
+    const onBlur = () => finishDrag();
 
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('pointermove', onPointerMove, true);
@@ -140,7 +141,8 @@ export function WindowSystem() {
       document.removeEventListener('pointermove', onPointerMove, true);
       document.removeEventListener('pointerup', finishDrag, true);
       document.removeEventListener('pointercancel', finishDrag, true);
-      window.removeEventListener('resize', onResize);\n      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('blur', onBlur);
     };
   }, []);
 
