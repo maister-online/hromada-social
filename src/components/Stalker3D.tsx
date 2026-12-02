@@ -5,9 +5,9 @@ import { unzipSync } from 'fflate';
 
 type Stalker3DProps = { walking: boolean; facing: number };
 
-const BASE = '/hromada-social/';
-const SOLDIER_URL = BASE + 'assets/aiprintgen_Post-Apocalyptic-Assault-Survivor.glb';
-const DETECTOR_URL = BASE + 'assets/metal_detector_2k.gltf.zip';
+const ASSET_BASE = `${import.meta.env.BASE_URL}assets/`;
+const SOLDIER_URL = `${ASSET_BASE}aiprintgen_Post-Apocalyptic-Assault-Survivor.glb`;
+const DETECTOR_URL = `${ASSET_BASE}metal_detector_2k.gltf.zip`;
 
 function loadGltf(loader: GLTFLoader, source: ArrayBuffer | string, path = '') {
   return new Promise<any>((resolve, reject) => loader.parse(source, path, resolve, reject));
