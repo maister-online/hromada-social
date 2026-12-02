@@ -935,3 +935,126 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   #root .bunker-scene > header,
   #root main > header.absolute.inset-x-0.top-0 { padding-left: 9px; padding-right: 9px; }
 }
+
+
+/* LOCATION HUD — EXACT SAME IRON/BRASS PALETTE AS THE REDESIGNED WINDOWS.
+   Keep scene photography, map tiles and location artwork outside these controls untouched. */
+:root {
+  --rpg-window-iron-top: #26212a;
+  --rpg-window-iron-mid: #17131a;
+  --rpg-window-iron-deep: #0b090d;
+  --rpg-window-brass: rgba(201,155,68,.48);
+  --rpg-window-gold: #dfbd78;
+  --rpg-window-parchment: #e8dcc5;
+}
+
+/* Global profile/map dock and its individual controls. */
+#root .game-primary-dock {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,155,68,.11), transparent 48%),
+    linear-gradient(160deg, var(--rpg-window-iron-top) 0%, var(--rpg-window-iron-mid) 48%, var(--rpg-window-iron-deep) 100%) !important;
+  border: 1px solid var(--rpg-window-brass) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), 0 18px 48px rgba(0,0,0,.78) !important;
+}
+#root .game-dock-button,
+#root .game-primary-dock button {
+  color: var(--rpg-window-parchment) !important;
+  background: linear-gradient(180deg, #343137 0%, #1b181e 55%, #100e13 100%) !important;
+  border: 1px solid rgba(201,155,68,.42) !important;
+  border-radius: 7px !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), inset 0 -2px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.55) !important;
+  text-shadow: 0 1px 3px #000 !important;
+}
+#root .game-dock-button svg,
+#root .game-primary-dock button svg {
+  color: var(--rpg-window-gold) !important;
+  stroke: var(--rpg-window-gold) !important;
+}
+#root .game-dock-button:hover,
+#root .game-primary-dock button:hover,
+#root .game-dock-button:focus-visible,
+#root .game-primary-dock button:focus-visible {
+  color: #f5dfb2 !important;
+  background: linear-gradient(180deg, #51412d 0%, #30251d 52%, #19141a 100%) !important;
+  border-color: rgba(201,155,68,.72) !important;
+}
+#root .game-dock-avatar {
+  color: #f5dfb2 !important;
+  background: linear-gradient(160deg,#343137,#100e13) !important;
+  border: 1px solid var(--rpg-window-brass) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08), 0 0 0 2px rgba(0,0,0,.72) !important;
+}
+
+/* All location top bars: use the same dark iron body and dark bronze header band as windows. */
+#root .bunker-scene > header,
+#root .bunker-scene header.absolute.top-0,
+#root main > header.absolute.top-0,
+#root main > header.absolute.inset-x-0.top-0,
+#root .detector-location-header,
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 {
+  color: var(--rpg-window-parchment) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,155,68,.11), transparent 48%),
+    linear-gradient(160deg, var(--rpg-window-iron-top) 0%, var(--rpg-window-iron-mid) 48%, var(--rpg-window-iron-deep) 100%) !important;
+  border-color: var(--rpg-window-brass) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), 0 12px 30px rgba(0,0,0,.72) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* The inset header plates match the modal's bronze title strip. */
+#root .bunker-scene > header > div > div,
+#root .bunker-scene > header .pointer-events-auto,
+#root main > header.absolute.top-0 > div,
+#root main > header.absolute.inset-x-0.top-0 > div {
+  color: #f5dfb2 !important;
+  background: linear-gradient(180deg, #51412d 0%, #30251d 48%, #19141a 100%) !important;
+  border-color: rgba(201,155,68,.34) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), 0 5px 16px rgba(0,0,0,.48) !important;
+}
+
+/* Every button/icon inside a location header follows the window button palette.
+   This overrides old emerald, teal, slate and bright-gold button classes. */
+#root .bunker-scene header button,
+#root main > header button,
+#root .detector-location-header button,
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 button,
+#root button[aria-label="Відкрити меню локації"] {
+  color: var(--rpg-window-parchment) !important;
+  background: linear-gradient(180deg, #343137 0%, #1b181e 55%, #100e13 100%) !important;
+  border: 1px solid rgba(201,155,68,.42) !important;
+  border-radius: 7px !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), inset 0 -2px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.5) !important;
+}
+#root .bunker-scene header button svg,
+#root main > header button svg,
+#root .detector-location-header button svg,
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 button svg,
+#root button[aria-label="Відкрити меню локації"] svg {
+  color: var(--rpg-window-gold) !important;
+  stroke: var(--rpg-window-gold) !important;
+}
+#root .bunker-scene header [class*="bg-emerald-"],
+#root .bunker-scene header [class*="bg-green-"],
+#root main > header [class*="bg-emerald-"],
+#root main > header [class*="bg-green-"],
+#root .detector-location-header [class*="bg-emerald-"],
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 [class*="bg-emerald-"] {
+  background: linear-gradient(180deg, #343137 0%, #1b181e 55%, #100e13 100%) !important;
+}
+#root .bunker-scene header [class*="text-emerald-"],
+#root .bunker-scene header [class*="text-green-"],
+#root main > header [class*="text-emerald-"],
+#root main > header [class*="text-green-"],
+#root .detector-location-header [class*="text-emerald-"],
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 [class*="text-emerald-"] {
+  color: var(--rpg-window-gold) !important;
+}
+#root .bunker-scene header [class*="border-emerald-"],
+#root .bunker-scene header [class*="border-green-"],
+#root main > header [class*="border-emerald-"],
+#root main > header [class*="border-green-"],
+#root .detector-location-header [class*="border-emerald-"],
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 [class*="border-emerald-"] {
+  border-color: var(--rpg-window-brass) !important;
+}
