@@ -192,6 +192,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   onConsumeTreasureMap,
 }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
+  const [mapZoom, setMapZoom] = useState(1);
+  const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
+  const mapPointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
   const [obstacleEditor, setObstacleEditor] = useState(false);
   const [obstaclePanelOpen, setObstaclePanelOpen] = useState(true);
@@ -276,7 +280,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const mapPointFromEvent = (event: React.PointerEvent<HTMLDivElement>): ObstaclePoint | null => {
     const rect = mapRef.current?.getBoundingClientRect();
     if (!rect) return null;
-    return { x: Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)), y: Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)) };
+    return { x: Math.max(0, Math.min(100, ((event.clientX - rect.left - mapPan.x) / mapZoom / rect.width) * 100)), y: Math.max(0, Math.min(100, ((event.clientY - rect.top - mapPan.y) / mapZoom / rect.height) * 100)) };
   };
 
   // Цикл перемикається за реальним часом кожні 5 хвилин, навіть якщо вікно гри відкрите.
@@ -374,8 +378,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const movePlayerToPointer = (clientX: number, clientY: number) => {
     if (locationId === 'zone-9' || !mapRef.current) return;
     const rect = mapRef.current.getBoundingClientRect();
-    const x = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(4, Math.min(96, ((clientY - rect.top) / rect.height) * 100));
+    const x = Math.max(4, Math.min(96, ((clientX - rect.left - mapPan.x) / mapZoom / rect.width) * 100));
+    const y = Math.max(4, Math.min(96, ((clientY - rect.top - mapPan.y) / mapZoom / rect.height) * 100));
     setPlayer({ x, y });
     setScanning(false);
     setReadyTargetId(null);
@@ -384,6 +388,15 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (digging || result) return;
     event.preventDefault();
+    mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (mapPointers.current.size === 2 && !obstacleEditor) {
+      const pts = [...mapPointers.current.values()];
+      const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
+      pinchStart.current = { distance: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), zoom: mapZoom, panX: mapPan.x, panY: mapPan.y, midX, midY };
+      pointerActive.current = false;
+      return;
+    }
     if (obstacleEditor) {
       const point = mapPointFromEvent(event);
       if (point) { drawingObstacleRef.current = true; setDraftObstacle([point]); }
@@ -397,6 +410,23 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (mapPointers.current.has(event.pointerId)) mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinchStart.current && mapPointers.current.size >= 2 && !obstacleEditor) {
+      const pts = [...mapPointers.current.values()];
+      const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
+      const distance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const rect = mapRef.current?.getBoundingClientRect();
+      if (rect) {
+        const nextZoom = Math.max(1, Math.min(4, pinchStart.current.zoom * distance / Math.max(1, pinchStart.current.distance)));
+        const ratio = nextZoom / pinchStart.current.zoom;
+        setMapZoom(nextZoom);
+        setMapPan({
+          x: midX - rect.left - (pinchStart.current.midX - rect.left - pinchStart.current.panX) * ratio,
+          y: midY - rect.top - (pinchStart.current.midY - rect.top - pinchStart.current.panY) * ratio,
+        });
+      }
+      return;
+    }
     if (obstacleEditor && drawingObstacleRef.current) {
       event.preventDefault();
       const point = mapPointFromEvent(event);
@@ -413,6 +443,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    mapPointers.current.delete(event.pointerId);
+    if (mapPointers.current.size < 2) pinchStart.current = null;
+    if (mapPointers.current.size > 0 && !obstacleEditor) {
+      pointerActive.current = false;
+      return;
+    }
     if (obstacleEditor && drawingObstacleRef.current) {
       drawingObstacleRef.current = false;
       if (draftObstacle.length >= 3) {
@@ -625,6 +661,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             className="absolute inset-0 h-full w-full cursor-crosshair overflow-hidden rounded-none border-0 shadow-none"
             style={{ touchAction: 'none' }}
           >
+            <div className="absolute inset-0 h-full w-full" style={{ transform: `translate(${mapPan.x}px, ${mapPan.y}px) scale(${mapZoom})`, transformOrigin: 'top left', width: '100%', height: '100%' }}>
             <img
               src={mapImageUrl}
               alt={`Місцевість «${locationName}» для пошуку металошукачем`}
@@ -663,6 +700,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 </div>
               </div>
             )}
+            </div>
+            </div>
+            {locationId === 'zone-9' && <div className="absolute right-3 bottom-5 z-30 flex flex-col gap-1 rounded-xl border border-white/20 bg-black/75 p-1.5 text-white shadow-lg" onPointerDown={e => e.stopPropagation()}>
+              <button type="button" aria-label="Збільшити карту" onClick={() => setMapZoom(z => Math.min(4, z + 0.25))} className="h-9 w-9 rounded-lg bg-white/10 text-xl font-bold">+</button>
+              <div className="px-1 text-center text-[9px] font-bold">{Math.round(mapZoom * 100)}%</div>
+              <button type="button" aria-label="Зменшити карту" onClick={() => setMapZoom(z => Math.max(1, z - 0.25))} className="h-9 w-9 rounded-lg bg-white/10 text-xl font-bold">−</button>
+              <button type="button" aria-label="Скинути масштаб" onClick={() => { setMapZoom(1); setMapPan({ x: 0, y: 0 }); }} className="h-8 rounded-lg bg-white/10 text-[9px] font-bold">СБРОС</button>
+            </div>}
           </div>
         ) : (
           <div className="rounded-xl border border-amber-200/20 bg-[#111a14] p-6 text-center text-sm">
