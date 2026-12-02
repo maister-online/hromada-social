@@ -7,10 +7,19 @@ function isControl(target: EventTarget | null): boolean {
   return target instanceof Element && !!target.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]');
 }
 
+function isCloseAction(button: HTMLButtonElement): boolean {
+  const label = [
+    button.getAttribute('aria-label') ?? '',
+    button.getAttribute('title') ?? '',
+    button.textContent ?? '',
+  ].join(' ').toLocaleLowerCase('uk');
+  return /(закрити|close|назад|повернути|до бункера|вихід|вийти)/i.test(label);
+}
+
 function visible(element: HTMLElement): boolean {
   const style = window.getComputedStyle(element);
   const rect = element.getBoundingClientRect();
-  return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0' && rect.width > 0 && rect.height > 0;
 }
 
 function clampPanel(panel: HTMLElement) {
@@ -27,28 +36,44 @@ function clampPanel(panel: HTMLElement) {
   panel.style.top = top + 'px';
 }
 
+/** A nested panel is content inside its parent, not a second independent window. */
 function installWindowControls(root: ParentNode) {
   root.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach((panel) => {
     if (panel.dataset.windowSystemReady === 'true') return;
+
+    const header = panel.classList.contains('bunker-dialog')
+      ? panel.querySelector<HTMLElement>(':scope > .bunker-dialog-topbar')
+      : panel.firstElementChild as HTMLElement | null;
+    if (!header) return;
+
+    const parentWindow = panel.parentElement?.closest<HTMLElement>(WINDOW_SELECTOR);
+    if (parentWindow) {
+      panel.dataset.windowSystemReady = 'true';
+      panel.removeAttribute('aria-modal');
+      return;
+    }
+
     panel.dataset.windowSystemReady = 'true';
     panel.setAttribute('role', panel.getAttribute('role') || 'dialog');
     panel.setAttribute('aria-modal', 'true');
 
-    const header = panel.classList.contains('bunker-dialog')
-      ? panel.querySelector<HTMLElement>('.bunker-dialog-topbar')
-      : panel.firstElementChild as HTMLElement | null;
+    header.dataset.windowDragHandle = 'true';
+    if (!header.style.position) header.style.position = 'relative';
+    header.style.cursor = 'grab';
+    header.style.touchAction = 'none';
 
-    if (header) {
-      header.dataset.windowDragHandle = 'true';
-      if (!header.style.position) header.style.position = 'relative';
-      header.style.cursor = 'grab';
-      header.style.touchAction = 'none';
-    }
-
-    const hasClose = !!panel.querySelector(
-      'button[aria-label*="закрити" i], button[aria-label*="close" i], button[title*="закрити" i], button[data-window-close]'
+    const headerButtons = Array.from(header.querySelectorAll<HTMLButtonElement>(':scope > button'));
+    const authoredCloseActions = headerButtons.filter(
+      (button) => !button.classList.contains('window-system-close') && isCloseAction(button)
     );
-    if (!hasClose && header) {
+    const generated = Array.from(header.querySelectorAll<HTMLButtonElement>(':scope > button.window-system-close'));
+    generated.forEach((button, index) => {
+      if (authoredCloseActions.length > 0 || index > 0) button.remove();
+    });
+
+    const hasClose = authoredCloseActions.length > 0 ||
+      !!header.querySelector(':scope > button[data-window-close]');
+    if (!hasClose) {
       const close = document.createElement('button');
       close.type = 'button';
       close.dataset.windowClose = 'true';
@@ -77,10 +102,40 @@ export function WindowSystem() {
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
+    const getTopBackdrop = (): HTMLElement | null => {
+      const backdrops = Array.from(document.querySelectorAll<HTMLElement>(
+        '.fixed.inset-0:has(> .panel-window), .egypt-profile-backdrop, .bunker-dialog-backdrop'
+      ));
+      const active = backdrops.filter((element) => {
+        const style = window.getComputedStyle(element);
+        return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+      });
+      return active[active.length - 1] ?? null;
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    const updateScrollLock = () => {
+      const desired = getTopBackdrop() ? 'hidden' : previousOverflow;
+      if (document.body.style.overflow !== desired) document.body.style.overflow = desired;
+    };
+    const scrollObserver = new MutationObserver(updateScrollLock);
+    scrollObserver.observe(document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'],
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const backdrop = getTopBackdrop();
+      if (!backdrop) return;
+      event.preventDefault();
+      event.stopPropagation();
+      backdrop.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    };
+
     let drag: { panel: HTMLElement; handle: HTMLElement; pointerId: number; offsetX: number; offsetY: number } | null = null;
 
     const focusPanel = (panel: HTMLElement) => {
-      nextLayer = Math.min(250, nextLayer + 1);
+      nextLayer = nextLayer >= 249 ? 180 : nextLayer + 1;
       panel.style.zIndex = String(nextLayer);
     };
 
@@ -129,6 +184,8 @@ export function WindowSystem() {
     const onResize = () => document.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach(clampPanel);
     const onBlur = () => finishDrag();
 
+    updateScrollLock();
+    document.addEventListener('keydown', onKeyDown, true);
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('pointermove', onPointerMove, true);
     document.addEventListener('pointerup', finishDrag, true);
@@ -138,12 +195,15 @@ export function WindowSystem() {
 
     return () => {
       observer.disconnect();
+      scrollObserver.disconnect();
+      document.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('pointermove', onPointerMove, true);
       document.removeEventListener('pointerup', finishDrag, true);
       document.removeEventListener('pointercancel', finishDrag, true);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('blur', onBlur);
+      document.body.style.overflow = previousOverflow;
     };
   }, []);
 
