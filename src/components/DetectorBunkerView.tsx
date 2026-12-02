@@ -669,6 +669,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
       <div className="absolute inset-0 overflow-hidden">
         {!imageFailed ? (
+          <>
           <div
             ref={mapRef}
             onPointerDown={handlePointerDown}
@@ -725,7 +726,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               <button type="button" aria-label="Зменшити карту" onClick={() => setMapZoom(z => Math.max(1, z - 0.25))} className="h-9 w-9 rounded-lg bg-white/10 text-xl font-bold">−</button>
               <button type="button" aria-label="Скинути масштаб" onClick={() => { setMapZoom(1); setMapPan({ x: 0, y: 0 }); }} className="h-8 rounded-lg bg-white/10 text-[9px] font-bold">СБРОС</button>
             </div>}
-          </div>
+          </>
         ) : (
           <div className="rounded-xl border border-amber-200/20 bg-[#111a14] p-6 text-center text-sm">
             <p className="font-bold text-amber-200">Не вдалося завантажити зображення локації</p>
