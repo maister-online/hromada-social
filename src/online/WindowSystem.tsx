@@ -74,7 +74,7 @@ export function WindowSystem() {
         if (visible(panel)) clampPanel(panel);
       });
     });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    observer.observe(document.body, { childList: true, subtree: true });
 
     let drag: { panel: HTMLElement; handle: HTMLElement; pointerId: number; offsetX: number; offsetY: number } | null = null;
 
@@ -125,14 +125,14 @@ export function WindowSystem() {
       drag.handle.style.cursor = 'grab';
       drag = null;
     };
-    const onResize = () => document.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach(clampPanel);
+    const onResize = () => document.querySelectorAll<HTMLElement>(WINDOW_SELECTOR).forEach(clampPanel);\n    const onBlur = () => finishDrag();
 
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('pointermove', onPointerMove, true);
     document.addEventListener('pointerup', finishDrag, true);
     document.addEventListener('pointercancel', finishDrag, true);
     window.addEventListener('resize', onResize);
-    window.addEventListener('blur', () => finishDrag());
+    window.addEventListener('blur', onBlur);
 
     return () => {
       observer.disconnect();
@@ -140,7 +140,7 @@ export function WindowSystem() {
       document.removeEventListener('pointermove', onPointerMove, true);
       document.removeEventListener('pointerup', finishDrag, true);
       document.removeEventListener('pointercancel', finishDrag, true);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', onResize);\n      window.removeEventListener('blur', onBlur);
     };
   }, []);
 
