@@ -239,20 +239,28 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
-  // Плавний рух: швидкість не залежить від частоти кадрів, діагональ не швидша за прямий напрямок.
+  // Рух з інерцією: плавний розгін/гальмування, однакова швидкість по діагоналі
+  // та незалежність від FPS. Керування не телепортує персонажа по карті.
   useEffect(() => {
     if (locationId !== 'zone-9') return;
     let frame = 0;
     let previousTime = 0;
-    const speed = 5.2; // відсотків карти за секунду на повному відхиленні джойстика
+    const velocity = { x: 0, y: 0 };
+    const speed = 3.4; // повільна швидкість у відсотках карти за секунду
     const tick = (time: number) => {
       if (previousTime) {
         const delta = Math.min((time - previousTime) / 1000, 0.05);
-        const vector = moveVectorRef.current;
-        if (Math.abs(vector.x) > 0.01 || Math.abs(vector.y) > 0.01) {
+        const target = moveVectorRef.current;
+        const blend = 1 - Math.exp(-10 * delta);
+        velocity.x += (target.x - velocity.x) * blend;
+        velocity.y += (target.y - velocity.y) * blend;
+        const magnitude = Math.hypot(velocity.x, velocity.y);
+        if (magnitude > 0.012) {
+          // Захист від швидшого руху по діагоналі через похибки джойстика.
+          const factor = magnitude > 1 ? 1 / magnitude : 1;
           setPlayer(current => ({
-            x: Math.max(3, Math.min(97, current.x + vector.x * speed * delta)),
-            y: Math.max(3, Math.min(97, current.y + vector.y * speed * delta)),
+            x: Math.max(3, Math.min(97, current.x + velocity.x * factor * speed * delta)),
+            y: Math.max(3, Math.min(97, current.y + velocity.y * factor * speed * delta)),
           }));
           setScanning(false);
           setReadyTargetId(null);
