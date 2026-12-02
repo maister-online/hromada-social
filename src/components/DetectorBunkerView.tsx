@@ -359,7 +359,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     let frame = 0;
     let previousTime = 0;
     const velocity = { x: 0, y: 0 };
-    const speed = 3.4; // повільна швидкість у відсотках карти за секунду
+    const speed = 3.9; // трохи швидший, плавний рух у відсотках карти за секунду
     const tick = (time: number) => {
       if (previousTime) {
         const delta = Math.min((time - previousTime) / 1000, 0.05);
