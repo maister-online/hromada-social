@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 type Stalker3DProps = { walking: boolean; facing: number };
 
@@ -105,6 +106,9 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     scene.add(shadow);
 
     const loader = new GLTFLoader();
+    // The uploaded GLB marks EXT_meshopt_compression as REQUIRED. Without this
+    // decoder GLTFLoader rejects the mesh and only the empty player placeholder moves.
+    loader.setMeshoptDecoder(MeshoptDecoder);
     void fetchModel()
       .then((data) => parseGlb(loader, data))
       .then((gltf) => {
@@ -133,6 +137,9 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
 
         mixer = new THREE.AnimationMixer(soldierRoot);
         const clips: THREE.AnimationClip[] = gltf.animations ?? [];
+        if (clips.length === 0) {
+          console.warn('Цей GLB не має скелета або анімацій: використовується статична 3D-модель.');
+        }
         const walkClip = clips.find((clip) => /walk|run|move/i.test(clip.name));
         const idleClip = clips.find((clip) => /idle|stand|breath/i.test(clip.name));
         if (walkClip) walkAction = mixer.clipAction(walkClip);
@@ -149,7 +156,10 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       })
       .catch((error) => {
         console.error('Не вдалося завантажити 3D-модель сталкера:', error);
-        if (!disposed) host.dataset.modelError = 'true';
+        if (!disposed) {
+          host.dataset.modelError = 'true';
+          host.dataset.modelErrorMessage = error instanceof Error ? error.message : String(error);
+        }
       });
 
     const clock = new THREE.Clock();
