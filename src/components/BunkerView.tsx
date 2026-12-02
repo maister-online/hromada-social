@@ -396,7 +396,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
             className="rpg-window bunker-dialog w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bunker-dialog-topbar px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+            <div className="bunker-dialog-topbar rpg-window-header px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
               <div className="min-w-0"><div className="text-[9px] uppercase tracking-[0.24em] text-emerald-300/75">Зв’язок · Бункер Рокитне</div><div className="text-xs font-semibold text-slate-200">Інтерактивне меню</div></div>
               <button
                 type="button"
@@ -2316,7 +2316,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
           onClick={() => setInspectSpecies(null)}
         >
           <div
-            className="w-full max-w-lg panel-window rounded-2xl p-5 space-y-4"
+            className="rpg-window w-full max-w-lg rounded-2xl p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
