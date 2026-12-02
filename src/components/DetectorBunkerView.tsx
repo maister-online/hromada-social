@@ -182,6 +182,9 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [cycleNow, setCycleNow] = useState(() => Math.floor(Date.now() / DETECTOR_CYCLE_MS));
   const [showUpgradeShop, setShowUpgradeShop] = useState(false);
   const [digging, setDigging] = useState(false);
+  const [moveVector, setMoveVector] = useState({ x: 0, y: 0 });
+  const [facing, setFacing] = useState(180);
+  const joystickRef = useRef<HTMLDivElement | null>(null);
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string; value?: number; conditionPct?: number } | null>(null);
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
