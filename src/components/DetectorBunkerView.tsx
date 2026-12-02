@@ -6,6 +6,7 @@ import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
 import { Stalker3D } from './Stalker3D';
 import { detectorPhotoSearch as getDetectorPhoto } from '../game/detectorPhotoSearch';
+import { ZONE_9_OBSTACLES } from '../game/zone9Obstacles';
 
 type DetectorTarget = {
   id: string;
@@ -230,13 +231,18 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(obstacleStorageKey(locationId));
-      const parsed = raw ? JSON.parse(raw) : [];
-      const valid = Array.isArray(parsed) ? parsed.filter((item: any) => Array.isArray(item.points) && item.points.length >= 3) : [];
+      // На новому пристрої або після очищення браузера беремо базові перешкоди з гри.
+      // Локально збережені контури мають пріоритет, щоб не втратити подальше редагування.
+      const parsed = raw ? JSON.parse(raw) : (locationId === 'zone-9' ? ZONE_9_OBSTACLES : []);
+      const valid = Array.isArray(parsed)
+        ? parsed.filter((item: any) => Array.isArray(item.points) && item.points.length >= 3 && item.points.every((p: any) => Number.isFinite(p.x) && Number.isFinite(p.y)))
+        : [];
       setObstacles(valid);
       obstaclesRef.current = valid;
     } catch {
-      setObstacles([]);
-      obstaclesRef.current = [];
+      const fallback = locationId === 'zone-9' ? [...ZONE_9_OBSTACLES] : [];
+      setObstacles(fallback as ObstaclePolygon[]);
+      obstaclesRef.current = fallback as ObstaclePolygon[];
     }
     setDraftObstacle([]);
     setObstacleEditor(false);
