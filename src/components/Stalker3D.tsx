@@ -198,11 +198,11 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
       rightArm.rotation.x = moving ? 0.08 + Math.sin(t * 11.5 + 0.5) * 0.08 : 0.08;
       torso.rotation.z = moving ? Math.sin(t * 5.75) * 0.025 : 0;
       actor.position.y = moving ? Math.abs(Math.sin(t * 11.5)) * 0.018 : 0;
-      // Перевірена система координат моделі: її фактичний напрямок руху — локальна -Z.
-      // На мапі: 0° = вгору, 90° = вправо, 180° = вниз, 270° = вліво.
-      // Від'ємний кут переводить екранний напрямок джойстика у yaw Three.js:
-      // вправо повертає ніс моделі вправо, а не спиною; ліворуч — дзеркально.
-      const targetYaw = THREE.MathUtils.degToRad(-facingRef.current);
+      // Перед моделі спрямований уздовж локальної +Z (обличчя та передні деталі — +Z, рюкзак — -Z).
+      // Камера дивиться з боку +Z, тому нульовий yaw показує перед моделі донизу екрана.
+      // Мапа: 0° = вгору, 90° = вправо, 180° = вниз, 270° = вліво.
+      // Перетворення 180° - facing узгоджує напрямок носа з рухом джойстика.
+      const targetYaw = THREE.MathUtils.degToRad(180 - facingRef.current);
       actor.rotation.y = THREE.MathUtils.damp(actor.rotation.y, targetYaw, 12, delta);
       detector.rotation.z = moving ? Math.sin(t * 11.5) * 0.025 : 0;
       renderer.render(scene, camera);
