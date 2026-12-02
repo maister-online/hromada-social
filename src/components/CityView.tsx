@@ -116,9 +116,9 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-200/25 bg-emerald-950/70 text-emerald-100"><activePlace.Icon className="h-6 w-6" /></div>
+              <div className="location-window-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/30 bg-[#382a1c] text-amber-100"><activePlace.Icon className="h-6 w-6" /></div>
               <div>
-                <p className="text-[9px] font-bold tracking-[.2em] text-emerald-300">ЗАКЛАД РОКИТНОГО</p>
+                <p className="text-[9px] font-bold tracking-[.2em] text-amber-300">ЗАКЛАД РОКИТНОГО</p>
                 <h2 className="text-lg font-black leading-tight">{activePlace.title}</h2>
                 <p className="mt-1 text-xs text-white/55">{activePlace.subtitle}</p>
               </div>
@@ -131,8 +131,8 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
               <div key={service} className="rounded-lg border border-white/10 bg-white/[.045] px-3 py-2 text-xs text-white/75">{service}</div>
             ))}
           </div>
-          <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-            <span className="text-[10px] font-bold tracking-wider text-emerald-300">ЛОКАЦІЯ ГОТУЄТЬСЯ</span>
+          <div className="mt-4 flex items-center justify-between border-t border-amber-200/20 pt-3">
+            <span className="text-[10px] font-bold tracking-wider text-amber-300">ЛОКАЦІЯ ГОТУЄТЬСЯ</span>
             <span className="inline-flex items-center gap-1 text-[10px] text-white/45">Деталі закладу <ArrowUpRight className="h-3 w-3" /></span>
           </div>
         </section>
