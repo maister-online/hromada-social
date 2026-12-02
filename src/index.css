@@ -2796,3 +2796,166 @@ body { background: #10130f; color: var(--ui-text); }
     margin: auto auto 4px;
   }
 }
+
+
+/* === ДИКЕ ПОЛІССЯ · CLASSIC DARK FANTASY UI PASS === */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Text:wght@400;600;700&display=swap');
+
+:root {
+  --dp-ink: #090a0b;
+  --dp-iron: #151719;
+  --dp-iron-hi: #242628;
+  --dp-brass: #a98a52;
+  --dp-brass-soft: rgba(185, 151, 91, .34);
+  --dp-parchment: #d6c6a3;
+  --dp-red: #6f2927;
+  --dp-green: #53634b;
+}
+
+html, body, #root {
+  background: #08090a;
+  color: #e4dccb;
+  font-family: 'Crimson Text', Georgia, serif;
+}
+
+.font-display, .game-title, .dialog-title {
+  font-family: 'Cinzel', Georgia, serif !important;
+  letter-spacing: .045em;
+}
+
+.panel-window, .panel-field {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.035), transparent 26%),
+    linear-gradient(180deg, #202224 0%, #121416 42%, #0b0d0e 100%) !important;
+  border: 1px solid rgba(177, 145, 88, .62) !important;
+  border-radius: 11px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 0 0 1px rgba(0,0,0,.72),
+    0 18px 48px rgba(0,0,0,.78),
+    0 0 0 1px rgba(0,0,0,.55) !important;
+  position: relative;
+}
+
+.panel-window::before, .panel-field::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(194, 164, 108, .16);
+  border-radius: 7px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.panel-window > *, .panel-field > * { position: relative; }
+
+.panel-window [class*="border-white/10"],
+.panel-field [class*="border-white/10"] {
+  border-color: rgba(183, 151, 94, .28) !important;
+}
+
+.panel-window [class*="bg-[#070d0a]"],
+.panel-window [class*="bg-[#07100c]"],
+.panel-window [class*="bg-[#060b09]"],
+.panel-window [class*="bg-black/"],
+.panel-field [class*="bg-[#070d0a]"] {
+  background: linear-gradient(180deg, #17191a, #0c0e0f) !important;
+}
+
+.panel-window h1, .panel-window h2, .panel-window h3,
+.panel-field h1, .panel-field h2, .panel-field h3 {
+  font-family: 'Cinzel', Georgia, serif !important;
+  color: #e3d3b0 !important;
+  letter-spacing: .035em;
+}
+
+.panel-window .text-slate-100,
+.panel-field .text-slate-100 { color: #e5dccb !important; }
+.panel-window .text-slate-300,
+.panel-field .text-slate-300 { color: #c0b49b !important; }
+.panel-window .text-slate-400,
+.panel-field .text-slate-400 { color: #968b78 !important; }
+.panel-window .text-emerald-300,
+.panel-window .text-emerald-400 { color: #a9ad83 !important; }
+.panel-window .text-amber-300,
+.panel-window .text-amber-200 { color: #d2b477 !important; }
+
+.btn-tactile {
+  border-radius: 6px !important;
+  transition: filter .15s ease, transform .12s ease, border-color .15s ease;
+}
+.btn-field {
+  background: linear-gradient(180deg, #343332 0%, #171819 48%, #101213 100%) !important;
+  color: #e1d4ba !important;
+  border: 1px solid rgba(184, 151, 91, .56) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.12), inset 0 -2px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.55) !important;
+}
+.btn-field:hover:not(:disabled) {
+  background: linear-gradient(180deg, #514538, #25201a) !important;
+  border-color: #d0ad6c !important;
+  color: #fff0cf !important;
+}
+.btn-primary-amber {
+  background: linear-gradient(180deg, #9a7740, #604321) !important;
+  color: #fff0cf !important;
+  border: 1px solid #c4a36b !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.22), 0 4px 14px rgba(0,0,0,.5) !important;
+}
+.btn-primary-emerald {
+  background: linear-gradient(180deg, #58664c, #303b2d) !important;
+  color: #f0e7d2 !important;
+  border: 1px solid #89916d !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.16), 0 4px 14px rgba(0,0,0,.5) !important;
+}
+.panel-window button:not(:disabled), .panel-field button:not(:disabled) {
+  text-shadow: 0 1px 1px #000;
+}
+.panel-window input, .panel-window select, .panel-window textarea {
+  background: #0a0c0d !important;
+  color: #e5dccb !important;
+  border-color: rgba(183,151,94,.5) !important;
+  border-radius: 5px !important;
+}
+.panel-window [class*="rounded-xl"][class*="border"],
+.panel-window [class*="rounded-lg"][class*="border"] {
+  border-color: rgba(175,145,91,.28) !important;
+}
+.panel-window .custom-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(#a98a52, #51402a);
+  border-radius: 8px;
+}
+.panel-window .custom-scroll::-webkit-scrollbar-track { background: #090b0c; }
+
+.bunker-dialog, .city-chat-window, .city-detail-window, .title-menu-panel {
+  background: linear-gradient(145deg, #242526, #111315 62%, #090b0c) !important;
+  border: 1px solid rgba(185,151,91,.62) !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.1), 0 16px 42px rgba(0,0,0,.8) !important;
+}
+.bunker-dialog-topbar, .bunker-main-header {
+  background: linear-gradient(90deg, #30291f, #191a1a 65%, #101213) !important;
+  border-bottom: 1px solid rgba(185,151,91,.48) !important;
+}
+.window-system-close {
+  border: 1px solid rgba(190,151,89,.6) !important;
+  background: linear-gradient(#4a2925,#241514) !important;
+  color: #e6c9a0 !important;
+}
+.game-primary-dock {
+  background: linear-gradient(180deg, rgba(30,31,31,.97), rgba(9,11,12,.98)) !important;
+  border-top: 1px solid rgba(185,151,91,.55) !important;
+  box-shadow: 0 -8px 24px rgba(0,0,0,.55) !important;
+}
+.game-dock-button {
+  border-color: rgba(185,151,91,.32) !important;
+}
+@media (max-width: 640px) {
+  .panel-window, .panel-field { border-radius: 8px !important; }
+  .panel-window::before, .panel-field::before { inset: 3px; }
+  .panel-window > .flex.items-center.justify-between,
+  .panel-window > .flex.items-center.justify-between.gap-4 {
+    gap: 8px !important;
+    padding: 11px 13px !important;
+  }
+  .panel-window .font-display { letter-spacing: .02em; }
+}
