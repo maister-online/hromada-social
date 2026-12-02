@@ -383,7 +383,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const radWarning = selectedLoc.radiationLevel > radSuitLevel;
 
   return (
-    <div className={compact ? 'fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
+    <div className={compact ? 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
       <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-[#060a09]">
       {/* Main Interactive Zoomable Map + Tactical Inspector */}
       <div className="absolute inset-0 bg-[#060a09]">
@@ -540,16 +540,16 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
 
           <div className="absolute bottom-20 right-4 z-40 flex flex-col items-end gap-2">
             {isMapAdmin && !mapEditMode ? (
-              <button type="button" onClick={beginMapEdit} className="btn-tactile min-h-11 rounded-lg border border-sky-400/40 bg-[#07131b]/95 px-4 text-xs font-bold text-sky-100 shadow-xl backdrop-blur-md">
+              <button type="button" onClick={beginMapEdit} className="map-hud-action btn-tactile min-h-11 rounded-lg border border-sky-400/40 bg-[#07131b]/95 px-4 text-xs font-bold text-sky-100 shadow-xl backdrop-blur-md">
                 Редагувати карту
               </button>
             ) : mapEditMode ? (
-              <div className="flex flex-col items-end gap-2 rounded-lg border border-sky-400/40 bg-[#07131b]/95 p-3 shadow-xl backdrop-blur-md">
+              <div className="map-hud-panel flex flex-col items-end gap-2 rounded-lg border border-sky-400/40 bg-[#07131b]/95 p-3 shadow-xl backdrop-blur-md">
                 <span className="text-[11px] font-bold text-sky-100">Перетягуй точки пальцем</span>
                 <div className="flex gap-2">
-                  <button type="button" onClick={cancelMapEdit} className="min-h-10 rounded-md border border-white/20 px-3 text-xs font-semibold text-slate-200">Скасувати</button>
-                  <button type="button" onClick={copyMapPositions} className="min-h-10 rounded-md border border-sky-400/50 bg-sky-950/80 px-3 text-xs font-bold text-sky-100">Копіювати координати</button>
-                  <button type="button" onClick={saveMapEdit} className="min-h-10 rounded-md border border-emerald-400/50 bg-emerald-900/70 px-3 text-xs font-bold text-emerald-100">Зберегти</button>
+                  <button type="button" onClick={cancelMapEdit} className="map-hud-action min-h-10 rounded-md border border-white/20 px-3 text-xs font-semibold text-slate-200">Скасувати</button>
+                  <button type="button" onClick={copyMapPositions} className="map-hud-action min-h-10 rounded-md border border-sky-400/50 bg-sky-950/80 px-3 text-xs font-bold text-sky-100">Копіювати координати</button>
+                  <button type="button" onClick={saveMapEdit} className="map-hud-action min-h-10 rounded-md border border-emerald-400/50 bg-emerald-900/70 px-3 text-xs font-bold text-emerald-100">Зберегти</button>
                 </div>
                 {mapCopyStatus && <span className="max-w-56 text-right text-[10px] text-emerald-200">{mapCopyStatus}</span>}
                 {mapSaveStatus && <span role="status" className="max-w-56 text-right text-[10px] text-emerald-200">{mapSaveStatus}</span>}
@@ -559,7 +559,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
 
           <div className="absolute top-24 left-4 z-40">
             <button type="button" onClick={(e) => { e.stopPropagation(); onOpenInventory(); }}
-              className="btn-tactile min-h-[48px] inline-flex items-center gap-2 rounded-xl border border-amber-300/45 bg-[#111b15]/95 px-4 py-3 text-xs font-bold text-amber-100 shadow-xl backdrop-blur-md">
+              className="map-hud-action btn-tactile min-h-[48px] inline-flex items-center gap-2 rounded-xl border border-amber-300/45 bg-[#111b15]/95 px-4 py-3 text-xs font-bold text-amber-100 shadow-xl backdrop-blur-md">
               <Package className="h-4 w-4" />
               РЮКЗАК · {lootCount}
             </button>
@@ -570,7 +570,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectDestination(selectedLoc.id)}
-              className={`btn-tactile min-h-[48px] inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs cursor-pointer ${
+              className={`map-hud-action btn-tactile min-h-[48px] inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs cursor-pointer ${
                 selectedLoc.isCity ? 'border-sky-400/50 bg-sky-950/80 text-sky-100' : selectedLoc.isBunker ? 'btn-primary-emerald' : 'btn-primary-amber'
               }`}
             >

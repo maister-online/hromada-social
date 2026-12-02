@@ -373,8 +373,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   useEffect(() => () => { if (digTimer.current !== null) window.clearTimeout(digTimer.current); }, []);
 
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070b09] text-white select-none">
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 border-b border-amber-200/15 bg-[#0b120e]/75 px-3 py-2.5 backdrop-blur-md sm:px-5">
+    <div className="detector-game-screen fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070b09] text-white select-none">
+      <header className="detector-topbar absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 border-b border-amber-200/15 bg-[#0b120e]/75 px-3 py-2.5 backdrop-blur-md sm:px-5">
         <button type="button" onClick={onBack} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold">
           <ArrowLeft className="h-4 w-4" /> До карти Сновидовичів
         </button>
@@ -455,7 +455,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
             {scanning && nearest && signalStrength > 0.08 && (
               <div
-                className="pointer-events-none absolute rounded-full border border-emerald-300/70 bg-emerald-300/10 transition-all duration-300"
+                className="detector-scan-pulse pointer-events-none absolute rounded-full border border-emerald-300/70 bg-emerald-300/10 transition-all duration-300"
                 style={{
                   left: `${player.x}%`,
                   top: `${player.y}%`,
@@ -471,7 +471,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
               style={{ left: `${player.x}%`, top: `${player.y}%` }}
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-black shadow-[0_0_18px_rgba(52,211,153,.8)]">
+              <div className="detector-player-marker flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-black shadow-[0_0_18px_rgba(52,211,153,.8)]">
                 <Footprints className="h-4 w-4" />
               </div>
               <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
@@ -498,29 +498,29 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-2 sm:bottom-5 sm:right-5">
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={scanGround} disabled={digging} className="flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-emerald-300/50 bg-[#07140f]/95 px-2 text-[9px] font-black tracking-wide text-emerald-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
+          <button type="button" onClick={scanGround} disabled={digging} className="detector-action-button detector-scan-button flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-emerald-300/50 bg-[#07140f]/95 px-2 text-[9px] font-black tracking-wide text-emerald-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
             <ScanSearch className="mb-0.5 h-4 w-4" /> СКАН
           </button>
-          <button type="button" onClick={digTarget} disabled={digging || availableTargets.length === 0} className="flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-amber-300/50 bg-[#1b1207]/95 px-2 text-[9px] font-black tracking-wide text-amber-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
+          <button type="button" onClick={digTarget} disabled={digging || availableTargets.length === 0} className="detector-action-button detector-dig-button flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-amber-300/50 bg-[#1b1207]/95 px-2 text-[9px] font-black tracking-wide text-amber-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
             <Pickaxe className="mb-0.5 h-4 w-4" /> КОПАТИ
           </button>
         </div>
-        <div className="w-[174px] rounded-xl border-[3px] border-[#64746b] bg-gradient-to-b from-[#202b25] to-[#080e0b] p-1.5 shadow-[0_8px_28px_rgba(0,0,0,.8),inset_0_0_0_1px_rgba(255,255,255,.12)] sm:w-[210px]">
-          <div className="rounded-md border border-[#789080]/40 bg-[#07150f] px-2.5 py-2 font-mono shadow-[inset_0_0_18px_rgba(16,185,129,.12)]">
+        <div className="detector-instrument w-[174px] rounded-xl border-[3px] border-[#64746b] bg-gradient-to-b from-[#202b25] to-[#080e0b] p-1.5 shadow-[0_8px_28px_rgba(0,0,0,.8),inset_0_0_0_1px_rgba(255,255,255,.12)] sm:w-[210px]">
+          <div className="detector-instrument-screen rounded-md border border-[#789080]/40 bg-[#07150f] px-2.5 py-2 font-mono shadow-[inset_0_0_18px_rgba(16,185,129,.12)]">
             <div className="flex items-center justify-between border-b border-emerald-300/15 pb-1 text-[8px] font-bold tracking-[.18em] text-emerald-300/80">
               <span>POLISSIA · MD-01</span><span>БАТ {detectorDurability}%</span>
             </div>
             <div className="mt-1 flex items-end justify-between gap-2">
               <div>
                 <div className="text-[7px] tracking-widest text-emerald-100/50">TARGET ID</div>
-                <div className="text-[25px] font-black leading-none tracking-wider text-emerald-300" style={{ textShadow: '0 0 12px rgba(52,211,153,.65)' }}>
+                <div className="text-[25px] font-black leading-none tracking-wider text-emerald-300" style={{ textShadow: '0 0 12px rgba(223,189,120,.65)' }}>
                   {scanning ? Math.round(18 + displayedSignalStrength * 74).toString().padStart(2, '0') : '--'}
                 </div>
               </div>
               <div className="min-w-0 flex-1 pb-0.5">
                 <div className="mb-1 flex items-center justify-between text-[7px] text-emerald-100/65"><span>СИГНАЛ</span><span>{scanning ? Math.round(displayedSignalStrength * 100) + '%' : '0%'}</span></div>
                 <div className="flex h-5 items-end gap-[2px]">
-                  {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex-1 rounded-t-[2px] transition-all" style={{ height: (scanning ? Math.max(3, Math.min(20, displayedSignalStrength * 20 + Math.sin(i * 1.7) * displayedSignalStrength * 7)) : 3) + 'px', background: scanning && i < Math.round(displayedSignalStrength * 12) ? '#6ee7b7' : '#244438', boxShadow: scanning && i < Math.round(displayedSignalStrength * 12) ? '0 0 5px #34d399' : 'none' }} />)}
+                  {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex-1 rounded-t-[2px] transition-all" style={{ height: (scanning ? Math.max(3, Math.min(20, displayedSignalStrength * 20 + Math.sin(i * 1.7) * displayedSignalStrength * 7)) : 3) + 'px', background: scanning && i < Math.round(displayedSignalStrength * 12) ? '#e5c27c' : '#51402a', boxShadow: scanning && i < Math.round(displayedSignalStrength * 12) ? '0 0 5px #dfbd78' : 'none' }} />)}
                 </div>
               </div>
             </div>
