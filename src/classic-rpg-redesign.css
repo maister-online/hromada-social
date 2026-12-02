@@ -1095,3 +1095,52 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .panel-window [class*="hover:border-emerald-"]:hover,#root .rpg-window [class*="hover:border-emerald-"]:hover { border-color:rgba(223,189,120,.72) !important; }
 #root .inventory-modal-window > div:first-child,#root .inventory-modal-window > div:nth-child(2) { border-color:rgba(201,155,68,.32) !important; }
 @media (max-width:420px) { #root .detector-game-screen .detector-instrument { width:min(174px,45vw) !important; } #root .detector-game-screen .detector-action-button { min-width:60px !important; } #root .sonar-device-shell { width:min(188px,49vw) !important; } }
+
+/* Consistent controls on the home screen, world map and city location HUD. */
+#root .home-egypt-screen .home-egypt-action {
+  color:#eadcc2 !important; background:linear-gradient(180deg,#343137,#1b181e 58%,#100e13) !important;
+  border:1px solid rgba(201,155,68,.52) !important; box-shadow:inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.55) !important;
+}
+#root .home-egypt-screen .home-egypt-action svg { color:#dfbd78 !important; }
+#root .home-egypt-screen .home-egypt-panel { background:linear-gradient(160deg,#26212a,#17131a 54%,#0b090d) !important; border-color:rgba(201,155,68,.58) !important; }
+#root .home-egypt-screen .home-egypt-panel [class*="bg-emerald-"],#root .home-egypt-screen .home-egypt-panel [class*="bg-cyan-"] { background:linear-gradient(145deg,rgba(76,57,34,.46),rgba(21,17,17,.96)) !important; }
+#root .home-egypt-screen .home-egypt-panel [class*="text-emerald-"],#root .home-egypt-screen .home-egypt-panel [class*="text-cyan-"] { color:#dfbd78 !important; }
+#root .home-egypt-screen .home-egypt-panel [class*="border-emerald-"],#root .home-egypt-screen .home-egypt-panel [class*="border-cyan-"] { border-color:rgba(201,155,68,.42) !important; }
+
+#root .polissia-map-interface .map-hud-action,
+#root .polissia-map-interface .map-hud-panel {
+  color:#eadcc2 !important; background:linear-gradient(160deg,#26212a,#17131a 55%,#0b090d) !important;
+  border:1px solid rgba(201,155,68,.58) !important; box-shadow:inset 0 1px rgba(255,239,203,.07),0 6px 18px rgba(0,0,0,.62) !important;
+}
+#root .polissia-map-interface .map-hud-action svg { color:#dfbd78 !important; }
+#root .polissia-map-interface .map-hud-action[class*="text-sky-"],
+#root .polissia-map-interface .map-hud-action[class*="text-emerald-"] { color:#eadcc2 !important; }
+
+#root .city-location-screen > header > div,
+#root .city-location-screen > header > div > div {
+  color:#eadcc2 !important; border-color:rgba(201,155,68,.5) !important;
+  background:linear-gradient(160deg,rgba(38,33,42,.96),rgba(23,19,26,.96) 55%,rgba(11,9,13,.96)) !important;
+  box-shadow:inset 0 1px rgba(255,239,203,.07),0 6px 20px rgba(0,0,0,.58) !important;
+}
+#root .city-location-screen > header [class*="text-emerald-"] { color:#dfbd78 !important; }
+#root .city-location-screen .city-location-marker > span:first-child {
+  color:#f0dfbd !important; border-color:#c99b4d !important;
+  background:linear-gradient(145deg,#3a3030,#171219) !important;
+  box-shadow:0 0 0 4px rgba(0,0,0,.32),0 0 16px rgba(201,155,68,.38) !important;
+}
+#root .city-location-screen .city-location-marker > span:last-child { border-color:rgba(201,155,68,.48) !important; background:rgba(12,9,13,.88) !important; }
+
+/* Apply the same window chrome to bunker dialogs and other standalone panels too. */
+#root .bunker-dialog,#root .bunker-character-card,#root .city-detail-window,
+#root .egypt-profile-window,#root .home-egypt-panel {
+  color:#e8dcc5 !important;
+  border-color:rgba(201,155,68,.58) !important;
+}
+#root .bunker-dialog [class*="bg-emerald-"],#root .bunker-dialog-content [class*="bg-emerald-"],
+#root .bunker-dialog [class*="bg-green-"],#root .bunker-dialog-content [class*="bg-green-"] {
+  background:linear-gradient(145deg,rgba(76,57,34,.42),rgba(21,17,17,.96)) !important;
+}
+#root .bunker-dialog [class*="text-emerald-"],#root .bunker-dialog [class*="text-green-"],
+#root .bunker-dialog-content [class*="text-emerald-"],#root .bunker-dialog-content [class*="text-green-"] { color:#dfbd78 !important; }
+#root .bunker-dialog [class*="border-emerald-"],#root .bunker-dialog [class*="border-green-"],
+#root .bunker-dialog-content [class*="border-emerald-"],#root .bunker-dialog-content [class*="border-green-"] { border-color:rgba(201,155,68,.4) !important; }
