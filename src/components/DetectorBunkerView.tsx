@@ -176,6 +176,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const [player, setPlayer] = useState({ x: 13, y: 83 });
+  const [obstacleEditor, setObstacleEditor] = useState(false);
+  const [obstacles, setObstacles] = useState<ObstaclePolygon[]>([]);
+  const [draftObstacle, setDraftObstacle] = useState<ObstaclePoint[]>([]);
+  const obstaclesRef = useRef<ObstaclePolygon[]>([]);
+  const drawingObstacleRef = useRef(false);
+  const obstacleFileRef = useRef<HTMLInputElement | null>(null);
   const [scanning, setScanning] = useState(false);
   const [readyTargetId, setReadyTargetId] = useState<string | null>(null);
   const [status, setStatus] = useState('Веди позначку пальцем. Скануй, знайди сильний сигнал і копай точно на ньому.');
@@ -197,6 +203,63 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const nextUpgrade = DETECTOR_UPGRADES[detectorLevel] ?? null;
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
   const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(obstacleStorageKey(locationId));
+      const parsed = raw ? JSON.parse(raw) : [];
+      const valid = Array.isArray(parsed) ? parsed.filter((item: any) => Array.isArray(item.points) && item.points.length >= 3) : [];
+      setObstacles(valid);
+      obstaclesRef.current = valid;
+    } catch {
+      setObstacles([]);
+      obstaclesRef.current = [];
+    }
+    setDraftObstacle([]);
+    setObstacleEditor(false);
+  }, [locationId]);
+
+  const saveObstacles = () => {
+    try {
+      window.localStorage.setItem(obstacleStorageKey(locationId), JSON.stringify(obstacles));
+      setStatus(`Збережено перешкод: ${obstacles.length}. Дані залишаться на цьому пристрої.`);
+    } catch {
+      setStatus('Не вдалося зберегти перешкоди у пам’яті браузера. Експортуй JSON-файл.');
+    }
+  };
+
+  const exportObstacles = () => {
+    const payload = { version: 1, locationId, locationName, coordinateSystem: 'map-percent', obstacles };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `pereshkody-${locationId}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatus(`Експортовано ${obstacles.length} перешкод. Надішли мені цей JSON-файл, і я зможу точно перенести координати в гру.`);
+  };
+
+  const importObstacles = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (parsed.locationId !== locationId || !Array.isArray(parsed.obstacles)) throw new Error('wrong location');
+      const valid = parsed.obstacles.filter((item: any) => Array.isArray(item.points) && item.points.length >= 3 && item.points.every((p: any) => Number.isFinite(p.x) && Number.isFinite(p.y)));
+      setObstacles(valid);
+      obstaclesRef.current = valid;
+      setDraftObstacle([]);
+      setStatus(`Імпортовано контурів: ${valid.length}.`);
+    } catch {
+      setStatus('Файл не підходить для цієї локації або має неправильний формат.');
+    }
+  };
+
+  const mapPointFromEvent = (event: React.PointerEvent<HTMLDivElement>): ObstaclePoint | null => {
+    const rect = mapRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    return { x: Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)), y: Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)) };
+  };
 
   // Цикл перемикається за реальним часом кожні 5 хвилин, навіть якщо вікно гри відкрите.
   useEffect(() => {
@@ -303,6 +366,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (digging || result) return;
     event.preventDefault();
+    if (obstacleEditor) {
+      const point = mapPointFromEvent(event);
+      if (point) { drawingObstacleRef.current = true; setDraftObstacle([point]); }
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
     pointerActive.current = true;
     event.currentTarget.setPointerCapture(event.pointerId);
     movePlayerToPointer(event.clientX, event.clientY);
@@ -310,12 +379,36 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (obstacleEditor && drawingObstacleRef.current) {
+      event.preventDefault();
+      const point = mapPointFromEvent(event);
+      if (point) setDraftObstacle(current => {
+        const last = current[current.length - 1];
+        if (last && Math.hypot(point.x - last.x, point.y - last.y) < 1.15) return current;
+        return [...current, point];
+      });
+      return;
+    }
     if (!pointerActive.current) return;
     event.preventDefault();
     movePlayerToPointer(event.clientX, event.clientY);
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (obstacleEditor && drawingObstacleRef.current) {
+      drawingObstacleRef.current = false;
+      setDraftObstacle(current => {
+        if (current.length >= 3) {
+          setObstacles(existing => {
+            const next = [...existing, { id: `obstacle-${Date.now()}`, points: current }];
+            obstaclesRef.current = next;
+            return next;
+          });
+          setStatus('Контур додано. Можеш намалювати наступну перешкоду або зберегти всі контури.');
+        } else setStatus('Для перешкоди потрібно обвести замкнену ділянку хоча б трьома точками.');
+        return [];
+      });
+    }
     pointerActive.current = false;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -456,6 +549,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="truncate text-sm font-extrabold sm:text-base">Пошук · {locationName}</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
+          {locationId === 'zone-9' && <button type="button" onClick={() => { setObstacleEditor(value => !value); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
           <button type="button" onClick={() => setShowUpgradeShop(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-emerald-300/35 bg-emerald-400/10 px-3 text-xs font-bold text-emerald-100">
             <Settings2 className="h-4 w-4" /> L{detectorLevel}
           </button>
@@ -525,6 +619,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               className="block h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
+            {locationId === 'zone-9' && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              {obstacles.map(poly => <polygon key={poly.id} points={poly.points.map(p => `${p.x},${p.y}`).join(' ')} fill="rgba(239,68,68,.24)" stroke="#fb7185" strokeWidth=".35" vectorEffect="non-scaling-stroke" />)}
+              {draftObstacle.length > 0 && <><polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#facc15" strokeWidth=".45" strokeDasharray="1 0.5" vectorEffect="non-scaling-stroke" />{draftObstacle.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r=".5" fill="#fde68a" />)}</>}
+            </svg>}
+            
             {scanning && nearest && signalStrength > 0.08 && (
               <div
                 className="detector-scan-pulse pointer-events-none absolute rounded-full border border-emerald-300/70 bg-emerald-300/10 transition-all duration-300"
@@ -561,7 +660,20 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
       </div>
 
-      {locationId === 'zone-9' && !result && <div
+      {locationId === 'zone-9' && obstacleEditor && <div className="absolute left-1/2 top-[76px] z-40 w-[min(94vw,430px)] -translate-x-1/2 rounded-xl border border-sky-200/40 bg-[#08120f]/95 p-3 shadow-2xl backdrop-blur-md" onPointerDown={e => e.stopPropagation()}>
+        <div className="text-xs font-black text-sky-100">РЕДАКТОР НЕПРОХІДНИХ ЗОН</div>
+        <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Проведи пальцем по контуру дерева, будинку, паркану чи іншої перешкоди. Відпусти палець — контур додасться. Червоні ділянки блокують рух.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" onClick={saveObstacles} className="rounded-lg border border-emerald-300/40 bg-emerald-400/15 px-3 py-2 text-[10px] font-bold text-emerald-100">ЗБЕРЕГТИ</button>
+          <button type="button" onClick={exportObstacles} className="rounded-lg border border-amber-300/40 bg-amber-400/15 px-3 py-2 text-[10px] font-bold text-amber-100">ЕКСПОРТ JSON</button>
+          <button type="button" onClick={() => setObstacles(current => { const next = current.slice(0,-1); obstaclesRef.current = next; return next; })} className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-bold text-white">СКАСУВАТИ ОСТАННЮ</button>
+          <button type="button" onClick={() => { setObstacles([]); obstaclesRef.current = []; setDraftObstacle([]); }} className="rounded-lg border border-rose-300/40 bg-rose-400/10 px-3 py-2 text-[10px] font-bold text-rose-100">ОЧИСТИТИ ВСЕ</button>
+          <button type="button" onClick={() => obstacleFileRef.current?.click()} className="rounded-lg border border-sky-300/40 bg-sky-400/10 px-3 py-2 text-[10px] font-bold text-sky-100">ІМПОРТ JSON</button>
+          <input ref={obstacleFileRef} type="file" accept="application/json,.json" className="hidden" onChange={e => { void importObstacles(e.target.files?.[0]); e.currentTarget.value = ''; }} />
+        </div>
+        <div className="mt-2 text-[10px] text-slate-400">Контурів: {obstacles.length} · Незбережені зміни зникнуть після перезавантаження.</div>
+      </div>}
+      {locationId === 'zone-9' && !obstacleEditor && !result && <div
         className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-30 select-none touch-none"
         style={{ touchAction: 'none' }}
         onPointerDown={(e) => {
