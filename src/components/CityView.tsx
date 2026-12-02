@@ -42,7 +42,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
   const activePlace = CITY_PLACES.find((place) => place.id === activeId);
 
   return (
-    <main className="classic-scene-frame fixed inset-0 z-[95] isolate h-[100dvh] w-screen overflow-hidden bg-[#080d0b] text-white">
+    <main className="fixed inset-0 z-[95] isolate h-[100dvh] w-screen overflow-hidden bg-[#080d0b] text-white">
       <div className="absolute inset-0 z-0">
         {!imageFailed ? (
           <img
