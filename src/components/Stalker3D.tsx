@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 type Stalker3DProps = { walking: boolean; facing: number };
 
 const BASE = '/hromada-social/';
-const SOLDIER_URL = BASE + 'aiprintgen_Post-Apocalyptic%20Assault%20Survivor%20Character%20Model%20-%20Rigged-preview.glb';
+const SOLDIER_URL = BASE + 'assets/aiprintgen_Post-Apocalyptic-Assault-Survivor.glb';
 const DETECTOR_URL = BASE + 'assets/swarm-metal-detector-stalker.glb';
 
 function loadGltf(loader: GLTFLoader, source: ArrayBuffer | string, path = '') {
