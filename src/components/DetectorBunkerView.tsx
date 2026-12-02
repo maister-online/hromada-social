@@ -373,7 +373,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   useEffect(() => () => { if (digTimer.current !== null) window.clearTimeout(digTimer.current); }, []);
 
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070b09] text-white select-none">
+    <div className="classic-scene-frame fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070b09] text-white select-none">
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 border-b border-amber-200/15 bg-[#0b120e]/75 px-3 py-2.5 backdrop-blur-md sm:px-5">
         <button type="button" onClick={onBack} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold">
           <ArrowLeft className="h-4 w-4" /> До карти Сновидовичів
