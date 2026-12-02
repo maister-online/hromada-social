@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MapPinned } from 'lucide-react';
+import { MapPinned, Radar } from 'lucide-react';
 import { BunkerView } from './components/BunkerView';
+import { DetectorBunkerView } from './components/DetectorBunkerView';
 import { FishingView } from './components/FishingView';
 import { InventoryModal } from './components/InventoryModal';
 import { JournalModal } from './components/JournalModal';
@@ -33,6 +34,7 @@ import {
   LINES,
   LOCATIONS,
   LOOT_MAP,
+  MAP_IMAGE_URL,
   MARKET_BUNDLES,
   QUESTS,
   RADSUIT_UPGRADES,
@@ -1986,6 +1988,23 @@ export default function App() {
         />
       )}
 
+      {screen === 'DETECTOR' && (
+        <DetectorBunkerView
+          mapImageUrl={MAP_IMAGE_URL}
+          locationId="zone-9"
+          locationName="Зона 9 · Полісся"
+          gameState={gameState}
+          muted={muted}
+          onFindLoot={handleFindLoot}
+          onRecordMiss={handleDetectorMiss}
+          onDamageTackle={handleDamageTackle}
+          onOpenInventory={openFindsInventory}
+          onBack={() => setScreen('MAP')}
+          onUpgradeDetector={handleUpgradeDetector}
+          onConsumeTreasureMap={() => setGameState((prev) => ({ ...prev, treasureMapActive: false }))}
+        />
+      )}
+
       {screen === 'FISHING' && !currentLoc.isBunker && !currentLoc.isCity && (
         <FishingView
           key={currentLoc.id}
@@ -2084,7 +2103,7 @@ export default function App() {
       )}
 
 
-      {screen !== 'TITLE' && screen !== 'HOME' && currentLoc.id !== 'snovydovychi' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
+      {screen !== 'TITLE' && screen !== 'HOME' && screen !== 'DETECTOR' && currentLoc.id !== 'snovydovychi' && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <nav aria-label="Головна навігація гри" className="game-primary-dock fixed z-[130]">
           <button type="button" onClick={openProfile} className="game-dock-button game-dock-profile" aria-label="Відкрити профіль гравця" title="Профіль">
             <span className="game-dock-avatar">
@@ -2095,6 +2114,11 @@ export default function App() {
           <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button game-dock-map" aria-label="Відкрити карту" title="Карта">
             <MapPinned className="h-5 w-5" /><span>КАРТА</span>
           </button>
+          {screen === 'MAP' && (
+            <button type="button" onClick={() => { closeGamePanels(); setScreen('DETECTOR'); }} className="game-dock-button game-dock-map" aria-label="Увійти в режим металошукача" title="Металошукач">
+              <Radar className="h-5 w-5" /><span>ПОШУК</span>
+            </button>
+          )}
         </nav>
       )}
 
