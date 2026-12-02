@@ -6,16 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 type Stalker3DProps = { walking: boolean; facing: number };
 
 const MODEL_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('aiprintgen_Post-Apocalyptic Assault Survivor Character Model - Rigged-preview.glb')}`;
-
-function parseGlb(loader: GLTFLoader, data: ArrayBuffer) {
-  return new Promise<any>((resolve, reject) => loader.parse(data, '', resolve, reject));
-}
-
-async function fetchModel(): Promise<ArrayBuffer> {
-  const response = await fetch(MODEL_URL, { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${MODEL_URL}`);
-  return response.arrayBuffer();
-}
+const TARGET_HEIGHT = 1.78; // gameplay scale: keep the same world height as the previous stalker
 
 function makeMaterialsVisible(root: THREE.Object3D) {
   root.traverse((node) => {
@@ -26,51 +17,55 @@ function makeMaterialsVisible(root: THREE.Object3D) {
     node.receiveShadow = true;
     const materials = Array.isArray(node.material) ? node.material : [node.material];
     materials.forEach((material) => {
-      // Some preview GLBs export every surface as alpha-blended. That makes the
-      // character look ghosted on top of the transparent game map.
       material.transparent = false;
       material.opacity = 1;
       material.alphaTest = 0;
       material.depthWrite = true;
       material.side = THREE.DoubleSide;
       material.needsUpdate = true;
-      if ('transmission' in material) {
-        (material as THREE.MeshPhysicalMaterial).transmission = 0;
-      }
+      if ('transmission' in material) (material as THREE.MeshPhysicalMaterial).transmission = 0;
     });
   });
+}
+
+type BonePose = { bone: THREE.Bone; base: THREE.Quaternion; kind: 'leg' | 'arm' | 'body' | 'head' };
+function collectRig(root: THREE.Object3D): BonePose[] {
+  const result: BonePose[] = [];
+  root.traverse((node) => {
+    if (!(node instanceof THREE.Bone)) return;
+    const name = node.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    let kind: BonePose['kind'] | null = null;
+    if (/left.*(upleg|thigh|calf|shin|leg)|right.*(upleg|thigh|calf|shin|leg)|^(upleg|thigh|calf|shin|leg)[lr]?$/.test(name)) kind = 'leg';
+    else if (/left.*(arm|shoulder|forearm)|right.*(arm|shoulder|forearm)|^(upperarm|forearm|arm)[lr]?$/.test(name)) kind = 'arm';
+    else if (/spine|hips|pelvis|chest/.test(name)) kind = 'body';
+    else if (/head|neck/.test(name)) kind = 'head';
+    if (kind) result.push({ bone: node, base: node.quaternion.clone(), kind });
+  });
+  return result;
 }
 
 export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const walkingRef = useRef(walking);
   const facingRef = useRef(facing);
-
   useEffect(() => { walkingRef.current = walking; }, [walking]);
   useEffect(() => { facingRef.current = facing; }, [facing]);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-
     let disposed = false;
     let frame = 0;
     let mixer: THREE.AnimationMixer | null = null;
     let walkAction: THREE.AnimationAction | null = null;
     let idleAction: THREE.AnimationAction | null = null;
-    let soldierRoot: THREE.Group | null = null;
+    let rig: BonePose[] = [];
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1.25, 1.25, 1.55, -0.85, 0.01, 100);
     camera.position.set(0, 2.25, 5.2);
     camera.lookAt(0, 0.9, 0);
-
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-      premultipliedAlpha: false,
-    });
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance', premultipliedAlpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -95,64 +90,47 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
 
     const actor = new THREE.Group();
     scene.add(actor);
-
-    const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.38, 32),
-      new THREE.MeshBasicMaterial({ color: 0x080a08, transparent: true, opacity: 0.42, depthWrite: false })
-    );
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.38, 32), new THREE.MeshBasicMaterial({ color: 0x080a08, transparent: true, opacity: 0.42, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.008;
     shadow.scale.set(0.9, 1.45, 1);
     scene.add(shadow);
 
     const loader = new GLTFLoader();
-    // The uploaded GLB marks EXT_meshopt_compression as REQUIRED. Without this
-    // decoder GLTFLoader rejects the mesh and only the empty player placeholder moves.
     loader.setMeshoptDecoder(MeshoptDecoder);
-    void fetchModel()
-      .then((data) => parseGlb(loader, data))
+    void fetch(MODEL_URL, { cache: 'no-cache' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${MODEL_URL}`);
+        return response.arrayBuffer();
+      })
+      .then((data) => new Promise<any>((resolve, reject) => loader.parse(data, '', resolve, reject)))
       .then((gltf) => {
         if (disposed) return;
-        soldierRoot = gltf.scene as THREE.Group;
-        makeMaterialsVisible(soldierRoot);
-        soldierRoot.updateMatrixWorld(true);
+        const model = gltf.scene as THREE.Group;
+        makeMaterialsVisible(model);
+        model.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        if (!Number.isFinite(size.y) || size.y < 0.01) throw new Error('У GLB не знайдено геометрії персонажа.');
+        model.scale.setScalar(TARGET_HEIGHT / size.y);
+        model.updateMatrixWorld(true);
+        const normalized = new THREE.Box3().setFromObject(model);
+        const center = normalized.getCenter(new THREE.Vector3());
+        model.position.set(-center.x, -normalized.min.y, -center.z);
+        model.updateMatrixWorld(true);
+        actor.add(model);
 
-        const originalBounds = new THREE.Box3().setFromObject(soldierRoot);
-        const originalSize = originalBounds.getSize(new THREE.Vector3());
-        const originalHeight = originalSize.y;
-        if (!Number.isFinite(originalHeight) || originalHeight < 0.01) {
-          throw new Error(`У GLB не знайдено вертикальної геометрії персонажа (bounds: ${originalSize.x.toFixed(3)} × ${originalSize.y.toFixed(3)} × ${originalSize.z.toFixed(3)})`);
-        }
-
-        // Normalize only by the actual vertical extent, then place the feet at y=0.
-        soldierRoot.scale.setScalar(1.78 / originalHeight);
-        soldierRoot.updateMatrixWorld(true);
-        const normalizedBounds = new THREE.Box3().setFromObject(soldierRoot);
-        const center = normalizedBounds.getCenter(new THREE.Vector3());
-        soldierRoot.position.x -= center.x;
-        soldierRoot.position.y -= normalizedBounds.min.y;
-        soldierRoot.position.z -= center.z;
-        soldierRoot.updateMatrixWorld(true);
-        actor.add(soldierRoot);
-
-        mixer = new THREE.AnimationMixer(soldierRoot);
+        rig = collectRig(model);
+        mixer = new THREE.AnimationMixer(model);
         const clips: THREE.AnimationClip[] = gltf.animations ?? [];
-        if (clips.length === 0) {
-          console.warn('Цей GLB не має скелета або анімацій: використовується статична 3D-модель.');
-        }
-        const walkClip = clips.find((clip) => /walk|run|move/i.test(clip.name));
+        const walkClip = clips.find((clip) => /walk|run|move|locomotion/i.test(clip.name));
         const idleClip = clips.find((clip) => /idle|stand|breath/i.test(clip.name));
         if (walkClip) walkAction = mixer.clipAction(walkClip);
         if (idleClip) idleAction = mixer.clipAction(idleClip);
-        const firstClip = idleClip ?? walkClip ?? clips[0];
-        if (firstClip) mixer.clipAction(firstClip).play();
-        else console.warn('У GLB немає анімацій; персонаж буде показаний у статичній позі.');
-
-        console.info('Stalker GLB loaded', {
-          meshes: (() => { let count = 0; soldierRoot?.traverse(n => { if (n instanceof THREE.Mesh) count++; }); return count; })(),
-          animations: clips.map((clip) => clip.name),
-          bounds: [originalSize.x, originalSize.y, originalSize.z],
-        });
+        if (idleAction) idleAction.play();
+        else if (walkAction) walkAction.play();
+        else if (clips[0]) mixer.clipAction(clips[0]).play();
+        console.info('Stalker loaded', { height: TARGET_HEIGHT, meshes: (() => { let n = 0; model.traverse(o => { if (o instanceof THREE.Mesh) n++; }); return n; })(), bones: rig.length, animations: clips.map(c => c.name) });
       })
       .catch((error) => {
         console.error('Не вдалося завантажити 3D-модель сталкера:', error);
@@ -171,19 +149,27 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
         if (walkAction && idleAction) {
           const target = moving ? walkAction : idleAction;
           const other = moving ? idleAction : walkAction;
-          if (!target.isRunning()) target.reset().fadeIn(0.2).play();
-          other.fadeOut(0.2);
+          if (!target.isRunning()) target.reset().fadeIn(0.22).play();
+          other.fadeOut(0.22);
         } else if (walkAction && moving && !walkAction.isRunning()) {
-          walkAction.reset().fadeIn(0.2).play();
+          walkAction.reset().fadeIn(0.22).play();
         }
         mixer.update(delta);
       }
-      actor.rotation.y = THREE.MathUtils.damp(
-        actor.rotation.y,
-        THREE.MathUtils.degToRad(180 - facingRef.current),
-        10,
-        delta
-      );
+      // If the rig has no embedded locomotion clips, animate its bones directly instead of
+      // leaving a rigged character frozen. Preserve each bone's imported bind/rest pose.
+      if (rig.length && (!walkAction || !mixer)) {
+        const phase = t * (moving ? 8.5 : 1.6);
+        rig.forEach(({ bone, base, kind }) => {
+          let x = 0, z = 0;
+          if (kind === 'leg') x = moving ? Math.sin(phase) * 0.48 : Math.sin(phase) * 0.012;
+          if (kind === 'arm') x = moving ? -Math.sin(phase) * 0.34 : Math.sin(phase) * 0.008;
+          if (kind === 'body') { x = moving ? Math.sin(phase * 2) * 0.025 : Math.sin(phase) * 0.008; z = moving ? Math.sin(phase) * 0.018 : 0; }
+          if (kind === 'head') z = Math.sin(phase * 0.5) * 0.012;
+          bone.quaternion.copy(base).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z)));
+        });
+      }
+      actor.rotation.y = THREE.MathUtils.damp(actor.rotation.y, THREE.MathUtils.degToRad(180 - facingRef.current), 10, delta);
       if (!mixer) actor.position.y = moving ? Math.abs(Math.sin(t * 8)) * 0.009 : 0;
       renderer.render(scene, camera);
       frame = window.requestAnimationFrame(render);
@@ -204,7 +190,6 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing }) => {
     const observer = new ResizeObserver(resize);
     observer.observe(host);
     resize();
-
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
