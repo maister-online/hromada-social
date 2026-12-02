@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Cinzel:wght@500;600;700;800&family=Crimson+Text:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* POLISSIA FIELD UI — coherent layout system, designed for touch first. */
 :root {
@@ -303,8 +303,6 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 
 
 /* CLASSIC DARK FANTASY KIT — actual 9-slice frame assets from the supplied UI pack. */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Text:wght@400;600;700&display=swap');
-
 :root {
   --rpg-obsidian: #100e13;
   --rpg-iron: #34343d;
