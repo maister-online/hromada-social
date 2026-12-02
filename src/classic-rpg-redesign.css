@@ -1253,3 +1253,48 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
  #root .title-menu-panel{max-width:min(310px,88vw)!important}
  #root .rpg-window,#root .panel-window,#root .home-gallery-window{max-height:calc(100dvh - 16px)!important}
 }
+
+
+/* CITY CHAT — match the same forged-iron / brass material as the rest of the interface. */
+#root .city-chat-window {
+  color:#eadcc2!important;
+  border:1px solid rgba(201,155,68,.58)!important;
+  background:linear-gradient(155deg,#29252c 0%,#1a171e 48%,#0b090e 100%)!important;
+  box-shadow:inset 0 1px rgba(255,239,203,.08),0 12px 34px rgba(0,0,0,.68)!important;
+}
+#root .city-chat-window header {
+  border-color:rgba(201,155,68,.34)!important;
+  background:linear-gradient(100deg,rgba(72,54,35,.62),rgba(20,17,22,.96))!important;
+}
+#root .city-chat-window header [class*="text-emerald-"],
+#root .city-chat-window header svg {color:#dfbd78!important;stroke:#dfbd78!important}
+#root .city-chat-window [class*="border-emerald-"],
+#root .city-chat-window [class*="border-fuchsia-"] {border-color:rgba(201,155,68,.4)!important}
+#root .city-chat-window [class*="bg-emerald-"],
+#root .city-chat-window [class*="bg-fuchsia-"],
+#root .city-chat-window [class*="bg-purple-"] {background:linear-gradient(145deg,rgba(79,59,37,.52),rgba(23,18,19,.97))!important}
+#root .city-chat-window [class*="text-emerald-"],
+#root .city-chat-window [class*="text-fuchsia-"],
+#root .city-chat-window [class*="text-purple-"] {color:#dfbd78!important}
+#root .city-chat-window form {border-color:rgba(201,155,68,.3)!important;background:rgba(8,7,10,.72)!important}
+#root .city-chat-window form input {
+  color:#eadcc2!important;background:linear-gradient(180deg,#100e13,#08070a)!important;
+  border:1px solid rgba(201,155,68,.45)!important;
+}
+#root .city-chat-window form input::placeholder {color:rgba(234,220,194,.45)!important}
+#root .city-chat-window form input:focus {border-color:#dfbd78!important;outline:1px solid rgba(223,189,120,.45)!important}
+#root .city-chat-window form button {
+  color:#f0e2c6!important;background:linear-gradient(180deg,#51402a,#21191a)!important;
+  border:1px solid rgba(201,155,68,.72)!important;
+  box-shadow:inset 0 1px rgba(255,239,203,.1),0 3px 8px rgba(0,0,0,.58)!important;
+}
+#root .city-chat-window form button svg {color:#dfbd78!important}
+#root .city-chat-window .rounded-xl.border.px-3.py-2.shadow-md {
+  background:linear-gradient(145deg,#29232a,#100e13)!important;
+  border-color:rgba(201,155,68,.36)!important;
+}
+#root .city-chat-window .rounded-full.border {border-color:rgba(201,155,68,.62)!important}
+#root .city-chat-window .bg-\[\#344b2c\] {background:linear-gradient(145deg,#59452b,#21191b)!important}
+#root .city-chat-window .text-amber-200,
+#root .city-chat-window .text-amber-100 {color:#ead3a4!important}
+#root .city-chat-window button:focus-visible {outline:2px solid #dfbd78!important;outline-offset:2px}
