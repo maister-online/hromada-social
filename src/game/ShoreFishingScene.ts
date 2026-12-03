@@ -68,6 +68,7 @@ export class ShoreFishingScene {
   private rodModelRequest = 0;
   private rodAnimationMixer: THREE.AnimationMixer | null = null;
   private rodBendBones: THREE.Bone[] = [];
+  private rodBendBaseRotations: THREE.Quaternion[] = [];
   private contextLost = false;
   private clock = new THREE.Clock();
 
@@ -586,6 +587,7 @@ export class ShoreFishingScene {
     }
     this.rodAnimationMixer = null;
     this.rodBendBones = [];
+    this.rodBendBaseRotations = [];
     this.rodRig = buildFishingRodRig(rodType, rodLevelIndex);
     // First-person rig: parent it to the camera so the hands and rod stay
     // visibly in the player's lower-right field of view on portrait screens.
@@ -637,15 +639,28 @@ export class ShoreFishingScene {
         const basePositions = new Float32Array(position.array as ArrayLike<number>);
         const oldRig = this.rodRig;
         oldRig.root.parent?.remove(oldRig.root);
-        modelRoot.position.set(0.075, -0.29, -0.48);
+
+        // Use a clean pivot for hand placement and keep the imported GLB's
+        // original model origin offset underneath it. Without this pivot the
+        // source model's large FBX coordinates push the rod out of camera view.
+        const pivot = new THREE.Group();
+        pivot.position.set(0.075, -0.29, -0.48);
+        pivot.rotation.set(0.20, -0.045, -0.025);
+        pivot.scale.setScalar(0.26);
+        modelRoot.position.set(
+          -center.x * (rodLength / axisSize),
+          -center.y * (rodLength / axisSize),
+          -center.z * (rodLength / axisSize),
+        );
         modelRoot.rotation.set(0, 0, 0);
         modelRoot.scale.setScalar(rodLength / axisSize);
+        pivot.add(modelRoot);
 
         const noOpReel = new THREE.Object3D();
         const noOpSpool = new THREE.Object3D();
         this.rodRig = {
           ...oldRig,
-          root: modelRoot,
+          root: pivot,
           rodBlank: blank,
           rodBasePositions: basePositions,
           rodGuideGroups: [],
@@ -657,15 +672,12 @@ export class ShoreFishingScene {
           modelAxisX: axis === 'x',
           isSkinnedModel: true,
         };
-        this.camera.add(modelRoot);
+        this.camera.add(pivot);
         this.rodBendBones = bendBones;
-        if (gltf.animations.length > 0) {
-          this.rodAnimationMixer = new THREE.AnimationMixer(modelRoot);
-          const action = this.rodAnimationMixer.clipAction(gltf.animations[0]);
-          action.setLoop(THREE.LoopRepeat, Infinity);
-          action.setEffectiveWeight(0.22);
-          action.play();
-        }
+        this.rodBendBaseRotations = bendBones.map((bone) => bone.quaternion.clone());
+        // The imported armature is driven directly by line tension below.
+        // Do not loop the sample clip: it is a fixed demo motion and would
+        // fight the gameplay-controlled bend.
       },
       undefined,
       () => { /* Keep procedural fallback if loading fails. */ }
@@ -988,10 +1000,14 @@ export class ShoreFishingScene {
       this.rodBendBones.forEach((bone, index) => {
         const t = (index + 1) / count;
         const jointCurve = Math.pow(t, 1.35);
-        bone.rotation.z -= bendForce * 0.095 * (0.35 + 0.65 * jointCurve);
-        if (phase === 'FIGHTING') {
-          bone.rotation.y += sideBend * 0.035 * jointCurve;
-        }
+        const bend = bendForce * 0.19 * (0.35 + 0.65 * jointCurve);
+        const sway = phase === 'FIGHTING' ? sideBend * 0.10 * jointCurve : 0;
+        const base = this.rodBendBaseRotations[index];
+        if (!base) return;
+        // Rebuild from the bind pose every frame; never accumulate rotation.
+        bone.quaternion.copy(base).multiply(
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, sway, -bend, 'XYZ')),
+        );
       });
     }
     const rodPosition = this.rodRig.rodBlank.geometry.getAttribute('position') as THREE.BufferAttribute;
