@@ -214,7 +214,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const mapPointers = useRef(new Map<number, { x: number; y: number }>());
   const mapDragStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
-  const [player, setPlayer] = useState({ x: 13, y: 83 });
+  const [player, setPlayer] = useState({ x: 50, y: 50 });
   const [obstacleEditor, setObstacleEditor] = useState(false);
   const [obstaclePanelOpen, setObstaclePanelOpen] = useState(true);
   const [obstacles, setObstacles] = useState<ObstaclePolygon[]>([]);
@@ -355,7 +355,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   // Рух з інерцією: плавний розгін/гальмування, однакова швидкість по діагоналі
   // та незалежність від FPS. Керування не телепортує персонажа по карті.
   useEffect(() => {
-    if (locationId !== 'zone-9') return;
+    // Усі дев'ять локацій карти Сновидовичів використовують спільний рух персонажа.
     let frame = 0;
     let previousTime = 0;
     const velocity = { x: 0, y: 0 };
@@ -749,11 +749,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 }}
               />
             )}
-            {locationId === 'zone-9' && (
+            {(
               <div
                 className="pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
                 style={{ left: `${player.x}%`, top: `${player.y}%` }}
-                aria-label="Гравець у локації Сновидовичі — Криниця бажань"
+                aria-label={`Гравець у локації Сновидовичі — ${locationName}`}
               >
                 <Stalker3D walking={Boolean(moveVector.x || moveVector.y)} searching={scanning} facing={facing} />
                 <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
