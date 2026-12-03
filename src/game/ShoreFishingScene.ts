@@ -634,11 +634,18 @@ export class ShoreFishingScene {
         // The chain advances from the handle toward the flexible tip in ascending
         // suffix order. Do not infer the direction from the mesh bounds: the
         // skinned mesh is stored in bind-space and its bounds run the other way.
-        const boneOrder = (bone: THREE.Bone): number => {
-          const match = bone.name.match(/_(\\d+)$/);
-          return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+        const boneOrder = (bone: THREE.Bone): number | null => {
+          const match = bone.name.match(/_(\d+)$/);
+          return match ? Number(match[1]) : null;
         };
-        bendBones.sort((a, b) => boneOrder(a) - boneOrder(b));
+        bendBones.sort((a, b) => {
+          const ai = boneOrder(a);
+          const bi = boneOrder(b);
+          // Prefer the explicit GLB chain index. If a future re-export changes
+          // the names, use the armature's +X handle-to-tip direction as fallback.
+          if (ai !== null && bi !== null) return ai - bi;
+          return a.getWorldPosition(new THREE.Vector3()).x - b.getWorldPosition(new THREE.Vector3()).x;
+        });
 
         // The final joint (Bone010_09) is the actual rod tip in this asset.
         // A zero-offset child of that joint follows its skin deformation exactly.
