@@ -632,7 +632,9 @@ export class ShoreFishingScene {
         const axisSize = Math.max(size[axis], 0.001);
         const tip = new THREE.Object3D();
         tip.position.set(center.x, center.y, center.z);
-        tip.position[axis] = bounds.max[axis];
+        // In this imported model the reel/handle is on the maximum-X end;
+        // the flexible tip is on the minimum-X end.
+        tip.position[axis] = bounds.min[axis];
         modelRoot.add(tip);
 
         const position = blank.geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -976,7 +978,7 @@ export class ShoreFishingScene {
     this.rodRig.root.position.set(0.10, -0.27 + breathY, -0.52);
     this.rodRig.root.visible = true;
     this.rodRig.root.rotation.x = THREE.MathUtils.damp(this.rodRig.root.rotation.x, basePitch, 10, dt);
-    this.rodRig.root.rotation.y = THREE.MathUtils.damp(this.rodRig.root.rotation.y, baseYaw + (this.rodRig.modelAxisX ? Math.PI / 2 : 0), 10, dt);
+    this.rodRig.root.rotation.y = THREE.MathUtils.damp(this.rodRig.root.rotation.y, baseYaw + (this.rodRig.modelAxisX ? -Math.PI / 2 : 0), 10, dt);
 
     // Elastic one-piece blank: smooth parabolic deflection, strongest near the tip.
     const bendForce =
