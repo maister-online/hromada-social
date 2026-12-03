@@ -607,21 +607,19 @@ export class ShoreFishingScene {
         let blank: THREE.SkinnedMesh | null = null;
         const bendBones: THREE.Bone[] = [];
         modelRoot.traverse((object) => {
-          if (object instanceof THREE.Bone && /^Bone\d+_\d+$/i.test(object.name)) bendBones.push(object);
           if (object instanceof THREE.SkinnedMesh && (!blank || object.geometry.getAttribute('position').count > blank.geometry.getAttribute('position').count)) {
             blank = object;
           }
         });
-        bendBones.sort((a, b) => {
-          const ai = Number(a.name.match(/^Bone(\d+)/i)?.[1] ?? 0);
-          const bi = Number(b.name.match(/^Bone(\d+)/i)?.[1] ?? 0);
-          return ai - bi;
-        });
         if (!blank) return;
 
-        // This Sketchfab asset uses generic FBX node names and a bone rig,
-        // not the custom names used by the previous static-rod importer.
+        // Use the actual skeleton rather than exporter-specific bone names.
+        const skinnedBlank = blank as THREE.SkinnedMesh;
         modelRoot.updateMatrixWorld(true);
+        skinnedBlank.skeleton.bones.forEach((bone) => {
+          if (!bone.name.toLowerCase().includes('root')) bendBones.push(bone);
+        });
+
         const bounds = new THREE.Box3().setFromObject(modelRoot);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -630,12 +628,19 @@ export class ShoreFishingScene {
         const rodLength = 2.65;
         const axis = size.x >= size.y && size.x >= size.z ? 'x' : size.y >= size.z ? 'y' : 'z';
         const axisSize = Math.max(size[axis], 0.001);
+
+        // Sort joints from the handle (maximum axis value) toward the tip.
+        bendBones.sort((a, b) => {
+          const pa = a.getWorldPosition(new THREE.Vector3())[axis];
+          const pb = b.getWorldPosition(new THREE.Vector3())[axis];
+          return pb - pa;
+        });
+
+        // Store the true minimum-axis endpoint in model-local coordinates.
         const tip = new THREE.Object3D();
-        tip.position.set(center.x, center.y, center.z);
-        // In this imported model the reel/handle is on the maximum-X end;
-        // the flexible tip is on the minimum-X end.
-        tip.position[axis] = bounds.min[axis];
-        modelRoot.add(tip);
+        const tipWorldBeforeNormalize = new THREE.Vector3(center.x, center.y, center.z);
+        tipWorldBeforeNormalize[axis] = bounds.min[axis];
+        const tipModelLocal = modelRoot.worldToLocal(tipWorldBeforeNormalize);
 
         const position = blank.geometry.getAttribute('position') as THREE.BufferAttribute;
         const basePositions = new Float32Array(position.array as ArrayLike<number>);
@@ -654,9 +659,28 @@ export class ShoreFishingScene {
           -center.y * (rodLength / axisSize),
           -center.z * (rodLength / axisSize),
         );
+        // Align the imported handle-to-tip axis with the gameplay rod axis (-Z).
+        // The old X-axis yaw sign pointed the tip back toward the camera.
         modelRoot.rotation.set(0, 0, 0);
+        const sourceTipDirection = new THREE.Vector3();
+        sourceTipDirection[axis] = -1;
+        modelRoot.quaternion.setFromUnitVectors(sourceTipDirection, new THREE.Vector3(0, 0, -1));
         modelRoot.scale.setScalar(rodLength / axisSize);
         pivot.add(modelRoot);
+        modelRoot.updateMatrixWorld(true);
+
+        // Attach the fishing-line anchor to the final bend joint so it follows
+        // the actual deformed tip instead of remaining at the rigid model end.
+        const tipBone = bendBones[bendBones.length - 1];
+        if (tipBone) {
+          const tipWorld = modelRoot.localToWorld(tipModelLocal.clone());
+          tipBone.worldToLocal(tipWorld);
+          tipBone.add(tip);
+          tip.position.copy(tipWorld);
+        } else {
+          modelRoot.add(tip);
+          tip.position.copy(tipModelLocal);
+        }
 
         const noOpReel = new THREE.Object3D();
         const noOpSpool = new THREE.Object3D();
@@ -978,7 +1002,7 @@ export class ShoreFishingScene {
     this.rodRig.root.position.set(0.10, -0.27 + breathY, -0.52);
     this.rodRig.root.visible = true;
     this.rodRig.root.rotation.x = THREE.MathUtils.damp(this.rodRig.root.rotation.x, basePitch, 10, dt);
-    this.rodRig.root.rotation.y = THREE.MathUtils.damp(this.rodRig.root.rotation.y, baseYaw + (this.rodRig.modelAxisX ? -Math.PI / 2 : 0), 10, dt);
+    this.rodRig.root.rotation.y = THREE.MathUtils.damp(this.rodRig.root.rotation.y, baseYaw, 10, dt);
 
     // Elastic one-piece blank: smooth parabolic deflection, strongest near the tip.
     const bendForce =
