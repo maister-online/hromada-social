@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 type Stalker3DProps = { walking: boolean; facing: number; searching?: boolean };
 const MODEL_URL = `${import.meta.env.BASE_URL}assets/treasure_hunter_rigged.glb`;
-const TARGET_HEIGHT = 1.78;
+const TARGET_HEIGHT = 0.89;
 
 function makeMaterialsVisible(root: THREE.Object3D) {
   root.traverse((node) => {
