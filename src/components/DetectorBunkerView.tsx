@@ -427,6 +427,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (digging || result) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('button, a, input, textarea, select, [role="dialog"], [data-ui-window]')) return;
     event.preventDefault();
     mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -449,8 +451,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       event.currentTarget.setPointerCapture(event.pointerId);
       return;
     }
-    const target = event.target as HTMLElement;
-    if (target.closest('button, a, input, textarea, select, [role="dialog"], [data-ui-window]')) return;
     pointerActive.current = true;
     moveTouchStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
