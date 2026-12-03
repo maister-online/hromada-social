@@ -630,18 +630,19 @@ export class ShoreFishingScene {
         const axis = size.x >= size.y && size.x >= size.z ? 'x' : size.y >= size.z ? 'y' : 'z';
         const axisSize = Math.max(size[axis], 0.001);
 
-        // Sort joints from the handle (maximum axis value) toward the tip.
-        bendBones.sort((a, b) => {
-          const pa = a.getWorldPosition(new THREE.Vector3())[axis];
-          const pb = b.getWorldPosition(new THREE.Vector3())[axis];
-          return pb - pa;
-        });
+        // This exact GLB has a single chain named Bone001_00 ... Bone010_09.
+        // The chain advances from the handle toward the flexible tip in ascending
+        // suffix order. Do not infer the direction from the mesh bounds: the
+        // skinned mesh is stored in bind-space and its bounds run the other way.
+        const boneOrder = (bone: THREE.Bone): number => {
+          const match = bone.name.match(/_(\\d+)$/);
+          return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+        };
+        bendBones.sort((a, b) => boneOrder(a) - boneOrder(b));
 
-        // Store the true minimum-axis endpoint in model-local coordinates.
+        // The final joint (Bone010_09) is the actual rod tip in this asset.
+        // A zero-offset child of that joint follows its skin deformation exactly.
         const tip = new THREE.Object3D();
-        const tipWorldBeforeNormalize = new THREE.Vector3(center.x, center.y, center.z);
-        tipWorldBeforeNormalize[axis] = bounds.min[axis];
-        const tipModelLocal = modelRoot.worldToLocal(tipWorldBeforeNormalize);
 
         const position = blank.geometry.getAttribute('position') as THREE.BufferAttribute;
         const basePositions = new Float32Array(position.array as ArrayLike<number>);
@@ -655,11 +656,10 @@ export class ShoreFishingScene {
         pivot.position.set(0.075, -0.29, -0.48);
         pivot.rotation.set(0.20, -0.045, -0.025);
         pivot.scale.setScalar(0.26);
-        // Align the imported handle-to-tip axis with the gameplay rod axis (-Z).
+        // The GLB armature advances from handle to tip along +X.
+        // Align +X with the gameplay direction toward the water (-Z).
         modelRoot.rotation.set(0, 0, 0);
-        const sourceTipDirection = new THREE.Vector3();
-        sourceTipDirection[axis] = -1;
-        modelRoot.quaternion.setFromUnitVectors(sourceTipDirection, new THREE.Vector3(0, 0, -1));
+        modelRoot.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1));
         const modelScale = rodLength / axisSize;
         modelRoot.scale.setScalar(modelScale);
         modelRoot.position.copy(centerModelLocal).negate()
@@ -667,17 +667,14 @@ export class ShoreFishingScene {
         pivot.add(modelRoot);
         modelRoot.updateMatrixWorld(true);
 
-        // Attach the fishing-line anchor to the final bend joint so it follows
-        // the actual deformed tip instead of remaining at the rigid model end.
+        // Attach line origin directly to the terminal armature joint.
         const tipBone = bendBones[bendBones.length - 1];
         if (tipBone) {
-          const tipWorld = modelRoot.localToWorld(tipModelLocal.clone());
-          tipBone.worldToLocal(tipWorld);
           tipBone.add(tip);
-          tip.position.copy(tipWorld);
+          tip.position.set(0, 0, 0);
         } else {
           modelRoot.add(tip);
-          tip.position.copy(tipModelLocal);
+          tip.position.set(-rodLength / 2, 0, 0);
         }
 
         const noOpReel = new THREE.Object3D();
