@@ -67,6 +67,7 @@ export class ShoreFishingScene {
   private disposed = false;
   private rodModelRequest = 0;
   private rodAnimationMixer: THREE.AnimationMixer | null = null;
+  private rodBendBones: THREE.Bone[] = [];
   private contextLost = false;
   private clock = new THREE.Clock();
 
@@ -584,6 +585,7 @@ export class ShoreFishingScene {
       this.rodRig.root.parent?.remove(this.rodRig.root);
     }
     this.rodAnimationMixer = null;
+    this.rodBendBones = [];
     this.rodRig = buildFishingRodRig(rodType, rodLevelIndex);
     // First-person rig: parent it to the camera so the hands and rod stay
     // visibly in the player's lower-right field of view on portrait screens.
@@ -601,10 +603,17 @@ export class ShoreFishingScene {
         if (this.disposed || requestId !== this.rodModelRequest) return;
         const modelRoot = gltf.scene;
         let blank: THREE.SkinnedMesh | null = null;
+        const bendBones: THREE.Bone[] = [];
         modelRoot.traverse((object) => {
+          if (object instanceof THREE.Bone && /^Bone\d+_\d+$/i.test(object.name)) bendBones.push(object);
           if (object instanceof THREE.SkinnedMesh && (!blank || object.geometry.getAttribute('position').count > blank.geometry.getAttribute('position').count)) {
             blank = object;
           }
+        });
+        bendBones.sort((a, b) => {
+          const ai = Number(a.name.match(/^Bone(\d+)/i)?.[1] ?? 0);
+          const bi = Number(b.name.match(/^Bone(\d+)/i)?.[1] ?? 0);
+          return ai - bi;
         });
         if (!blank) return;
 
@@ -649,10 +658,12 @@ export class ShoreFishingScene {
           isSkinnedModel: true,
         };
         this.camera.add(modelRoot);
+        this.rodBendBones = bendBones;
         if (gltf.animations.length > 0) {
           this.rodAnimationMixer = new THREE.AnimationMixer(modelRoot);
           const action = this.rodAnimationMixer.clipAction(gltf.animations[0]);
           action.setLoop(THREE.LoopRepeat, Infinity);
+          action.setEffectiveWeight(0.22);
           action.play();
         }
       },
@@ -969,6 +980,20 @@ export class ShoreFishingScene {
                 ? 0.025
                 : 0.006;
     const sideBend = phase === 'FIGHTING' ? this.smoothFishX * 0.055 : 0;
+    // The imported GLB is skinned: bend its actual armature joints under line load.
+    // The animation clip supplies subtle idle motion; this additive deformation
+    // makes the blank react immediately to bites, fighting fish and snags.
+    if (this.rodBendBones.length > 0) {
+      const count = this.rodBendBones.length;
+      this.rodBendBones.forEach((bone, index) => {
+        const t = (index + 1) / count;
+        const jointCurve = Math.pow(t, 1.35);
+        bone.rotation.z -= bendForce * 0.095 * (0.35 + 0.65 * jointCurve);
+        if (phase === 'FIGHTING') {
+          bone.rotation.y += sideBend * 0.035 * jointCurve;
+        }
+      });
+    }
     const rodPosition = this.rodRig.rodBlank.geometry.getAttribute('position') as THREE.BufferAttribute;
     const basePositions = this.rodRig.rodBasePositions;
     if (!this.rodRig.isSkinnedModel && this.rodRig.modelAxisX) {
