@@ -59,6 +59,8 @@ export const ROKITNE_PHOTO_URL = rokitneRiverPhoto;
 
 export const BUNKER_PHOTO_URL = bunkerPhoto;
 
+export const SNOVIDOVYCHI_PHOTO_URL = `${import.meta.env.BASE_URL}Прибери._Катери_з_води_5ef0e18f_2K.jpg`;
+
 const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
   rokitne_city: {
     id: 'rokitne_city',
@@ -284,7 +286,8 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
   snovydovychi: {
     id: 'snovydovychi',
     name: 'Ігорева пуща · Сновидовичі',
-    regionLabel: 'Старі опори й глибокі річкові ями',
+    regionLabel: 'Чорне озеро · Сновидовичі',
+    backdropPhotoUrl: SNOVIDOVYCHI_PHOTO_URL,
     depthRangeM: [0.2, 6.5],
     waterType: 'river',
     waterLabel: 'Річкова заплава',
