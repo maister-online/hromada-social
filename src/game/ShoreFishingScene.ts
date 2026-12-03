@@ -83,8 +83,6 @@ export class ShoreFishingScene {
   private hemiLight!: THREE.HemisphereLight;
   private sunLight!: THREE.DirectionalLight;
   private isPhotoMode = false;
-  private backdropTexture: THREE.Texture | null = null;
-  private backdropRequestId = 0;
 
   // Environment & Actors
   private envRig!: ShoreEnvironmentRig;
@@ -165,7 +163,6 @@ export class ShoreFishingScene {
 
     this.scene = new THREE.Scene();
     this.scene.fog = null;
-    this.loadBackdropPhoto(initial.location);
 
     const aspect =
       (container.clientWidth || window.innerWidth) /
@@ -218,7 +215,6 @@ export class ShoreFishingScene {
       this.renderer.setClearColor(0x0b1418, this.isPhotoMode ? 0 : 1);
       this.skyMesh.visible = !this.isPhotoMode;
       this.scene.fog = null;
-      this.loadBackdropPhoto(next.location);
       this.rebuildEnvironment(next.location);
       this.waterMat.uniforms.uPhotoOverlay.value = this.isPhotoMode ? 1.0 : 0.0;
       const photoBounds = getPhotoVisualBounds(next.location);
@@ -572,39 +568,6 @@ export class ShoreFishingScene {
     this.waterMesh.receiveShadow = true;
     this.waterMesh.renderOrder = 1;
     this.scene.add(this.waterMesh);
-  }
-
-  private loadBackdropPhoto(loc: LocationDef): void {
-    const requestId = ++this.backdropRequestId;
-    if (!loc.backdropPhotoUrl) {
-      this.scene.background = null;
-      this.backdropTexture?.dispose();
-      this.backdropTexture = null;
-      return;
-    }
-
-    new THREE.TextureLoader().load(
-      loc.backdropPhotoUrl,
-      (texture) => {
-        if (this.disposed || requestId !== this.backdropRequestId) {
-          texture.dispose();
-          return;
-        }
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.minFilter = THREE.LinearMipmapLinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        texture.generateMipmaps = true;
-        this.backdropTexture?.dispose();
-        this.backdropTexture = texture;
-        this.scene.background = texture;
-      },
-      undefined,
-      (error) => {
-        if (requestId === this.backdropRequestId) {
-          console.error('Не вдалося завантажити фото локації:', loc.name, error);
-        }
-      }
-    );
   }
 
   private rebuildEnvironment(loc: LocationDef): void {
@@ -1342,11 +1305,6 @@ export class ShoreFishingScene {
     window.removeEventListener('resize', this.onResize);
     this.renderer.domElement.removeEventListener('webglcontextlost', this.onContextLost);
     this.renderer.domElement.removeEventListener('webglcontextrestored', this.onContextRestored);
-
-    this.backdropRequestId += 1;
-    this.scene.background = null;
-    this.backdropTexture?.dispose();
-    this.backdropTexture = null;
 
     this.scene.traverse((obj) => {
       if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Line) {
