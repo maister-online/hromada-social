@@ -85,6 +85,7 @@ export interface FishingRodRig {
   reelHandle: THREE.Object3D;
   spoolMesh: THREE.Object3D;
   modelAxisX?: boolean;
+  isSkinnedModel?: boolean;
   rodGuideBasePositions?: THREE.Vector3[];
   tipBasePosition?: THREE.Vector3;
 }
