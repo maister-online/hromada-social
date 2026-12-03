@@ -663,10 +663,20 @@ export class ShoreFishingScene {
         pivot.position.set(0.075, -0.29, -0.48);
         pivot.rotation.set(0.20, -0.045, -0.025);
         pivot.scale.setScalar(0.26);
-        // The GLB armature advances from handle to tip along +X.
-        // Align +X with the gameplay direction toward the water (-Z).
+        // Align the actual exported bone-chain direction (handle -> tip)
+        // toward the water. Never assume the GLB uses +X: exporters can flip
+        // the model axis, which makes the rod appear backwards in first person.
+        const chainStart = bendBones[0]?.getWorldPosition(new THREE.Vector3());
+        const chainEnd = bendBones[bendBones.length - 1]?.getWorldPosition(new THREE.Vector3());
+        const handleToTip = chainStart && chainEnd
+          ? chainEnd.sub(chainStart)
+          : new THREE.Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0);
+        if (handleToTip.lengthSq() < 1e-8) {
+          handleToTip.set(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0);
+        }
+        handleToTip.normalize();
         modelRoot.rotation.set(0, 0, 0);
-        modelRoot.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1));
+        modelRoot.quaternion.setFromUnitVectors(handleToTip, new THREE.Vector3(0, 0, -1));
         const modelScale = rodLength / axisSize;
         modelRoot.scale.setScalar(modelScale);
         modelRoot.position.copy(centerModelLocal).negate()
