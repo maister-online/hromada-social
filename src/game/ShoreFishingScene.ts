@@ -625,6 +625,7 @@ export class ShoreFishingScene {
         const center = new THREE.Vector3();
         bounds.getSize(size);
         bounds.getCenter(center);
+        const centerModelLocal = modelRoot.worldToLocal(center.clone());
         const rodLength = 2.65;
         const axis = size.x >= size.y && size.x >= size.z ? 'x' : size.y >= size.z ? 'y' : 'z';
         const axisSize = Math.max(size[axis], 0.001);
@@ -654,18 +655,15 @@ export class ShoreFishingScene {
         pivot.position.set(0.075, -0.29, -0.48);
         pivot.rotation.set(0.20, -0.045, -0.025);
         pivot.scale.setScalar(0.26);
-        modelRoot.position.set(
-          -center.x * (rodLength / axisSize),
-          -center.y * (rodLength / axisSize),
-          -center.z * (rodLength / axisSize),
-        );
         // Align the imported handle-to-tip axis with the gameplay rod axis (-Z).
-        // The old X-axis yaw sign pointed the tip back toward the camera.
         modelRoot.rotation.set(0, 0, 0);
         const sourceTipDirection = new THREE.Vector3();
         sourceTipDirection[axis] = -1;
         modelRoot.quaternion.setFromUnitVectors(sourceTipDirection, new THREE.Vector3(0, 0, -1));
-        modelRoot.scale.setScalar(rodLength / axisSize);
+        const modelScale = rodLength / axisSize;
+        modelRoot.scale.setScalar(modelScale);
+        modelRoot.position.copy(centerModelLocal).negate()
+          .applyQuaternion(modelRoot.quaternion).multiplyScalar(modelScale);
         pivot.add(modelRoot);
         modelRoot.updateMatrixWorld(true);
 
