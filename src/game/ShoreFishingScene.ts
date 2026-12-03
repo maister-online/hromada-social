@@ -66,6 +66,7 @@ export class ShoreFishingScene {
   private frameId = 0;
   private disposed = false;
   private rodModelRequest = 0;
+  private rodAnimationMixer: THREE.AnimationMixer | null = null;
   private contextLost = false;
   private clock = new THREE.Clock();
 
@@ -582,6 +583,7 @@ export class ShoreFishingScene {
       // Remove it from its actual parent before building the replacement.
       this.rodRig.root.parent?.remove(this.rodRig.root);
     }
+    this.rodAnimationMixer = null;
     this.rodRig = buildFishingRodRig(rodType, rodLevelIndex);
     // First-person rig: parent it to the camera so the hands and rod stay
     // visibly in the player's lower-right field of view on portrait screens.
@@ -594,7 +596,7 @@ export class ShoreFishingScene {
     // Load the uploaded detailed rod model; procedural rig remains as fallback.
     const requestId = ++this.rodModelRequest;
     new GLTFLoader().load(
-      'https://raw.githubusercontent.com/maister-online/hromada-social/main/polissia_fishing_rod.glb',
+      'https://raw.githubusercontent.com/maister-online/hromada-social/main/fishing_rod_rigged_and_animated.glb',
       (gltf) => {
         if (this.disposed || requestId !== this.rodModelRequest) return;
         const modelRoot = gltf.scene;
@@ -636,6 +638,11 @@ export class ShoreFishingScene {
           tipBasePosition: tip.position.clone(),
         };
         this.camera.add(modelRoot);
+        if (gltf.animations.length > 0) {
+          this.rodAnimationMixer = new THREE.AnimationMixer(modelRoot);
+          const bendClip = gltf.animations.find((clip) => /bend|flex|fish|idle/i.test(clip.name)) ?? gltf.animations[0];
+          this.rodAnimationMixer.clipAction(bendClip).play();
+        }
       },
       undefined,
       () => { /* Keep procedural fallback if loading fails. */ }
@@ -1145,6 +1152,7 @@ export class ShoreFishingScene {
     const elapsed = this.clock.getElapsedTime();
 
     this.updateAtmosphere(elapsed);
+    this.rodAnimationMixer?.update(dt);
     this.updateRodBobberAndWeather(dt, elapsed);
     this.updateAmbientWildlife(elapsed);
 
