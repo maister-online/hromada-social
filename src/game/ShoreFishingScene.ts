@@ -600,48 +600,60 @@ export class ShoreFishingScene {
       (gltf) => {
         if (this.disposed || requestId !== this.rodModelRequest) return;
         const modelRoot = gltf.scene;
-        const blank = modelRoot.getObjectByName('One-piece tapered carbon rod blank');
-        const tip = modelRoot.getObjectByName('Tip marker');
-        const crank = modelRoot.getObjectByName('Reel crank arm');
-        const spool = modelRoot.getObjectByName('Spool');
-        if (!(blank instanceof THREE.Mesh) || !tip || !crank || !spool) return;
-
-        const guides: THREE.Object3D[] = [];
+        let blank: THREE.SkinnedMesh | null = null;
         modelRoot.traverse((object) => {
-          if (object.name.startsWith('Line guide ')) guides.push(object);
-          if (object.name.startsWith('Fishing line')) object.visible = false;
+          if (object instanceof THREE.SkinnedMesh && (!blank || object.geometry.getAttribute('position').count > blank.geometry.getAttribute('position').count)) {
+            blank = object;
+          }
         });
-        guides.sort((a, b) => Number(a.name.replace('Line guide ', '')) - Number(b.name.replace('Line guide ', '')));
+        if (!blank) return;
+
+        // This Sketchfab asset uses generic FBX node names and a bone rig,
+        // not the custom names used by the previous static-rod importer.
+        modelRoot.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(modelRoot);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        bounds.getSize(size);
+        bounds.getCenter(center);
+        const rodLength = 2.65;
+        const axis = size.x >= size.y && size.x >= size.z ? 'x' : size.y >= size.z ? 'y' : 'z';
+        const axisSize = Math.max(size[axis], 0.001);
+        const tip = new THREE.Object3D();
+        tip.position.set(center.x, center.y, center.z);
+        tip.position[axis] = bounds.max[axis];
+        modelRoot.add(tip);
+
         const position = blank.geometry.getAttribute('position') as THREE.BufferAttribute;
         const basePositions = new Float32Array(position.array as ArrayLike<number>);
-        const rodLength = 2.65;
-        const guideBasePositions = guides.map((guide) => guide.position.clone());
         const oldRig = this.rodRig;
         oldRig.root.parent?.remove(oldRig.root);
-
-        modelRoot.rotation.set(0.20, Math.PI / 2 - 0.045, -0.025);
         modelRoot.position.set(0.075, -0.29, -0.48);
-        modelRoot.scale.setScalar(0.26);
+        modelRoot.rotation.set(0, 0, 0);
+        modelRoot.scale.setScalar(rodLength / axisSize);
+
+        const noOpReel = new THREE.Object3D();
+        const noOpSpool = new THREE.Object3D();
         this.rodRig = {
           ...oldRig,
           root: modelRoot,
           rodBlank: blank,
           rodBasePositions: basePositions,
-          rodGuideGroups: guides,
-          rodGuideT: guideBasePositions.map((p) => THREE.MathUtils.clamp(p.x / rodLength, 0, 1)),
+          rodGuideGroups: [],
+          rodGuideT: [],
           rodLength,
           tipMarker: tip,
-          reelHandle: crank,
-          spoolMesh: spool,
-          modelAxisX: true,
-          rodGuideBasePositions: guideBasePositions,
-          tipBasePosition: tip.position.clone(),
+          reelHandle: noOpReel,
+          spoolMesh: noOpSpool,
+          modelAxisX: axis === 'x',
+          isSkinnedModel: true,
         };
         this.camera.add(modelRoot);
         if (gltf.animations.length > 0) {
           this.rodAnimationMixer = new THREE.AnimationMixer(modelRoot);
-          const bendClip = gltf.animations.find((clip) => /bend|flex|fish|idle/i.test(clip.name)) ?? gltf.animations[0];
-          this.rodAnimationMixer.clipAction(bendClip).play();
+          const action = this.rodAnimationMixer.clipAction(gltf.animations[0]);
+          action.setLoop(THREE.LoopRepeat, Infinity);
+          action.play();
         }
       },
       undefined,
@@ -959,7 +971,7 @@ export class ShoreFishingScene {
     const sideBend = phase === 'FIGHTING' ? this.smoothFishX * 0.055 : 0;
     const rodPosition = this.rodRig.rodBlank.geometry.getAttribute('position') as THREE.BufferAttribute;
     const basePositions = this.rodRig.rodBasePositions;
-    if (this.rodRig.modelAxisX) {
+    if (!this.rodRig.isSkinnedModel && this.rodRig.modelAxisX) {
       for (let i = 0; i < rodPosition.count; i++) {
         const base = i * 3;
         const t = THREE.MathUtils.clamp(basePositions[base] / this.rodRig.rodLength, 0, 1);
@@ -977,7 +989,7 @@ export class ShoreFishingScene {
       });
       const tipBase = this.rodRig.tipBasePosition ?? new THREE.Vector3(this.rodRig.rodLength, 0, 0);
       this.rodRig.tipMarker.position.set(tipBase.x, tipBase.y - bendForce * 1.05, tipBase.z + sideBend);
-    } else {
+    } else if (!this.rodRig.isSkinnedModel) {
       for (let i = 0; i < rodPosition.count; i++) {
         const base = i * 3;
         const t = THREE.MathUtils.clamp((-basePositions[base + 2] - 0.34) / this.rodRig.rodLength, 0, 1);
