@@ -755,7 +755,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 style={{ left: `${player.x}%`, top: `${player.y}%` }}
                 aria-label="Гравець у локації Сновидовичі — Криниця бажань"
               >
-                <Stalker3D walking={Boolean(moveVector.x || moveVector.y)} facing={facing} />
+                <Stalker3D walking={Boolean(moveVector.x || moveVector.y)} searching={scanning} facing={facing} />
                 <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
               </div>
             )}

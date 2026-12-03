@@ -558,7 +558,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                     filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.9))',
                   }}
                 >
-                  <Stalker3D walking facing={0} />
+                  <Stalker3D walking={false} facing={0} />
                   <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/75 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-emerald-200">ТИ</span>
                 </div>
               );
