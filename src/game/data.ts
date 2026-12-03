@@ -1,6 +1,7 @@
 import { BAITS_CATALOG, FLAVORINGS_CATALOG } from './catalogBaitsLures';
 import bunkerPhoto from '../../Improve_gaming_graphics_quality_fd249ac9_2K.jpg';
 import rokitneRiverPhoto from '../../Adjusting_camera_and_colors_3826b4b0_2K.jpg';
+import snovydovychiPhoto from '../../Прибери._Катери_з_води_5ef0e18f_2K.jpg';
 import {
   ALL_FAUNA_CATALOG,
   CRAYFISH_SPECIES as CRAYFISH_CAT,
@@ -59,7 +60,7 @@ export const ROKITNE_PHOTO_URL = rokitneRiverPhoto;
 
 export const BUNKER_PHOTO_URL = bunkerPhoto;
 
-export const SNOVIDOVYCHI_PHOTO_URL = `${import.meta.env.BASE_URL}Прибери._Катери_з_води_5ef0e18f_2K.jpg`;
+export const SNOVIDOVYCHI_PHOTO_URL = snovydovychiPhoto;
 
 const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
   rokitne_city: {
