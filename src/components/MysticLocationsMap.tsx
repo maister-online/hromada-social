@@ -5,6 +5,7 @@ import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2
 import blackSwampPhoto from '../../Зроби_мега_чітке_фото_7daaab95_2K.jpg';
 import triznaRiverPhoto from '../../Зроби_ігрову_якість_і_кольори_5af0e7e7_2K.jpg';
 import wishingWellPhoto from '../../Ігрова_графіка_якість_різкізть._3fa318bd_2K.jpg';
+import blackLakeSnovydovychiPhoto from '../../Прибери._Катери_з_води_5ef0e18f_2K.jpg';
 
 type Zone = { id: number; name: string; x: number; y: number; w: number; h: number };
 
@@ -96,7 +97,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       {activeZone && (
         <DetectorBunkerView
           key={activeZone.id}
-          mapImageUrl={activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : activeZone.id === 9 ? wishingWellPhoto : blackSwampPhoto}
+          mapImageUrl={activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : activeZone.id === 8 ? blackLakeSnovydovychiPhoto : activeZone.id === 9 ? wishingWellPhoto : blackSwampPhoto}
           locationId={activeZone.id === 6 ? 'bunker' : `zone-${activeZone.id}`}
           locationName={activeZone.name}
           gameState={gameState}
