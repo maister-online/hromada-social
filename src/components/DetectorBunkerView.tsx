@@ -433,6 +433,9 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
     if (mapPointers.current.size === 2) {
+      // Два пальці зарезервовані для масштабування: рух персонажа зупиняємо.
+      pointerActive.current = false;
+      stopTouchMovement();
       // Два пальці завжди керують масштабом, навіть коли відкритий редактор перешкод.
       // Якщо почали малювати одним пальцем, скасовуємо незавершений контур.
       if (obstacleEditor) {
