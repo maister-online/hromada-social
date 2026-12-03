@@ -212,7 +212,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [mapZoom, setMapZoom] = useState(1);
   const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
   const mapPointers = useRef(new Map<number, { x: number; y: number }>());
-  const mapDragStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
   const [player, setPlayer] = useState({ x: 50, y: 50 });
   const [obstacleEditor, setObstacleEditor] = useState(false);
@@ -231,10 +230,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [digging, setDigging] = useState(false);
   const [moveVector, setMoveVector] = useState({ x: 0, y: 0 });
   const moveVectorRef = useRef({ x: 0, y: 0 });
-  const [joystickPosition, setJoystickPosition] = useState({ x: 0, y: 0 });
   const [facing, setFacing] = useState(180);
-  const joystickRef = useRef<HTMLDivElement | null>(null);
-  const joystickActive = useRef(false);
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string; value?: number; conditionPct?: number } | null>(null);
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
@@ -400,31 +396,33 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     return () => window.cancelAnimationFrame(frame);
   }, [locationId]);
 
-  const updateJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
-    const rect = joystickRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const dx = event.clientX - (rect.left + rect.width / 2);
-    const dy = event.clientY - (rect.top + rect.height / 2);
-    const radius = rect.width * 0.36;
-    const length = Math.hypot(dx, dy);
-    const scale = length > radius ? radius / Math.max(length, 1) : 1;
-    const x = (dx * scale) / radius;
-    const y = (dy * scale) / radius;
-    const vector = { x, y };
+  // Drag-anywhere touch control: finger displacement sets walking direction,
+  // while the animation loop handles smooth acceleration and collision checks.
+  const moveTouchStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const updateTouchMovement = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = moveTouchStart.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    const distance = Math.hypot(dx, dy);
+    const deadZone = 9;
+    if (distance <= deadZone) {
+      moveVectorRef.current = { x: 0, y: 0 };
+      setMoveVector({ x: 0, y: 0 });
+      return;
+    }
+    const strength = Math.min(1, (distance - deadZone) / 54);
+    const vector = { x: (dx / distance) * strength, y: (dy / distance) * strength };
     moveVectorRef.current = vector;
     setMoveVector(vector);
-    setJoystickPosition({ x: x * 27, y: y * 27 });
-    if (Math.hypot(x, y) > 0.08) setFacing(Math.atan2(y, x) * 180 / Math.PI + 90);
-  };
-
-  const movePlayerToPointer = (clientX: number, clientY: number) => {
-    if (locationId === 'zone-9' || !mapRef.current) return;
-    const rect = mapRef.current.getBoundingClientRect();
-    const x = Math.max(4, Math.min(96, ((clientX - rect.left - mapPan.x) / mapZoom / rect.width) * 100));
-    const y = Math.max(4, Math.min(96, ((clientY - rect.top - mapPan.y) / mapZoom / rect.height) * 100));
-    setPlayer({ x, y });
+    setFacing(Math.atan2(vector.y, vector.x) * 180 / Math.PI + 90);
     setScanning(false);
     setReadyTargetId(null);
+  };
+  const stopTouchMovement = () => {
+    moveTouchStart.current = null;
+    moveVectorRef.current = { x: 0, y: 0 };
+    setMoveVector({ x: 0, y: 0 });
   };
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -432,12 +430,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     event.preventDefault();
     mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
-    if (mapPointers.current.size === 1 && mapZoom > 1 && !obstacleEditor) {
-      mapDragStart.current = { x: event.clientX, y: event.clientY, panX: mapPan.x, panY: mapPan.y };
-      pointerActive.current = false;
-    }
     if (mapPointers.current.size === 2) {
-      mapDragStart.current = null;
       // Два пальці завжди керують масштабом, навіть коли відкритий редактор перешкод.
       // Якщо почали малювати одним пальцем, скасовуємо незавершений контур.
       if (obstacleEditor) {
@@ -456,18 +449,18 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       event.currentTarget.setPointerCapture(event.pointerId);
       return;
     }
+    const target = event.target as HTMLElement;
+    if (target.closest('button, a, input, textarea, select, [role="dialog"], [data-ui-window]')) return;
     pointerActive.current = true;
+    moveTouchStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
-    movePlayerToPointer(event.clientX, event.clientY);
-    setStatus('Веди позначку пальцем по місцевості. Зупинись на ділянці та натисни «СКАН».');
+    moveVectorRef.current = { x: 0, y: 0 };
+    setMoveVector({ x: 0, y: 0 });
+    setStatus('Веди пальцем у будь-якому напрямку — персонаж рухатиметься плавно.');
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (mapPointers.current.has(event.pointerId)) mapPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (mapPointers.current.size === 1 && mapDragStart.current && !obstacleEditor) {
-      setMapPan({ x: mapDragStart.current.panX + event.clientX - mapDragStart.current.x, y: mapDragStart.current.panY + event.clientY - mapDragStart.current.y });
-      return;
-    }
     if (pinchStart.current && mapPointers.current.size >= 2) {
       const pts = [...mapPointers.current.values()];
       const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
@@ -496,13 +489,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
     if (!pointerActive.current) return;
     event.preventDefault();
-    movePlayerToPointer(event.clientX, event.clientY);
+    updateTouchMovement(event);
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
     mapPointers.current.delete(event.pointerId);
     if (mapPointers.current.size < 2) pinchStart.current = null;
-    if (mapPointers.current.size === 0) mapDragStart.current = null;
     if (mapPointers.current.size > 0 && !obstacleEditor) {
       pointerActive.current = false;
       return;
@@ -518,6 +510,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setDraftObstacle([]);
     }
     pointerActive.current = false;
+    if (moveTouchStart.current?.pointerId === event.pointerId) stopTouchMovement();
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -735,20 +728,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               {draftObstacle.length > 0 && <><polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#facc15" strokeWidth=".45" strokeDasharray="1 0.5" vectorEffect="non-scaling-stroke" />{draftObstacle.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r=".5" fill="#fde68a" />)}</>}
             </svg>}
             
-            {scanning && nearest && signalStrength > 0.08 && (
-              <div
-                className="detector-scan-pulse pointer-events-none absolute rounded-full border border-emerald-300/70 bg-emerald-300/10 transition-all duration-300"
-                style={{
-                  left: `${player.x}%`,
-                  top: `${player.y}%`,
-                  width: `${Math.max(4, signalStrength * 13)}%`,
-                  aspectRatio: '1',
-                  transform: 'translate(-50%, -50%)',
-                  opacity: 0.85,
-                  boxShadow: '0 0 24px rgba(52,211,153,.7)',
-                }}
-              />
-            )}
             {(
               <div
                 className="pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
@@ -799,42 +778,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         </div>
         <div className="mt-2 text-[10px] text-slate-400">Контурів: {obstacles.length} · Незбережені зміни зникнуть після перезавантаження.</div>
         </div> : <button type="button" aria-label="Розгорнути редактор" title="Розгорнути редактор" onClick={() => setObstaclePanelOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/50 bg-[#08120f]/95 text-sky-100 shadow-xl backdrop-blur-md"><ChevronDown className="h-6 w-6" /></button>}
-      </div>}
-      {locationId === 'zone-9' && !obstacleEditor && !result && <div
-        className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-3 z-30 select-none touch-none"
-        style={{ touchAction: 'none' }}
-        onPointerDown={(e) => {
-          e.preventDefault(); e.stopPropagation();
-          joystickActive.current = true;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          updateJoystick(e);
-        }}
-        onPointerMove={(e) => {
-          e.preventDefault(); e.stopPropagation();
-          if (joystickActive.current) updateJoystick(e);
-        }}
-        onPointerUp={(e) => {
-          e.preventDefault(); e.stopPropagation();
-          joystickActive.current = false;
-          moveVectorRef.current = { x: 0, y: 0 };
-          setMoveVector({ x: 0, y: 0 });
-          setJoystickPosition({ x: 0, y: 0 });
-        }}
-        onPointerCancel={() => {
-          joystickActive.current = false;
-          moveVectorRef.current = { x: 0, y: 0 };
-          setMoveVector({ x: 0, y: 0 });
-          setJoystickPosition({ x: 0, y: 0 });
-        }}
-      >
-        <div ref={joystickRef} className="relative h-[112px] w-[112px] rounded-full border border-amber-200/45 bg-[#080b0c]/65 shadow-xl backdrop-blur-sm">
-          <div className="absolute inset-[25%] rounded-full border border-amber-100/20 bg-white/[.04]" />
-          <div
-            className="absolute left-1/2 top-1/2 h-9 w-9 rounded-full border border-amber-100/60 bg-gradient-to-br from-[#b58b4b] to-[#34291a] shadow-lg"
-            style={{ transform: `translate(calc(-50% + ${joystickPosition.x}px), calc(-50% + ${joystickPosition.y}px))` }}
-          />
-          <span className="absolute left-1/2 top-1 -translate-x-1/2 text-[9px] text-amber-100/70">▲</span><span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-amber-100/70">▼</span><span className="absolute left-1 top-1/2 -translate-y-1/2 text-[9px] text-amber-100/70">◀</span><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-amber-100/70">▶</span>
-        </div><div className="mt-1 text-center text-[9px] font-bold tracking-widest text-amber-100/75">РУХ</div>
       </div>}
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 h-12 w-12 animate-bounce rounded-full border-2 border-amber-300/70 bg-amber-400/15 p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
       {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
