@@ -138,6 +138,8 @@ const AuthScreen: React.FC<{ onNicknameReady: (name: string) => void }> = ({ onN
           <h1 className="mt-2 text-3xl font-black tracking-widest">ДИКЕ ПОЛІССЯ</h1>
           <p className="mt-2 text-xs text-white/55">Увійди, щоб зберігати прогрес і грати з іншими</p>
         </div>
+        {!showEmailAuth && error && <p role="alert" className="mb-3 rounded-lg border border-rose-400/20 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">{error}</p>}
+        {!showEmailAuth && notice && <p role="status" className="mb-3 rounded-lg border border-emerald-400/20 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-200">{notice}</p>}
         {!showEmailAuth && <button type="button" disabled={busy} onClick={playAsGuest} className="mb-3 w-full rounded-xl border border-emerald-300/30 bg-emerald-700 px-4 py-4 text-base font-black tracking-wide text-white shadow-lg disabled:opacity-50">{busy ? 'Підключення…' : 'ГРАТИ БЕЗ РЕЄСТРАЦІЇ'}</button>}
         {showEmailAuth && <>
           <div className="mb-5 grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1">
