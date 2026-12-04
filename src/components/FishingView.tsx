@@ -1689,48 +1689,47 @@ export const FishingView: React.FC<FishingViewProps> = ({
         </div>
       )}
 
-      {/* Компактний горизонтальний ехолот за зразком Garmin STRIKER Vivid 5cv */}
+      {/* ЄДИНИЙ ехолот: корпус із 3D-моделі Garmin, екран і керування вмонтовані в нього. */}
       {showSonar ? (
-        <div className="pointer-events-none fixed left-2 top-2 z-[200] w-[min(188px,49vw)] select-none">
-          <div className="relative aspect-[1.64/1] w-full overflow-visible">
-            <GarminSonarModel />
-            <div className="absolute left-[7%] top-[17%] z-10 h-[67%] w-[68%] overflow-hidden rounded-[2px] border border-[#9baeb7] bg-[#031522] shadow-[inset_0_0_8px_rgba(0,0,0,.9)]">
-              <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Ехолот: вода, поплавок, рибні сигнали та рельєф дна">
-                <defs>
-                  <linearGradient id="realSonarWater" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1686b5"/><stop offset="28%" stopColor="#0876a8"/><stop offset="68%" stopColor="#07527d"/><stop offset="100%" stopColor="#063653"/>
-                  </linearGradient>
-                  <linearGradient id="realSonarBottom" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f4d27a"/><stop offset="18%" stopColor="#c99a4d"/><stop offset="48%" stopColor="#927044"/><stop offset="100%" stopColor="#514331"/>
-                  </linearGradient>
-                  <filter id="realSonarGlow"><feGaussianBlur stdDeviation="1.1"/></filter>
-                </defs>
-                <rect width="120" height="80" fill="url(#realSonarWater)"/>
-                {Array.from({length:4},(_,i)=><g key={`depth-grid-${i}`}>
-                  <line x1="0" y1={10+i*13} x2="120" y2={10+i*13} stroke="#d8f4ff" strokeOpacity=".32" strokeDasharray="2 3"/>
-                  <text x="2" y={8+i*13} fontSize="5" fill="#e4f2f8" opacity=".9">{(sonarMaxDepth*i/3).toFixed(0)}м</text>
-                </g>)}
-                <rect x="76" y="1" width="42" height="10" rx="1.5" fill="#02111d" fillOpacity=".9"/>
-                <text x="115" y="8" textAnchor="end" fontSize="6.5" fontWeight="bold" fill="#fff">{currentWaterSpot.depthM.toFixed(1)} м</text>
-                <path d={sonarBottomAreaD} fill="url(#realSonarBottom)"/>
-                <path d={sonarBottomLineD} fill="none" stroke="#ffe7a0" strokeWidth="3.5" opacity=".48" filter="url(#realSonarGlow)"/>
-                <path d={sonarBottomLineD} fill="none" stroke="#f7c65c" strokeWidth="1.4"/>
-                {hasProSonar && sonarEchoes.map((echo,index)=><g key={`sonar-fish-${index}`} opacity={echo.strength}>
-                  <path d={`M${echo.x-4.5} ${echo.y+1} Q${echo.x} ${echo.y-4} ${echo.x+4.5} ${echo.y+1}`} fill="none" stroke={echo.sizeClass === 'giant' || echo.sizeClass === 'large' ? '#ffb52e' : '#d9f5ff'} strokeWidth={echo.sizeClass === 'giant' ? 2 : 1.3} strokeLinecap="round"/>
-                  <path d={`M${echo.x-2.5} ${echo.y+1} L${echo.x+2.5} ${echo.y+1}`} stroke="#f5fbff" strokeWidth=".7"/>
-                </g>)}
-                <line x1={sonarProbeX} y1="10" x2={sonarProbeX} y2={sonarProbeY} stroke="#e8f6ff" strokeWidth=".8" strokeDasharray="2 2"/>
-                <circle cx={sonarProbeX} cy={sonarProbeY} r="2" fill="#ffefad" stroke="#19252c" strokeWidth=".8"/>
-                <text x="3" y="77" fontSize="4.8" fill="#fff2c6">ДНО · {currentWaterSpot.bottomLabel.slice(0,18)}</text>
-              </svg>
-            </div>
-            <div className="pointer-events-auto absolute right-[7%] top-[20%] bottom-[18%] z-20 flex w-[15%] flex-col items-center justify-center gap-1">
-              <button type="button" onClick={() => setShowSonar(false)} aria-label="Вимкнути ехолот" className="flex h-4 w-4 items-center justify-center rounded border border-slate-400/70 bg-[#18232b] text-[8px] font-bold text-white shadow">⏻</button>
-              <button type="button" disabled={rigStats.hasBottomRig} onClick={() => handleChangeFishingDepth(currentWaterSpot.depthM, !bottomLock)} className="h-4 w-full rounded border border-amber-300/50 bg-[#18232b] px-0.5 text-[5px] font-black text-amber-100 disabled:opacity-50">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'ДНО ✓' : 'ДО ДНА'}</button>
-              <input aria-label="Глибина гачка" title="Змінити глибину гачка" type="range" min="0.4" max={Math.max(0.4,currentWaterSpot.depthM-0.1)} step="0.1" value={effectiveFishingDepthM} disabled={rigStats.hasBottomRig || bottomLock} onChange={(event)=>handleChangeFishingDepth(Number(event.target.value))} className="mt-0.5 h-1 w-full accent-emerald-300" style={{touchAction:'none'}}/>
-            </div>
-          </div>
-        </div>
+        <GarminSonarModel
+          screen={(
+      <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Ехолот: вода, поплавок, рибні сигнали та рельєф дна">
+        <defs>
+          <linearGradient id="realSonarWater" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1686b5"/><stop offset="28%" stopColor="#0876a8"/><stop offset="68%" stopColor="#07527d"/><stop offset="100%" stopColor="#063653"/>
+          </linearGradient>
+          <linearGradient id="realSonarBottom" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f4d27a"/><stop offset="18%" stopColor="#c99a4d"/><stop offset="48%" stopColor="#927044"/><stop offset="100%" stopColor="#514331"/>
+          </linearGradient>
+          <filter id="realSonarGlow"><feGaussianBlur stdDeviation="1.1"/></filter>
+        </defs>
+        <rect width="120" height="80" fill="url(#realSonarWater)"/>
+        {Array.from({length:4},(_,i)=><g key={`depth-grid-${i}`}>
+          <line x1="0" y1={10+i*13} x2="120" y2={10+i*13} stroke="#d8f4ff" strokeOpacity=".32" strokeDasharray="2 3"/>
+          <text x="2" y={8+i*13} fontSize="5" fill="#e4f2f8" opacity=".9">{(sonarMaxDepth*i/3).toFixed(0)}м</text>
+        </g>)}
+        <rect x="76" y="1" width="42" height="10" rx="1.5" fill="#02111d" fillOpacity=".9"/>
+        <text x="115" y="8" textAnchor="end" fontSize="6.5" fontWeight="bold" fill="#fff">{currentWaterSpot.depthM.toFixed(1)} м</text>
+        <path d={sonarBottomAreaD} fill="url(#realSonarBottom)"/>
+        <path d={sonarBottomLineD} fill="none" stroke="#ffe7a0" strokeWidth="3.5" opacity=".48" filter="url(#realSonarGlow)"/>
+        <path d={sonarBottomLineD} fill="none" stroke="#f7c65c" strokeWidth="1.4"/>
+        {hasProSonar && sonarEchoes.map((echo,index)=><g key={`sonar-fish-${index}`} opacity={echo.strength}>
+          <path d={`M${echo.x-4.5} ${echo.y+1} Q${echo.x} ${echo.y-4} ${echo.x+4.5} ${echo.y+1}`} fill="none" stroke={echo.sizeClass === 'giant' || echo.sizeClass === 'large' ? '#ffb52e' : '#d9f5ff'} strokeWidth={echo.sizeClass === 'giant' ? 2 : 1.3} strokeLinecap="round"/>
+          <path d={`M${echo.x-2.5} ${echo.y+1} L${echo.x+2.5} ${echo.y+1}`} stroke="#f5fbff" strokeWidth=".7"/>
+        </g>)}
+        <line x1={sonarProbeX} y1="10" x2={sonarProbeX} y2={sonarProbeY} stroke="#e8f6ff" strokeWidth=".8" strokeDasharray="2 2"/>
+        <circle cx={sonarProbeX} cy={sonarProbeY} r="2" fill="#ffefad" stroke="#19252c" strokeWidth=".8"/>
+        <text x="3" y="77" fontSize="4.8" fill="#fff2c6">ДНО · {currentWaterSpot.bottomLabel.slice(0,18)}</text>
+      
+          )}
+          controls={(
+      <div className="pointer-events-auto absolute right-[7%] top-[20%] bottom-[18%] z-20 flex w-[15%] flex-col items-center justify-center gap-1">
+        <button type="button" onClick={() => setShowSonar(false)} aria-label="Вимкнути ехолот" className="flex h-4 w-4 items-center justify-center rounded border border-slate-400/70 bg-[#18232b] text-[8px] font-bold text-white shadow">⏻</button>
+        <button type="button" disabled={rigStats.hasBottomRig} onClick={() => handleChangeFishingDepth(currentWaterSpot.depthM, !bottomLock)} className="h-4 w-full rounded border border-amber-300/50 bg-[#18232b] px-0.5 text-[5px] font-black text-amber-100 disabled:opacity-50">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'ДНО ✓' : 'ДО ДНА'}</button>
+        <input aria-label="Глибина гачка" title="Змінити глибину гачка" type="range" min="0.4" max={Math.max(0.4,currentWaterSpot.depthM-0.1)} step="0.1" value={effectiveFishingDepthM} disabled={rigStats.hasBottomRig || bottomLock} onChange={(event)=>handleChangeFishingDepth(Number(event.target.value))} className="mt-0.5 h-1 w-full accent-emerald-300" style={{touchAction:'none'}}/>
+      
+          )}
+        />
       ) : (
         <button type="button" onClick={() => setShowSonar(true)} aria-label="Увімкнути ехолот" className="pointer-events-auto fixed left-2 top-2 z-[60] flex h-7 w-7 items-center justify-center rounded-lg border border-slate-400/40 bg-[#101820]/85 text-slate-300 shadow backdrop-blur-sm"><Radar className="h-4 w-4"/></button>
       )}
