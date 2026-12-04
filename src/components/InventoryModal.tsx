@@ -241,9 +241,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           <div>
             <div className="flex items-center gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}assets/backpack-stalker.svg`}
+                src={`${import.meta.env.BASE_URL}assets/backpack-photo.svg`}
                 alt="Рюкзак сталкера"
-                className="h-14 w-14 shrink-0 rounded-xl border border-emerald-400/20 bg-[#07100c] p-1.5 object-contain"
+                className="h-20 w-14 shrink-0 rounded-xl border border-emerald-400/25 bg-[#07100c] object-cover shadow-lg"
               />
               <div>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
