@@ -464,19 +464,20 @@ export default function App() {
   }, [gameState, screen]);
 
 
+  // Хмарне збереження об'єднує серію швидких змін в один запис.
+  // Локальний прогрес, як і раніше, записується одразу при зміні стану.
   useEffect(() => {
     if (!cloudSaveReady || cloudSaveFailed || screen === 'TITLE' || showGamePresentation) return;
     const timer = window.setTimeout(async () => {
       const saved = await saveGame(gameState);
       setCloudSaveMessage(saved ? 'Автозбереження в хмарі' : 'Помилка онлайн-збереження');
       if (saved) setHasCloudSave(true);
-    }, 1800);
+    }, 12000);
     return () => window.clearTimeout(timer);
   }, [gameState, screen, showGamePresentation, cloudSaveReady, saveGame]);
 
-  // Додатковий захист: періодичне збереження та збереження при згортанні/закритті вкладки.
-  // На мобільних браузерах асинхронне збереження під час фактичного закриття не гарантоване,
-  // тому основний захист — автозбереження з паузою 1,8 с і цей резервний механізм.
+  // Резервне хмарне збереження раз на 2 хвилини замість кожних 30 секунд.
+  // Локальне збереження виконується одразу; при згортанні вкладки також пробуємо синхронізувати хмару.
   useEffect(() => {
     if (!cloudSaveReady) return;
     const saveCurrent = () => {
@@ -484,7 +485,7 @@ export default function App() {
       persistLocalSave(snapshot, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
       if (!cloudSaveFailed) void saveGame(snapshot);
     };
-    const interval = window.setInterval(saveCurrent, 30000);
+    const interval = window.setInterval(saveCurrent, 120000);
     const onVisibilityChange = () => { if (document.visibilityState === 'hidden') saveCurrent(); };
     const onPageHide = () => saveCurrent();
     document.addEventListener('visibilitychange', onVisibilityChange);
