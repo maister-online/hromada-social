@@ -21,7 +21,7 @@ type ChatMessage = {
 
 const CHAT_LIFETIME_MS = 20 * 60 * 1000;
 
-export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean }> = ({ embedded = false, hidden = false }) => {
+export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; externalTrigger?: boolean }> = ({ embedded = false, hidden = false, externalTrigger = false }) => {
   const { user, displayName } = useOnlineGame();
   const [open, setOpen] = useState(embedded);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -31,6 +31,13 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean }> = ({ e
   const [clockNow, setClockNow] = useState(() => Date.now());
   const listRef = useRef<HTMLDivElement | null>(null);
   const lastShowcaseAt = useRef(0);
+
+  useEffect(() => {
+    if (embedded) return;
+    const openChat = () => setOpen(true);
+    window.addEventListener('polissia:open-chat', openChat);
+    return () => window.removeEventListener('polissia:open-chat', openChat);
+  }, [embedded]);
 
   useEffect(() => {
     const clock = window.setInterval(() => setClockNow(Date.now()), 1000);
@@ -202,8 +209,10 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean }> = ({ e
     </section>
   );
 
+  if (hidden || (externalTrigger && !open)) return null;
+
   return <div className={hidden ? 'hidden' : 'fixed bottom-[calc(112px+env(safe-area-inset-bottom))] right-3 z-[145]'}>
-    {!open ? <button type="button" onClick={() => setOpen(true)} aria-label="Відкрити чат" title="Чат" className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-amber-200/70 bg-[#263b27]/95 text-amber-100 shadow-[0_6px_28px_rgba(0,0,0,.75)] backdrop-blur"><MessageCircle className="h-6 w-6" /></button> :
+    {!open && !externalTrigger ? <button type="button" onClick={() => setOpen(true)} aria-label="Відкрити чат" title="Чат" className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-amber-200/70 bg-[#263b27]/95 text-amber-100 shadow-[0_6px_28px_rgba(0,0,0,.75)] backdrop-blur"><MessageCircle className="h-6 w-6" /></button> : open ?
       <section className="city-chat-window mb-2 flex h-[min(64dvh,560px)] w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-200/30 bg-[#17271b]/95 shadow-[0_12px_50px_rgba(0,0,0,.75)] backdrop-blur-xl">
         <header className="flex items-center justify-between border-b border-white/10 bg-black/20 px-3 py-3">
           <div><div className="text-sm font-black text-white">Загальний чат Полісся</div><div className="text-[10px] text-emerald-200/80">Фото профілю · повідомлення живуть 20 хв</div></div>
