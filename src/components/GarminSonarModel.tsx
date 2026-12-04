@@ -112,8 +112,9 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
 
         const fittedBounds = new THREE.Box3().setFromObject(model);
         const fittedSize = fittedBounds.getSize(new THREE.Vector3());
-        const fittedMax = Math.max(fittedSize.x, fittedSize.y, fittedSize.z);
-        camera.position.set(0, Math.max(0.08, fittedSize.y * 0.12), fittedMax * 2.35);
+        // Fit the whole Garmin body to the compact viewport instead of leaving it tiny in the canvas.
+        const fillDistance = fittedSize.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.88);
+        camera.position.set(0, Math.max(0.04, fittedSize.y * 0.08), fillDistance);
         camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
         positionOverlays();
