@@ -587,9 +587,9 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
 
           <div className="absolute top-24 left-4 z-40">
             <button type="button" onClick={(e) => { e.stopPropagation(); onOpenInventory(); }}
-              className="map-hud-action btn-tactile min-h-[48px] inline-flex items-center gap-2 rounded-xl border border-amber-300/45 bg-[#111b15]/95 px-4 py-3 text-xs font-bold text-amber-100 shadow-xl backdrop-blur-md">
-              <Package className="h-4 w-4" />
-              РЮКЗАК · {lootCount}
+              className="map-hud-action btn-tactile min-h-[52px] min-w-[52px] inline-flex items-center justify-center rounded-xl border border-amber-300/45 bg-[#111b15]/95 p-1.5 shadow-xl backdrop-blur-md"
+              aria-label={`Відкрити рюкзак. Знахідок: ${lootCount}`} title={`Рюкзак · ${lootCount}`}>
+              <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-11 w-11 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
             </button>
           </div>
 
