@@ -168,7 +168,8 @@ function createFreshSave(): SaveState {
       rod_bamboo: 100,
       reel_simple: 100,
       line_mono_4: 100,
-      gear_metal_detector: 100,\n      gear_magnet_fishing: 100,
+      gear_metal_detector: 100,
+      gear_magnet_fishing: 100,
     },
     foundLoot: [],
     detectorMissedSpotIds: [],
@@ -2173,6 +2174,10 @@ export default function App() {
           </button>
           <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button game-dock-map" aria-label="Відкрити карту" title="Карта">
             <MapPinned className="h-5 w-5" /><span>КАРТА</span>
+          </button>
+          <button type="button" onClick={openInventory} className="game-dock-button game-dock-map game-dock-backpack" aria-label="Відкрити рюкзак" title="Рюкзак">
+            <img src={`${import.meta.env.BASE_URL}assets/backpack-stalker.svg`} alt="" className="h-7 w-7 object-contain" />
+            <span>РЮКЗАК</span>
           </button>
           {screen === 'MAP' && (
             <button type="button" onClick={() => { closeGamePanels(); setScreen('DETECTOR'); }} className="game-dock-button game-dock-map" aria-label="Увійти в режим металошукача" title="Металошукач">
