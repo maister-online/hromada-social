@@ -13,6 +13,7 @@ type OnlineContextValue = {
   saveStatus: string;
   saveGame: (state: SaveState) => Promise<boolean>;
   loadGame: () => Promise<SaveState | null>;
+  getCloudRevision: () => number;
   signOutGame: () => Promise<void>;
 };
 const OnlineContext = createContext<OnlineContextValue | null>(null);
@@ -252,10 +253,11 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
     }
   }, []);
 
+  const getCloudRevision = useCallback(() => cloudRevisionRef.current, []);
   const signOutGame = useCallback(() => signOut(auth), []);
   const value = useMemo(() => user && !needsNickname
-    ? ({ user, displayName, saveStatus, saveGame, loadGame, signOutGame }) : null,
-    [user, needsNickname, displayName, saveStatus, saveGame, loadGame, signOutGame]);
+    ? ({ user, displayName, saveStatus, saveGame, loadGame, getCloudRevision, signOutGame }) : null,
+    [user, needsNickname, displayName, saveStatus, saveGame, loadGame, getCloudRevision, signOutGame]);
 
   // Three exclusive states: loading, authentication/profile setup, or the game.
   if (!authResolved) return <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#050a08] text-sm font-bold text-emerald-200">Підключення до сервера гри…</div>;
