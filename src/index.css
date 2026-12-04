@@ -3018,3 +3018,80 @@ html, body, #root {
     height: 42px !important;
   }
 }
+
+
+/* Дике Полісся: безрамкова вертикальна навігація зліва, порядок знизу вгору. */
+#root .game-primary-dock {
+  position: fixed !important;
+  left: max(8px, env(safe-area-inset-left)) !important;
+  bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  right: auto !important;
+  transform: none !important;
+  z-index: 140 !important;
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  width: 48px !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  pointer-events: auto !important;
+}
+#root .game-primary-dock .game-dock-button {
+  display: flex !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #f1dfb2 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-shadow: 0 2px 5px rgba(0,0,0,.95) !important;
+  touch-action: manipulation !important;
+}
+#root .game-primary-dock .game-dock-button img {
+  width: 36px !important;
+  height: 36px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,.8) !important;
+}
+#root .game-primary-dock .game-dock-button:active {
+  transform: scale(.9) !important;
+  filter: brightness(1.25) !important;
+}
+@media (max-width: 640px) {
+  #root .game-primary-dock {
+    left: max(5px, env(safe-area-inset-left)) !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    width: 44px !important;
+    gap: 10px !important;
+  }
+  #root .game-primary-dock .game-dock-button {
+    flex-basis: 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+  }
+  #root .game-primary-dock .game-dock-button img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
