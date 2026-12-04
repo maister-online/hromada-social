@@ -2184,7 +2184,7 @@ export default function App() {
         </nav>
       )}
 
-      {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat hidden={screen === 'DETECTOR' || showProfile || showInventory || showJournal || showQuests || showBunkerMap || (screen === 'FISHING' && currentLoc.id === 'snovydovychi')} />}
+      {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat externalTrigger={screen === 'MAP'} hidden={screen === 'DETECTOR' || showProfile || showInventory || showJournal || showQuests || showBunkerMap || (screen === 'FISHING' && currentLoc.id === 'snovydovychi')} />}
 
       {showProfile && (
         <PlayerProfileModal
