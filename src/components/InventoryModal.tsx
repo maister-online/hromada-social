@@ -179,7 +179,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     { label: 'Годівниця', name: FEEDERS.find((x) => x.id === gameState.equippedFeederId)?.name ?? 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
-    { label: 'Металошукач', name: GEAR_ITEMS.find((x) => x.id === 'gear_metal_detector')?.name ?? 'Не видано', tab: 'gear' },\n    { label: 'Пошуковий магніт', name: GEAR_ITEMS.find((x) => x.id === 'gear_magnet_fishing')?.name ?? 'Не видано', tab: 'gear' },
+    { label: 'Металошукач', name: GEAR_ITEMS.find((x) => x.id === 'gear_metal_detector')?.name ?? 'Не видано', tab: 'gear' },
+    { label: 'Пошуковий магніт', name: GEAR_ITEMS.find((x) => x.id === 'gear_magnet_fishing')?.name ?? 'Не видано', tab: 'gear' },
   ];
 
   const countBadge = (id: InventoryTabId) => {
@@ -351,7 +352,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   </div>
                   {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).length === 0 ? (
                     <p className="text-xs text-slate-400">Поки немає додаткового спорядження. Його можна придбати у майстра Олега в бункері.</p>
-                  ) : GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).map((g) => {
+                  ) : GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).map((g) => {
                     const active = gameState.equippedGearIds.includes(g.id);
                     return (
                       <div key={g.id} className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 p-2.5">
@@ -1006,7 +1007,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).map((g) => {
+                  {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).map((g) => {
                     const active = gameState.equippedGearIds.includes(g.id);
                     return (
                       <button
