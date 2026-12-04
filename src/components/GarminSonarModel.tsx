@@ -177,7 +177,7 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed left-2 top-14 z-[200] h-[min(154px,40vw)] w-[min(238px,62vw)] select-none">
+    <div className="pointer-events-none fixed left-2 top-14 z-[200] h-[min(230px,60vw)] w-[min(340px,88vw)] select-none">
       {/* The GLB is the one and only sonar housing. */}
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
