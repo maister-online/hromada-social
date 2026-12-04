@@ -12,7 +12,7 @@ type OnlineContextValue = {
   user: User;
   displayName: string;
   saveStatus: string;
-  saveGame: (state: SaveState) => Promise<boolean>;
+  saveGame: (state: SaveState, options?: { overwriteConflict?: boolean }) => Promise<boolean>;
   loadGame: () => Promise<SaveState | null>;
   getCloudRevision: () => number;
   signOutGame: () => Promise<void>;
@@ -268,7 +268,7 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
     setNeedsNickname(false);
   }, []);
 
-  const saveGame = useCallback(async (state: SaveState) => {
+  const saveGame = useCallback(async (state: SaveState, options?: { overwriteConflict?: boolean }) => {
     const currentUser = auth.currentUser;
     if (!currentUser) return false;
 
@@ -285,11 +285,13 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
 
           // Another device (or session) has saved since this device last loaded.
           // Refuse to overwrite it; the player's local save remains untouched.
-          if (remoteRevision !== expectedRevision) {
+          if (remoteRevision !== expectedRevision && !options?.overwriteConflict) {
             return { saved: false as const, revision: remoteRevision };
           }
 
-          const nextRevision = expectedRevision + 1;
+          // A conflict can only be overwritten when the player explicitly confirmed
+          // restoring the preserved local snapshot in the recovery dialog.
+          const nextRevision = remoteRevision + 1;
           transaction.set(saveRef, {
             state,
             revision: nextRevision,
