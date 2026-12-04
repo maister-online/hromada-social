@@ -502,7 +502,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
   );
   const sonarBottomAreaD = `${sonarBottomLineD} L120 80 L0 80 Z`;
   const sonarEchoes = useMemo(() => {
-    if (!hasProSonar) return [];
     return scanSectorFish(
       location,
       aimYaw,
@@ -517,7 +516,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       y: Math.max(10, Math.min(66, 10 + (blip.depthM / sonarMaxDepth) * 38)),
       strength: blip.sizeClass === 'giant' ? 1 : blip.sizeClass === 'large' ? 0.86 : blip.sizeClass === 'medium' ? 0.68 : 0.48,
     }));
-  }, [activeGb, aimYaw, gameState.timeOfDay, gameState.weather, hasProSonar, location, maxCastM, sonarMaxDepth, sonarScan]);
+  }, [activeGb, aimYaw, gameState.timeOfDay, gameState.weather, location, maxCastM, sonarMaxDepth, sonarScan]);
   const effectiveFishingDepthM = useMemo(() => {
     const maxSafe = Math.max(0.4, Number((currentWaterSpot.depthM - 0.1).toFixed(1)));
     if (bottomLock || rigStats.hasBottomRig) return maxSafe;
