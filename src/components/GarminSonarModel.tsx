@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.url).href;
-const STORAGE_KEY = 'polissia-garmin-sonar-layout-v4';
-const LEGACY_STORAGE_KEYS = ['polissia-garmin-sonar-layout-v2', 'polissia-garmin-sonar-layout-v3'];
+const STORAGE_KEY = 'polissia-garmin-sonar-layout-v5';
+const LEGACY_STORAGE_KEYS = ['polissia-garmin-sonar-layout-v2', 'polissia-garmin-sonar-layout-v3', 'polissia-garmin-sonar-layout-v4'];
 
 type Layout = { left: number; top: number; width: number; height: number };
 type Gesture =
@@ -28,8 +28,8 @@ function fitLayout(layout: Layout): Layout {
   const width = Math.max(190, Math.min(layout.width, window.innerWidth));
   const height = Math.max(130, Math.min(layout.height, window.innerHeight));
   return {
-    left: Math.max(0, Math.min(layout.left, window.innerWidth - width)),
-    top: Math.max(0, Math.min(layout.top, window.innerHeight - height)),
+    left: 0,
+    top: 0,
     width,
     height,
   };
@@ -44,10 +44,10 @@ function readLayout(): Layout {
     if (!saved) return fallback;
     const value = JSON.parse(saved) as Partial<Layout>;
     return fitLayout({
-      left: Number.isFinite(value.left) ? Number(value.left) : 0,
-      top: Number.isFinite(value.top) ? Number(value.top) : 0,
-      width: Number.isFinite(value.width) ? Number(value.width) : fallback.width,
-      height: Number.isFinite(value.height) ? Number(value.height) : fallback.height,
+      left: 0,
+      top: 0,
+      width: fallback.width,
+      height: fallback.height,
     });
   } catch {
     return fallback;
@@ -339,12 +339,9 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
       <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
 
       <div
-        onPointerDown={beginMove}
         className="pointer-events-auto absolute left-1 top-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/35 bg-slate-950/95 px-1.5 text-white shadow-lg"
-        style={{ touchAction: 'none', cursor: 'move' }}
-        title="Перетягнути ехолот"
+        title="Налаштування розміру ехолота"
       >
-        <span className="px-1 text-xs font-bold" aria-hidden="true">⠿</span>
         <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(1.12)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Збільшити ехолот">+</button>
         <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(0.89)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Зменшити ехолот">−</button>
         <button type="button" onPointerDown={event => event.stopPropagation()} onClick={resetPosition} className="h-6 rounded bg-white/15 px-1.5 text-[10px]">Кут</button>
