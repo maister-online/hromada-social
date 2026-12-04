@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  createUserWithEmailAndPassword, fetchSignInMethodsForEmail, GoogleAuthProvider,
+  createUserWithEmailAndPassword, GoogleAuthProvider,
   linkWithCredential, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword,
   signInWithPopup, signOut, updateProfile, type AuthCredential, type User,
 } from 'firebase/auth';
