@@ -185,7 +185,6 @@ interface DetectorBunkerViewProps {
   onFindLoot: (item: LootItemDef, entry: FoundLootEntry) => void;
   onRecordMiss: (spotId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
-  onOpenInventory: () => void;
   onBack: () => void;
   onConsumeTreasureMap: () => void;
 }
@@ -199,7 +198,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   onFindLoot,
   onRecordMiss,
   onDamageTackle,
-  onOpenInventory,
   onBack,
   onConsumeTreasureMap,
 }) => {
@@ -654,11 +652,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
           {locationId === 'zone-9' && <button type="button" onClick={() => { setObstacleEditor(value => { const next = !value; setObstaclePanelOpen(next); return next; }); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
-          <button type="button" onClick={onOpenInventory}
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-amber-300/55 bg-[#111b15]/95 p-1 shadow-lg"
-            aria-label={`Відкрити рюкзак. Знахідок: ${gameState.foundLoot.length}`} title={`Рюкзак · ${gameState.foundLoot.length}`}>
-            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-10 w-10 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1" />
-          </button>
         </div>
       </header>
 
