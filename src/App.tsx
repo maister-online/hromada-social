@@ -349,6 +349,8 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const stateRef = useRef(gameState);
+  const cloudSaveDirtyRef = useRef(false);
+  const cloudSaveInFlightRef = useRef(false);
   stateRef.current = gameState;
   const toastTimerRef = useRef<number>(0);
 
@@ -457,37 +459,44 @@ export default function App() {
   useEffect(() => {
     if (screen === 'TITLE' || !cloudSaveReady) return;
     try {
+      // Локальний запис на пристрій залишається миттєвим і не звертається до Firebase.
       persistLocalSave(gameState, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
+      cloudSaveDirtyRef.current = true;
     } catch {
       // Ignore quota errors
     }
   }, [gameState, screen]);
 
-
-  // Хмарне збереження об'єднує серію швидких змін в один запис.
-  // Локальний прогрес, як і раніше, записується одразу при зміні стану.
-  useEffect(() => {
-    if (!cloudSaveReady || cloudSaveFailed || screen === 'TITLE' || showGamePresentation) return;
-    const timer = window.setTimeout(async () => {
-      const saved = await saveGame(gameState);
-      setCloudSaveMessage(saved ? 'Автозбереження в хмарі' : 'Помилка онлайн-збереження');
-      if (saved) setHasCloudSave(true);
-    }, 12000);
-    return () => window.clearTimeout(timer);
-  }, [gameState, screen, showGamePresentation, cloudSaveReady, saveGame]);
-
-  // Резервне хмарне збереження раз на 2 хвилини замість кожних 30 секунд.
-  // Локальне збереження виконується одразу; при згортанні вкладки також пробуємо синхронізувати хмару.
+  // Firebase: запис лише при виході/згортанні та резервно раз на 10 хвилин,
+  // причому тільки якщо після останньої синхронізації були зміни.
   useEffect(() => {
     if (!cloudSaveReady) return;
-    const saveCurrent = () => {
+
+    const syncCloudIfDirty = async () => {
+      if (cloudSaveFailed || !cloudSaveDirtyRef.current || cloudSaveInFlightRef.current) return;
       const snapshot = stateRef.current;
-      persistLocalSave(snapshot, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
-      if (!cloudSaveFailed) void saveGame(snapshot);
+      cloudSaveInFlightRef.current = true;
+      try {
+        const saved = await saveGame(snapshot);
+        if (saved) {
+          if (stateRef.current === snapshot) cloudSaveDirtyRef.current = false;
+          setHasCloudSave(true);
+          setCloudSaveMessage('Збережено в хмарі');
+        } else {
+          setCloudSaveMessage('Не вдалося зберегти в хмарі; локальний прогрес збережено');
+        }
+      } catch {
+        setCloudSaveMessage('Помилка онлайн-збереження; локальний прогрес збережено');
+      } finally {
+        cloudSaveInFlightRef.current = false;
+      }
     };
-    const interval = window.setInterval(saveCurrent, 120000);
-    const onVisibilityChange = () => { if (document.visibilityState === 'hidden') saveCurrent(); };
-    const onPageHide = () => saveCurrent();
+
+    const interval = window.setInterval(() => { void syncCloudIfDirty(); }, 600000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') void syncCloudIfDirty();
+    };
+    const onPageHide = () => { void syncCloudIfDirty(); };
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', onPageHide);
     return () => {
