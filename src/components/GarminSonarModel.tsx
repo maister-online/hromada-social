@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.url).href;
-const STORAGE_KEY = 'polissia-garmin-sonar-layout-v3';
-const LEGACY_STORAGE_KEY = 'polissia-garmin-sonar-layout-v2';
+const STORAGE_KEY = 'polissia-garmin-sonar-layout-v4';
+const LEGACY_STORAGE_KEYS = ['polissia-garmin-sonar-layout-v2', 'polissia-garmin-sonar-layout-v3'];
 
 type Layout = { left: number; top: number; width: number; height: number };
 type Gesture =
@@ -38,8 +38,8 @@ function fitLayout(layout: Layout): Layout {
 function readLayout(): Layout {
   const fallback = defaultLayout();
   try {
-    // Remove stale v2 coordinates that override the new top-left default.
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    // Clear every older saved position: previous versions stored the sonar away from the corner.
+    LEGACY_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return fallback;
     const value = JSON.parse(saved) as Partial<Layout>;
@@ -189,14 +189,21 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
 
     const fitCamera = () => {
       if (!model) return;
+      // Fit the actual model dimensions to the viewport instead of fitting its
+      // enclosing sphere. The sphere left excessive empty margins around the unit.
       const bounds = new THREE.Box3().setFromObject(model);
-      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+      const size = bounds.getSize(new THREE.Vector3());
+      const halfWidth = Math.max(size.x * 0.5, 0.001);
+      const halfHeight = Math.max(size.y * 0.5, 0.001);
+      const halfDepth = Math.max(size.z * 0.5, 0.001);
       const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
       const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(0.1, camera.aspect));
-      const distance = Math.max(0.5, sphere.radius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov)) * 1.04);
+      const distanceForHeight = halfHeight / Math.tan(verticalHalfFov);
+      const distanceForWidth = halfWidth / Math.tan(horizontalHalfFov);
+      const distance = Math.max(0.5, halfDepth + Math.max(distanceForHeight, distanceForWidth) * 1.08);
       camera.near = Math.max(0.001, distance / 100);
       camera.far = distance * 10;
-      camera.position.set(0, sphere.radius * 0.04, distance);
+      camera.position.set(0, 0, distance);
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
     };
