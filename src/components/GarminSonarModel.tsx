@@ -8,56 +8,117 @@ const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.
 /** Lightweight real 3D Garmin STRIKER Vivid 5cv body; live sonar data stays in FishingView. */
 type GarminSonarModelProps = { screen: ReactNode; controls: ReactNode; visible?: boolean };
 type SonarLayout = { x: number; y: number; width: number; height: number };
+type SonarInteraction =
+  | { kind: 'drag'; pointerId: number; pointerX: number; pointerY: number; startX: number; startY: number }
+  | { kind: 'resize'; pointerId: number; pointerX: number; pointerY: number; startWidth: number; startHeight: number };
 const SONAR_LAYOUT_KEY = 'polissia-garmin-sonar-layout';
-const DEFAULT_LAYOUT: SonarLayout = { x: 0, y: 0, width: 360, height: 250 };
+const getDefaultLayout = (): SonarLayout => ({
+  x: 0,
+  y: 0,
+  width: Math.min(360, window.innerWidth * 0.9),
+  height: Math.min(250, window.innerHeight * 0.6),
+});
+const clampSonarLayout = (next: SonarLayout): SonarLayout => {
+  const width = Math.max(200, Math.min(next.width, window.innerWidth * 0.95));
+  const height = Math.max(140, Math.min(next.height, window.innerHeight * 0.85));
+  return {
+    x: Math.max(0, Math.min(next.x, Math.max(0, window.innerWidth - Math.min(width, window.innerWidth)))),
+    y: Math.max(0, Math.min(next.y, Math.max(0, window.innerHeight - Math.min(height, window.innerHeight)))),
+    width,
+    height,
+  };
+};
 
 export function GarminSonarModel({ screen, controls, visible = true }: GarminSonarModelProps) {
   const [layout, setLayout] = useState<SonarLayout>(() => {
+    const fallback = getDefaultLayout();
     try {
       const saved = localStorage.getItem(SONAR_LAYOUT_KEY);
-      return saved ? { ...DEFAULT_LAYOUT, ...JSON.parse(saved) } : DEFAULT_LAYOUT;
+      if (!saved) return fallback;
+      const parsed = JSON.parse(saved) as Partial<SonarLayout>;
+      return clampSonarLayout({
+        x: Number.isFinite(parsed.x) ? Number(parsed.x) : fallback.x,
+        y: Number.isFinite(parsed.y) ? Number(parsed.y) : fallback.y,
+        width: Number.isFinite(parsed.width) ? Number(parsed.width) : fallback.width,
+        height: Number.isFinite(parsed.height) ? Number(parsed.height) : fallback.height,
+      });
     } catch {
-      return DEFAULT_LAYOUT;
+      return fallback;
     }
   });
-  const dragRef = useRef<{ pointerX: number; pointerY: number; startX: number; startY: number } | null>(null);
-  const resizeRef = useRef<{ pointerX: number; pointerY: number; width: number; height: number } | null>(null);
+  const interactionRef = useRef<SonarInteraction | null>(null);
 
   useEffect(() => {
     try { localStorage.setItem(SONAR_LAYOUT_KEY, JSON.stringify(layout)); } catch { /* storage may be unavailable */ }
   }, [layout]);
 
-  const clampLayout = (next: SonarLayout): SonarLayout => ({
-    x: Math.max(0, Math.min(next.x, window.innerWidth - 120)),
-    y: Math.max(0, Math.min(next.y, window.innerHeight - 90)),
-    width: Math.max(200, Math.min(next.width, window.innerWidth * 0.95)),
-    height: Math.max(140, Math.min(next.height, window.innerHeight * 0.85)),
-  });
+  // Listen on window while dragging/resizing: touch movement keeps working even
+  // when the finger leaves the small handle or the sonar's current rectangle.
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      const active = interactionRef.current;
+      if (!active || event.pointerId !== active.pointerId) return;
+      event.preventDefault();
+      if (active.kind === 'drag') {
+        setLayout(current => clampSonarLayout({
+          ...current,
+          x: active.startX + event.clientX - active.pointerX,
+          y: active.startY + event.clientY - active.pointerY,
+        }));
+      } else {
+        setLayout(current => clampSonarLayout({
+          ...current,
+          width: active.startWidth + event.clientX - active.pointerX,
+          height: active.startHeight + event.clientY - active.pointerY,
+        }));
+      }
+    };
+    const stopInteraction = (event: PointerEvent) => {
+      if (interactionRef.current?.pointerId === event.pointerId) interactionRef.current = null;
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', stopInteraction);
+    window.addEventListener('pointercancel', stopInteraction);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', stopInteraction);
+      window.removeEventListener('pointercancel', stopInteraction);
+    };
+  }, []);
+
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
     event.preventDefault();
-    dragRef.current = { pointerX: event.clientX, pointerY: event.clientY, startX: layout.x, startY: layout.y };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    interactionRef.current = {
+      kind: 'drag',
+      pointerId: event.pointerId,
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      startX: layout.x,
+      startY: layout.y,
+    };
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* window listeners remain as fallback */ }
   };
-  const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    const drag = dragRef.current;
-    setLayout(current => clampLayout({ ...current, x: drag.startX + event.clientX - drag.pointerX, y: drag.startY + event.clientY - drag.pointerY }));
-  };
-  const stopDrag = () => { dragRef.current = null; };
   const startResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
     event.preventDefault();
     event.stopPropagation();
-    resizeRef.current = { pointerX: event.clientX, pointerY: event.clientY, width: layout.width, height: layout.height };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    interactionRef.current = {
+      kind: 'resize',
+      pointerId: event.pointerId,
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      startWidth: layout.width,
+      startHeight: layout.height,
+    };
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* window listeners remain as fallback */ }
   };
-  const moveResize = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!resizeRef.current) return;
-    const resize = resizeRef.current;
-    setLayout(current => clampLayout({ ...current, width: resize.width + event.clientX - resize.pointerX, height: resize.height + event.clientY - resize.pointerY }));
-  };
-  const stopResize = () => { resizeRef.current = null; };
-  const zoom = (factor: number) => setLayout(current => clampLayout({ ...current, width: current.width * factor, height: current.height * factor }));
-  const resetLayout = () => setLayout({ ...DEFAULT_LAYOUT, width: Math.min(360, window.innerWidth * 0.9), height: Math.min(250, window.innerHeight * 0.6) });
+  const zoom = (factor: number) => setLayout(current => clampSonarLayout({
+    ...current,
+    width: current.width * factor,
+    height: current.height * factor,
+  }));
+  const resetLayout = () => setLayout(getDefaultLayout());
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
@@ -264,15 +325,15 @@ export function GarminSonarModel({ screen, controls, visible = true }: GarminSon
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
       <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
-      <div onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}
-        className="pointer-events-auto absolute -top-1 left-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/30 bg-slate-950/90 px-1.5 text-white shadow-lg"
+      <div onPointerDown={startDrag}
+        className="pointer-events-auto absolute top-1 left-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/30 bg-slate-950/90 px-1.5 text-white shadow-lg"
         style={{ touchAction: 'none', cursor: 'move' }} title="Перетягни ехолот за цю панель">
         <span className="px-1 text-xs font-bold">⠿</span>
         <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onPointerDown={(event) => event.stopPropagation()} onClick={() => zoom(1.15)} aria-label="Збільшити ехолот">+</button>
         <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onPointerDown={(event) => event.stopPropagation()} onClick={() => zoom(0.87)} aria-label="Зменшити ехолот">−</button>
         <button type="button" className="h-6 rounded bg-white/15 px-1.5 text-[10px]" onPointerDown={(event) => event.stopPropagation()} onClick={resetLayout}>Скинути</button>
       </div>
-      <div onPointerDown={startResize} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}
+      <div onPointerDown={startResize}
         className="pointer-events-auto absolute -bottom-1 -right-1 z-30 h-7 w-7 rounded-tl-lg border-l-2 border-t-2 border-white/80 bg-slate-950/80"
         style={{ touchAction: 'none', cursor: 'nwse-resize' }} title="Потягни, щоб змінити розмір" />
     </div>,
