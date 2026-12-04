@@ -60,6 +60,7 @@ import {
 const SAVE_KEY = 'polissia_fishing_save_v1';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
 const SAVE_META_KEY = `${SAVE_KEY}_meta`;
+const SAVE_BACKUP_META_KEY = `${SAVE_KEY}_backup_meta`;
 
 function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
   try {
@@ -69,6 +70,8 @@ function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
         const parsed = JSON.parse(current) as Partial<SaveState>;
         if (parsed && typeof parsed.equippedRodId === 'string') {
           localStorage.setItem(SAVE_BACKUP_KEY, current);
+          const currentMeta = localStorage.getItem(SAVE_META_KEY);
+          if (currentMeta) localStorage.setItem(SAVE_BACKUP_META_KEY, currentMeta);
         }
       } catch {
         // Never replace a known-good backup with a corrupted primary save.
@@ -82,7 +85,17 @@ function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
 }
 function getLocalSaveCloudRevision(): number {
   try {
-    const raw = localStorage.getItem(SAVE_META_KEY);
+    // If the primary save is corrupt, use metadata belonging to its backup,
+    // never metadata from the newer (corrupt) primary snapshot.
+    let primaryIsValid = false;
+    const primary = localStorage.getItem(SAVE_KEY);
+    if (primary) {
+      try {
+        const parsed = JSON.parse(primary) as Partial<SaveState>;
+        primaryIsValid = Boolean(parsed && typeof parsed.equippedRodId === 'string');
+      } catch { /* fall back to backup metadata */ }
+    }
+    const raw = localStorage.getItem(primaryIsValid ? SAVE_META_KEY : SAVE_BACKUP_META_KEY);
     if (!raw) return 0; // Legacy local saves predate cloud revision tracking.
     const parsed = JSON.parse(raw) as { cloudRevision?: unknown };
     return Number.isSafeInteger(parsed.cloudRevision) && typeof parsed.cloudRevision === 'number' && parsed.cloudRevision >= 0
