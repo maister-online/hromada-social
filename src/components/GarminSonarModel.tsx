@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -177,12 +178,13 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
     };
   }, []);
 
-  return (
+  return createPortal(
     <div className="pointer-events-none fixed left-0 top-0 z-[200] h-[min(250px,64vw)] w-[min(360px,90vw)] select-none">
-      {/* The GLB is the one and only sonar housing. */}
+      {/* Portal keeps the sonar fixed to the real screen, outside animated game containers. */}
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
       <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
-    </div>
+    </div>,
+    document.body
   );
 }
