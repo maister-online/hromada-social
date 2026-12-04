@@ -2066,7 +2066,6 @@ export default function App() {
           onCatchFish={handleCatchFish}
           onFindLoot={handleFindLoot}
           onRecordMiss={handleDetectorMiss}
-          onUpgradeDetector={handleUpgradeDetector}
           onConsumeTreasureMap={() => setGameState((prev) => ({ ...prev, treasureMapActive: false }))}
           onUseConsumable={handleUseConsumable}
           onClockAndRadTick={handleClockAndRadTick}
