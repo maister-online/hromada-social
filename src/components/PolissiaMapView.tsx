@@ -34,7 +34,6 @@ interface PolissiaMapViewProps {
   keepnetCount: number;
   keepnetWeightKg: number;
   keepnetCapacityKg: number;
-  lootCount: number;
   readyQuestsCount: number;
   visitedLocationIds: LocationId[];
   activeGroundbaitLocs: LocationId[];
@@ -42,7 +41,6 @@ interface PolissiaMapViewProps {
   onSelectDestination: (locId: LocationId) => void;
   onOpenHome: () => void;
   compact?: boolean;
-  onOpenInventory: () => void;
   onOpenQuests: () => void;
   onToggleMute: () => void;
 }
@@ -72,7 +70,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   keepnetCount,
   keepnetWeightKg,
   keepnetCapacityKg,
-  lootCount,
   readyQuestsCount,
   visitedLocationIds,
   activeGroundbaitLocs,
@@ -80,7 +77,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   onSelectDestination,
   onOpenHome,
   compact = false,
-  onOpenInventory,
   onOpenQuests,
   onToggleMute,
 }) => {
@@ -583,14 +579,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                 {mapSaveStatus && <span role="status" className="max-w-56 text-right text-[10px] text-emerald-200">{mapSaveStatus}</span>}
               </div>
             ) : null}
-          </div>
-
-          <div className="absolute top-24 left-4 z-40">
-            <button type="button" onClick={(e) => { e.stopPropagation(); onOpenInventory(); }}
-              className="map-hud-action btn-tactile min-h-[52px] min-w-[52px] inline-flex items-center justify-center rounded-xl border border-amber-300/45 bg-[#111b15]/95 p-1.5 shadow-xl backdrop-blur-md"
-              aria-label={`Відкрити рюкзак. Знахідок: ${lootCount}`} title={`Рюкзак · ${lootCount}`}>
-              <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-11 w-11 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
-            </button>
           </div>
 
           {/* Floating Quick Enter Action on Mobile/Touch */}
