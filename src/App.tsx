@@ -59,8 +59,9 @@ import {
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
+const SAVE_META_KEY = `${SAVE_KEY}_meta`;
 
-function persistLocalSave(snapshot: SaveState): void {
+function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
   try {
     const current = localStorage.getItem(SAVE_KEY);
     if (current) {
@@ -74,10 +75,21 @@ function persistLocalSave(snapshot: SaveState): void {
       }
     }
     localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+    localStorage.setItem(SAVE_META_KEY, JSON.stringify({ cloudRevision, savedAt: Date.now() }));
   } catch {
     // Keep the last valid save if browser storage is full or unavailable.
   }
 }
+function getLocalSaveCloudRevision(): number {
+  try {
+    const raw = localStorage.getItem(SAVE_META_KEY);
+    if (!raw) return 0; // Legacy local saves predate cloud revision tracking.
+    const parsed = JSON.parse(raw) as { cloudRevision?: unknown };
+    return Number.isSafeInteger(parsed.cloudRevision) && typeof parsed.cloudRevision === 'number' && parsed.cloudRevision >= 0
+      ? parsed.cloudRevision : 0;
+  } catch { return 0; }
+}
+
 const MAP_BGM_TRACK_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Музика на карту_2026_11_26_10_12_26.mp3')}`;
 
 const WEATHER_CYCLE: WeatherType[] = ['clear', 'fog', 'rain'];
@@ -294,7 +306,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
 }
 
 export default function App() {
-  const { user, displayName, saveGame, loadGame } = useOnlineGame();
+  const { user, displayName, saveGame, loadGame, getCloudRevision } = useOnlineGame();
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
   const [cloudSaveFailed, setCloudSaveFailed] = useState(false);
@@ -338,9 +350,21 @@ export default function App() {
       const cloudSave = await loadGame();
       if (!active) return;
       if (cloudSave) {
-        setGameState(cloudSave);
-        setHasCloudSave(true);
-        setCloudSaveMessage('Онлайн-збереження завантажено');
+        const localRevision = getLocalSaveCloudRevision();
+        const remoteRevision = getCloudRevision();
+        if (existingSave && localRevision >= remoteRevision && localRevision > 0) {
+          // The local snapshot was made against this cloud revision (or a newer one),
+          // so it may contain offline progress. Try to publish it with the revision guard.
+          setGameState(existingSave);
+          const migrated = await saveGame(existingSave);
+          if (!active) return;
+          setHasCloudSave(migrated);
+          setCloudSaveMessage(migrated ? 'Локальний прогрес синхронізовано' : 'Конфлікт версій: локальний прогрес залишився на пристрої');
+        } else {
+          setGameState(cloudSave);
+          setHasCloudSave(true);
+          setCloudSaveMessage('Онлайн-збереження завантажено');
+        }
       } else if (existingSave) {
         // Migrate the old device save into the first signed-in player account.
         const migrated = await saveGame(existingSave);
@@ -419,7 +443,7 @@ export default function App() {
   useEffect(() => {
     if (screen === 'TITLE' || !cloudSaveReady) return;
     try {
-      persistLocalSave(gameState);
+      persistLocalSave(gameState, getCloudRevision());
     } catch {
       // Ignore quota errors
     }
@@ -443,7 +467,7 @@ export default function App() {
     if (!cloudSaveReady) return;
     const saveCurrent = () => {
       const snapshot = stateRef.current;
-      persistLocalSave(snapshot);
+      persistLocalSave(snapshot, getCloudRevision());
       if (!cloudSaveFailed) void saveGame(snapshot);
     };
     const interval = window.setInterval(saveCurrent, 30000);
