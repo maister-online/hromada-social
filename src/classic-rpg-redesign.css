@@ -1298,3 +1298,103 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .city-chat-window .text-amber-200,
 #root .city-chat-window .text-amber-100 {color:#ead3a4!important}
 #root .city-chat-window button:focus-visible {outline:2px solid #dfbd78!important;outline-offset:2px}
+
+
+/* FINAL OVERRIDE: isolated left-side vertical icon rail; no shared dock surface. */
+#root .game-primary-dock,
+#root .game-primary-dock:hover,
+#root .game-primary-dock:focus-within {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  left: max(6px, env(safe-area-inset-left)) !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  isolation: auto !important;
+}
+#root .game-primary-dock > .game-dock-button,
+#root .game-primary-dock > button.game-dock-button {
+  display: flex !important;
+  flex: 0 0 40px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: 0 2px 5px rgba(0,0,0,.95) !important;
+  touch-action: manipulation !important;
+}
+#root .game-primary-dock > .game-dock-button img {
+  display: block !important;
+  width: 34px !important;
+  height: 34px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,.8) !important;
+}
+#root .game-primary-dock > .game-dock-button svg {
+  width: 27px !important;
+  height: 27px !important;
+  color: #dfbd78 !important;
+  stroke: #dfbd78 !important;
+}
+#root .game-primary-dock > .game-dock-button:hover,
+#root .game-primary-dock > .game-dock-button:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: brightness(1.2) !important;
+}
+@media (max-width: 640px) {
+  #root .game-primary-dock {
+    left: max(4px, env(safe-area-inset-left)) !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    gap: 7px !important;
+  }
+  #root .game-primary-dock > .game-dock-button {
+    flex-basis: 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+  }
+  #root .game-primary-dock > .game-dock-button img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+}
