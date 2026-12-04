@@ -6,9 +6,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.url).href;
 
 /** Lightweight real 3D Garmin STRIKER Vivid 5cv body; live sonar data stays in FishingView. */
-type GarminSonarModelProps = { screen: ReactNode; controls: ReactNode };
+type GarminSonarModelProps = { screen: ReactNode; controls: ReactNode; visible?: boolean };
 
-export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
+export function GarminSonarModel({ screen, controls, visible = true }: GarminSonarModelProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
@@ -46,19 +46,47 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
     scene.add(fill);
  
     const fitCameraToModel = () => {
-      if (!model) return;
+      if (!model || !host) return;
       const bounds = new THREE.Box3().setFromObject(model);
-      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+      const size = bounds.getSize(new THREE.Vector3());
       const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
       const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(0.1, camera.aspect));
-      const limitingHalfFov = Math.min(verticalHalfFov, horizontalHalfFov);
-      const fitDistance = sphere.radius / Math.sin(limitingHalfFov);
-      // Bring the Garmin closer so the physical unit fills more of its top-left panel.
-      camera.position.set(0, sphere.radius * 0.06, Math.max(0.5, fitDistance * 1.05));
-      camera.lookAt(0, 0, 0);
-      camera.near = Math.max(0.001, fitDistance / 100);
-      camera.far = fitDistance * 10;
+      // Fit the real bounding box (not its oversized bounding sphere) so the Garmin
+      // uses the available panel instead of appearing small with empty margins.
+      const fitDistance = Math.max(
+        (size.y * 0.5) / Math.tan(verticalHalfFov),
+        (size.x * 0.5) / Math.tan(horizontalHalfFov)
+      ) + size.z * 0.5;
+      const distance = Math.max(0.5, fitDistance * 1.04);
+      camera.near = Math.max(0.001, distance / 100);
+      camera.far = distance * 10;
       camera.updateProjectionMatrix();
+      camera.position.set(0, 0, distance);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(true);
+
+      // Shift the camera target so the visible 3D корпус, not just its wrapper,
+      // is aligned flush with the upper-left edge. Keep a small safety margin
+      // on the right/bottom by fitting with the 1.04 distance multiplier.
+      const corners = [
+        new THREE.Vector3(bounds.min.x, bounds.min.y, bounds.min.z),
+        new THREE.Vector3(bounds.max.x, bounds.min.y, bounds.min.z),
+        new THREE.Vector3(bounds.min.x, bounds.max.y, bounds.min.z),
+        new THREE.Vector3(bounds.max.x, bounds.max.y, bounds.min.z),
+        new THREE.Vector3(bounds.min.x, bounds.min.y, bounds.max.z),
+        new THREE.Vector3(bounds.max.x, bounds.min.y, bounds.max.z),
+        new THREE.Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+        new THREE.Vector3(bounds.max.x, bounds.max.y, bounds.max.z),
+      ];
+      const projected = corners.map((point) => point.project(camera));
+      const left = Math.min(...projected.map((point) => (point.x * 0.5 + 0.5) * host.clientWidth));
+      const top = Math.min(...projected.map((point) => (-point.y * 0.5 + 0.5) * host.clientHeight));
+      const worldPerPixel = (2 * distance * Math.tan(verticalHalfFov)) / Math.max(1, host.clientHeight);
+      const targetX = left * worldPerPixel;
+      const targetY = -top * worldPerPixel;
+      camera.position.set(targetX, targetY, distance);
+      camera.lookAt(targetX, targetY, 0);
+      camera.updateMatrixWorld(true);
     };
 
     const resize = () => {
@@ -179,7 +207,7 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   }, []);
 
   return createPortal(
-    <div className="pointer-events-none fixed left-0 top-0 z-[200] h-[min(250px,64vw)] w-[min(360px,90vw)] select-none">
+    <div className={`pointer-events-none fixed left-0 top-0 z-[200] h-[min(250px,64vw)] w-[min(360px,90vw)] select-none ${visible ? "" : "hidden"}`}>
       {/* Portal keeps the sonar fixed to the real screen, outside animated game containers. */}
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
