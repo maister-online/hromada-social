@@ -304,6 +304,7 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
           try {
             localStorage.setItem('polissia_fishing_save_conflict_v1', JSON.stringify({
               state,
+              uid: currentUser.uid,
               detectedAt: Date.now(),
               cloudRevision: result.revision,
             }));
