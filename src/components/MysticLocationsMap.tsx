@@ -8,6 +8,7 @@ import wishingWellPhoto from '../../Ігрова_графіка_якість_р�
 import blackLakeSnovydovychiPhoto from '../../Прибери._Катери_з_води_5ef0e18f_2K.jpg';
 import missingVillagePhoto from '../../Прибери_високе_дерево_у_дома_6fa9e7d1_2K.jpg';
 import oldOakSnovydovychiPhoto from '../../Дуб_Сновидовичи_0ede9f3a_2K.jpg';
+import orangeForestSnovydovychiPhoto from '../../public/assets/Сновидовичи_Оранжевий_ліс_babdeb55_2K.jpg';
 
 type Zone = { id: number; name: string; x: number; y: number; w: number; h: number };
 
@@ -99,7 +100,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       {activeZone && (
         <DetectorBunkerView
           key={activeZone.id}
-          mapImageUrl={activeZone.id === 1 ? oldOakSnovydovychiPhoto : activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : activeZone.id === 7 ? missingVillagePhoto : activeZone.id === 8 ? blackLakeSnovydovychiPhoto : activeZone.id === 9 ? wishingWellPhoto : blackSwampPhoto}
+          mapImageUrl={activeZone.id === 1 ? oldOakSnovydovychiPhoto : activeZone.id === 5 ? orangeForestSnovydovychiPhoto : activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : activeZone.id === 7 ? missingVillagePhoto : activeZone.id === 8 ? blackLakeSnovydovychiPhoto : activeZone.id === 9 ? wishingWellPhoto : blackSwampPhoto}
           locationId={activeZone.id === 6 ? 'bunker' : `zone-${activeZone.id}`}
           locationName={activeZone.name}
           gameState={gameState}
