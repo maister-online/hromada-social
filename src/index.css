@@ -2961,14 +2961,14 @@ html, body, #root {
 }
 
 
-/* Final shared dock geometry: same compact bottom-centre position in every location. */
+/* Final shared dock geometry: compact bottom-left, clear of fishing and detector controls. */
 #root .game-primary-dock {
   position: fixed !important;
   top: auto !important;
   right: auto !important;
   bottom: max(8px, env(safe-area-inset-bottom)) !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+  left: max(8px, env(safe-area-inset-left)) !important;
+  transform: none !important;
   z-index: 130 !important;
   display: flex !important;
   flex-direction: row !important;
@@ -2979,7 +2979,7 @@ html, body, #root {
   max-width: calc(100vw - 16px) !important;
   padding: 4px !important;
   border-radius: 16px !important;
-  background: rgba(18,29,19,.86) !important;
+  background: rgba(18,29,19,.88) !important;
   border: 1px solid rgba(211,174,92,.72) !important;
   box-shadow: 0 4px 18px rgba(0,0,0,.55) !important;
   backdrop-filter: blur(8px);
@@ -3003,3 +3003,18 @@ html, body, #root {
   pointer-events: auto !important;
 }
 #root .game-primary-dock .game-dock-button:active { transform: scale(.94); }
+@media (max-width: 640px) {
+  #root .game-primary-dock {
+    bottom: max(6px, env(safe-area-inset-bottom)) !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
+    gap: 5px !important;
+    padding: 4px !important;
+  }
+  #root .game-primary-dock .game-dock-button {
+    flex-basis: 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+  }
+}
