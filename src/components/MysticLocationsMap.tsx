@@ -68,6 +68,13 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
 
   return (
     <div className="mystic-location-interface fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
+      {!activeZone && (
+        <button type="button" onClick={onOpenInventory}
+          className="fixed right-3 top-[max(14px,env(safe-area-inset-top))] z-[95] flex h-14 w-14 items-center justify-center rounded-full border border-amber-300/55 bg-[#111b15]/95 p-1 shadow-xl backdrop-blur-md"
+          aria-label={`Відкрити рюкзак. Знахідок: ${gameState.foundLoot.length}`} title={`Рюкзак · ${gameState.foundLoot.length}`}>
+          <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-11 w-11 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
+        </button>
+      )}
       <div className="absolute inset-0 overflow-hidden">
         <img
           src={mysticLocationsMap}
