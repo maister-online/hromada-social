@@ -266,22 +266,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
   return (
     <div className="bunker-scene fixed inset-0 w-screen h-[100dvh] bg-[#050806] text-slate-100 overflow-hidden select-none">
-      {playIntro && (
-        <div className="fixed inset-0 z-[100] bg-black">
-          <video
-            src={`${import.meta.env.BASE_URL}assets/${encodeURIComponent('Camera_flying_through_open_doors_93526622 (1).mp4')}`}
-            autoPlay
-            muted
-            playsInline
-            preload="auto"
-            onEnded={onIntroEnded}
-            onError={onIntroEnded}
-            aria-label="Проморолик локації Бункер Рокитне"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-      )}
-
       {/* Компактний сталкерський HUD без суцільної верхньої панелі */}
       <header className="absolute top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none">
         <div className="flex items-start justify-between gap-2">
