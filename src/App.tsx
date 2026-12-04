@@ -83,6 +83,27 @@ function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
     // Keep the last valid save if browser storage is full or unavailable.
   }
 }
+type ConflictSaveRecord = { state: SaveState; detectedAt: number; cloudRevision: number; uid?: string };
+
+function readConflictSave(currentUid: string): ConflictSaveRecord | null {
+  try {
+    const raw = localStorage.getItem('polissia_fishing_save_conflict_v1');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ConflictSaveRecord>;
+    const state = parsed.state as Partial<SaveState> | undefined;
+    if (!state || typeof state.equippedRodId !== 'string' || !Array.isArray(state.keepnet)) return null;
+    if (parsed.uid && parsed.uid !== currentUid) return null;
+    return {
+      state: state as SaveState,
+      detectedAt: typeof parsed.detectedAt === 'number' ? parsed.detectedAt : 0,
+      cloudRevision: typeof parsed.cloudRevision === 'number' ? parsed.cloudRevision : 0,
+      uid: parsed.uid,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function getLocalSaveCloudRevision(): number {
   try {
     // If the primary save is corrupt, use metadata belonging to its backup,
@@ -365,6 +386,38 @@ export default function App() {
     (async () => {
       const cloudSave = await loadGame();
       if (!active) return;
+
+      // A rejected cloud write is preserved separately. Never discard it silently:
+      // ask the player whether to restore that exact snapshot over the current cloud save.
+      const conflictSave = readConflictSave(user.uid);
+      if (conflictSave) {
+        const savedWhen = conflictSave.detectedAt
+          ? new Date(conflictSave.detectedAt).toLocaleString()
+          : 'невідомий час';
+        const restoreConflict = window.confirm(
+          `Знайдено окрему копію прогресу від ${savedWhen}. Вона могла містити рибу або інші зміни, яких немає в хмарі. Відновити цю копію поверх поточного хмарного збереження? Поточний хмарний прогрес буде замінено.`
+        );
+        if (restoreConflict) {
+          setGameState(conflictSave.state);
+          persistLocalSave(conflictSave.state, getCloudRevision());
+          cloudSaveDirtyRef.current = true;
+          const restored = await saveGame(conflictSave.state);
+          if (!active) return;
+          if (restored) {
+            try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
+            persistLocalSave(conflictSave.state, getCloudRevision());
+            cloudSaveDirtyRef.current = false;
+            setHasCloudSave(true);
+            setCloudSaveMessage('Конфліктний прогрес відновлено та збережено в хмарі');
+          } else {
+            setHasCloudSave(Boolean(cloudSave));
+            setCloudSaveMessage('Не вдалося відновити копію в хмару. Локальний прогрес залишився на пристрої');
+          }
+          setCloudSaveReady(true);
+          return;
+        }
+      }
+
       if (cloudSave) {
         const localRevision = getLocalSaveCloudRevision();
         const remoteRevision = getCloudRevision();
