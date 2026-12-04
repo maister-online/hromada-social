@@ -44,7 +44,6 @@ import {
   SINKERS,
   formatClock,
 } from './game/data';
-import { DETECTOR_UPGRADES } from './game/catalogDetector';
 import {
   CaughtFish,
   FishingJournalEntry,
@@ -530,19 +529,6 @@ export default function App() {
     }));
     showToast('Порожньо. Сигнал виявив уламок або перешкоду — таке трапляється.');
   }, [showToast]);
-  const handleUpgradeDetector = useCallback(() => {
-    const current = stateRef.current;
-    const next = DETECTOR_UPGRADES[current.detectorLevel];
-    if (!next || current.credits < next.price) return;
-    audioEngine.playCoin();
-    showToast(`Металошукач модернізовано: ${next.name} · рівень ${next.level}`);
-    setGameState((prev) => {
-      const upgrade = DETECTOR_UPGRADES[prev.detectorLevel];
-      if (!upgrade || prev.credits < upgrade.price) return prev;
-      return { ...prev, credits: prev.credits - upgrade.price, detectorLevel: upgrade.level };
-    });
-  }, [showToast]);
-
   const openJournal = useCallback(() => {
     setShowInventory(false); setShowQuests(false); setShowProfile(false); setShowJournal(true);
   }, []);
@@ -2061,7 +2047,6 @@ export default function App() {
           onDamageTackle={handleDamageTackle}
           onOpenInventory={openFindsInventory}
           onBack={() => setScreen('MAP')}
-          onUpgradeDetector={handleUpgradeDetector}
           onConsumeTreasureMap={() => setGameState((prev) => ({ ...prev, treasureMapActive: false }))}
         />
       )}
