@@ -320,6 +320,15 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
         return true;
       } catch (error) {
         console.error('Cloud save failed:', error);
+        // Keep the exact failed snapshot for automatic recovery on the next launch.
+        try {
+          localStorage.setItem('polissia_fishing_save_conflict_v1', JSON.stringify({
+            state,
+            uid: currentUser.uid,
+            detectedAt: Date.now(),
+            cloudRevision: cloudRevisionRef.current,
+          }));
+        } catch { /* The local primary save remains the fallback. */ }
         setSaveStatus('Не вдалося зберегти онлайн');
         return false;
       }
