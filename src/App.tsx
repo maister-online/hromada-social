@@ -467,8 +467,8 @@ export default function App() {
     }
   }, [gameState, screen]);
 
-  // Firebase: запис лише при виході/згортанні та резервно раз на 10 хвилин,
-  // причому тільки якщо після останньої синхронізації були зміни.
+  // Firebase autosave: debounce після кожної зміни прогресу + резервна перевірка щохвилини.
+  // Локальний запис відбувається одразу; хмара отримує останній стабільний snapshot через 2 секунди.
   useEffect(() => {
     if (!cloudSaveReady) return;
 
@@ -476,10 +476,15 @@ export default function App() {
       if (cloudSaveFailed || !cloudSaveDirtyRef.current || cloudSaveInFlightRef.current) return;
       const snapshot = stateRef.current;
       cloudSaveInFlightRef.current = true;
+      let cloudWriteSucceeded = false;
       try {
         const saved = await saveGame(snapshot);
         if (saved) {
-          if (stateRef.current === snapshot) cloudSaveDirtyRef.current = false;
+          cloudWriteSucceeded = true;
+          if (stateRef.current === snapshot) {
+            persistLocalSave(snapshot, getCloudRevision());
+            cloudSaveDirtyRef.current = false;
+          }
           setHasCloudSave(true);
           setCloudSaveMessage('Збережено в хмарі');
         } else {
@@ -489,10 +494,15 @@ export default function App() {
         setCloudSaveMessage('Помилка онлайн-збереження; локальний прогрес збережено');
       } finally {
         cloudSaveInFlightRef.current = false;
+        // Якщо гравець змінив стан під час запису, відправляємо вже новий snapshot окремо.
+        if (cloudWriteSucceeded && stateRef.current !== snapshot) {
+          window.setTimeout(() => { void syncCloudIfDirty(); }, 300);
+        }
       }
     };
 
-    const interval = window.setInterval(() => { void syncCloudIfDirty(); }, 600000);
+    const debounce = window.setTimeout(() => { void syncCloudIfDirty(); }, 2000);
+    const interval = window.setInterval(() => { void syncCloudIfDirty(); }, 60000);
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') void syncCloudIfDirty();
     };
@@ -500,11 +510,12 @@ export default function App() {
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', onPageHide);
     return () => {
+      window.clearTimeout(debounce);
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', onPageHide);
     };
-  }, [cloudSaveReady, cloudSaveFailed, saveGame]);
+  }, [cloudSaveReady, cloudSaveFailed, saveGame, gameState, screen, getCloudRevision]);
 
   const handleToggleMute = useCallback(() => {
     audioEngine.init();
