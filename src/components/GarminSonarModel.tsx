@@ -1,86 +1,210 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.url).href;
+const STORAGE_KEY = 'polissia-garmin-sonar-layout-v2';
 
-/** Lightweight real 3D Garmin STRIKER Vivid 5cv body; live sonar data stays in FishingView. */
-type GarminSonarModelProps = { screen: ReactNode; controls: ReactNode };
+type Layout = { left: number; top: number; width: number; height: number };
+type Gesture =
+  | { mode: 'move'; pointerId: number; startX: number; startY: number; originLeft: number; originTop: number }
+  | { mode: 'resize'; pointerId: number; startX: number; startY: number; originWidth: number; originHeight: number };
 
-export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
+type Props = { screen: ReactNode; controls: ReactNode; visible?: boolean };
+
+function defaultLayout(): Layout {
+  const width = Math.min(360, Math.round(window.innerWidth * 0.92));
+  return {
+    left: 0,
+    top: 0,
+    width,
+    height: Math.round(width * 0.69),
+  };
+}
+
+function fitLayout(layout: Layout): Layout {
+  const width = Math.max(190, Math.min(layout.width, window.innerWidth));
+  const height = Math.max(130, Math.min(layout.height, window.innerHeight));
+  return {
+    left: Math.max(0, Math.min(layout.left, window.innerWidth - width)),
+    top: Math.max(0, Math.min(layout.top, window.innerHeight - height)),
+    width,
+    height,
+  };
+}
+
+function readLayout(): Layout {
+  const fallback = defaultLayout();
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return fallback;
+    const value = JSON.parse(saved) as Partial<Layout>;
+    return fitLayout({
+      left: Number.isFinite(value.left) ? Number(value.left) : 0,
+      top: Number.isFinite(value.top) ? Number(value.top) : 0,
+      width: Number.isFinite(value.width) ? Number(value.width) : fallback.width,
+      height: Number.isFinite(value.height) ? Number(value.height) : fallback.height,
+    });
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Garmin overlay is rendered in a body portal so game panels cannot move it.
+ * Its initial anchor is always the physical top-left screen corner.
+ */
+export function GarminSonarModel({ screen, controls, visible = true }: Props) {
+  const [layout, setLayout] = useState<Layout>(readLayout);
+  const gestureRef = useRef<Gesture | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+    } catch {
+      // Private browsing or storage restrictions must not break the sonar.
+    }
+  }, [layout]);
+
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      const gesture = gestureRef.current;
+      if (!gesture || gesture.pointerId !== event.pointerId) return;
+      event.preventDefault();
+
+      if (gesture.mode === 'move') {
+        setLayout(current => fitLayout({
+          ...current,
+          left: gesture.originLeft + event.clientX - gesture.startX,
+          top: gesture.originTop + event.clientY - gesture.startY,
+        }));
+      } else {
+        setLayout(current => fitLayout({
+          ...current,
+          width: gesture.originWidth + event.clientX - gesture.startX,
+          height: gesture.originHeight + event.clientY - gesture.startY,
+        }));
+      }
+    };
+
+    const onEnd = (event: PointerEvent) => {
+      if (gestureRef.current?.pointerId === event.pointerId) gestureRef.current = null;
+    };
+
+    const onViewportResize = () => setLayout(current => fitLayout(current));
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    window.addEventListener('resize', onViewportResize);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('resize', onViewportResize);
+    };
+  }, []);
+
+  const beginMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    gestureRef.current = {
+      mode: 'move',
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originLeft: layout.left,
+      originTop: layout.top,
+    };
+  };
+
+  const beginResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    gestureRef.current = {
+      mode: 'resize',
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originWidth: layout.width,
+      originHeight: layout.height,
+    };
+  };
+
+  const changeScale = (factor: number) => {
+    setLayout(current => fitLayout({
+      ...current,
+      width: current.width * factor,
+      height: current.height * factor,
+    }));
+  };
+
+  const resetPosition = () => setLayout(defaultLayout());
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
 
     let disposed = false;
-    let frame = 0;
-    let mixer: THREE.AnimationMixer | null = null;
+    let animationFrame = 0;
     let model: THREE.Group | null = null;
+    let mixer: THREE.AnimationMixer | null = null;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100);
-    camera.position.set(0, 0, 5);
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'low-power',
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
-    renderer.domElement.style.position = 'absolute';
-    renderer.domElement.style.inset = '0';
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    renderer.domElement.style.zIndex = '1';
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
+    Object.assign(renderer.domElement.style, {
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      zIndex: '1',
+      pointerEvents: 'none',
+    });
     host.appendChild(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(0xddeeff, 0x202a32, 2.1));
-    const key = new THREE.DirectionalLight(0xffffff, 2.8);
-    key.position.set(-3, 4, 5);
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0x8bb8d5, 1.15);
-    fill.position.set(4, 1, -3);
-    scene.add(fill);
- 
-    const fitCameraToModel = () => {
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+    keyLight.position.set(-3, 4, 5);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x8bb8d5, 1.15);
+    fillLight.position.set(4, 1, -3);
+    scene.add(fillLight);
+
+    const fitCamera = () => {
       if (!model) return;
       const bounds = new THREE.Box3().setFromObject(model);
       const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-      const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+      const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
       const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(0.1, camera.aspect));
-      const limitingHalfFov = Math.min(verticalHalfFov, horizontalHalfFov);
-      const fitDistance = sphere.radius / Math.sin(limitingHalfFov);
-      // Bring the Garmin closer so the physical unit fills more of its top-left panel.
-      camera.position.set(0, sphere.radius * 0.06, Math.max(0.5, fitDistance * 1.05));
+      const distance = Math.max(0.5, sphere.radius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov)) * 1.04);
+      camera.near = Math.max(0.001, distance / 100);
+      camera.far = distance * 10;
+      camera.position.set(0, sphere.radius * 0.04, distance);
       camera.lookAt(0, 0, 0);
-      camera.near = Math.max(0.001, fitDistance / 100);
-      camera.far = fitDistance * 10;
       camera.updateProjectionMatrix();
     };
 
-    const resize = () => {
-      if (!host || disposed) return;
-      const width = Math.max(1, host.clientWidth);
-      const height = Math.max(1, host.clientHeight);
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      if (model) {
-        fitCameraToModel();
-        positionOverlays();
-      }
-    };
-
-    const projectMeshBounds = (object: THREE.Object3D | undefined, target: HTMLDivElement | null) => {
-      if (!object || !target || !host) return;
-      const mesh = object as THREE.Mesh;
-      if (!mesh.geometry) return;
+    const placeMeshOverlay = (name: string, target: HTMLDivElement | null) => {
+      const mesh = model?.getObjectByName(name) as THREE.Mesh | undefined;
+      if (!mesh || !target || !mesh.geometry) return;
       mesh.geometry.computeBoundingBox();
       const box = mesh.geometry.boundingBox;
       if (!box) return;
+
       model?.updateMatrixWorld(true);
       camera.updateMatrixWorld(true);
       const corners = [
@@ -93,66 +217,75 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
         new THREE.Vector3(box.min.x, box.max.y, box.max.z),
         new THREE.Vector3(box.max.x, box.max.y, box.max.z),
       ];
+
       const points = corners.map(point => {
         mesh.localToWorld(point);
         point.project(camera);
-        return { x: (point.x * 0.5 + 0.5) * host.clientWidth, y: (-point.y * 0.5 + 0.5) * host.clientHeight };
+        return {
+          x: (point.x * 0.5 + 0.5) * host.clientWidth,
+          y: (-point.y * 0.5 + 0.5) * host.clientHeight,
+        };
       });
-      const left = Math.min(...points.map(p => p.x));
-      const top = Math.min(...points.map(p => p.y));
-      const right = Math.max(...points.map(p => p.x));
-      const bottom = Math.max(...points.map(p => p.y));
-      target.style.left = left + "px";
-      target.style.top = top + "px";
-      target.style.width = Math.max(1, right - left) + "px";
-      target.style.height = Math.max(1, bottom - top) + "px";
+      const left = Math.min(...points.map(point => point.x));
+      const top = Math.min(...points.map(point => point.y));
+      const right = Math.max(...points.map(point => point.x));
+      const bottom = Math.max(...points.map(point => point.y));
+      Object.assign(target.style, {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${Math.max(1, right - left)}px`,
+        height: `${Math.max(1, bottom - top)}px`,
+      });
     };
+
     const positionOverlays = () => {
-      if (!model) return;
-      projectMeshBounds(model.getObjectByName("Screen_Surface"), screenRef.current);
-      projectMeshBounds(model.getObjectByName("Side_Buttons"), controlsRef.current);
+      placeMeshOverlay('Screen_Surface', screenRef.current);
+      placeMeshOverlay('Side_Buttons', controlsRef.current);
     };
-    const observer = new ResizeObserver(resize);
+
+    const resizeRenderer = () => {
+      if (disposed) return;
+      const width = Math.max(1, host.clientWidth);
+      const height = Math.max(1, host.clientHeight);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      fitCamera();
+      positionOverlays();
+    };
+
+    const observer = new ResizeObserver(resizeRenderer);
     observer.observe(host);
-    resize();
+    resizeRenderer();
 
     new GLTFLoader().load(
       MODEL_URL,
-      (gltf) => {
+      gltf => {
         if (disposed) return;
         model = gltf.scene;
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
         const center = bounds.getCenter(new THREE.Vector3());
         model.position.sub(center);
-        const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-        model.scale.setScalar(2.15 / maxDim);
-        // Keep the unit level and front-facing even when the source export uses a different up-axis.
-        model.rotation.x = 0;
-        model.rotation.y = 0;
-        model.rotation.z = 0;
+        model.scale.setScalar(2.15 / Math.max(size.x, size.y, size.z, 0.001));
         scene.add(model);
         model.updateMatrixWorld(true);
-
-        // Fit the complete 3D volume to the available viewport on load and every resize.
-        fitCameraToModel();
+        fitCamera();
         positionOverlays();
 
         if (gltf.animations.length) {
           mixer = new THREE.AnimationMixer(model);
-          gltf.animations.forEach((clip) => mixer?.clipAction(clip).play());
+          gltf.animations.forEach(clip => mixer?.clipAction(clip).play());
         }
       },
       undefined,
-      (error) => {
-        console.error('Не вдалося завантажити 3D-модель ехолота Garmin:', error);
-      }
+      error => console.error('Не вдалося завантажити 3D-модель Garmin:', error),
     );
 
     const clock = new THREE.Clock();
     const animate = () => {
       if (disposed) return;
-      frame = requestAnimationFrame(animate);
+      animationFrame = requestAnimationFrame(animate);
       mixer?.update(Math.min(clock.getDelta(), 0.05));
       renderer.render(scene, camera);
     };
@@ -160,31 +293,63 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(animationFrame);
       observer.disconnect();
       mixer?.stopAllAction();
-      if (model) {
-        model.traverse((object) => {
-          const mesh = object as THREE.Mesh;
-          if (mesh.isMesh) {
-            mesh.geometry.dispose();
-            const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-            materials.forEach((material) => material.dispose());
-          }
+      model?.traverse(object => {
+        const mesh = object as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        materials.forEach(material => {
+          Object.values(material).forEach(value => {
+            if (value instanceof THREE.Texture) value.dispose();
+          });
+          material.dispose();
         });
-      }
+      });
       renderer.dispose();
       renderer.domElement.remove();
     };
   }, []);
 
   return createPortal(
-    <div className="pointer-events-none fixed left-0 top-0 z-[200] h-[min(250px,64vw)] w-[min(360px,90vw)] select-none">
-      {/* Portal keeps the sonar fixed to the real screen, outside animated game containers. */}
+    <div
+      className="pointer-events-none fixed z-[200] select-none"
+      style={{
+        left: layout.left,
+        top: layout.top,
+        width: layout.width,
+        height: layout.height,
+        display: visible ? 'block' : 'none',
+      }}
+    >
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
-      <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
+      <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden rounded-[2px] bg-[#031522]">{screen}</div>
       <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
+
+      <div
+        onPointerDown={beginMove}
+        className="pointer-events-auto absolute left-1 top-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/35 bg-slate-950/95 px-1.5 text-white shadow-lg"
+        style={{ touchAction: 'none', cursor: 'move' }}
+        title="Перетягнути ехолот"
+      >
+        <span className="px-1 text-xs font-bold" aria-hidden="true">⠿</span>
+        <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(1.12)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Збільшити ехолот">+</button>
+        <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(0.89)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Зменшити ехолот">−</button>
+        <button type="button" onPointerDown={event => event.stopPropagation()} onClick={resetPosition} className="h-6 rounded bg-white/15 px-1.5 text-[10px]">Кут</button>
+      </div>
+
+      <div
+        onPointerDown={beginResize}
+        className="pointer-events-auto absolute bottom-0 right-0 z-30 h-7 w-7 rounded-tl-lg border-l border-t border-white/60 bg-slate-950/90"
+        style={{ touchAction: 'none', cursor: 'nwse-resize' }}
+        role="separator"
+        aria-label="Змінити розмір ехолота"
+      >
+        <span className="absolute bottom-1 right-1 text-xs leading-none text-white">◢</span>
+      </div>
     </div>,
-    document.body
+    document.body,
   );
 }
