@@ -15,6 +15,7 @@ const FIREBASE_PROJECT_ID = 'rokitne--yahmyrov';
 const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/gameConfig/ihorevaPushchaMap`;
 const BUNKER_TOP_VIEW_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Вид_зверху_90_градусів_1e997aa4_2K.jpg')}`;
 const ORANGE_FOREST_PHOTO_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Сновидовичи_Оранжевий_ліс_babdeb55_2K.jpg')}`;
+const FORGOTTEN_CHAPEL_PHOTO_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Сновидовичи_Забута_каплиця_dcdfee70_2K.jpg')}`;
 
 const DEFAULT_ZONES: Zone[] = [
   { id: 1, name: 'Старий дуб', x: 5, y: 8, w: 25, h: 19 },
@@ -100,7 +101,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       {activeZone && (
         <DetectorBunkerView
           key={activeZone.id}
-          mapImageUrl={activeZone.id === 1 ? oldOakSnovydovychiPhoto : activeZone.id === 5 ? ORANGE_FOREST_PHOTO_URL : activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : activeZone.id === 7 ? missingVillagePhoto : activeZone.id === 8 ? blackLakeSnovydovychiPhoto : activeZone.id === 9 ? wishingWellPhoto : blackSwampPhoto}
+          mapImageUrl={activeZone.id === 1 ? oldOakSnovydovychiPhoto : activeZone.id === 4 ? FORGOTTEN_CHAPEL_PHOTO_URL : activeZone.id === 5 ? ORANGE_FOREST_PHOTO_URL : activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : activeZone.id === 7 ? missingVillagePhoto : activeZone.id === 8 ? blackLakeSnovydovychiPhoto : activeZone.id === 9 ? wishingWellPhoto : blackSwampPhoto}
           locationId={activeZone.id === 6 ? 'bunker' : `zone-${activeZone.id}`}
           locationName={activeZone.name}
           gameState={gameState}
