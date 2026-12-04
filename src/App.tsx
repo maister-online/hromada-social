@@ -2176,7 +2176,7 @@ export default function App() {
             <MapPinned className="h-5 w-5" /><span>КАРТА</span>
           </button>
           <button type="button" onClick={openInventory} className="game-dock-button game-dock-map game-dock-backpack" aria-label="Відкрити рюкзак" title="Рюкзак">
-            <img src={`${import.meta.env.BASE_URL}assets/backpack-stalker.svg`} alt="" className="h-11 w-11 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
+            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-11 w-11 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
           </button>
           {screen === 'MAP' && (
             <button type="button" onClick={() => { closeGamePanels(); setScreen('DETECTOR'); }} className="game-dock-button game-dock-map" aria-label="Увійти в режим металошукача" title="Металошукач">
