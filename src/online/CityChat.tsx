@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  addDoc, collection, deleteDoc, getDocs, limit, onSnapshot, orderBy, query,
-  Timestamp, where,
+  addDoc, collection, limit, onSnapshot, orderBy, query,
+  Timestamp,
 } from 'firebase/firestore';
 import { MessageCircle, Send, X, Trophy } from 'lucide-react';
 import { db } from './firebase';
@@ -44,8 +44,11 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
     return () => window.clearInterval(clock);
   }, []);
 
+  // Firebase слухає чат лише тоді, коли вікно відкрите і не перекрите іншим меню.
+  // Завантажуємо останні 30 повідомлень замість 60.
   useEffect(() => {
-    const chatQuery = query(collection(db, 'cityChat'), orderBy('createdAt', 'desc'), limit(60));
+    if (!open || hidden) return;
+    const chatQuery = query(collection(db, 'cityChat'), orderBy('createdAt', 'desc'), limit(30));
     return onSnapshot(chatQuery, (snapshot) => {
       const now = Date.now();
       const fresh = snapshot.docs
@@ -61,29 +64,10 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
       console.error('City chat listener:', reason);
       setError('Чат недоступний. Перевір правила Firestore.');
     });
-  }, []);
+  }, [open, hidden]);
 
-  // Expired posts are hidden immediately and physically removed when a player is online.
-  useEffect(() => {
-    let active = true;
-    const removeExpired = async () => {
-      try {
-        const expiredQuery = query(collection(db, 'cityChat'), where('expiresAt', '<=', Timestamp.now()), limit(100));
-        const [expiredByExpiry, expiredLegacy] = await Promise.all([
-          getDocs(expiredQuery),
-          getDocs(query(collection(db, 'cityChat'), where('createdAt', '<=', Timestamp.fromMillis(Date.now() - CHAT_LIFETIME_MS)), limit(100))),
-        ]);
-        if (!active) return;
-        const expired = new Map([...expiredByExpiry.docs, ...expiredLegacy.docs].map((item) => [item.id, item]));
-        if (expired.size) await Promise.all([...expired.values()].map((item) => deleteDoc(item.ref)));
-      } catch (reason) {
-        console.warn('Chat expiry cleanup:', reason);
-      }
-    };
-    void removeExpired();
-    const timer = window.setInterval(removeExpired, 60_000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, []);
+  // Старі повідомлення приховуються за expiresAt; фізичне видалення має виконувати Firestore TTL.
+  // Це прибирає регулярні клієнтські запити getDocs і deleteDoc від кожного гравця.
 
   useEffect(() => {
     const publishShowcase = async (event: Event) => {
