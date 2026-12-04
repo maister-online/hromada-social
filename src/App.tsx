@@ -2167,20 +2167,21 @@ export default function App() {
       {screen !== 'TITLE' && screen !== 'HOME' && screen !== 'DETECTOR' && (screen === 'MAP' || currentLoc.id !== 'snovydovychi') && !showProfile && !showInventory && !showJournal && !showQuests && !showBunkerMap && (
         <nav aria-label="Головна навігація гри" className="game-primary-dock fixed z-[130]">
           <button type="button" onClick={openProfile} className="game-dock-button game-dock-profile" aria-label="Відкрити профіль гравця" title="Профіль">
-            <span className="game-dock-avatar">
-              {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : displayName.slice(0, 1).toUpperCase()}
+            <span className="game-dock-avatar h-11 w-11 overflow-hidden rounded-full border-2 border-amber-300/70 bg-[#182018] shadow-lg">
+              {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-lg font-bold text-amber-100">{displayName.slice(0, 1).toUpperCase()}</span>}
             </span>
-            <span>ПРОФІЛЬ</span>
           </button>
           <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button game-dock-map" aria-label="Відкрити карту" title="Карта">
-            <MapPinned className="h-5 w-5" /><span>КАРТА</span>
+            <img src={MAP_IMAGE_URL} alt="" className="h-11 w-11 rounded-full object-cover border-2 border-amber-300/70 bg-[#182018] shadow-lg" />
           </button>
           <button type="button" onClick={openInventory} className="game-dock-button game-dock-map game-dock-backpack" aria-label="Відкрити рюкзак" title="Рюкзак">
             <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-11 w-11 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
           </button>
           {screen === 'MAP' && (
             <button type="button" onClick={() => { closeGamePanels(); setScreen('DETECTOR'); }} className="game-dock-button game-dock-map" aria-label="Увійти в режим металошукача" title="Металошукач">
-              <Radar className="h-5 w-5" /><span>ПОШУК</span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-amber-300/70 bg-[#182018] text-amber-100 shadow-lg">
+                <Radar className="h-6 w-6" />
+              </span>
             </button>
           )}
         </nav>
