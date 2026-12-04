@@ -27,6 +27,11 @@ export function GarminSonarModel() {
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.zIndex = '2';
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.inset = '0';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.zIndex = '2';
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -116,10 +121,5 @@ export function GarminSonarModel() {
     };
   }, []);
 
-  return <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[13px]">
-    <div className="absolute inset-0 rounded-[13px] bg-gradient-to-br from-[#53616a] via-[#202a31] to-[#0b1117]" />
-    <div className="absolute inset-0 z-[1]" ref={(node) => {
-      if (node && hostRef.current && node.parentElement !== hostRef.current) hostRef.current.appendChild(node);
-    }} />
-  </div>;
+  return <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[13px] bg-gradient-to-br from-[#53616a] via-[#202a31] to-[#0b1117]" />;
 }
