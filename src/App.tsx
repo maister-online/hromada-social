@@ -403,7 +403,7 @@ export default function App() {
           setGameState(conflictSave.state);
           persistLocalSave(conflictSave.state, getCloudRevision());
           cloudSaveDirtyRef.current = true;
-          const restored = await saveGame(conflictSave.state);
+          const restored = await saveGame(conflictSave.state, { overwriteConflict: true });
           if (!active) return;
           if (restored) {
             try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
