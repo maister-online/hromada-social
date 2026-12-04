@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -7,8 +7,57 @@ const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.
 
 /** Lightweight real 3D Garmin STRIKER Vivid 5cv body; live sonar data stays in FishingView. */
 type GarminSonarModelProps = { screen: ReactNode; controls: ReactNode; visible?: boolean };
+type SonarLayout = { x: number; y: number; width: number; height: number };
+const SONAR_LAYOUT_KEY = 'polissia-garmin-sonar-layout';
+const DEFAULT_LAYOUT: SonarLayout = { x: 0, y: 0, width: 360, height: 250 };
 
 export function GarminSonarModel({ screen, controls, visible = true }: GarminSonarModelProps) {
+  const [layout, setLayout] = useState<SonarLayout>(() => {
+    try {
+      const saved = localStorage.getItem(SONAR_LAYOUT_KEY);
+      return saved ? { ...DEFAULT_LAYOUT, ...JSON.parse(saved) } : DEFAULT_LAYOUT;
+    } catch {
+      return DEFAULT_LAYOUT;
+    }
+  });
+  const dragRef = useRef<{ pointerX: number; pointerY: number; startX: number; startY: number } | null>(null);
+  const resizeRef = useRef<{ pointerX: number; pointerY: number; width: number; height: number } | null>(null);
+
+  useEffect(() => {
+    try { localStorage.setItem(SONAR_LAYOUT_KEY, JSON.stringify(layout)); } catch { /* storage may be unavailable */ }
+  }, [layout]);
+
+  const clampLayout = (next: SonarLayout): SonarLayout => ({
+    x: Math.max(0, Math.min(next.x, window.innerWidth - 120)),
+    y: Math.max(0, Math.min(next.y, window.innerHeight - 90)),
+    width: Math.max(200, Math.min(next.width, window.innerWidth * 0.95)),
+    height: Math.max(140, Math.min(next.height, window.innerHeight * 0.85)),
+  });
+  const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    dragRef.current = { pointerX: event.clientX, pointerY: event.clientY, startX: layout.x, startY: layout.y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    const drag = dragRef.current;
+    setLayout(current => clampLayout({ ...current, x: drag.startX + event.clientX - drag.pointerX, y: drag.startY + event.clientY - drag.pointerY }));
+  };
+  const stopDrag = () => { dragRef.current = null; };
+  const startResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    resizeRef.current = { pointerX: event.clientX, pointerY: event.clientY, width: layout.width, height: layout.height };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!resizeRef.current) return;
+    const resize = resizeRef.current;
+    setLayout(current => clampLayout({ ...current, width: resize.width + event.clientX - resize.pointerX, height: resize.height + event.clientY - resize.pointerY }));
+  };
+  const stopResize = () => { resizeRef.current = null; };
+  const zoom = (factor: number) => setLayout(current => clampLayout({ ...current, width: current.width * factor, height: current.height * factor }));
+  const resetLayout = () => setLayout({ ...DEFAULT_LAYOUT, width: Math.min(360, window.innerWidth * 0.9), height: Math.min(250, window.innerHeight * 0.6) });
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
@@ -207,11 +256,25 @@ export function GarminSonarModel({ screen, controls, visible = true }: GarminSon
   }, []);
 
   return createPortal(
-    <div className={`pointer-events-none fixed left-0 top-0 z-[200] h-[min(250px,64vw)] w-[min(360px,90vw)] select-none ${visible ? "" : "hidden"}`}>
-      {/* Portal keeps the sonar fixed to the real screen, outside animated game containers. */}
+    <div
+      className={`pointer-events-none fixed z-[200] select-none ${visible ? "" : "hidden"}`}
+      style={{ left: layout.x, top: layout.y, width: layout.width, height: layout.height }}
+    >
+      {/* Drag the toolbar; resize from the bottom-right corner. Layout is saved on this device. */}
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
       <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
+      <div onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}
+        className="pointer-events-auto absolute -top-1 left-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/30 bg-slate-950/90 px-1.5 text-white shadow-lg"
+        style={{ touchAction: 'none', cursor: 'move' }} title="Перетягни ехолот за цю панель">
+        <span className="px-1 text-xs font-bold">⠿</span>
+        <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onClick={() => zoom(1.15)} aria-label="Збільшити ехолот">+</button>
+        <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onClick={() => zoom(0.87)} aria-label="Зменшити ехолот">−</button>
+        <button type="button" className="h-6 rounded bg-white/15 px-1.5 text-[10px]" onClick={resetLayout}>Скинути</button>
+      </div>
+      <div onPointerDown={startResize} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}
+        className="pointer-events-auto absolute -bottom-1 -right-1 z-30 h-7 w-7 rounded-tl-lg border-l-2 border-t-2 border-white/80 bg-slate-950/80"
+        style={{ touchAction: 'none', cursor: 'nwse-resize' }} title="Потягни, щоб змінити розмір" />
     </div>,
     document.body
   );
