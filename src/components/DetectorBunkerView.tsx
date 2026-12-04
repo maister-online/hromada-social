@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Footprints, Package, Pickaxe, Radar, ScanSearch, Settings2, Signal, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Footprints, Pickaxe, Radar, ScanSearch, Settings2, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
 import { DETECTOR_UPGRADES } from '../game/catalogDetector';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
@@ -664,8 +664,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           <button type="button" onClick={() => setShowUpgradeShop(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-emerald-300/35 bg-emerald-400/10 px-3 text-xs font-bold text-emerald-100">
             <Settings2 className="h-4 w-4" /> L{detectorLevel}
           </button>
-          <button type="button" onClick={onOpenInventory} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-400/10 px-3 text-xs font-bold text-amber-100">
-            <Package className="h-4 w-4" /> Рюкзак · {gameState.foundLoot.length}
+          <button type="button" onClick={onOpenInventory}
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-amber-300/55 bg-[#111b15]/95 p-1 shadow-lg"
+            aria-label={`Відкрити рюкзак. Знахідок: ${gameState.foundLoot.length}`} title={`Рюкзак · ${gameState.foundLoot.length}`}>
+            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-10 w-10 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1" />
           </button>
         </div>
       </header>
