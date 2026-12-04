@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Award, Backpack, BookMarked, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, X } from 'lucide-react';
-import type { User } from 'firebase/auth';
+import { GoogleAuthProvider, linkWithPopup, type User } from 'firebase/auth';
+import { auth } from './firebase';
 import type { SaveState } from '../game/types';
 import { FISH_SPECIES, QUESTS } from '../game/data';
 import { CityChat } from './CityChat';
@@ -18,6 +19,23 @@ interface PlayerProfileModalProps {
 
 export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, displayName, gameState, onOpenInventory, onClose }) => {
   const [tab, setTab] = useState<ProfileTab>('progress');
+  const [linkingGoogle, setLinkingGoogle] = useState(false);
+  const [accountMessage, setAccountMessage] = useState('');
+  const linkGoogle = async () => {
+    if (!auth.currentUser || linkingGoogle) return;
+    setLinkingGoogle(true); setAccountMessage('');
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      await linkWithPopup(auth.currentUser, provider);
+      setAccountMessage('Google прив’язано. Тепер прогрес можна відновити через цей Google-акаунт.');
+    } catch (error) {
+      const code = (error as { code?: string })?.code ?? '';
+      setAccountMessage(code.includes('credential-already-in-use') || code.includes('email-already-in-use')
+        ? 'Цей Google-акаунт уже має окремий ігровий профіль. Не виходь із цього акаунта, щоб не втратити поточний прогрес.'
+        : code.includes('popup-closed-by-user') ? 'Прив’язування скасовано.' : 'Не вдалося прив’язати Google. Спробуй ще раз.');
+    } finally { setLinkingGoogle(false); }
+  };
   const xpIntoLevel = gameState.xp % 250;
   const xpPercent = Math.min(100, Math.round((xpIntoLevel / 250) * 100));
   const completed = new Set(gameState.completedQuestIds ?? []);
@@ -47,6 +65,8 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-black sm:text-2xl">{displayName || 'Гравець'}</h2>
             {user.email && <div className="mt-1 break-all text-xs text-white/60">{user.email}</div>}
+            {user.isAnonymous && <button type="button" onClick={linkGoogle} disabled={linkingGoogle} className="mt-2 rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-bold text-[#202124] disabled:opacity-50">{linkingGoogle ? 'Підключення…' : 'Зберегти прогрес через Google'}</button>}
+            {accountMessage && <p role="status" className="mt-2 text-[11px] leading-relaxed text-emerald-200">{accountMessage}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-emerald-200/80">
               <span className="rounded-full bg-emerald-400/10 px-2 py-1">Рівень {gameState.level}</span>
               <span className="text-white/45">Гравець «Дикого Полісся»</span>
