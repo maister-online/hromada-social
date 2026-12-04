@@ -112,9 +112,13 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
 
         const fittedBounds = new THREE.Box3().setFromObject(model);
         const fittedSize = fittedBounds.getSize(new THREE.Vector3());
-        // Fit the whole Garmin body to the compact viewport instead of leaving it tiny in the canvas.
-        const fillDistance = fittedSize.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.88);
-        camera.position.set(0, Math.max(0.04, fittedSize.y * 0.08), fillDistance);
+        // Fit both dimensions: the old height-only fit let wide/tall exports spill outside the viewport.
+        const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+        const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(0.1, camera.aspect));
+        const fitHeight = fittedSize.y / (2 * Math.tan(verticalFov / 2));
+        const fitWidth = fittedSize.x / (2 * Math.tan(horizontalFov / 2));
+        const fillDistance = Math.max(fitHeight, fitWidth) * 1.12;
+        camera.position.set(0, Math.max(0.02, fittedSize.y * 0.035), fillDistance);
         camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
         positionOverlays();
@@ -160,9 +164,9 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed left-2 top-2 z-[200] h-[min(116px,30vw)] w-[min(202px,52vw)] select-none">
+    <div className="pointer-events-none fixed left-2 top-14 z-[200] h-[min(116px,30vw)] w-[min(202px,52vw)] select-none overflow-hidden">
       {/* The GLB is the one and only sonar housing. */}
-      <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
+      <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
       <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
     </div>
