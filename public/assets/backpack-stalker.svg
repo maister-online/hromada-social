@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Сталкерський рюкзак</title>
+<defs>
+  <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65734a"/><stop offset=".55" stop-color="#35452f"/><stop offset="1" stop-color="#1d2b22"/></linearGradient>
+  <linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#718052"/><stop offset="1" stop-color="#35432e"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2c78a"/><stop offset="1" stop-color="#79603a"/></linearGradient>
+</defs>
+<path d="M35 35 27 46 21 92q-1 9 8 11l8-3 3-51M93 35l8 11 6 46q1 9-8 11l-8-3-3-51" fill="#26362a" stroke="#9b9a69" stroke-width="3"/>
+<path d="M43 23q21-13 42 0l10 15-3 66q-1 8-9 8H45q-8 0-9-8l-3-66z" fill="url(#cloth)" stroke="#b1a174" stroke-width="3"/>
+<path d="M42 29q22-13 44 0l4 14H38z" fill="#29372a" stroke="#8b9167" stroke-width="2"/>
+<path d="M35 51q29-12 58 0l-3 43q-1 7-8 7H44q-7 0-8-7z" fill="url(#pocket)" stroke="#a79b6b" stroke-width="2.5"/>
+<path d="M40 54q24-10 48 0l-2 9H42z" fill="#27362a" stroke="#8e9068" stroke-width="2"/>
+<path d="M51 21q13-10 26 0" fill="none" stroke="url(#metal)" stroke-width="5" stroke-linecap="round"/>
+<path d="M54 64h20v20H54z" rx="3" fill="#28352a" stroke="#c2ad73" stroke-width="2"/>
+<path d="M64 67v14M57 74h14" stroke="#e4bd62" stroke-width="3" stroke-linecap="round"/>
+<path d="M43 40v12m42-12v12M45 96v9m38-9v9" stroke="#c4a66b" stroke-width="4" stroke-linecap="round"/>
+<path d="M29 69h8m54 0h8" stroke="#d0b77c" stroke-width="3"/>
+<path d="m18 30 6-7 6 7-6 7z" fill="#d7b75e" stroke="#3a3422" stroke-width="2"/>
+<circle cx="24" cy="30" r="2" fill="#28352a"/>
+<path d="M94 17h20v20H94z" rx="4" fill="#26352a" stroke="#b9a36b" stroke-width="2"/>
+<path d="M104 21v12m-6-6h12" stroke="#e1c36f" stroke-width="2.5"/>
+</svg>
