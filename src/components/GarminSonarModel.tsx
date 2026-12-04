@@ -9,6 +9,8 @@ type GarminSonarModelProps = { screen: ReactNode; controls: ReactNode };
 
 export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const screenRef = useRef<HTMLDivElement | null>(null);
+  const controlsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -28,12 +30,7 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
     renderer.domElement.style.inset = '0';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    renderer.domElement.style.zIndex = '2';
-    renderer.domElement.style.position = 'absolute';
-    renderer.domElement.style.inset = '0';
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    renderer.domElement.style.zIndex = '2';
+    renderer.domElement.style.zIndex = '1';
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -54,6 +51,42 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      if (model) positionOverlays();
+    };
+
+    const projectMeshBounds = (object: THREE.Object3D | undefined, target: HTMLDivElement | null) => {
+      if (!object || !target || !host) return;
+      const mesh = object as THREE.Mesh;
+      if (!mesh.geometry) return;
+      mesh.geometry.computeBoundingBox();
+      const box = mesh.geometry.boundingBox;
+      if (!box) return;
+      model?.updateMatrixWorld(true);
+      camera.updateMatrixWorld(true);
+      const corners = [
+        new THREE.Vector3(box.min.x, box.min.y, box.min.z),
+        new THREE.Vector3(box.max.x, box.min.y, box.min.z),
+        new THREE.Vector3(box.min.x, box.max.y, box.min.z),
+        new THREE.Vector3(box.max.x, box.max.y, box.min.z),
+      ];
+      const points = corners.map(point => {
+        mesh.localToWorld(point);
+        point.project(camera);
+        return { x: (point.x * 0.5 + 0.5) * host.clientWidth, y: (-point.y * 0.5 + 0.5) * host.clientHeight };
+      });
+      const left = Math.min(...points.map(p => p.x));
+      const top = Math.min(...points.map(p => p.y));
+      const right = Math.max(...points.map(p => p.x));
+      const bottom = Math.max(...points.map(p => p.y));
+      target.style.left = left + "px";
+      target.style.top = top + "px";
+      target.style.width = Math.max(1, right - left) + "px";
+      target.style.height = Math.max(1, bottom - top) + "px";
+    };
+    const positionOverlays = () => {
+      if (!model) return;
+      projectMeshBounds(model.getObjectByName("Screen_Surface"), screenRef.current);
+      projectMeshBounds(model.getObjectByName("Side_Buttons"), controlsRef.current);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
@@ -75,6 +108,7 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
         model.rotation.y = 0;
         model.rotation.z = 0;
         scene.add(model);
+        model.updateMatrixWorld(true);
 
         const fittedBounds = new THREE.Box3().setFromObject(model);
         const fittedSize = fittedBounds.getSize(new THREE.Vector3());
@@ -82,6 +116,7 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
         camera.position.set(0, Math.max(0.08, fittedSize.y * 0.12), fittedMax * 2.35);
         camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
+        positionOverlays();
 
         if (gltf.animations.length) {
           mixer = new THREE.AnimationMixer(model);
@@ -124,13 +159,11 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed left-2 top-2 z-[200] w-[min(188px,49vw)] select-none">
-      <div className="relative aspect-[1.64/1] w-full overflow-visible">
-        {/* GLB is the only device housing; live sonar is composited into its display aperture. */}
-        <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[13px] bg-transparent" />
-        <div className="absolute left-[7%] top-[17%] z-10 h-[67%] w-[68%] overflow-hidden rounded-[2px] border border-[#9baeb7] bg-[#031522] shadow-[inset_0_0_8px_rgba(0,0,0,.9)]">{screen}</div>
-        <div className="pointer-events-auto absolute right-[7%] top-[20%] bottom-[18%] z-20 flex w-[15%] flex-col items-center justify-center gap-1">{controls}</div>
-      </div>
+    <div className="pointer-events-none fixed left-2 top-2 z-[200] h-[min(116px,30vw)] w-[min(202px,52vw)] select-none">
+      {/* The GLB is the one and only sonar housing. */}
+      <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
+      <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
+      <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
     </div>
   );
 }
