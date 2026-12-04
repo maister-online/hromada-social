@@ -2176,7 +2176,7 @@ export default function App() {
             <MapPinned className="h-5 w-5" /><span>КАРТА</span>
           </button>
           <button type="button" onClick={openInventory} className="game-dock-button game-dock-map game-dock-backpack" aria-label="Відкрити рюкзак" title="Рюкзак">
-            <img src={`${import.meta.env.BASE_URL}assets/backpack-stalker.svg`} alt="" className="h-7 w-7 object-contain" />
+            <img src={`${import.meta.env.BASE_URL}assets/backpack-photo.svg`} alt="" className="h-9 w-7 object-cover rounded-md border border-amber-200/40 shadow-md" />
             <span>РЮКЗАК</span>
           </button>
           {screen === 'MAP' && (
