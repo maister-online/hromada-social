@@ -59,6 +59,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
   const completedCount = completed.size;
   const discoveredCount = Object.keys(gameState.discovered ?? {}).length;
   const recordsCount = Object.keys(gameState.personalRecords ?? {}).length;
+  const linkedProviders = new Set(user.providerData.map((provider) => provider.providerId));
+  const googleLinked = linkedProviders.has('google.com');
+  const facebookLinked = linkedProviders.has('facebook.com');
+  const passwordLinked = linkedProviders.has('password');
 
   return (
     <div className="egypt-profile-backdrop egypt-profile-backdrop-centered fixed inset-0 z-[150] flex items-center justify-center bg-black/75 p-3 sm:p-5" onClick={onClose}>
@@ -81,11 +85,21 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-black sm:text-2xl">{displayName || 'Гравець'}</h2>
             {user.email && <div className="mt-1 break-all text-xs text-white/60">{user.email}</div>}
-            {user.isAnonymous && <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" onClick={linkGoogle} disabled={linkingGoogle || linkingFacebook} className="rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-bold text-[#202124] disabled:opacity-50">{linkingGoogle ? 'Підключення…' : 'Зберегти через Google'}</button>
-              <button type="button" onClick={linkFacebook} disabled={linkingGoogle || linkingFacebook} className="rounded-lg border border-[#1877F2] bg-[#1877F2] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{linkingFacebook ? 'Підключення…' : 'Зберегти через Facebook'}</button>
-            </div>}
-            {accountMessage && <p role="status" className="mt-2 text-[11px] leading-relaxed text-emerald-200">{accountMessage}</p>}
+            <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+              <div className="mb-2 text-[10px] font-black tracking-wider text-white/55">СПОСОБИ ВХОДУ ТА ЗАХИСТ ПРОГРЕСУ</div>
+              <div className="flex flex-wrap gap-2 text-[10px]">
+                {passwordLinked && <span className="rounded-full border border-emerald-400/25 bg-emerald-950/40 px-2 py-1 text-emerald-200">Пошта і пароль підключені</span>}
+                {googleLinked && <span className="rounded-full border border-emerald-400/25 bg-emerald-950/40 px-2 py-1 text-emerald-200">Google підключений</span>}
+                {facebookLinked && <span className="rounded-full border border-emerald-400/25 bg-emerald-950/40 px-2 py-1 text-emerald-200">Facebook підключений</span>}
+                {user.isAnonymous && <span className="rounded-full border border-amber-300/25 bg-amber-950/30 px-2 py-1 text-amber-100">Гостьовий акаунт — прив’яжи спосіб входу</span>}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {!googleLinked && <button type="button" onClick={linkGoogle} disabled={linkingGoogle || linkingFacebook} className="rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-bold text-[#202124] disabled:opacity-50">{linkingGoogle ? 'Підключення…' : 'Підключити Google'}</button>}
+                {!facebookLinked && <button type="button" onClick={linkFacebook} disabled={linkingGoogle || linkingFacebook} className="rounded-lg border border-[#1877F2] bg-[#1877F2] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{linkingFacebook ? 'Підключення…' : 'Підключити Facebook'}</button>}
+              </div>
+              {accountMessage && <p role="status" className="mt-2 text-[11px] leading-relaxed text-emerald-200">{accountMessage}</p>}
+              {!googleLinked && !facebookLinked && user.isAnonymous && <p className="mt-2 text-[10px] leading-relaxed text-amber-100/70">Поки акаунт гостьовий, прогрес може загубитися після очищення даних браузера або зміни пристрою.</p>}
+            </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-emerald-200/80">
               <span className="rounded-full bg-emerald-400/10 px-2 py-1">Рівень {gameState.level}</span>
               <span className="text-white/45">Гравець «Дикого Полісся»</span>
