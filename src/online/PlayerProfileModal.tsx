@@ -14,13 +14,15 @@ interface PlayerProfileModalProps {
   displayName: string;
   gameState: SaveState;
   onOpenInventory: () => void;
+  onSignOut: () => Promise<void>;
   onClose: () => void;
 }
 
-export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, displayName, gameState, onOpenInventory, onClose }) => {
+export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, displayName, gameState, onOpenInventory, onSignOut, onClose }) => {
   const [tab, setTab] = useState<ProfileTab>('progress');
   const [linkingGoogle, setLinkingGoogle] = useState(false);
   const [accountMessage, setAccountMessage] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
   const linkGoogle = async () => {
     if (!auth.currentUser || linkingGoogle) return;
     setLinkingGoogle(true); setAccountMessage('');
@@ -35,6 +37,19 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
         ? 'Цей Google-акаунт уже має окремий ігровий профіль. Не виходь із цього акаунта, щоб не втратити поточний прогрес.'
         : code.includes('popup-closed-by-user') ? 'Прив’язування скасовано.' : 'Не вдалося прив’язати Google. Спробуй ще раз.');
     } finally { setLinkingGoogle(false); }
+  };
+  const changeAccount = async () => {
+    if (signingOut) return;
+    const confirmed = window.confirm('Перед зміною акаунта гра збереже поточний прогрес у хмарі. Після виходу відкриється вікно входу, де можна вибрати інший акаунт. Продовжити?');
+    if (!confirmed) return;
+    setSigningOut(true);
+    setAccountMessage('');
+    try {
+      await onSignOut();
+    } catch (error) {
+      setAccountMessage(error instanceof Error ? error.message : 'Не вдалося безпечно вийти з акаунта.');
+      setSigningOut(false);
+    }
   };
   const xpIntoLevel = gameState.xp % 250;
   const xpPercent = Math.min(100, Math.round((xpIntoLevel / 250) * 100));
@@ -80,6 +95,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
               <div className="mt-2 flex flex-wrap gap-2">
                 {!googleLinked && <button type="button" onClick={linkGoogle} disabled={linkingGoogle} className="rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-bold text-[#202124] disabled:opacity-50">{linkingGoogle ? 'Підключення…' : 'Підключити Google'}</button>}
               </div>
+              <button type="button" onClick={changeAccount} disabled={signingOut}
+                className="mt-3 w-full rounded-xl border border-amber-300/40 bg-amber-950/30 px-3 py-3 text-xs font-black text-amber-100 disabled:opacity-50">
+                {signingOut ? 'ЗБЕРЕЖЕННЯ ТА ВИХІД…' : 'ЗМІНИТИ АКАУНТ / ВИЙТИ'}
+              </button>
               {accountMessage && <p role="status" className="mt-2 text-[11px] leading-relaxed text-emerald-200">{accountMessage}</p>}
               {!googleLinked && !facebookLinked && user.isAnonymous && <p className="mt-2 text-[10px] leading-relaxed text-amber-100/70">Поки акаунт гостьовий, прогрес може загубитися після очищення даних браузера або зміни пристрою.</p>}
             </div>
