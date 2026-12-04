@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Award, Backpack, BookMarked, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, Trophy, X } from 'lucide-react';
-import { FacebookAuthProvider, GoogleAuthProvider, linkWithPopup, type User } from 'firebase/auth';
+import { GoogleAuthProvider, linkWithPopup, type User } from 'firebase/auth';
 import { auth } from './firebase';
 import type { SaveState } from '../game/types';
 import { FISH_SPECIES, QUESTS } from '../game/data';
@@ -20,7 +20,6 @@ interface PlayerProfileModalProps {
 export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, displayName, gameState, onOpenInventory, onClose }) => {
   const [tab, setTab] = useState<ProfileTab>('progress');
   const [linkingGoogle, setLinkingGoogle] = useState(false);
-  const [linkingFacebook, setLinkingFacebook] = useState(false);
   const [accountMessage, setAccountMessage] = useState('');
   const linkGoogle = async () => {
     if (!auth.currentUser || linkingGoogle) return;
@@ -36,21 +35,6 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
         ? 'Цей Google-акаунт уже має окремий ігровий профіль. Не виходь із цього акаунта, щоб не втратити поточний прогрес.'
         : code.includes('popup-closed-by-user') ? 'Прив’язування скасовано.' : 'Не вдалося прив’язати Google. Спробуй ще раз.');
     } finally { setLinkingGoogle(false); }
-  };
-  const linkFacebook = async () => {
-    if (!auth.currentUser || linkingFacebook) return;
-    setLinkingFacebook(true); setAccountMessage('');
-    try {
-      const provider = new FacebookAuthProvider();
-      provider.addScope('email');
-      await linkWithPopup(auth.currentUser, provider);
-      setAccountMessage('Facebook прив’язано. Тепер прогрес можна відновити через цей Facebook-акаунт.');
-    } catch (error) {
-      const code = (error as { code?: string })?.code ?? '';
-      setAccountMessage(code.includes('credential-already-in-use') || code.includes('email-already-in-use')
-        ? 'Цей Facebook-акаунт уже має окремий ігровий профіль. Не виходь із цього акаунта, щоб не втратити поточний прогрес.'
-        : code.includes('popup-closed-by-user') ? 'Прив’язування скасовано.' : 'Не вдалося прив’язати Facebook. Перевір налаштування провайдера й спробуй ще раз.');
-    } finally { setLinkingFacebook(false); }
   };
   const xpIntoLevel = gameState.xp % 250;
   const xpPercent = Math.min(100, Math.round((xpIntoLevel / 250) * 100));
@@ -94,8 +78,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
                 {user.isAnonymous && <span className="rounded-full border border-amber-300/25 bg-amber-950/30 px-2 py-1 text-amber-100">Гостьовий акаунт — прив’яжи спосіб входу</span>}
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
-                {!googleLinked && <button type="button" onClick={linkGoogle} disabled={linkingGoogle || linkingFacebook} className="rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-bold text-[#202124] disabled:opacity-50">{linkingGoogle ? 'Підключення…' : 'Підключити Google'}</button>}
-                {!facebookLinked && <button type="button" onClick={linkFacebook} disabled={linkingGoogle || linkingFacebook} className="rounded-lg border border-[#1877F2] bg-[#1877F2] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{linkingFacebook ? 'Підключення…' : 'Підключити Facebook'}</button>}
+                {!googleLinked && <button type="button" onClick={linkGoogle} disabled={linkingGoogle} className="rounded-lg border border-white/20 bg-white px-3 py-2 text-xs font-bold text-[#202124] disabled:opacity-50">{linkingGoogle ? 'Підключення…' : 'Підключити Google'}</button>}
               </div>
               {accountMessage && <p role="status" className="mt-2 text-[11px] leading-relaxed text-emerald-200">{accountMessage}</p>}
               {!googleLinked && !facebookLinked && user.isAnonymous && <p className="mt-2 text-[10px] leading-relaxed text-amber-100/70">Поки акаунт гостьовий, прогрес може загубитися після очищення даних браузера або зміни пристрою.</p>}
