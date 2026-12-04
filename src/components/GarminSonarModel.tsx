@@ -268,9 +268,9 @@ export function GarminSonarModel({ screen, controls, visible = true }: GarminSon
         className="pointer-events-auto absolute -top-1 left-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/30 bg-slate-950/90 px-1.5 text-white shadow-lg"
         style={{ touchAction: 'none', cursor: 'move' }} title="Перетягни ехолот за цю панель">
         <span className="px-1 text-xs font-bold">⠿</span>
-        <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onClick={() => zoom(1.15)} aria-label="Збільшити ехолот">+</button>
-        <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onClick={() => zoom(0.87)} aria-label="Зменшити ехолот">−</button>
-        <button type="button" className="h-6 rounded bg-white/15 px-1.5 text-[10px]" onClick={resetLayout}>Скинути</button>
+        <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onPointerDown={(event) => event.stopPropagation()} onClick={() => zoom(1.15)} aria-label="Збільшити ехолот">+</button>
+        <button type="button" className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" onPointerDown={(event) => event.stopPropagation()} onClick={() => zoom(0.87)} aria-label="Зменшити ехолот">−</button>
+        <button type="button" className="h-6 rounded bg-white/15 px-1.5 text-[10px]" onPointerDown={(event) => event.stopPropagation()} onClick={resetLayout}>Скинути</button>
       </div>
       <div onPointerDown={startResize} onPointerMove={moveResize} onPointerUp={stopResize} onPointerCancel={stopResize}
         className="pointer-events-auto absolute -bottom-1 -right-1 z-30 h-7 w-7 rounded-tl-lg border-l-2 border-t-2 border-white/80 bg-slate-950/80"
