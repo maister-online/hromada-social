@@ -58,6 +58,17 @@ import {
 } from './game/types';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
+const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
+
+function persistLocalSave(snapshot: SaveState): void {
+  try {
+    const current = localStorage.getItem(SAVE_KEY);
+    if (current) localStorage.setItem(SAVE_BACKUP_KEY, current);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Keep the last valid save if browser storage is full or unavailable.
+  }
+}
 const MAP_BGM_TRACK_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Музика на карту_2026_11_26_10_12_26.mp3')}`;
 
 const WEATHER_CYCLE: WeatherType[] = ['clear', 'fog', 'rain'];
@@ -148,10 +159,10 @@ function createFreshSave(): SaveState {
   };
 }
 
-function loadSavedGame(): SaveState | null {
+function loadSavedGame(backupAttempt = false): SaveState | null {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
+    const raw = localStorage.getItem(backupAttempt ? SAVE_BACKUP_KEY : SAVE_KEY);
+    if (!raw) return backupAttempt ? null : loadSavedGame(true);
     const parsed = JSON.parse(raw) as Partial<SaveState> & { sanity?: number };
     if (!parsed || !parsed.equippedRodId) return null;
     const { sanity: _legacySanity, ...saved } = parsed;
@@ -269,7 +280,7 @@ function loadSavedGame(): SaveState | null {
       savedTackleSets,
     };
   } catch {
-    return null;
+    return backupAttempt ? null : loadSavedGame(true);
   }
 }
 
@@ -277,6 +288,7 @@ export default function App() {
   const { user, displayName, saveGame, loadGame } = useOnlineGame();
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
+  const [cloudSaveFailed, setCloudSaveFailed] = useState(false);
   const [, setCloudSaveMessage] = useState('Підключення до сервера…');
   const [existingSave] = useState<SaveState | null>(() => loadSavedGame());
   const [gameState, setGameState] = useState<SaveState>(() => existingSave ?? createFreshSave());
@@ -334,7 +346,8 @@ export default function App() {
     })().catch((error) => {
       console.error('Initial cloud load:', error);
       if (active) {
-        setCloudSaveMessage('Не вдалося перевірити хмарне збереження');
+        setCloudSaveMessage('Не вдалося перевірити хмарне збереження; локальний прогрес збережено');
+        setCloudSaveFailed(true);
         setCloudSaveReady(true);
       }
     });
@@ -397,7 +410,7 @@ export default function App() {
   useEffect(() => {
     if (screen === 'TITLE' || !cloudSaveReady) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+      persistLocalSave(gameState);
     } catch {
       // Ignore quota errors
     }
@@ -405,7 +418,7 @@ export default function App() {
 
 
   useEffect(() => {
-    if (!cloudSaveReady || screen === 'TITLE' || showGamePresentation) return;
+    if (!cloudSaveReady || cloudSaveFailed || screen === 'TITLE' || showGamePresentation) return;
     const timer = window.setTimeout(async () => {
       const saved = await saveGame(gameState);
       setCloudSaveMessage(saved ? 'Автозбереження в хмарі' : 'Помилка онлайн-збереження');
@@ -421,8 +434,8 @@ export default function App() {
     if (!cloudSaveReady) return;
     const saveCurrent = () => {
       const snapshot = stateRef.current;
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot)); } catch { /* quota */ }
-      void saveGame(snapshot);
+      persistLocalSave(snapshot);
+      if (!cloudSaveFailed) void saveGame(snapshot);
     };
     const interval = window.setInterval(saveCurrent, 30000);
     const onVisibilityChange = () => { if (document.visibilityState === 'hidden') saveCurrent(); };
@@ -434,7 +447,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', onPageHide);
     };
-  }, [cloudSaveReady, saveGame]);
+  }, [cloudSaveReady, cloudSaveFailed, saveGame]);
 
   const handleToggleMute = useCallback(() => {
     audioEngine.init();
