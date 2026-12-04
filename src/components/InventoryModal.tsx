@@ -113,6 +113,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const miscConsumables = consumables.filter((i) => i.id !== 'mdx_treasure_map');
   const valuableItems = consumables.filter((i) => i.id === 'mdx_treasure_map');
   const otherGearItems = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && g.id !== 'gear_metal_detector' && g.id !== 'gear_magnet_fishing');
+  const equippedGearItems = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && gameState.equippedGearIds.includes(g.id));
+  const equippedAccessories = ACCESSORIES.filter((item) => gameState.ownedAccessoryIds.includes(item.id) && gameState.equippedAccessoryIds.includes(item.id));
 
   const keepnetBonusKg = useMemo(
     () =>
@@ -241,7 +243,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               Рюкзак
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              {keepnetDef.name} · Голод {Math.round(gameState.hunger)}%
+              {keepnetDef.name} · Голод {Math.round(gameState.hunger)}% · Кредити {gameState.credits} · Бурштинові шматочки {gameState.amberShards ?? 0}
               {keepnetBonusKg > 0 ? ` (+${keepnetBonusKg} кг спорядження)` : ''} ·{' '}
               <span className="font-mono-num text-amber-300">
                 {keepnetWeight.toFixed(1)}/{totalKeepnetCap} кг
@@ -336,7 +338,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <div className="mt-1 text-sm font-semibold text-slate-100">Усе встановлене спорядження в одному місці</div>
                   </div>
                   <span className="rounded-lg bg-black/30 px-3 py-1.5 text-[11px] font-semibold text-emerald-200">
-                    {gameState.equippedGearIds.length} активних предметів
+                    {gameState.equippedGearIds.length + gameState.equippedAccessoryIds.length} активних предметів
                   </span>
                 </div>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -350,6 +352,36 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       <span className="shrink-0 rounded-md border border-white/10 px-2 py-1 text-[10px] font-bold text-emerald-300">ЗМІНИТИ</span>
                     </button>
                   ))}
+                </div>
+                <div className="mt-4 rounded-xl border border-emerald-400/20 bg-[#06100b] p-3.5 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold text-emerald-200">НАДІТЕ СПОРЯДЖЕННЯ</h3>
+                    <span className="text-[10px] text-slate-400">{equippedGearItems.length + equippedAccessories.length} активних</span>
+                  </div>
+                  {equippedGearItems.length === 0 && equippedAccessories.length === 0 ? (
+                    <p className="text-xs text-slate-400">Наразі немає додаткового спорядження на персонажі.</p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {equippedGearItems.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/25 p-2.5">
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-semibold text-slate-100">{item.name}</div>
+                            <div className="text-[10px] text-emerald-300">НАДІТО · Стан {durText(item.id)}</div>
+                          </div>
+                          <button type="button" onClick={() => onToggleGearItem(item.id)} className="min-h-9 shrink-0 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200">ЗНЯТИ</button>
+                        </div>
+                      ))}
+                      {equippedAccessories.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/25 p-2.5">
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-semibold text-slate-100">{item.name}</div>
+                            <div className="text-[10px] text-emerald-300">НАДІТО · Аксесуар</div>
+                          </div>
+                          <button type="button" onClick={() => onToggleAccessory(item.id)} className="min-h-9 shrink-0 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200">ЗНЯТИ</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <p className="mt-3 text-[10px] text-slate-400">Натисни «Змінити», щоб відкрити потрібну категорію та вибрати інший предмет із наявних.</p>
               </div>
@@ -372,7 +404,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         </div>
                         <button type="button" onClick={() => onToggleAccessory(a.id)}
                           className={`min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold ${active ? 'bg-sky-400/20 text-sky-200 border border-sky-400/40' : 'bg-white/5 text-slate-300 border border-white/10'}`}>
-                          {active ? 'ВИМКНУТИ' : 'УВІМКНУТИ'}
+                          {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
                         </button>
                       </div>
                     );
