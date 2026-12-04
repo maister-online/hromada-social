@@ -67,23 +67,23 @@ interface InventoryModalProps {
 }
 
 const TABS: { id: InventoryTabId; label: string }[] = [
-  { id: 'equipment', label: 'Моє спорядження' },
+  { id: 'equipment', label: 'Мій комплект' },
   { id: 'rods', label: 'Вудки' },
   { id: 'reels', label: 'Котушки' },
   { id: 'lines', label: 'Волосінь' },
   { id: 'floats', label: 'Поплавки' },
   { id: 'hooks', label: 'Гачки' },
   { id: 'sinkers', label: 'Грузила' },
-  { id: 'rigs', label: 'Донки та фідери' },
+  { id: 'rigs', label: 'Донки, фідери й аксесуари' },
   { id: 'baits', label: 'Наживки' },
   { id: 'lures', label: 'Приманки' },
   { id: 'fish', label: 'Риба' },
   { id: 'wildlife', label: 'Раки та живність' },
-  { id: 'gear', label: 'Спорядження' },
-  { id: 'finds', label: 'Знахідки' },
-  { id: 'artifacts', label: 'Артефакти' },
+  { id: 'gear', label: 'Металошукач і магніт' },
+  { id: 'finds', label: 'Знахідки з водойм' },
+  { id: 'artifacts', label: 'Аномальні артефакти' },
   { id: 'misc', label: 'Різне' },
-  { id: 'valuable', label: 'Цінні предмети' },
+  { id: 'valuable', label: 'Карти й особливі речі' },
 ];
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
@@ -239,9 +239,19 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
-              Рюкзак
-            </h2>
+            <div className="flex items-center gap-3">
+              <img
+                src={`${import.meta.env.BASE_URL}assets/backpack-stalker.svg`}
+                alt="Рюкзак сталкера"
+                className="h-14 w-14 shrink-0 rounded-xl border border-emerald-400/20 bg-[#07100c] p-1.5 object-contain"
+              />
+              <div>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
+                  Рюкзак
+                </h2>
+                <p className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">Особистий інвентар сталкера</p>
+              </div>
+            </div>
             <p className="text-xs text-slate-400 mt-0.5">
               {keepnetDef.name} · Голод {Math.round(gameState.hunger)}% · Кредити {gameState.credits} · Бурштинові шматочки {gameState.amberShards ?? 0}
               {keepnetBonusKg > 0 ? ` (+${keepnetBonusKg} кг спорядження)` : ''} ·{' '}
