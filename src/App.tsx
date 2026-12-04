@@ -320,7 +320,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
 }
 
 export default function App() {
-  const { user, displayName, saveGame, loadGame, getCloudRevision } = useOnlineGame();
+  const { user, displayName, saveGame, loadGame, getCloudRevision, saveStatus } = useOnlineGame();
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
   const [cloudSaveFailed, setCloudSaveFailed] = useState(false);
@@ -2231,6 +2231,12 @@ export default function App() {
       )}
 
       <WindowSystem />
+
+      {saveStatus.startsWith('Конфлікт збережень:') && screen !== 'TITLE' && (
+        <div role="alert" className="fixed top-3 left-1/2 z-[260] w-[min(92vw,520px)] -translate-x-1/2 rounded-xl border border-amber-400/40 bg-[#171208]/95 px-4 py-3 text-center text-xs font-semibold text-amber-100 shadow-2xl">
+          {saveStatus} Не очищай дані браузера.
+        </div>
+      )}
 
       {toast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 bg-[#0a1510]/95 border border-emerald-400/40 rounded-md shadow-xl text-xs font-medium text-emerald-100 whitespace-nowrap">
