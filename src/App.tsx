@@ -443,7 +443,7 @@ export default function App() {
   useEffect(() => {
     if (screen === 'TITLE' || !cloudSaveReady) return;
     try {
-      persistLocalSave(gameState, getCloudRevision());
+      persistLocalSave(gameState, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
     } catch {
       // Ignore quota errors
     }
@@ -467,7 +467,7 @@ export default function App() {
     if (!cloudSaveReady) return;
     const saveCurrent = () => {
       const snapshot = stateRef.current;
-      persistLocalSave(snapshot, getCloudRevision());
+      persistLocalSave(snapshot, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
       if (!cloudSaveFailed) void saveGame(snapshot);
     };
     const interval = window.setInterval(saveCurrent, 30000);
