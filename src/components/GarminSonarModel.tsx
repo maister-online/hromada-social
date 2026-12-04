@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.url).href;
-const STORAGE_KEY = 'polissia-garmin-sonar-layout-v2';
+const STORAGE_KEY = 'polissia-garmin-sonar-layout-v3';
+const LEGACY_STORAGE_KEY = 'polissia-garmin-sonar-layout-v2';
 
 type Layout = { left: number; top: number; width: number; height: number };
 type Gesture =
@@ -37,6 +38,8 @@ function fitLayout(layout: Layout): Layout {
 function readLayout(): Layout {
   const fallback = defaultLayout();
   try {
+    // Remove stale v2 coordinates that override the new top-left default.
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return fallback;
     const value = JSON.parse(saved) as Partial<Layout>;
