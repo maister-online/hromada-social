@@ -473,10 +473,17 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         const nextZoom = Math.max(1, Math.min(4, pinchStart.current.zoom * distance / Math.max(1, pinchStart.current.distance)));
         const ratio = nextZoom / pinchStart.current.zoom;
         setMapZoom(nextZoom);
-        setMapPan({
-          x: midX - rect.left - (pinchStart.current.midX - rect.left - pinchStart.current.panX) * ratio,
-          y: midY - rect.top - (pinchStart.current.midY - rect.top - pinchStart.current.panY) * ratio,
-        });
+        if (nextZoom <= 1.001) {
+          // At the default 100% view every location photo stays perfectly centered.
+          setMapPan({ x: 0, y: 0 });
+        } else {
+          const rawX = midX - rect.left - (pinchStart.current.midX - rect.left - pinchStart.current.panX) * ratio;
+          const rawY = midY - rect.top - (pinchStart.current.midY - rect.top - pinchStart.current.panY) * ratio;
+          // Only the enlarged photo may be panned; never expose empty space around it.
+          const maxX = rect.width * (nextZoom - 1) / 2;
+          const maxY = rect.height * (nextZoom - 1) / 2;
+          setMapPan({ x: Math.max(-maxX, Math.min(maxX, rawX)), y: Math.max(-maxY, Math.min(maxY, rawY)) });
+        }
       }
       return;
     }
@@ -750,12 +757,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             )}
             </div>
             </div>
-            {locationId === 'zone-9' && <div className="absolute right-3 bottom-5 z-30 flex flex-col gap-1 rounded-xl border border-white/20 bg-black/75 p-1.5 text-white shadow-lg" onPointerDown={e => e.stopPropagation()}>
-              <button type="button" aria-label="Збільшити карту" onClick={() => setMapZoom(z => Math.min(4, z + 0.25))} className="h-9 w-9 rounded-lg bg-white/10 text-xl font-bold">+</button>
+            <div className="absolute right-3 bottom-5 z-30 flex flex-col gap-1 rounded-xl border border-white/20 bg-black/75 p-1.5 text-white shadow-lg" onPointerDown={e => e.stopPropagation()}>
+              <button type="button" aria-label="Збільшити фото локації" onClick={() => setMapZoom(z => Math.min(4, z + 0.25))} className="h-9 w-9 rounded-lg bg-white/10 text-xl font-bold">+</button>
               <div className="px-1 text-center text-[9px] font-bold">{Math.round(mapZoom * 100)}%</div>
-              <button type="button" aria-label="Зменшити карту" onClick={() => setMapZoom(z => Math.max(1, z - 0.25))} className="h-9 w-9 rounded-lg bg-white/10 text-xl font-bold">−</button>
-              <button type="button" aria-label="Скинути масштаб" onClick={() => { setMapZoom(1); setMapPan({ x: 0, y: 0 }); }} className="h-8 rounded-lg bg-white/10 text-[9px] font-bold">СБРОС</button>
-            </div>}
+              <button type="button" aria-label="Зменшити фото локації" onClick={() => setMapZoom(z => { const next = Math.max(1, z - 0.25); if (next <= 1) setMapPan({ x: 0, y: 0 }); return next; })} className="h-9 w-9 rounded-lg bg-white/10 text-xl font-bold">−</button>
+              <button type="button" aria-label="Повернути фото до початкового вигляду" onClick={() => { setMapZoom(1); setMapPan({ x: 0, y: 0 }); }} className="h-8 rounded-lg bg-white/10 text-[9px] font-bold">100%</button>
+            </div>
           </>
         ) : (
           <div className="rounded-xl border border-amber-200/20 bg-[#111a14] p-6 text-center text-sm">
