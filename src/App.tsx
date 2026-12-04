@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, UserRound } from 'lucide-react';
 import { BunkerView } from './components/BunkerView';
 import { DetectorBunkerView } from './components/DetectorBunkerView';
 import { FishingView } from './components/FishingView';
@@ -320,7 +320,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
 }
 
 export default function App() {
-  const { user, displayName, saveGame, loadGame, getCloudRevision, saveStatus } = useOnlineGame();
+  const { user, displayName, saveGame, loadGame, getCloudRevision, saveStatus, signOutGame } = useOnlineGame();
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
   const [cloudSaveFailed, setCloudSaveFailed] = useState(false);
@@ -2153,6 +2153,14 @@ export default function App() {
       )}
 
 
+      {screen !== 'TITLE' && screen !== 'HOME' && (
+        <button type="button" onClick={openProfile} aria-label="Мій акаунт" title="Мій акаунт"
+          className="fixed right-3 top-3 z-[140] flex h-11 w-11 items-center justify-center rounded-full border-2 border-emerald-300/70 bg-[#102018]/95 text-emerald-100 shadow-xl backdrop-blur"
+          onPointerDown={(event) => event.stopPropagation()}>
+          {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full rounded-full object-cover" /> : <UserRound className="h-5 w-5" />}
+        </button>
+      )}
+
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && (
         <nav aria-label="Постійна навігація гри" className="game-primary-dock fixed z-[130]" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
           {screen !== 'MAP' && (
@@ -2185,6 +2193,14 @@ export default function App() {
           displayName={displayName}
           gameState={gameState}
           onOpenInventory={openInventory}
+          onSignOut={async () => {
+            const snapshot = stateRef.current;
+            persistLocalSave(snapshot, getCloudRevision());
+            const saved = await saveGame(snapshot);
+            if (!saved) throw new Error('Не вдалося підтвердити хмарне збереження. Спробуй ще раз, щоб не ризикувати прогресом.');
+            cloudSaveDirtyRef.current = false;
+            await signOutGame();
+          }}
           onClose={closeGamePanels}
         />
       )}
