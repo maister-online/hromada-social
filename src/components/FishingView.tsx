@@ -1692,6 +1692,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       {/* ЄДИНИЙ ехолот: 3D-корпус Garmin із вмонтованим робочим екраном. */}
       {showSonar ? (
         <GarminSonarModel
+          visible={!isModalOpen}
           screen={(
             <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Ехолот: вода, поплавок, рибні сигнали та рельєф дна">
                     <defs>
