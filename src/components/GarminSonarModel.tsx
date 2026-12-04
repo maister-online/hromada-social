@@ -8,9 +8,7 @@ const STORAGE_KEY = 'polissia-garmin-sonar-layout-v5';
 const LEGACY_STORAGE_KEYS = ['polissia-garmin-sonar-layout-v2', 'polissia-garmin-sonar-layout-v3', 'polissia-garmin-sonar-layout-v4'];
 
 type Layout = { left: number; top: number; width: number; height: number };
-type Gesture =
-  | { mode: 'move'; pointerId: number; startX: number; startY: number; originLeft: number; originTop: number }
-  | { mode: 'resize'; pointerId: number; startX: number; startY: number; originWidth: number; originHeight: number };
+type Gesture = { mode: 'resize'; pointerId: number; startX: number; startY: number; originWidth: number; originHeight: number };
 
 type Props = { screen: ReactNode; controls: ReactNode; visible?: boolean };
 
@@ -40,15 +38,8 @@ function readLayout(): Layout {
   try {
     // Clear every older saved position: previous versions stored the sonar away from the corner.
     LEGACY_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return fallback;
-    const value = JSON.parse(saved) as Partial<Layout>;
-    return fitLayout({
-      left: 0,
-      top: 0,
-      width: fallback.width,
-      height: fallback.height,
-    });
+    localStorage.removeItem(STORAGE_KEY);
+    return fallback;
   } catch {
     return fallback;
   }
@@ -79,19 +70,11 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
       if (!gesture || gesture.pointerId !== event.pointerId) return;
       event.preventDefault();
 
-      if (gesture.mode === 'move') {
-        setLayout(current => fitLayout({
-          ...current,
-          left: gesture.originLeft + event.clientX - gesture.startX,
-          top: gesture.originTop + event.clientY - gesture.startY,
-        }));
-      } else {
-        setLayout(current => fitLayout({
-          ...current,
-          width: gesture.originWidth + event.clientX - gesture.startX,
-          height: gesture.originHeight + event.clientY - gesture.startY,
-        }));
-      }
+      setLayout(current => fitLayout({
+        ...current,
+        width: gesture.originWidth + event.clientX - gesture.startX,
+        height: gesture.originHeight + event.clientY - gesture.startY,
+      }));
     };
 
     const onEnd = (event: PointerEvent) => {
@@ -110,19 +93,6 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
       window.removeEventListener('resize', onViewportResize);
     };
   }, []);
-
-  const beginMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    event.preventDefault();
-    gestureRef.current = {
-      mode: 'move',
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      originLeft: layout.left,
-      originTop: layout.top,
-    };
-  };
 
   const beginResize = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
