@@ -72,6 +72,7 @@ function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
           localStorage.setItem(SAVE_BACKUP_KEY, current);
           const currentMeta = localStorage.getItem(SAVE_META_KEY);
           if (currentMeta) localStorage.setItem(SAVE_BACKUP_META_KEY, currentMeta);
+          else localStorage.removeItem(SAVE_BACKUP_META_KEY);
         }
       } catch {
         // Never replace a known-good backup with a corrupted primary save.
