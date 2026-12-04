@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Package, Shield, Sparkles, X, Share2 } from 'lucide-react';
+import { Check, Package, Sparkles, X, Share2 } from 'lucide-react';
 import {
   ACCESSORIES,
   BAITS,
@@ -42,7 +42,9 @@ export type InventoryTabId =
   | 'wildlife'
   | 'gear'
   | 'finds'
-  | 'artifacts';
+  | 'artifacts'
+  | 'misc'
+  | 'valuable';
 
 interface InventoryModalProps {
   gameState: SaveState;
@@ -80,6 +82,8 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'gear', label: 'Спорядження' },
   { id: 'finds', label: 'Знахідки' },
   { id: 'artifacts', label: 'Артефакти' },
+  { id: 'misc', label: 'Різне' },
+  { id: 'valuable', label: 'Цінні предмети' },
 ];
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
@@ -106,6 +110,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const keepnetDef = KEEPNET_UPGRADES[gameState.keepnetLevel - 1] ?? KEEPNET_UPGRADES[0];
   const suitDef = RADSUIT_UPGRADES[gameState.radSuitLevel] ?? RADSUIT_UPGRADES[0];
   const consumables = LOOT_ITEMS.filter((i) => i.category === 'consumable');
+  const miscConsumables = consumables.filter((i) => i.id !== 'mdx_treasure_map');
+  const valuableItems = consumables.filter((i) => i.id === 'mdx_treasure_map');
+  const otherGearItems = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && g.id !== 'gear_metal_detector' && g.id !== 'gear_magnet_fishing');
 
   const keepnetBonusKg = useMemo(
     () =>
@@ -179,8 +186,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     { label: 'Годівниця', name: FEEDERS.find((x) => x.id === gameState.equippedFeederId)?.name ?? 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
-    { label: 'Металошукач', name: GEAR_ITEMS.find((x) => x.id === 'gear_metal_detector')?.name ?? 'Не видано', tab: 'gear' },
-    { label: 'Пошуковий магніт', name: GEAR_ITEMS.find((x) => x.id === 'gear_magnet_fishing')?.name ?? 'Не видано', tab: 'gear' },
   ];
 
   const countBadge = (id: InventoryTabId) => {
@@ -206,7 +211,11 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'wildlife':
         return wildlifeInKeepnet.length;
       case 'gear':
-        return gameState.ownedGearIds.length;
+        return gameState.ownedGearIds.filter((id) => id === 'gear_metal_detector' || id === 'gear_magnet_fishing').length;
+      case 'misc':
+        return otherGearItems.length + miscConsumables.reduce((sum, item) => sum + (gameState.consumableInventory[item.id] ?? 0), 0);
+      case 'valuable':
+        return valuableItems.reduce((sum, item) => sum + (gameState.consumableInventory[item.id] ?? 0), 0);
       case 'finds':
         return relicsLoot.length;
       case 'artifacts':
@@ -251,12 +260,14 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         </div>
 
         {/* Основні категорії рюкзака */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-3 sm:px-4 py-3 bg-[#060b09] border-b border-white/10 shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 px-3 sm:px-4 py-3 bg-[#060b09] border-b border-white/10 shrink-0">
           {([
-            { id: 'fishing', label: 'Рибне спорядження', tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
-            { id: 'detector', label: 'Металошукач', tabs: ['gear'] },
+            { id: 'fishing', label: 'Рибалка', tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
+            { id: 'detector', label: 'Металопошук', tabs: ['gear'] },
             { id: 'finds', label: 'Знахідки', tabs: ['finds', 'artifacts'] },
             { id: 'catch', label: 'Улов', tabs: ['fish', 'wildlife'] },
+            { id: 'misc', label: 'Різне', tabs: ['misc'] },
+            { id: 'valuable', label: 'Цінні предмети', tabs: ['valuable'] },
           ] as const).map((group) => {
             const active = (group.tabs as readonly string[]).includes(tab);
             const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
@@ -288,12 +299,11 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               detector: ['gear'],
               finds: ['finds', 'artifacts'],
               catch: ['fish', 'wildlife'],
+              misc: ['misc'],
+              valuable: ['valuable'],
             };
-            return Object.values(groups).some((ids) => ids.includes(tab)) && groups[
-              ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'].includes(tab)
-                ? 'fishing'
-                : tab === 'gear' ? 'detector' : ['finds', 'artifacts'].includes(tab) ? 'finds' : 'catch'
-            ].includes(item.id);
+            const activeGroup = Object.keys(groups).find((groupId) => groups[groupId].includes(tab));
+            return activeGroup ? groups[activeGroup].includes(item.id) : false;
           }).map((item) => {
             const active = tab === item.id;
             const cnt = countBadge(item.id);
@@ -345,30 +355,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-white/10 bg-[#070d0a] p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-slate-100">Польове спорядження</h3>
-                    <button type="button" onClick={() => setTab('gear')} className="text-[11px] font-bold text-emerald-300">УСЕ СПОРЯДЖЕННЯ →</button>
-                  </div>
-                  {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).length === 0 ? (
-                    <p className="text-xs text-slate-400">Поки немає додаткового спорядження. Його можна придбати у майстра Олега в бункері.</p>
-                  ) : GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).map((g) => {
-                    const active = gameState.equippedGearIds.includes(g.id);
-                    return (
-                      <div key={g.id} className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 p-2.5">
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-slate-100">{g.name}</div>
-                          <div className="mt-0.5 text-[10px] text-slate-400">{g.effectLabel} · Стан {durText(g.id)}</div>
-                        </div>
-                        <button type="button" onClick={() => onToggleGearItem(g.id)}
-                          className={`min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold ${active ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'bg-white/5 text-slate-300 border border-white/10'}`}>
-                          {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-
                 <div className="rounded-xl border border-white/10 bg-[#070d0a] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-bold text-slate-100">Аксесуари та захист</h3>
@@ -982,53 +968,127 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
           {tab === 'gear' && (
             <section className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl border border-white/12 bg-[#070d0a]">
-                  <div className="text-slate-400">Садок</div>
-                  <div className="font-semibold text-slate-100 mt-0.5">{keepnetDef.name}</div>
-                  <div className="text-[11px] text-amber-300 mt-0.5">
-                    Місткість {totalKeepnetCap} кг (у т.ч. +{keepnetBonusKg} кг від спорядження)
-                  </div>
-                </div>
-                <div className="p-3.5 rounded-xl border border-white/12 bg-[#070d0a]">
-                  <div className="text-slate-400">Радіозахист</div>
-                  <div className="font-semibold text-slate-100 mt-0.5">{suitDef.name}</div>
-                  <div className="text-[11px] text-emerald-300 mt-0.5">{suitDef.description}</div>
-                </div>
-              </div>
-
               <h3 className="text-xs font-semibold text-slate-300">
-                Металошукач та магніт ({gameState.ownedGearIds.filter((id) => id === 'gear_metal_detector' || id === 'gear_magnet_fishing').length}/2)
+                Металопошук: металошукач і пошуковий магніт ({gameState.ownedGearIds.filter((id) => id === 'gear_metal_detector' || id === 'gear_magnet_fishing').length}/2)
               </h3>
-
-              {gameState.ownedGearIds.length === 0 ? (
+              {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-400 bg-[#070d0a] border border-white/10 rounded-xl">
-                  Додаткове спорядження (підсак, човен, забродні чоботи, дозиметр, підводна камера, намет тощо) купується у майстра Олега в Бункері «Щит-04».
+                  Металошукач і пошуковий магніт поки не додані до спорядження.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).map((g) => {
                     const active = gameState.equippedGearIds.includes(g.id);
                     return (
-                      <button
-                        key={g.id}
-                        type="button"
-                        onClick={() => onToggleGearItem(g.id)}
-                        className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-emerald-950/60 border-emerald-400/60'
-                            : 'bg-[#070d0a] border-white/10 hover:border-white/25'
-                        }`}
-                      >
-
-                      <CatalogPhoto query={g.id === 'gear_metal_detector' ? 'handheld metal detector search coil' : 'double sided neodymium fishing magnet with rope'} fallbackQueries={g.id === 'gear_metal_detector' ? ['metal detector equipment'] : ['magnet fishing rope magnet']} alt={g.name} className="w-full h-20 rounded-lg mb-2" />                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-100">{g.name}</span>
-                          <span className="text-[11px] font-semibold text-emerald-300 shrink-0">
-                            {active ? 'ОДЯГНУТО' : 'У РЮКЗАКУ'} · {durText(g.id)}
-                          </span>
+                      <div key={g.id} className="rounded-xl border border-white/12 bg-[#070d0a] p-3.5">
+                        <CatalogPhoto query={g.id === 'gear_metal_detector' ? 'handheld metal detector search coil' : 'double sided neodymium fishing magnet with rope'} fallbackQueries={g.id === 'gear_metal_detector' ? ['metal detector equipment'] : ['magnet fishing rope magnet']} alt={g.name} className="w-full h-28 rounded-lg mb-3" />
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-slate-100">{g.name}</span>
+                          <span className="text-[10px] text-slate-400">{durText(g.id)}</span>
                         </div>
-                        <div className="text-[11px] text-amber-200 mt-1">{g.effectLabel}</div>
-                      </button>
+                        <p className="mt-1 text-[11px] text-slate-400">{g.description}</p>
+                        <p className="mt-1 text-[11px] text-amber-200">{g.effectLabel}</p>
+                        <button type="button" onClick={() => onToggleGearItem(g.id)} className={`mt-3 min-h-10 w-full rounded-lg border px-3 py-2 text-xs font-bold ${active ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-200'}`}>
+                          {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {tab === 'misc' && (
+            <div className="space-y-6">
+              <section className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <h3 className="font-semibold text-slate-200">Аптечки, їжа, напої та витратники</h3>
+                  <div className="font-mono-num text-slate-300">
+                    Радіація: <span className={gameState.radiation > 40 ? 'text-rose-400' : 'text-emerald-300'}>{Math.round(gameState.radiation)} мЗв</span>
+                    <span className="mx-2 text-slate-600">·</span>
+                    Голод: <span className={gameState.hunger < 25 ? 'text-rose-400' : 'text-amber-300'}>{Math.round(gameState.hunger)}%</span>
+                  </div>
+                </div>
+                {miscConsumables.length === 0 ? (
+                  <p className="rounded-xl border border-white/10 bg-[#070d0a] p-6 text-center text-xs text-slate-400">Поки немає витратних предметів.</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {miscConsumables.map((item) => {
+                      const qty = gameState.consumableInventory[item.id] ?? 0;
+                      return (
+                        <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#070d0a] p-3.5">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-11 w-14 shrink-0 items-center justify-center rounded border border-white/10 bg-[#040706] p-1">
+                              <ItemIllustration item={item} className="h-9 w-12" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-semibold text-slate-100">{item.name} ({qty} шт.)</div>
+                              <div className="text-[11px] text-emerald-300">{item.effectLabel}</div>
+                            </div>
+                          </div>
+                          <button type="button" disabled={qty <= 0} onClick={() => onUseConsumable(item.id)} className={`min-h-10 shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold ${qty > 0 ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400' : 'cursor-not-allowed bg-slate-800 text-slate-500'}`}>
+                            ВИКОРИСТАТИ
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {inFishing && <p className="text-[11px] text-slate-400">Провізію та Антирад можна поповнити у Тараса й Олега в Бункері «Щит-04».</p>}
+              </section>
+
+              <section className="space-y-3">
+                <h3 className="text-xs font-semibold text-slate-200">Інше спорядження</h3>
+                {otherGearItems.length === 0 ? (
+                  <p className="rounded-xl border border-white/10 bg-[#070d0a] p-6 text-center text-xs text-slate-400">Іншого спорядження поки немає. Наявні предмети з’являться тут після придбання.</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {otherGearItems.map((g) => {
+                      const active = gameState.equippedGearIds.includes(g.id);
+                      return (
+                        <div key={g.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#070d0a] p-3.5">
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-slate-100">{g.name}</div>
+                            <div className="mt-1 text-[11px] text-slate-400">{g.effectLabel} · Стан {durText(g.id)}</div>
+                          </div>
+                          <button type="button" onClick={() => onToggleGearItem(g.id)} className={`min-h-9 shrink-0 rounded-lg border px-3 text-[10px] font-bold ${active ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-300'}`}>
+                            {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {tab === 'valuable' && (
+            <section className="space-y-3">
+              <h3 className="text-xs font-semibold text-slate-200">Карти та особливі предмети</h3>
+              {valuableItems.length === 0 ? (
+                <p className="rounded-xl border border-white/10 bg-[#070d0a] p-6 text-center text-xs text-slate-400">Особливих предметів поки немає.</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {valuableItems.map((item) => {
+                    const qty = gameState.consumableInventory[item.id] ?? 0;
+                    return (
+                      <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-amber-300/20 bg-[#100e08] p-3.5">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="h-12 w-16 shrink-0 overflow-hidden rounded border border-amber-200/20 bg-[#040706]">
+                            <CatalogPhoto query="antique treasure map parchment historical map" fallbackQueries={['old hand drawn treasure map parchment', 'historical map parchment']} alt={item.name} className="h-full w-full rounded" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-amber-100">{item.name} ({qty} шт.)</div>
+                            <div className="mt-1 text-[11px] text-amber-200/80">{item.effectLabel}</div>
+                            <div className="mt-1 text-[10px] text-slate-400">{item.description}</div>
+                          </div>
+                        </div>
+                        <button type="button" disabled={qty <= 0} onClick={() => onUseConsumable(item.id)} className={`min-h-10 shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold ${qty > 0 ? 'bg-amber-400 text-slate-950 hover:bg-amber-300' : 'cursor-not-allowed bg-slate-800 text-slate-500'}`}>
+                          ВИКОРИСТАТИ
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -1059,64 +1119,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   <p className="text-[10px] text-slate-500">Мітки показують фактичні місця, де персонаж викопав предмети. Фото й характеристики кожної знахідки — у списку нижче.</p>
                 </section>
               )}
-              <section className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-slate-300">
-                    <Shield className="w-4 h-4 text-emerald-400" />
-                    Продукти, медикаменти та витратники
-                  </div>
-                  <div className="font-mono-num text-slate-300">
-                    Радіація:{' '}
-                    <span className={gameState.radiation > 40 ? 'text-rose-400' : 'text-emerald-300'}>
-                      {Math.round(gameState.radiation)} мЗв
-                    </span>
-                    <span className="text-slate-600 mx-2">·</span>
-                    Голод:{' '}
-                    <span className={gameState.hunger < 25 ? 'text-rose-400' : 'text-amber-300'}>{Math.round(gameState.hunger)}%</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {consumables.map((item) => {
-                    const qty = gameState.consumableInventory[item.id] ?? 0;
-                    return (
-                      <div
-                        key={item.id}
-                        className="p-3.5 rounded-xl border border-white/10 bg-[#070d0a] flex items-center justify-between gap-3"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-14 h-11 bg-[#040706] border border-white/10 rounded p-1 shrink-0 flex items-center justify-center">
-                            {item.id === 'mdx_treasure_map' ? <CatalogPhoto query="antique treasure map parchment historical map" fallbackQueries={["old hand drawn treasure map parchment", "historical map parchment"]} alt={item.name} className="w-12 h-9 rounded" /> : <ItemIllustration item={item} className="w-12 h-9" />}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-slate-100 truncate">
-                              {item.name} ({qty} шт.)
-                            </div>
-                            <div className="text-[11px] text-emerald-300">{item.effectLabel}</div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={qty <= 0}
-                          onClick={() => onUseConsumable(item.id)}
-                          className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0 ${
-                            qty > 0
-                              ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer'
-                              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                          }`}
-                        >
-                          Використати
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-                {inFishing && (
-                  <p className="text-[11px] text-slate-400">
-                    Підказка: Провізію та Антирад можна поповнити у Тараса й Олега в Бункері «Щит-04».
-                  </p>
-                )}
-              </section>
-
               <section className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
