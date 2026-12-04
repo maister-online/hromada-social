@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const MODEL_URL = new URL('../../garmin_striker_vivid_5cv (1).glb', import.meta.url).href;
 
 /** Lightweight real 3D Garmin STRIKER Vivid 5cv body; live sonar data stays in FishingView. */
-export function GarminSonarModel() {
+type GarminSonarModelProps = { screen: ReactNode; controls: ReactNode };
+
+export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -121,5 +123,14 @@ export function GarminSonarModel() {
     };
   }, []);
 
-  return <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[13px] bg-transparent" />;
+  return (
+    <div className="pointer-events-none fixed left-2 top-2 z-[200] w-[min(188px,49vw)] select-none">
+      <div className="relative aspect-[1.64/1] w-full overflow-visible">
+        {/* GLB is the only device housing; live sonar is composited into its display aperture. */}
+        <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[13px] bg-transparent" />
+        <div className="absolute left-[7%] top-[17%] z-10 h-[67%] w-[68%] overflow-hidden rounded-[2px] border border-[#9baeb7] bg-[#031522] shadow-[inset_0_0_8px_rgba(0,0,0,.9)]">{screen}</div>
+        <div className="pointer-events-auto absolute right-[7%] top-[20%] bottom-[18%] z-20 flex w-[15%] flex-col items-center justify-center gap-1">{controls}</div>
+      </div>
+    </div>
+  );
 }
