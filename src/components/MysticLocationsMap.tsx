@@ -37,11 +37,10 @@ interface MysticLocationsMapProps {
   onRecordMiss: (spotId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
   onOpenInventory: () => void;
-  onUpgradeDetector: () => void;
   onConsumeTreasureMap: () => void;
 }
 
-export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot, onRecordMiss, onDamageTackle, onOpenInventory, onUpgradeDetector, onConsumeTreasureMap }) => {
+export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot, onRecordMiss, onDamageTackle, onOpenInventory, onConsumeTreasureMap }) => {
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
   const [activeZone, setActiveZone] = useState<Zone | null>(null);
   useEffect(() => {
@@ -117,7 +116,6 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
           onRecordMiss={onRecordMiss}
           onDamageTackle={onDamageTackle}
           onOpenInventory={onOpenInventory}
-          onUpgradeDetector={onUpgradeDetector}
           onConsumeTreasureMap={onConsumeTreasureMap}
           onBack={() => setActiveZone(null)}
         />
