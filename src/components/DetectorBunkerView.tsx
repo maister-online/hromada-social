@@ -187,7 +187,6 @@ interface DetectorBunkerViewProps {
   onDamageTackle: (deltas: Record<string, number>) => void;
   onOpenInventory: () => void;
   onBack: () => void;
-  onUpgradeDetector: () => void;
   onConsumeTreasureMap: () => void;
 }
 
@@ -202,7 +201,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   onDamageTackle,
   onOpenInventory,
   onBack,
-  onUpgradeDetector,
   onConsumeTreasureMap,
 }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
