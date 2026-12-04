@@ -179,7 +179,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     { label: 'Годівниця', name: FEEDERS.find((x) => x.id === gameState.equippedFeederId)?.name ?? 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
-    { label: 'Металошукач', name: GEAR_ITEMS.find((x) => x.id === 'gear_metal_detector')?.name ?? 'Не видано', tab: 'gear' },
+    { label: 'Металошукач', name: GEAR_ITEMS.find((x) => x.id === 'gear_metal_detector')?.name ?? 'Не видано', tab: 'gear' },\n    { label: 'Пошуковий магніт', name: GEAR_ITEMS.find((x) => x.id === 'gear_magnet_fishing')?.name ?? 'Не видано', tab: 'gear' },
   ];
 
   const countBadge = (id: InventoryTabId) => {
@@ -351,7 +351,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   </div>
                   {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).length === 0 ? (
                     <p className="text-xs text-slate-400">Поки немає додаткового спорядження. Його можна придбати у майстра Олега в бункері.</p>
-                  ) : GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).map((g) => {
+                  ) : GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).map((g) => {
                     const active = gameState.equippedGearIds.includes(g.id);
                     return (
                       <div key={g.id} className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 p-2.5">
@@ -997,7 +997,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </div>
 
               <h3 className="text-xs font-semibold text-slate-300">
-                Польове спорядження ({gameState.ownedGearIds.length}/{GEAR_ITEMS.length})
+                Металошукач та магніт ({gameState.ownedGearIds.filter((id) => id === 'gear_metal_detector' || id === 'gear_magnet_fishing').length}/2)
               </h3>
 
               {gameState.ownedGearIds.length === 0 ? (
@@ -1020,10 +1020,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         }`}
                       >
 
-                      <CatalogPhoto query={g.id === 'gear_metal_detector' ? 'handheld metal detector search coil' : `fishing gear equipment ${g.name}`} fallbackQueries={g.id === 'gear_metal_detector' ? ['metal detector equipment'] : ['fishing gear equipment']} alt={g.name} className="w-full h-20 rounded-lg mb-2" />                        <div className="flex items-center justify-between gap-2">
+                      <CatalogPhoto query={g.id === 'gear_metal_detector' ? 'handheld metal detector search coil' : 'double sided neodymium fishing magnet with rope'} fallbackQueries={g.id === 'gear_metal_detector' ? ['metal detector equipment'] : ['magnet fishing rope magnet']} alt={g.name} className="w-full h-20 rounded-lg mb-2" />                        <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-slate-100">{g.name}</span>
                           <span className="text-[11px] font-semibold text-emerald-300 shrink-0">
-                            {active ? 'Активно' : 'В резерві'} · {durText(g.id)}
+                            {active ? 'ОДЯГНУТО' : 'У РЮКЗАКУ'} · {durText(g.id)}
                           </span>
                         </div>
                         <div className="text-[11px] text-amber-200 mt-1">{g.effectLabel}</div>
