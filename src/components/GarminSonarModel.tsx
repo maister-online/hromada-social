@@ -52,7 +52,8 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
       const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(0.1, camera.aspect));
       const limitingHalfFov = Math.min(verticalHalfFov, horizontalHalfFov);
       const fitDistance = sphere.radius / Math.sin(limitingHalfFov);
-      camera.position.set(0, sphere.radius * 0.06, Math.max(0.5, fitDistance * 1.28));
+      // Bring the Garmin closer so the physical unit fills more of its top-left panel.
+      camera.position.set(0, sphere.radius * 0.06, Math.max(0.5, fitDistance * 1.05));
       camera.lookAt(0, 0, 0);
       camera.near = Math.max(0.001, fitDistance / 100);
       camera.far = fitDistance * 10;
@@ -177,7 +178,7 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed left-2 top-14 z-[200] h-[min(230px,60vw)] w-[min(340px,88vw)] select-none">
+    <div className="pointer-events-none fixed left-2 top-14 z-[200] h-[min(250px,64vw)] w-[min(360px,90vw)] select-none">
       {/* The GLB is the one and only sonar housing. */}
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
