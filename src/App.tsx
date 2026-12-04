@@ -85,6 +85,31 @@ function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
 }
 type ConflictSaveRecord = { state: SaveState; detectedAt: number; cloudRevision: number; uid?: string };
 
+function mergeFishByUid<T extends { uid: string }>(local: T[] = [], cloud: T[] = []): T[] {
+  const merged = new Map<string, T>();
+  for (const fish of cloud) merged.set(fish.uid, fish);
+  for (const fish of local) merged.set(fish.uid, fish);
+  return [...merged.values()];
+}
+
+function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
+  return {
+    ...cloud,
+    ...local,
+    keepnet: mergeFishByUid(local.keepnet ?? [], cloud.keepnet ?? []),
+    homeStoredFish: mergeFishByUid(local.homeStoredFish ?? [], cloud.homeStoredFish ?? []),
+    homeTrophyFish: mergeFishByUid(local.homeTrophyFish ?? [], cloud.homeTrophyFish ?? []),
+    foundLoot: mergeFishByUid(local.foundLoot ?? [], cloud.foundLoot ?? []),
+    homeStoredLoot: mergeFishByUid(local.homeStoredLoot ?? [], cloud.homeStoredLoot ?? []),
+    homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
+    fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? []),
+    xp: Math.max(local.xp ?? 0, cloud.xp ?? 0),
+    totalCaughtCount: Math.max(local.totalCaughtCount ?? 0, cloud.totalCaughtCount ?? 0),
+    discovered: { ...(cloud.discovered ?? {}), ...(local.discovered ?? {}) },
+    personalRecords: { ...(cloud.personalRecords ?? {}), ...(local.personalRecords ?? {}) },
+  };
+}
+
 function readConflictSave(currentUid: string): ConflictSaveRecord | null {
   try {
     const raw = localStorage.getItem('polissia_fishing_save_conflict_v1');
@@ -388,39 +413,32 @@ export default function App() {
       const cloudSave = await loadGame();
       if (!active) return;
 
-      // A rejected cloud write is preserved separately. Never discard it silently:
-      // ask the player whether to restore that exact snapshot over the current cloud save.
+      // Restore rejected local progress automatically. Never ask the player to
+      // choose between copies, and merge unique fish/loot from both snapshots.
       const conflictSave = readConflictSave(user.uid);
       if (conflictSave) {
-        const savedWhen = conflictSave.detectedAt
-          ? new Date(conflictSave.detectedAt).toLocaleString()
-          : 'невідомий час';
-        const restoreConflict = window.confirm(
-          `Знайдено окрему копію прогресу від ${savedWhen}. Вона могла містити рибу або інші зміни, яких немає в хмарі. Відновити цю копію поверх поточного хмарного збереження? Поточний хмарний прогрес буде замінено.`
-        );
-        if (restoreConflict) {
-          conflictRecoveryPendingRef.current = true;
-          setGameState(conflictSave.state);
-          persistLocalSave(conflictSave.state, getCloudRevision());
-          cloudSaveDirtyRef.current = true;
-          const restored = await saveGame(conflictSave.state, { overwriteConflict: true });
-          if (!active) return;
-          if (restored) {
-            try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
-            conflictRecoveryPendingRef.current = false;
-            persistLocalSave(conflictSave.state, getCloudRevision());
-            cloudSaveDirtyRef.current = false;
-            setHasCloudSave(true);
-            setCloudSaveMessage('Конфліктний прогрес відновлено та збережено в хмарі');
-          } else {
-            setHasCloudSave(Boolean(cloudSave));
-            setCloudSaveMessage('Не вдалося відновити копію в хмару. Локальний прогрес залишився на пристрої');
-          }
-          setCloudSaveReady(true);
-          return;
+        const cloudBase = cloudSave ?? existingSave ?? conflictSave.state;
+        const recovered = mergeRecoveredSave(conflictSave.state, cloudBase);
+        conflictRecoveryPendingRef.current = true;
+        setGameState(recovered);
+        persistLocalSave(recovered, getCloudRevision());
+        cloudSaveDirtyRef.current = true;
+        const restored = await saveGame(recovered, { overwriteConflict: true });
+        if (!active) return;
+        if (restored) {
+          try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
+          conflictRecoveryPendingRef.current = false;
+          persistLocalSave(recovered, getCloudRevision());
+          cloudSaveDirtyRef.current = false;
+          setHasCloudSave(true);
+          setCloudSaveMessage('Прогрес відновлено');
+        } else {
+          setHasCloudSave(Boolean(cloudSave));
+          setCloudSaveMessage('Локальний прогрес збережено для повторної синхронізації');
         }
+        setCloudSaveReady(true);
+        return;
       }
-
       if (cloudSave) {
         const localRevision = getLocalSaveCloudRevision();
         const remoteRevision = getCloudRevision();
