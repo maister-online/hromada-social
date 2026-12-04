@@ -1698,25 +1698,25 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Ехолот: вода, поплавок, рибні сигнали та рельєф дна">
                 <defs>
                   <linearGradient id="realSonarWater" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0b527c"/><stop offset="55%" stopColor="#063454"/><stop offset="100%" stopColor="#041d31"/>
+                    <stop offset="0%" stopColor="#1686b5"/><stop offset="28%" stopColor="#0876a8"/><stop offset="68%" stopColor="#07527d"/><stop offset="100%" stopColor="#063653"/>
                   </linearGradient>
                   <linearGradient id="realSonarBottom" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ffe08a"/><stop offset="22%" stopColor="#c58a37"/><stop offset="100%" stopColor="#60452a"/>
+                    <stop offset="0%" stopColor="#f4d27a"/><stop offset="18%" stopColor="#c99a4d"/><stop offset="48%" stopColor="#927044"/><stop offset="100%" stopColor="#514331"/>
                   </linearGradient>
                   <filter id="realSonarGlow"><feGaussianBlur stdDeviation="1.1"/></filter>
                 </defs>
                 <rect width="120" height="80" fill="url(#realSonarWater)"/>
                 {Array.from({length:4},(_,i)=><g key={`depth-grid-${i}`}>
-                  <line x1="0" y1={10+i*13} x2="120" y2={10+i*13} stroke="#b9d9e8" strokeOpacity=".22" strokeDasharray="2 3"/>
+                  <line x1="0" y1={10+i*13} x2="120" y2={10+i*13} stroke="#d8f4ff" strokeOpacity=".32" strokeDasharray="2 3"/>
                   <text x="2" y={8+i*13} fontSize="5" fill="#e4f2f8" opacity=".9">{(sonarMaxDepth*i/3).toFixed(0)}м</text>
                 </g>)}
                 <rect x="76" y="1" width="42" height="10" rx="1.5" fill="#02111d" fillOpacity=".9"/>
                 <text x="115" y="8" textAnchor="end" fontSize="6.5" fontWeight="bold" fill="#fff">{currentWaterSpot.depthM.toFixed(1)} м</text>
                 <path d={sonarBottomAreaD} fill="url(#realSonarBottom)"/>
-                <path d={sonarBottomLineD} fill="none" stroke="#ffe29a" strokeWidth="3.5" opacity=".48" filter="url(#realSonarGlow)"/>
-                <path d={sonarBottomLineD} fill="none" stroke="#ffd16b" strokeWidth="1.4"/>
+                <path d={sonarBottomLineD} fill="none" stroke="#ffe7a0" strokeWidth="3.5" opacity=".48" filter="url(#realSonarGlow)"/>
+                <path d={sonarBottomLineD} fill="none" stroke="#f7c65c" strokeWidth="1.4"/>
                 {hasProSonar && sonarEchoes.map((echo,index)=><g key={`sonar-fish-${index}`} opacity={echo.strength}>
-                  <path d={`M${echo.x-4.5} ${echo.y+1} Q${echo.x} ${echo.y-4} ${echo.x+4.5} ${echo.y+1}`} fill="none" stroke={echo.sizeClass === 'giant' || echo.sizeClass === 'large' ? '#ffdc75' : '#a9e8ff'} strokeWidth={echo.sizeClass === 'giant' ? 2 : 1.3} strokeLinecap="round"/>
+                  <path d={`M${echo.x-4.5} ${echo.y+1} Q${echo.x} ${echo.y-4} ${echo.x+4.5} ${echo.y+1}`} fill="none" stroke={echo.sizeClass === 'giant' || echo.sizeClass === 'large' ? '#ffb52e' : '#d9f5ff'} strokeWidth={echo.sizeClass === 'giant' ? 2 : 1.3} strokeLinecap="round"/>
                   <path d={`M${echo.x-2.5} ${echo.y+1} L${echo.x+2.5} ${echo.y+1}`} stroke="#f5fbff" strokeWidth=".7"/>
                 </g>)}
                 <line x1={sonarProbeX} y1="10" x2={sonarProbeX} y2={sonarProbeY} stroke="#e8f6ff" strokeWidth=".8" strokeDasharray="2 2"/>
