@@ -372,6 +372,7 @@ export default function App() {
   const stateRef = useRef(gameState);
   const cloudSaveDirtyRef = useRef(false);
   const cloudSaveInFlightRef = useRef(false);
+  const conflictRecoveryPendingRef = useRef(false);
   stateRef.current = gameState;
   const toastTimerRef = useRef<number>(0);
 
@@ -398,6 +399,7 @@ export default function App() {
           `Знайдено окрему копію прогресу від ${savedWhen}. Вона могла містити рибу або інші зміни, яких немає в хмарі. Відновити цю копію поверх поточного хмарного збереження? Поточний хмарний прогрес буде замінено.`
         );
         if (restoreConflict) {
+          conflictRecoveryPendingRef.current = true;
           setGameState(conflictSave.state);
           persistLocalSave(conflictSave.state, getCloudRevision());
           cloudSaveDirtyRef.current = true;
@@ -405,6 +407,7 @@ export default function App() {
           if (!active) return;
           if (restored) {
             try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
+            conflictRecoveryPendingRef.current = false;
             persistLocalSave(conflictSave.state, getCloudRevision());
             cloudSaveDirtyRef.current = false;
             setHasCloudSave(true);
@@ -534,6 +537,10 @@ export default function App() {
         const saved = await saveGame(snapshot);
         if (saved) {
           cloudWriteSucceeded = true;
+          if (conflictRecoveryPendingRef.current) {
+            try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
+            conflictRecoveryPendingRef.current = false;
+          }
           if (stateRef.current === snapshot) {
             persistLocalSave(snapshot, getCloudRevision());
             cloudSaveDirtyRef.current = false;
