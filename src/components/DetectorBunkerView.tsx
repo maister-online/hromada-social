@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronUp, Footprints, Pickaxe, Radar, ScanSearch, Settings2, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
-import { DETECTOR_UPGRADES } from '../game/catalogDetector';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
 import { Stalker3D } from './Stalker3D';
@@ -235,7 +234,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
   const detectorLevel = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
-  const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1];
+  const detectorStats = { range: 27, maxDepth: 1, precision: 0.82 };
   const nextUpgrade = DETECTOR_UPGRADES[detectorLevel] ?? null;
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
   const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
