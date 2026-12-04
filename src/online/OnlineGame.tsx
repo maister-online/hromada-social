@@ -213,7 +213,15 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
         });
 
         if (!result.saved) {
-          setSaveStatus('Конфлікт збережень: хмара новіша. Потрібно повторно завантажити прогрес.');
+          // Keep the rejected local snapshot separately so a later reload cannot erase it.
+          try {
+            localStorage.setItem('polissia_fishing_save_conflict_v1', JSON.stringify({
+              state,
+              detectedAt: Date.now(),
+              cloudRevision: result.revision,
+            }));
+          } catch { /* The primary local save and its backup remain the fallback. */ }
+          setSaveStatus('Конфлікт збережень: локальний прогрес збережено на пристрої. Хмара має новішу версію.');
           return false;
         }
 
