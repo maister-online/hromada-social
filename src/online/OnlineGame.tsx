@@ -28,8 +28,10 @@ function friendlyAuthError(error: unknown): string {
   if (code.includes('too-many-requests')) return 'Забагато спроб. Спробуй трохи пізніше.';
   if (code.includes('network-request-failed')) return 'Немає з’єднання з інтернетом.';
   if (code.includes('unauthorized-domain')) return 'Цей домен ще не дозволений у Firebase Authentication.';
-  if (code.includes('popup-closed-by-user')) return 'Вхід через Google скасовано.';
-  if (code.includes('popup-blocked')) return 'Браузер заблокував вікно Google. Дозволь спливаючі вікна та спробуй ще раз.';
+  if (code.includes('popup-closed-by-user')) return 'Вхід скасовано. Можеш спробувати ще раз.';
+  if (code.includes('popup-blocked')) return 'Браузер заблокував вікно входу. Дозволь спливаючі вікна для цього сайту та спробуй ще раз.';
+  if (code.includes('account-exists-with-different-credential')) return 'Ця електронна пошта вже використовується іншим способом входу. Увійди у свій наявний ігровий акаунт і підключи цей сервіс у профілі.';
+  if (code.includes('operation-not-allowed')) return 'Цей спосіб входу ще не ввімкнений у Firebase Authentication.';
   return (error as Error)?.message || 'Не вдалося виконати дію.';
 }
 
