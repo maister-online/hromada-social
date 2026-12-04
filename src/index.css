@@ -2912,8 +2912,8 @@ html, body, #root {
   top: auto !important;
   right: auto !important;
   bottom: max(8px, env(safe-area-inset-bottom)) !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+  left: max(8px, env(safe-area-inset-left)) !important;
+  transform: none !important;
   z-index: 130 !important;
   display: flex !important;
   flex-direction: row !important;
@@ -2947,6 +2947,7 @@ html, body, #root {
 @media (max-width: 640px) {
   #root .game-primary-dock {
     bottom: max(6px, env(safe-area-inset-bottom)) !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
     gap: 6px !important;
     padding: 4px !important;
   }
