@@ -43,6 +43,21 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
     const fill = new THREE.DirectionalLight(0x8bb8d5, 1.15);
     fill.position.set(4, 1, -3);
     scene.add(fill);
+ 
+    const fitCameraToModel = () => {
+      if (!model) return;
+      const bounds = new THREE.Box3().setFromObject(model);
+      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+      const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+      const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(0.1, camera.aspect));
+      const limitingHalfFov = Math.min(verticalHalfFov, horizontalHalfFov);
+      const fitDistance = sphere.radius / Math.sin(limitingHalfFov);
+      camera.position.set(0, sphere.radius * 0.06, Math.max(0.5, fitDistance * 1.28));
+      camera.lookAt(0, 0, 0);
+      camera.near = Math.max(0.001, fitDistance / 100);
+      camera.far = fitDistance * 10;
+      camera.updateProjectionMatrix();
+    };
 
     const resize = () => {
       if (!host || disposed) return;
@@ -51,7 +66,10 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      if (model) positionOverlays();
+      if (model) {
+        fitCameraToModel();
+        positionOverlays();
+      }
     };
 
     const projectMeshBounds = (object: THREE.Object3D | undefined, target: HTMLDivElement | null) => {
@@ -114,19 +132,8 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
         scene.add(model);
         model.updateMatrixWorld(true);
 
-        const fittedBounds = new THREE.Box3().setFromObject(model);
-        const sphere = fittedBounds.getBoundingSphere(new THREE.Sphere());
-        // Fit the complete 3D volume (not only its height) with a generous safety margin.
-        // This prevents the housing being cut off when the GLB's axes or proportions differ.
-        const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
-        const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(0.1, camera.aspect));
-        const limitingHalfFov = Math.min(verticalHalfFov, horizontalHalfFov);
-        const fitDistance = sphere.radius / Math.sin(limitingHalfFov);
-        camera.position.set(0, sphere.radius * 0.06, Math.max(0.5, fitDistance * 1.28));
-        camera.lookAt(0, 0, 0);
-        camera.near = Math.max(0.001, fitDistance / 100);
-        camera.far = fitDistance * 10;
-        camera.updateProjectionMatrix();
+        // Fit the complete 3D volume to the available viewport on load and every resize.
+        fitCameraToModel();
         positionOverlays();
 
         if (gltf.animations.length) {
@@ -170,7 +177,7 @@ export function GarminSonarModel({ screen, controls }: GarminSonarModelProps) {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed left-2 top-12 z-[200] h-[min(154px,40vw)] w-[min(238px,62vw)] select-none">
+    <div className="pointer-events-none fixed left-2 top-14 z-[200] h-[min(154px,40vw)] w-[min(238px,62vw)] select-none">
       {/* The GLB is the one and only sonar housing. */}
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden bg-[#031522]">{screen}</div>
