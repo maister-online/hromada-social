@@ -2174,9 +2174,6 @@ export default function App() {
           <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} className="game-dock-button game-dock-map" aria-label="Відкрити карту" title="Карта">
             <img src={MAP_IMAGE_URL} alt="" className="h-11 w-11 rounded-full object-cover border-2 border-amber-300/70 bg-[#182018] shadow-lg" />
           </button>
-          <button type="button" onClick={openInventory} className="game-dock-button game-dock-map game-dock-backpack" aria-label="Відкрити рюкзак" title="Рюкзак">
-            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-11 w-11 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
-          </button>
           {screen === 'MAP' && (
             <button type="button" onClick={() => { closeGamePanels(); setScreen('DETECTOR'); }} className="game-dock-button game-dock-map" aria-label="Увійти в режим металошукача" title="Металошукач">
               <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-amber-300/70 bg-[#182018] text-amber-100 shadow-lg">
