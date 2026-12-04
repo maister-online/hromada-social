@@ -72,6 +72,7 @@ import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
 import { CatalogPhoto } from './CatalogPhoto';
 import { WeatherEffectsOverlay } from './WeatherEffectsOverlay';
+import { GarminSonarModel } from './GarminSonarModel';
 
 const WEATHER_INFO: Record<
   WeatherType,
@@ -1692,6 +1693,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       {showSonar ? (
         <div className="sonar-device-shell pointer-events-none fixed left-2 top-2 z-[200] w-[min(188px,49vw)] select-none">
           <div className="sonar-device-frame relative aspect-[1.64/1] w-full overflow-hidden rounded-[13px] border border-slate-500/80 bg-[#202a31] shadow-[0_6px_20px_rgba(0,0,0,.72)]">
+            <GarminSonarModel />
             <div className="sonar-display absolute left-[7%] top-[17%] z-10 h-[67%] w-[68%] overflow-hidden rounded-[2px] border border-[#9baeb7] bg-[#031522] shadow-[inset_0_0_8px_rgba(0,0,0,.9)]">
               <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label="Ехолот: вода, поплавок, рибні сигнали та рельєф дна">
                 <defs>
