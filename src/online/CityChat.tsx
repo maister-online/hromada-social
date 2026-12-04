@@ -220,6 +220,6 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
         </header>
         {renderMessages()}
         {composer}
-      </section>}
+      </section> : null}
   </div>;
 };
