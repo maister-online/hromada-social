@@ -2153,34 +2153,27 @@ export default function App() {
       )}
 
 
-      {screen !== 'TITLE' && screen !== 'HOME' && (
-        <button type="button" onClick={openProfile} aria-label="Мій акаунт" title="Мій акаунт"
-          className="fixed right-3 top-3 z-[140] flex h-11 w-11 items-center justify-center rounded-full border-2 border-emerald-300/70 bg-[#102018]/95 text-emerald-100 shadow-xl backdrop-blur"
-          onPointerDown={(event) => event.stopPropagation()}>
-          {user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full rounded-full object-cover" /> : <UserRound className="h-5 w-5" />}
-        </button>
-      )}
-
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && (
-        <nav aria-label="Постійна навігація гри" className="game-primary-dock fixed z-[130]" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
-          {screen !== 'MAP' && (
-            <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-              onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
-              className="game-dock-button" aria-label="Відкрити карту" title="Карта">
-              <img src={MAP_IMAGE_URL} alt="" className="h-10 w-10 rounded-full object-cover border-2 border-amber-300/70 bg-[#182018] shadow-lg" />
-            </button>
-          )}
+        <nav aria-label="Навігація гри" className="game-primary-dock fixed z-[130]" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
+            className="game-dock-button" aria-label="Відкрити карту" title="Карта">
+            <img src={MAP_IMAGE_URL} alt="" className="h-9 w-9 rounded-full object-cover" />
+          </button>
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
             className="game-dock-button" aria-label="Відкрити чат" title="Чат">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-300/70 bg-[#182018] text-amber-100 shadow-lg">
-              <MessageCircle className="h-5 w-5" />
-            </span>
+            <MessageCircle className="h-7 w-7" />
           </button>
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); openInventory(); }}
             className="game-dock-button" aria-label="Відкрити рюкзак" title="Рюкзак">
-            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-10 w-10 rounded-full object-contain border-2 border-amber-300/70 bg-[#182018] p-1 shadow-lg" />
+            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-9 w-9 rounded-full object-contain" />
+          </button>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); openProfile(); }}
+            className="game-dock-button" aria-label="Мій акаунт" title="Мій акаунт">
+            {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <UserRound className="h-7 w-7" />}
           </button>
         </nav>
       )}
