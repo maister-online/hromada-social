@@ -150,7 +150,7 @@ function createFreshSave(): SaveState {
     ownedFeederIds: ['feeder_none'],
     ownedAccessoryIds: [],
     ownedBottomRigIds: ['brig_none'],
-    ownedGearIds: ['gear_metal_detector'],
+    ownedGearIds: ['gear_metal_detector', 'gear_magnet_fishing'],
     baitInventory: {
       worm: 20,
       bloodworm: 8,
@@ -168,7 +168,7 @@ function createFreshSave(): SaveState {
       rod_bamboo: 100,
       reel_simple: 100,
       line_mono_4: 100,
-      gear_metal_detector: 100,
+      gear_metal_detector: 100,\n      gear_magnet_fishing: 100,
     },
     foundLoot: [],
     detectorMissedSpotIds: [],
