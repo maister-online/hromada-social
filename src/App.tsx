@@ -2043,7 +2043,6 @@ export default function App() {
           onFindLoot={handleFindLoot}
           onRecordMiss={handleDetectorMiss}
           onDamageTackle={handleDamageTackle}
-          onOpenInventory={openFindsInventory}
           onBack={() => setScreen('MAP')}
           onConsumeTreasureMap={() => setGameState((prev) => ({ ...prev, treasureMapActive: false }))}
         />
@@ -2134,12 +2133,12 @@ export default function App() {
           currentLocationId={gameState.currentLocationId} day={gameState.day} timeOfDay={gameState.timeOfDay}
           weather={gameState.weather} credits={gameState.credits} goldCoins={gameState.goldCoins ?? 0} amberShards={gameState.amberShards ?? 0} level={gameState.level} radSuitLevel={gameState.radSuitLevel}
           hunger={gameState.hunger} keepnetCount={gameState.keepnet.length} keepnetWeightKg={keepnetWeight}
-          keepnetCapacityKg={keepnetCap} lootCount={gameState.foundLoot.length} readyQuestsCount={readyQuestsCount}
+          keepnetCapacityKg={keepnetCap} readyQuestsCount={readyQuestsCount}
           visitedLocationIds={gameState.visitedLocationIds} activeGroundbaitLocs={activeGroundbaitLocs}
           onSelectDestination={handleSelectDestination}
           muted={muted} onToggleMute={handleToggleMute}
           onOpenHome={() => { setShowBunkerMap(false); setScreen('HOME'); }}
-          onOpenInventory={openInventory} onOpenQuests={openQuests}
+          onOpenQuests={openQuests}
         />
       )}
 
