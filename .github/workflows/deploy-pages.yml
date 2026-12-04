@@ -1,16 +1,15 @@
 name: Deploy Polissia Fishing to GitHub Pages
 
-# Build after repository cleanup and verify the restored map asset.
-
+# Build every proposed change; publish only commits merged into main.
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
@@ -38,6 +37,10 @@ jobs:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
