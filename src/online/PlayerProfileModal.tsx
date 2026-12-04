@@ -46,7 +46,8 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-black sm:text-2xl">{displayName || 'Гравець'}</h2>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-emerald-200/80">
+            {user.email && <div className="mt-1 break-all text-xs text-white/60">{user.email}</div>}
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-emerald-200/80">
               <span className="rounded-full bg-emerald-400/10 px-2 py-1">Рівень {gameState.level}</span>
               <span className="text-white/45">Гравець «Дикого Полісся»</span>
             </div>
