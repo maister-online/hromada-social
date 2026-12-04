@@ -1103,6 +1103,15 @@ export const GEAR_ITEMS_CATALOG: GearItemDef[] = [
     effectLabel: 'Стартове спорядження · сигнал, локалізація цілі та розкопування',
   },
   {
+    id: 'gear_magnet_fishing',
+    name: 'Пошуковий магніт із мотузкою',
+    gearGroup: 'tool',
+    price: 0,
+    maxDurability: 100,
+    description: 'Двосторонній пошуковий магніт на міцній мотузці для витягування залізних предметів із дна водойм. Використовується окремо від металошукача.',
+    effectLabel: 'Спорядження для магнітного пошуку у водоймах',
+  },
+  {
     id: 'gear_landing_net',
     name: 'Підсак складаний',
     gearGroup: 'net',
