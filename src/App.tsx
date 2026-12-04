@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MapPinned, Radar } from 'lucide-react';
+import { MapPinned, MessageCircle } from 'lucide-react';
 import { BunkerView } from './components/BunkerView';
 import { DetectorBunkerView } from './components/DetectorBunkerView';
 import { FishingView } from './components/FishingView';
@@ -2175,9 +2175,9 @@ export default function App() {
             <img src={MAP_IMAGE_URL} alt="" className="h-11 w-11 rounded-full object-cover border-2 border-amber-300/70 bg-[#182018] shadow-lg" />
           </button>
           {screen === 'MAP' && (
-            <button type="button" onClick={() => { closeGamePanels(); setScreen('DETECTOR'); }} className="game-dock-button game-dock-map" aria-label="Увійти в режим металошукача" title="Металошукач">
+            <button type="button" onClick={() => window.dispatchEvent(new Event('polissia:open-chat'))} className="game-dock-button game-dock-map" aria-label="Відкрити чат" title="Чат">
               <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-amber-300/70 bg-[#182018] text-amber-100 shadow-lg">
-                <Radar className="h-6 w-6" />
+                <MessageCircle className="h-6 w-6" />
               </span>
             </button>
           )}
