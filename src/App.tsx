@@ -63,7 +63,16 @@ const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
 function persistLocalSave(snapshot: SaveState): void {
   try {
     const current = localStorage.getItem(SAVE_KEY);
-    if (current) localStorage.setItem(SAVE_BACKUP_KEY, current);
+    if (current) {
+      try {
+        const parsed = JSON.parse(current) as Partial<SaveState>;
+        if (parsed && typeof parsed.equippedRodId === 'string') {
+          localStorage.setItem(SAVE_BACKUP_KEY, current);
+        }
+      } catch {
+        // Never replace a known-good backup with a corrupted primary save.
+      }
+    }
     localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
   } catch {
     // Keep the last valid save if browser storage is full or unavailable.
