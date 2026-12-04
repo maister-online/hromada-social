@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  createUserWithEmailAndPassword, GoogleAuthProvider,
+  createUserWithEmailAndPassword, GoogleAuthProvider, signInAnonymously,
   linkWithCredential, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword,
   signInWithPopup, signOut, updateProfile, type AuthCredential, type User,
 } from 'firebase/auth';
@@ -41,9 +41,20 @@ const AuthScreen: React.FC<{ onNicknameReady: (name: string) => void }> = ({ onN
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [showEmailAuth, setShowEmailAuth] = useState(false);
   const [pendingGoogleCredential, setPendingGoogleCredential] = useState<AuthCredential | null>(null);
   const [pendingGoogleEmail, setPendingGoogleEmail] = useState('');
   const [linkPassword, setLinkPassword] = useState('');
+
+  const playAsGuest = async () => {
+    if (busy) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await signInAnonymously(auth);
+    } catch (caught) {
+      setError(friendlyAuthError(caught));
+    } finally { setBusy(false); }
+  };
 
   const signInWithGoogle = async () => {
     if (busy) return;
@@ -127,25 +138,29 @@ const AuthScreen: React.FC<{ onNicknameReady: (name: string) => void }> = ({ onN
           <h1 className="mt-2 text-3xl font-black tracking-widest">ДИКЕ ПОЛІССЯ</h1>
           <p className="mt-2 text-xs text-white/55">Увійди, щоб зберігати прогрес і грати з іншими</p>
         </div>
-        <div className="mb-5 grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1">
-          <button type="button" onClick={() => { setMode('login'); setError(''); }} className={`rounded-lg px-3 py-2 text-sm font-bold ${mode === 'login' ? 'bg-emerald-700 text-white' : 'text-white/55'}`}>Увійти</button>
-          <button type="button" onClick={() => { setMode('register'); setError(''); }} className={`rounded-lg px-3 py-2 text-sm font-bold ${mode === 'register' ? 'bg-emerald-700 text-white' : 'text-white/55'}`}>Реєстрація</button>
-        </div>
-        <form onSubmit={submit} className="space-y-3">
-          {mode === 'register' && <label className="block text-xs text-white/65">Ігровий псевдонім
-            <input value={nickname} onChange={(event) => setNickname(event.target.value)} maxLength={24} minLength={2} autoComplete="nickname" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="Наприклад, ПоліськийРибалка" />
-          </label>}
-          <label className="block text-xs text-white/65">Електронна пошта
-            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="name@example.com" />
-          </label>
-          <label className="block text-xs text-white/65">Пароль
-            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={6} required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="Не менше 6 символів" />
-          </label>
-          {error && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">{error}</p>}
-          {notice && <p className="rounded-lg border border-emerald-400/20 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-200">{notice}</p>}
-          <button disabled={busy} type="submit" className="w-full rounded-xl border border-emerald-300/30 bg-emerald-700 px-4 py-3 text-sm font-black tracking-wide text-white shadow-lg disabled:opacity-50">{busy ? 'Зачекай…' : mode === 'login' ? 'УВІЙТИ В ГРУ' : 'СТВОРИТИ АКАУНТ'}</button>
-        </form>
-        {mode === 'login' && <button type="button" disabled={busy} onClick={resetPassword} className="mt-4 w-full text-center text-xs text-emerald-300 underline underline-offset-4">Забув пароль?</button>}
+        {!showEmailAuth && <button type="button" disabled={busy} onClick={playAsGuest} className="mb-3 w-full rounded-xl border border-emerald-300/30 bg-emerald-700 px-4 py-4 text-base font-black tracking-wide text-white shadow-lg disabled:opacity-50">{busy ? 'Підключення…' : 'ГРАТИ БЕЗ РЕЄСТРАЦІЇ'}</button>}
+        {showEmailAuth && <>
+          <div className="mb-5 grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1">
+            <button type="button" onClick={() => { setMode('login'); setError(''); }} className={`rounded-lg px-3 py-2 text-sm font-bold ${mode === 'login' ? 'bg-emerald-700 text-white' : 'text-white/55'}`}>Увійти</button>
+            <button type="button" onClick={() => { setMode('register'); setError(''); }} className={`rounded-lg px-3 py-2 text-sm font-bold ${mode === 'register' ? 'bg-emerald-700 text-white' : 'text-white/55'}`}>Реєстрація</button>
+          </div>
+          <form onSubmit={submit} className="space-y-3">
+            {mode === 'register' && <label className="block text-xs text-white/65">Ігровий псевдонім
+              <input value={nickname} onChange={(event) => setNickname(event.target.value)} maxLength={24} minLength={2} autoComplete="nickname" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="Наприклад, ПоліськийРибалка" />
+            </label>}
+            <label className="block text-xs text-white/65">Електронна пошта
+              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="name@example.com" />
+            </label>
+            <label className="block text-xs text-white/65">Пароль
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={6} required className="mt-1 w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" placeholder="Не менше 6 символів" />
+            </label>
+            {error && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">{error}</p>}
+            {notice && <p className="rounded-lg border border-emerald-400/20 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-200">{notice}</p>}
+            <button disabled={busy} type="submit" className="w-full rounded-xl border border-emerald-300/30 bg-emerald-700 px-4 py-3 text-sm font-black tracking-wide text-white shadow-lg disabled:opacity-50">{busy ? 'Зачекай…' : mode === 'login' ? 'УВІЙТИ В ГРУ' : 'СТВОРИТИ АКАУНТ'}</button>
+          </form>
+  
+        </>}
+        {showEmailAuth && mode === 'login' && <button type="button" disabled={busy} onClick={resetPassword} className="mt-4 w-full text-center text-xs text-emerald-300 underline underline-offset-4">Забув пароль?</button>}
         {mode === 'login' && !pendingGoogleCredential && <>
           <div className="my-4 flex items-center gap-3 text-[10px] text-white/35"><span className="h-px flex-1 bg-white/10" />АБО<span className="h-px flex-1 bg-white/10" /></div>
           <button type="button" disabled={busy} onClick={signInWithGoogle} className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/20 bg-white px-4 py-3 text-sm font-bold text-[#202124] shadow-lg disabled:opacity-50">
@@ -153,6 +168,8 @@ const AuthScreen: React.FC<{ onNicknameReady: (name: string) => void }> = ({ onN
             {busy ? 'Підключення…' : 'Увійти через Google'}
           </button>
         </>}
+        {!showEmailAuth && !pendingGoogleCredential && <button type="button" onClick={() => { setShowEmailAuth(true); setError(''); }} className="mt-4 w-full text-center text-xs text-white/55 underline underline-offset-4">У мене вже є акаунт або хочу зареєструватися через пошту</button>}
+        {showEmailAuth && <button type="button" onClick={() => { setShowEmailAuth(false); setError(''); }} className="mt-3 w-full text-center text-xs text-white/55 underline underline-offset-4">Назад до простого входу</button>}
         {pendingGoogleCredential && <form onSubmit={linkGoogleToExistingAccount} className="mt-4 space-y-2 rounded-xl border border-amber-300/25 bg-amber-950/20 p-3">
           <p className="text-xs leading-relaxed text-amber-100">Акаунт уже існує: <b>{pendingGoogleEmail}</b>. Підтверди пароль від гри, щоб прив’язати Google без створення другого профілю.</p>
           <input type="password" value={linkPassword} onChange={event => setLinkPassword(event.target.value)} autoComplete="current-password" required minLength={6} placeholder="Пароль від ігрового акаунта" className="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm text-white outline-none focus:border-emerald-400" />
