@@ -121,5 +121,5 @@ export function GarminSonarModel() {
     };
   }, []);
 
-  return <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[13px] bg-gradient-to-br from-[#53616a] via-[#202a31] to-[#0b1117]" />;
+  return <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[13px] bg-transparent" />;
 }
