@@ -3,7 +3,7 @@ import {
   createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail,
   signInWithEmailAndPassword, signOut, updateProfile, type User,
 } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore';
 import type { SaveState } from '../game/types';
 import { auth, db } from './firebase';
 
@@ -136,6 +136,9 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
   const [authResolved, setAuthResolved] = useState(false);
   const [needsNickname, setNeedsNickname] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
+  // Revision read from Firestore; a stale device may never overwrite a newer cloud save.
+  const cloudRevisionRef = React.useRef(0);
+  const saveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     let active = true;
@@ -178,22 +181,69 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
   }, []);
 
   const saveGame = useCallback(async (state: SaveState) => {
-    if (!auth.currentUser) return false;
-    try {
-      await setDoc(doc(db, 'players', auth.currentUser.uid, 'saves', 'main'), {
-        state, updatedAt: serverTimestamp(), schemaVersion: 1,
-      }, { merge: true });
-      setSaveStatus('Збережено в хмарі'); return true;
-    } catch (error) {
-      console.error('Cloud save failed:', error); setSaveStatus('Не вдалося зберегти онлайн'); return false;
-    }
+    const currentUser = auth.currentUser;
+    if (!currentUser) return false;
+
+    // Serialize this tab's writes so overlapping autosaves cannot race each other.
+    const operation = saveQueueRef.current.then(async () => {
+      const saveRef = doc(db, 'players', currentUser.uid, 'saves', 'main');
+      const expectedRevision = cloudRevisionRef.current;
+      try {
+        const result = await runTransaction(db, async (transaction) => {
+          const snapshot = await transaction.get(saveRef);
+          const remoteRevision = snapshot.exists() && Number.isSafeInteger(snapshot.data().revision)
+            ? snapshot.data().revision as number
+            : 0;
+
+          // Another device (or session) has saved since this device last loaded.
+          // Refuse to overwrite it; the player's local save remains untouched.
+          if (remoteRevision !== expectedRevision) {
+            return { saved: false as const, revision: remoteRevision };
+          }
+
+          const nextRevision = expectedRevision + 1;
+          transaction.set(saveRef, {
+            state,
+            revision: nextRevision,
+            updatedAt: serverTimestamp(),
+            schemaVersion: 1,
+          }, { merge: true });
+          return { saved: true as const, revision: nextRevision };
+        });
+
+        if (!result.saved) {
+          setSaveStatus('Конфлікт збережень: хмара новіша. Потрібно повторно завантажити прогрес.');
+          return false;
+        }
+
+        cloudRevisionRef.current = result.revision;
+        setSaveStatus('Збережено в хмарі');
+        return true;
+      } catch (error) {
+        console.error('Cloud save failed:', error);
+        setSaveStatus('Не вдалося зберегти онлайн');
+        return false;
+      }
+    });
+
+    saveQueueRef.current = operation.then(() => undefined, () => undefined);
+    return operation;
   }, []);
 
   const loadGame = useCallback(async (): Promise<SaveState | null> => {
     if (!auth.currentUser) return null;
     try {
       const snapshot = await getDoc(doc(db, 'players', auth.currentUser.uid, 'saves', 'main'));
-      const state = snapshot.exists() ? snapshot.data().state : null;
+      if (!snapshot.exists()) {
+        cloudRevisionRef.current = 0;
+        return null;
+      }
+
+      const data = snapshot.data();
+      cloudRevisionRef.current = Number.isSafeInteger(data.revision) && data.revision >= 0
+        ? data.revision
+        : 0;
+      const state = data.state;
       return state && typeof state === 'object' && 'equippedRodId' in state ? state as SaveState : null;
     } catch (error) {
       console.error('Cloud load failed:', error);
