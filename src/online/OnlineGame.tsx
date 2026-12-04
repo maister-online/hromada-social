@@ -196,7 +196,9 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
       const state = snapshot.exists() ? snapshot.data().state : null;
       return state && typeof state === 'object' && 'equippedRodId' in state ? state as SaveState : null;
     } catch (error) {
-      console.error('Cloud load failed:', error); setSaveStatus('Не вдалося завантажити онлайн-збереження'); return null;
+      console.error('Cloud load failed:', error);
+      setSaveStatus('Не вдалося завантажити онлайн-збереження');
+      throw error;
     }
   }, []);
 
