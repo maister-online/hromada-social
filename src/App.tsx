@@ -319,6 +319,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       equippedGearIds: [...new Set([
         ...(parsed.equippedGearIds ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)),
         'gear_metal_detector',
+        'gear_magnet_fishing',
       ])],
       baitInventory: { ...base.baitInventory, ...(parsed.baitInventory ?? {}) },
       flavoringInventory: {
