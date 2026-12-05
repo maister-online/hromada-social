@@ -1664,7 +1664,13 @@ export default function App() {
           goldCoins: (prev.goldCoins ?? 0) - goldCost,
           amberShards: (prev.amberShards ?? 0) - amberCost,
           ownedGearIds: [...prev.ownedGearIds, gearId],
-          equippedGearIds: [...prev.equippedGearIds, gearId],
+          equippedGearIds: (() => {
+            const isExclusiveTool = gearId === 'gear_metal_detector' || gearId === 'gear_magnet_fishing';
+            const base = isExclusiveTool
+              ? prev.equippedGearIds.filter((id) => id !== 'gear_metal_detector' && id !== 'gear_magnet_fishing')
+              : prev.equippedGearIds;
+            return [...base, gearId];
+          })(),
           itemDurability: { ...prev.itemDurability, [gearId]: 100 },
         };
       });
