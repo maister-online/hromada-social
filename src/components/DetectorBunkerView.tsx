@@ -652,28 +652,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       }
       return;
     }
-    if (magnetReelPointer.current?.pointerId === event.pointerId && magnetTarget) {
-      event.preventDefault();
-      const reel = magnetReelPointer.current;
-      const rect = mapRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const dx = event.clientX - reel.lastX;
-      const dy = event.clientY - reel.lastY;
-      reel.lastX = event.clientX; reel.lastY = event.clientY;
-      const vx = (player.x - magnetTarget.x) * rect.width / 100;
-      const vy = (player.y - magnetTarget.y) * rect.height / 100;
-      const length = Math.hypot(vx, vy) || 1;
-      const toward = (dx * vx + dy * vy) / length;
-      if (toward > 0) {
-        const advance = toward / Math.max(rect.width, rect.height) * 100 * 1.35;
-        const remaining = Math.hypot((player.x - magnetTarget.x) * 0.82, player.y - magnetTarget.y);
-        const step = Math.min(advance, remaining);
-        const next = { x: magnetTarget.x + (player.x - magnetTarget.x) * step / Math.max(remaining, 0.001), y: magnetTarget.y + (player.y - magnetTarget.y) * step / Math.max(remaining, 0.001) };
-        setMagnetTarget(next);
-        if (remaining - step <= 1.4) completeMagnetRetrieval(next);
-      }
-      return;
-    }
+    // Підтягування магніту виконується повільно таймером, поки палець утримується на екрані.
     if (!pointerActive.current) return;
     event.preventDefault();
     updateTouchMovement(event);
