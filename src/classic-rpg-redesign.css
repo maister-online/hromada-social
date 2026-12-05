@@ -1094,7 +1094,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .panel-window [class*="border-emerald-"],#root .panel-window [class*="border-green-"],#root .panel-window [class*="border-sky-"],#root .rpg-window [class*="border-emerald-"],#root .rpg-window [class*="border-green-"],#root .rpg-window [class*="border-sky-"] { border-color:rgba(201,155,68,.38) !important; }
 #root .panel-window [class*="hover:border-emerald-"]:hover,#root .rpg-window [class*="hover:border-emerald-"]:hover { border-color:rgba(223,189,120,.72) !important; }
 #root .inventory-modal-window > div:first-child,#root .inventory-modal-window > div:nth-child(2) { border-color:rgba(201,155,68,.32) !important; }
-@media (max-width:420px) { #root .detector-game-screen .detector-instrument { width:min(174px,45vw) !important; } #root .detector-game-screen .detector-action-button { min-width:60px !important; } #root .sonar-device-shell { width:min(188px,49vw) !important; } }
+@media (max-width:420px) { #root .detector-game-screen .detector-action-button { min-width:60px !important; } #root .sonar-device-shell { width:min(188px,49vw) !important; } }
 
 /* Consistent controls on the home screen, world map and city location HUD. */
 #root .home-egypt-screen .home-egypt-action {
