@@ -10,6 +10,7 @@ import { BUNKER_OBSTACLES } from '../game/bunkerObstacles';
 import { ZONE_2_OBSTACLES } from '../game/zone2Obstacles';
 import { MagnetSearchEditor } from './MagnetSearchEditor';
 import { ZONE_3_MAGNET_BLOCKED_ZONES, ZONE_3_MAGNET_CASTING_ZONES } from '../game/magnetNoWalkZones';
+import { ZONE_8_MAGNET_CASTING_ZONES, ZONE_8_MAGNET_SEARCH_ZONES } from '../game/zone8MagnetZones';
 
 type DetectorTarget = {
   id: string;
@@ -309,10 +310,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         const saved = parsed?.version === 2 && parsed?.locationId === locationId ? parsed : null;
         const searchSource = saved && Array.isArray(saved.searchZones)
           ? saved.searchZones
-          : locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : [];
+          : locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : locationId === 'zone-8' ? ZONE_8_MAGNET_SEARCH_ZONES : [];
         const castingSource = saved && Array.isArray(saved.castingZones)
           ? saved.castingZones
-          : locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : [];
+          : locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : locationId === 'zone-8' ? ZONE_8_MAGNET_CASTING_ZONES : [];
         const validZones = (source: any[]) => source.filter((zone: any) =>
           zone && Array.isArray(zone.points) && zone.points.length >= 3 &&
           zone.points.every((point: any) => Number.isFinite(point.x) && Number.isFinite(point.y))
@@ -320,8 +321,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         magnetBlockedZonesRef.current = validZones(searchSource);
         magnetCastingZonesRef.current = validZones(castingSource);
       } catch {
-        magnetBlockedZonesRef.current = locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : [];
-        magnetCastingZonesRef.current = locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : [];
+        magnetBlockedZonesRef.current = locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : locationId === 'zone-8' ? ZONE_8_MAGNET_SEARCH_ZONES : [];
+        magnetCastingZonesRef.current = locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : locationId === 'zone-8' ? ZONE_8_MAGNET_CASTING_ZONES : [];
       }
     };
     loadMagnetZones();
@@ -335,7 +336,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   // Spawn on the bank in Black Swamp, outside both magnet landing polygons.
   useEffect(() => {
-    setPlayer(locationId === 'zone-3' ? { x: 20, y: 75 } : { x: 50, y: 50 });
+    setPlayer(locationId === 'zone-3' ? { x: 20, y: 75 } : locationId === 'zone-8' ? { x: 10, y: 90 } : { x: 50, y: 50 });
   }, [locationId]);
 
   const magnetEquipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
@@ -465,14 +466,23 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             const dy = velocity.y * factor * speed * delta;
             const desiredX = Math.max(3, Math.min(97, current.x + dx));
             const desiredY = Math.max(3, Math.min(97, current.y + dy));
-            const activeObstacles = [...obstaclesRef.current, ...magnetBlockedZonesRef.current];
+            // Кастинг-полігони позначають берегові майданчики: навіть якщо їхній
+            // контур торкається/перекривається водяним полігоном, тут персонаж може стояти.
+            // Уся решта води з searchZones залишається непрохідною.
+            const isBlockedAt = (x: number, y: number) => {
+              const point = { x, y };
+              const onCastingBank = locationId === 'zone-8' && magnetCastingZonesRef.current.some(zone => pointInsideObstacle(point, zone));
+              const blockedByLandmark = isPlayerBlocked(x, y, obstaclesRef.current);
+              const blockedByWater = !onCastingBank && isPlayerBlocked(x, y, magnetBlockedZonesRef.current);
+              return blockedByLandmark || blockedByWater;
+            };
 
             // Окремо перевіряємо осі: якщо стіна перекриває рух по діагоналі,
             // персонаж зможе ковзати вздовж неї, а не застрягатиме.
-            const nextX = isPlayerBlocked(desiredX, current.y, activeObstacles)
+            const nextX = isBlockedAt(desiredX, current.y)
               ? current.x
               : desiredX;
-            const nextY = isPlayerBlocked(nextX, desiredY, activeObstacles)
+            const nextY = isBlockedAt(nextX, desiredY)
               ? current.y
               : desiredY;
 
@@ -609,6 +619,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       const point = mapPointFromEvent(event);
       const inWater = point && magnetBlockedZonesRef.current.some(zone => pointInsideObstacle(point, zone));
       if (point && inWater) {
+        // Закид дозволений лише з окресленої берегової зони, як у «Чорному болоті».
+        // Самої близькості до води недостатньо: персонаж має фізично стояти в casting polygon.
+        const playerAtCastingBank = magnetCastingZonesRef.current.some(zone => pointInsideObstacle(player, zone));
+        if (!playerAtCastingBank) {
+          setMagnetAimMode(false);
+          setStatus('Підійди до позначеної берегової зони, звідти можна закидати магніт.');
+          return;
+        }
         const distance = Math.hypot((point.x - player.x) * 0.82, point.y - player.y);
         if (distance > magnetMaxCastDistance) {
           setStatus('Точка закидання надто далеко. Максимальна дальність магніту — приблизно 15 метрів.');
