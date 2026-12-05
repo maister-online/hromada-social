@@ -503,9 +503,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
   );
   // Ехолот показує повний профіль від берега до фактичної дальності снасті.
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
-  // Internal display range only; no oversized numeric depth ruler is drawn on the screen.
-  const sonarMaxDepth = 10;
-  // Bottom relief stays in a narrow strip at the lower edge; the rest is water column.
+  // Each water body has its own sonar range, taken from its own depthRangeM.
+  // Example: the Lva river scales to 2.0 m, while a deep quarry scales to 9.0 m.
+  const sonarMaxDepth = Math.max(0.4, Number(location.depthRangeM[1]) || 0.4);
+  // Keep the bottom trace in a narrow strip at the very bottom of the display.
   const sonarBottomY = 72 + (Math.min(sonarWaterSpot.depthM, sonarMaxDepth) / sonarMaxDepth) * 4;
   const sonarProbeX = Math.max(0, Math.min(120,
     ((sonarDistanceM - 1) / Math.max(1, maxCastM - 1)) * 120
