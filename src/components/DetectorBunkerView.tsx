@@ -338,6 +338,19 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     setPlayer(locationId === 'zone-3' ? { x: 20, y: 75 } : { x: 50, y: 50 });
   }, [locationId]);
 
+  // Магнітна зона сама активує вибір точки — кнопка закидання не потрібна.
+  useEffect(() => {
+    if (locationId !== 'zone-3' && locationId !== 'zone-8') return;
+    const equipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
+    if (!equipped || magnetCasting || magnetTarget || digging || result) {
+      if (!equipped && magnetAimMode) setMagnetAimMode(false);
+      return;
+    }
+    const inside = magnetCastingZonesRef.current.some(zone => pointInsideObstacle(player, zone));
+    if (inside && !magnetAimMode) { setMagnetAimMode(true); setStatus('ЗОНА ЗАКИДАННЯ МАГНІТУ. Торкнись води, щоб вибрати точку.'); }
+    else if (!inside && magnetAimMode) { setMagnetAimMode(false); setStatus('Підійди до позначеної зони на березі для закидання магніту.'); }
+  }, [locationId, player.x, player.y, gameState.equippedGearIds, magnetCasting, magnetTarget, magnetAimMode, digging, result]);
+
   const saveObstacles = () => {
     try {
       window.localStorage.setItem(obstacleStorageKey(locationId), JSON.stringify(obstacles));
@@ -419,6 +432,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     (gameState.detectorMissedSpotIds ?? []).includes(target.id)
   ).length;
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
+  const playerInMagnetCastingZone = (locationId === 'zone-3' || locationId === 'zone-8') && magnetCastingZonesRef.current.some(zone => pointInsideObstacle(player, zone));
+  const magnetRopeLengthMeters = magnetTarget ? Math.hypot((magnetTarget.x - player.x) * 0.82, magnetTarget.y - player.y) / 1.5 : 0;
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
   // Рух з інерцією: плавний розгін/гальмування, однакова швидкість по діагоналі
@@ -573,7 +588,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setMagnetTarget(point);
       setMagnetAimMode(false);
       setMagnetCasting(true);
-      setStatus('Магніт у воді. Проведи пальцем у напрямку берега, щоб підтягувати його мотузкою.');
+      setStatus('Магніт у воді. Натисни й утримуй палець на екрані — він рівномірно підтягуватиметься до берега.');
       event.currentTarget.setPointerCapture(event.pointerId);
       return;
     }
@@ -582,22 +597,27 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       magnetReelPointer.current = { pointerId: event.pointerId, lastX: event.clientX, lastY: event.clientY };
       event.currentTarget.setPointerCapture(event.pointerId);
       if (magnetReelTimer.current !== null) window.clearInterval(magnetReelTimer.current);
+      let previousReelTime = 0;
       magnetReelTimer.current = window.setInterval(() => {
         const current = magnetTargetRef.current;
         if (!current || magnetResolving.current) return;
+        const now = performance.now();
+        const delta = previousReelTime ? Math.min((now - previousReelTime) / 1000, 0.05) : 0.016;
+        previousReelTime = now;
         const dx = player.x - current.x;
         const dy = player.y - current.y;
-        const remaining = Math.hypot(dx * 0.82, dy);
-        const step = Math.min(0.035, remaining);
+        const metricDx = dx * 0.82;
+        const remaining = Math.hypot(metricDx, dy);
+        const step = Math.min(0.70 * delta, remaining);
         const next = {
-          x: current.x + dx * step / Math.max(remaining, 0.001),
-          y: current.y + dy * step / Math.max(remaining, 0.001),
+          x: current.x + (metricDx / Math.max(remaining, 0.001)) * step / 0.82,
+          y: current.y + (dy / Math.max(remaining, 0.001)) * step,
         };
         magnetTargetRef.current = next;
         setMagnetTarget(next);
         if (remaining - step <= 1.4) completeMagnetRetrieval(next);
-      }, 50);
-      setStatus('Утримуй палець на екрані — магніт повільно підтягується до берега. Відпусти, щоб зупинити.');
+      }, 16);
+      setStatus('Утримуй палець на екрані — магніт рівномірно підтягується. Відпусти, щоб зупинити.');
       return;
     }
     if (obstacleEditor) {
@@ -688,18 +708,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
   };
 
-  const castMagnet = () => {
-    if (magnetCasting || magnetAimMode || magnetTarget || digging || result) return;
-    if (!gameState.ownedGearIds.includes('gear_magnet_fishing')) { setStatus('Пошукового магніту немає в рюкзаку.'); return; }
-    if (gameState.equippedGearIds.includes('gear_metal_detector')) { setStatus('Спочатку зніми металошукач у рюкзаку й оснастись пошуковим магнітом. Одночасно працює лише один прилад.'); return; }
-    if (!gameState.equippedGearIds.includes('gear_magnet_fishing')) { setStatus('Відкрий рюкзак → «Металопошук і магніт» та натисни «ОДЯГНУТИ».'); return; }
-    if (!magnetCastingZonesRef.current.some((zone) => pointInsideObstacle(player, zone))) { setStatus('Підійди до берега й стань у зелену зону закидання. У воду заходити не потрібно.'); return; }
-    const durability = Math.round(gameState.itemDurability.gear_magnet_fishing ?? 100);
-    if (durability <= 0) { setStatus('Магніт зношений. Потрібен ремонт у майстра.'); return; }
-    if (!magnetBlockedZonesRef.current.length) { setStatus('Для цієї водойми не задані зони пошуку. Відкрий «МАГНІТНИЙ ПОШУК» і познач воду.'); return; }
-    setMagnetAimMode(true);
-    setStatus('Торкнись потрібної точки у воді. Стартовий магніт дістає на 5–7 метрів від берега.');
-  };
   const playSignal = (strength: number) => {
     if (muted) return;
     try {
@@ -888,7 +896,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
               </div>
             )}
-            {magnetTarget && <svg className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1={player.x} y1={player.y} x2={magnetTarget.x} y2={magnetTarget.y} stroke="#e7c58a" strokeWidth="0.22" strokeDasharray="0.8 0.55" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="0.85" fill="#fbbf24" stroke="#fff0c2" strokeWidth="0.22" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="1.45" fill="none" stroke="#fbbf24" strokeOpacity=".55" strokeWidth="0.18" vectorEffect="non-scaling-stroke" /></svg>}
+            {(locationId === 'zone-3' || locationId === 'zone-8') && <svg className="pointer-events-none absolute inset-0 z-25 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">{magnetCastingZonesRef.current.map((zone, index) => <polygon key={zone.id || index} points={zone.points.map(point => `${point.x},${point.y}`).join(' ')} fill="rgba(34,197,94,.12)" stroke="rgba(134,239,172,.85)" strokeWidth=".28" strokeDasharray="1.1 .7" vectorEffect="non-scaling-stroke" />)}</svg>}
+            {magnetTarget && <svg className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1={player.x} y1={player.y} x2={magnetTarget.x} y2={magnetTarget.y} stroke="#e7c58a" strokeWidth="0.22" strokeDasharray="0.8 0.55" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="0.85" fill="#fbbf24" stroke="#fff0c2" strokeWidth="0.22" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="1.45" fill="none" stroke="#fbbf24" strokeOpacity=".55" strokeWidth="0.18" vectorEffect="non-scaling-stroke" /><rect x={(player.x + magnetTarget.x) / 2 - 3.4} y={(player.y + magnetTarget.y) / 2 - 1.25} width="6.8" height="2.5" rx=".55" fill="rgba(0,0,0,.78)" /><text x={(player.x + magnetTarget.x) / 2} y={(player.y + magnetTarget.y) / 2 + .55} fill="#ffe4ad" fontSize="1.45" fontWeight="700" textAnchor="middle">{magnetRopeLengthMeters.toFixed(1)} м</text></svg>}
+            {playerInMagnetCastingZone && !magnetTarget && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-emerald-300/55 bg-[#07140f]/90 px-3 py-2 text-center text-[11px] font-bold text-emerald-100">🧲 ЗОНА ЗАКИДАННЯ МАГНІТУ · ТОРКНИСЬ ВОДИ</div>}
+            {magnetTarget && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-amber-300/50 bg-black/85 px-3 py-2 text-center text-[11px] font-bold text-amber-100">МОТУЗКА: {magnetRopeLengthMeters.toFixed(1)} м · УТРИМУЙ ПАЛЕЦЬ, ЩОБ ВИТЯГУВАТИ</div>}
             {magnetAimMode && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-amber-300/50 bg-black/80 px-3 py-2 text-center text-[11px] font-bold text-amber-100">ОБЕРИ ТОЧКУ У ВОДІ · ДО 7 М</div>}
             {scanning && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
@@ -927,13 +938,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       </div>}
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 flex h-12 w-12 animate-bounce items-center justify-center p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
       {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат закидання магніту</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
-      {(locationId === 'zone-3' || locationId === 'zone-8') && (
-        <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] left-2 z-20 sm:bottom-5 sm:left-5">
-          <button type="button" onClick={castMagnet} disabled={magnetCasting || magnetAimMode || Boolean(magnetTarget) || digging || !gameState.equippedGearIds.includes('gear_magnet_fishing') || gameState.equippedGearIds.includes('gear_metal_detector')} className="flex min-h-12 items-center gap-2 rounded-xl border border-amber-300/55 bg-[#171108]/95 px-3 py-2 text-[10px] font-black tracking-wide text-amber-100 shadow-[0_5px_20px_rgba(0,0,0,.7)] disabled:opacity-45">
-            <span className="text-lg">🧲</span><span className="text-left">{magnetAimMode ? 'ОБЕРИ ТОЧКУ…' : magnetCasting ? 'ТЯГНИ МОТУЗКУ' : 'ЗАКИНУТИ МАГНІТ'}<span className="block text-[8px] font-medium text-amber-200/65">СТАН {Math.round(gameState.itemDurability.gear_magnet_fishing ?? 100)}%</span></span>
-          </button>
-        </div>
-      )}
       <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-2 sm:bottom-5 sm:right-5">
         <div className="flex flex-col gap-2">
           <button type="button" onClick={scanGround} disabled={digging} className="detector-action-button detector-scan-button flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-emerald-300/50 bg-[#07140f]/95 px-2 text-[9px] font-black tracking-wide text-emerald-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
