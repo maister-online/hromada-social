@@ -1783,8 +1783,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <circle cx={sonarProbeX} cy={sonarProbeY} r=".55" fill="#fff5d5"/>
               <rect x={Math.min(94,Math.max(2,sonarProbeX-12))} y={Math.max(12,sonarProbeY-7)} width="22" height="4.5" rx=".9" fill="#071925" opacity=".94" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
               <text x={Math.min(105,Math.max(13,sonarProbeX-1))} y={Math.max(15.2,sonarProbeY-3.8)} textAnchor="middle" fontSize="2.9" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(2)}м</text>
-              <rect x="0" y="76" width="120" height="4" fill="#071522" opacity=".98"/>
-              <text x="3" y="79" fontSize="2.8" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
+              <rect x="0" y="77.5" width="120" height="2.5" fill="#071522" opacity=".98"/>
+              <text x="3" y="79.5" fontSize="2.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
             </svg>
           )}
         />
