@@ -505,7 +505,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
   // Sonar is a local transducer cone around the deployed float, not a radar/map of the whole location.
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
   const sonarMaxDepth = Math.max(0.1, Number(location.depthRangeM[1]) || 0.1);
-  const sonarSurfaceY = 6;
   const sonarWaterTopY = 8;
   const sonarWaterFloorY = 44;
   const sonarWaterHeight = sonarWaterFloorY - sonarWaterTopY;
@@ -515,7 +514,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
     sonarWaterTopY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * sonarWaterHeight;
   const sonarBottomToY = (depthM: number) =>
     sonarBottomBandTopY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * (sonarFloorY - sonarBottomBandTopY);
-  const sonarBottomY = sonarBottomToY(sonarWaterSpot.depthM);
   // A narrow 5 m slice follows the actual float instead of plotting the whole shoreline-to-cast transect.
   const sonarProfileSpanM = Math.min(5, Math.max(2, maxCastM - 1));
   const sonarProfileStartM = Math.max(1, sonarDistanceM - sonarProfileSpanM / 2);
@@ -1757,7 +1755,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           screen={(
             <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label={`Ехолот: глибина ${sonarWaterSpot.depthM.toFixed(1)} метра, рельєф дна, наживка на ${sonarHookDepthM.toFixed(1)} метра`}>
               <defs>
-                <clipPath id="sonarWaterColumnClip"><rect x="0" y="5" width="108" height="41"/></clipPath>
+                <clipPath id="sonarWaterColumnClip"><rect x="0" y="4" width="108" height="42"/></clipPath>
                 <linearGradient id="sonarWaterField" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#0c7187"/><stop offset="34%" stopColor="#07516d"/><stop offset="100%" stopColor="#061b35"/>
                 </linearGradient>
