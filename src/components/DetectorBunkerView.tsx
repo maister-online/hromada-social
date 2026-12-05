@@ -6,6 +6,7 @@ import { CatalogPhoto } from './CatalogPhoto';
 import { Stalker3D } from './Stalker3D';
 import { detectorPhotoSearch as getDetectorPhoto } from '../game/detectorPhotoSearch';
 import { ZONE_9_OBSTACLES } from '../game/zone9Obstacles';
+import { BUNKER_OBSTACLES } from '../game/bunkerObstacles';
 
 type DetectorTarget = {
   id: string;
@@ -185,6 +186,11 @@ const isZone9TemplateObstacle = (candidate: ObstaclePolygon) =>
     JSON.stringify(template.points) === JSON.stringify(candidate.points)
   );
 
+const getDefaultObstacles = (locationId: string): ObstaclePolygon[] => {
+  const source = locationId === 'zone-9' ? ZONE_9_OBSTACLES : locationId === 'bunker' ? BUNKER_OBSTACLES : [];
+  return source.map((item) => ({ id: item.id, points: item.points.map((point) => ({ x: point.x, y: point.y })) }));
+};
+
 interface DetectorBunkerViewProps {
   mapImageUrl: string;
   locationId: string;
@@ -244,9 +250,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     try {
       const raw = window.localStorage.getItem(obstacleStorageKey(locationId));
       // Кожна локація читає тільки власний ключ. Лише zone-9 має вбудований стартовий шаблон.
-      const parsed = raw
-        ? JSON.parse(raw)
-        : (locationId === 'zone-9' ? ZONE_9_OBSTACLES : []);
+      const parsed = raw ? JSON.parse(raw) : getDefaultObstacles(locationId);
       const valid = Array.isArray(parsed)
         ? parsed.filter((item: any) => Array.isArray(item.points) && item.points.length >= 3 && item.points.every((p: any) => Number.isFinite(p.x) && Number.isFinite(p.y)))
         : [];
@@ -261,12 +265,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setObstacles(isolated);
       obstaclesRef.current = isolated;
     } catch {
-      const fallback: ObstaclePolygon[] = locationId === 'zone-9'
-        ? ZONE_9_OBSTACLES.map((item) => ({
-            id: item.id,
-            points: item.points.map((point) => ({ x: point.x, y: point.y })),
-          }))
-        : [];
+      const fallback = getDefaultObstacles(locationId);
       setObstacles(fallback);
       obstaclesRef.current = fallback;
     }
