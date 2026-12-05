@@ -508,14 +508,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
   // Each location's deterministic bathymetry supplies this spot depth and the profile around the float.
   const sonarMaxDepth = Math.max(0.1, Number(sonarWaterSpot.depthM) || Number(location.depthRangeM[0]) || 0.1);
   const sonarWaterTopY = 8;
-  const sonarWaterFloorY = 68;
+  // One shared depth axis spans almost the entire display; the bottom contour,
+  // fish and bait all use this same mapping so the bait can meet the bottom.
+  const sonarWaterFloorY = 76;
   const sonarWaterHeight = sonarWaterFloorY - sonarWaterTopY;
-  const sonarBottomBandTopY = 69;
   const sonarFloorY = 76;
   const sonarDepthToY = (depthM: number) =>
     sonarWaterTopY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * sonarWaterHeight;
-  const sonarBottomToY = (depthM: number) =>
-    sonarBottomBandTopY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * (sonarFloorY - sonarBottomBandTopY);
+  const sonarBottomToY = (depthM: number) => sonarDepthToY(depthM);
   // A narrow 5 m slice follows the actual float instead of plotting the whole shoreline-to-cast transect.
   const sonarProfileSpanM = Math.min(5, Math.max(2, maxCastM - 1));
   const sonarProfileStartM = Math.max(1, sonarDistanceM - sonarProfileSpanM / 2);
@@ -569,7 +569,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
   const sonarProbeY = Math.max(
     sonarWaterTopY + 2,
-    Math.min(sonarDepthToY(sonarWaterSpot.depthM) - 1.5, sonarDepthToY(sonarHookDepthM))
+    Math.min(sonarDepthToY(sonarWaterSpot.depthM) - 0.25, sonarDepthToY(sonarHookDepthM))
   );
 
   const handleChangeFishingDepth = useCallback(
@@ -1757,7 +1757,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           screen={(
             <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label={`Ехолот: глибина ${sonarWaterSpot.depthM.toFixed(1)} метра, рельєф дна, наживка на ${sonarHookDepthM.toFixed(1)} метра`}>
               <defs>
-                <clipPath id="sonarWaterColumnClip"><rect x="0" y="4" width="108" height="42"/></clipPath>
+                <clipPath id="sonarWaterColumnClip"><rect x="0" y="4" width="108" height="72"/></clipPath>
                 <linearGradient id="sonarWaterField" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#0c7187"/><stop offset="34%" stopColor="#07516d"/><stop offset="100%" stopColor="#061b35"/>
                 </linearGradient>
@@ -1775,11 +1775,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <rect width="120" height="80" fill="url(#sonarWaterField)"/>
               <rect width="120" height="80" fill="url(#sonarScanTexture)"/>
               <rect width="120" height="4.5" fill="#04131f" opacity=".72"/>
-              <text x="3" y="3.3" fontSize="2.8" fontWeight="bold" fill="#fff1a8">ГЛИБИНА {sonarWaterSpot.depthM.toFixed(1)}м</text>
-              <text x="60" y="3.3" textAnchor="middle" fontSize="2.8" fontWeight="bold" fill="#d3fff7">0–{sonarMaxDepth.toFixed(1)}м</text>
               <text x="117" y="3.3" textAnchor="end" fontSize="2.8" fontWeight="bold" fill="#8fffea">ЛІСКА {sonarDistanceM.toFixed(1)}м</text>
               {Array.from({length:6},(_,i)=><line key={`sonar-grid-${i}`} x1={i*20} y1="5" x2={i*20} y2="76" stroke="#b9fff4" strokeOpacity=".10" strokeDasharray="1 3"/>)}
-              <rect x="108" y="5" width="12" height="42" fill="#041522" opacity=".92"/>
+              <rect x="108" y="5" width="12" height="72" fill="#041522" opacity=".92"/>
               <g clipPath="url(#sonarWaterColumnClip)">
                 {sonarEchoes.map((echo,index)=><g key={`sonar-fish-${index}`} opacity={Math.max(.72,echo.strength)}>
                   <path d={`M${echo.x-5} ${echo.y+1} Q${echo.x-1} ${echo.y-4.5} ${echo.x+4.5} ${echo.y} Q${echo.x+1} ${echo.y+4} ${echo.x-5} ${echo.y+1}Z`} fill="url(#sonarFishSilver)" stroke="#effffb" strokeWidth=".65"/>
@@ -1802,10 +1800,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <path d={sonarBottomLineD} fill="none" stroke="#f7a34b" strokeWidth="5" opacity=".72" filter="url(#sonarSoftGlow)"/>
               <path d={sonarBottomLineD} fill="none" stroke="#ffe6a1" strokeWidth="1.7"/>
               <line x1="106" y1={sonarWaterTopY} x2="106" y2={sonarWaterFloorY} stroke="#c6fff5" strokeOpacity=".72" strokeWidth=".55"/>
-              {sonarDepthTicks.map((tick,index)=><g key={`sonar-depth-tick-${index}`}>
-                <line x1="103" y1={tick.y} x2="106" y2={tick.y} stroke="#d9fff8" strokeWidth=".7"/>
-                <text x="101.5" y={tick.y+1.5} textAnchor="end" fontSize="4.2" fontWeight="bold" fill="#ffffff" stroke="#041522" strokeWidth=".55" paintOrder="stroke">{tick.depth.toFixed(1)} м</text>
-              </g>)}
+              {sonarDepthTicks.map((tick,index)=><line key={`sonar-depth-tick-${index}`} x1="103" y1={tick.y} x2="106" y2={tick.y} stroke="#d9fff8" strokeWidth=".7"/>)}
               <rect x="0" y="77.5" width="120" height="2.5" fill="#071522" opacity=".98"/>
               <text x="3" y="79.5" fontSize="2.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
             </svg>
@@ -2866,12 +2861,15 @@ export const FishingView: React.FC<FishingViewProps> = ({
               handleChangeFishingDepth(sonarDepthControlMax);
             }
           }}
-          className={`pointer-events-auto fixed right-0 top-1/2 z-[210] flex h-28 w-6 -translate-y-1/2 items-center justify-center ${rigStats.hasBottomRig ? "opacity-35" : "cursor-ns-resize"}`}
+          className={`pointer-events-auto fixed right-0 top-1/2 z-[210] flex h-28 w-16 -translate-y-1/2 items-center justify-start ${rigStats.hasBottomRig ? "opacity-35" : "cursor-ns-resize"}`}
           style={{ touchAction: "none", userSelect: "none" }}
         >
-          <span className="absolute h-full w-[3px] rounded-full bg-white/35 shadow-[0_0_4px_rgba(0,0,0,.8)]" />
+          <span className="absolute left-[14px] h-full w-[3px] rounded-full bg-white/45 shadow-[0_0_4px_rgba(0,0,0,.8)]" />
+          <span className="pointer-events-none absolute left-[27px] z-10 whitespace-nowrap rounded bg-[#071925]/95 px-1 py-0.5 text-[10px] font-bold leading-none text-white shadow-[0_1px_4px_rgba(0,0,0,.9)]">
+            {sonarDepthControlValue.toFixed(2)} м
+          </span>
           <span
-            className="absolute left-1/2 h-3 w-3 rounded-full border border-white bg-amber-400 shadow-[0_0_5px_rgba(0,0,0,.9)]"
+            className="absolute left-[14px] h-3 w-3 rounded-full border border-white bg-amber-400 shadow-[0_0_5px_rgba(0,0,0,.9)]"
             style={{ top: `${sonarDepthControlPercent}%`, transform: "translate(-50%, -50%)" }}
           />
         </div>,
