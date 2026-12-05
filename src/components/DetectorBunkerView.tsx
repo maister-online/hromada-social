@@ -9,7 +9,7 @@ import { ZONE_9_OBSTACLES } from '../game/zone9Obstacles';
 import { BUNKER_OBSTACLES } from '../game/bunkerObstacles';
 import { ZONE_2_OBSTACLES } from '../game/zone2Obstacles';
 import { MagnetSearchEditor } from './MagnetSearchEditor';
-import { ZONE_3_MAGNET_BLOCKED_ZONES } from '../game/magnetNoWalkZones';
+import { ZONE_3_MAGNET_BLOCKED_ZONES, ZONE_3_MAGNET_CASTING_ZONES } from '../game/magnetNoWalkZones';
 
 type DetectorTarget = {
   id: string;
@@ -237,6 +237,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
   const [player, setPlayer] = useState(() => locationId === 'zone-3' ? { x: 20, y: 75 } : { x: 50, y: 50 });
   const magnetBlockedZonesRef = useRef<ObstaclePolygon[]>([]);
+  const magnetCastingZonesRef = useRef<ObstaclePolygon[]>([]);
   const [obstacleEditor, setObstacleEditor] = useState(false);
   const [magnetEditorOpen, setMagnetEditorOpen] = useState(false);
   const [magnetCasting, setMagnetCasting] = useState(false);
@@ -299,16 +300,22 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       try {
         const raw = window.localStorage.getItem(`magnet-zones-v1-${locationId}`);
         const parsed = raw ? JSON.parse(raw) : null;
-        const saved = parsed?.version === 1 && parsed?.locationId === locationId && Array.isArray(parsed.searchZones)
-          ? parsed.searchZones
-          : null;
-        const source = saved ?? (locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : []);
-        magnetBlockedZonesRef.current = source.filter((zone: any) =>
+        const saved = parsed?.version === 1 && parsed?.locationId === locationId ? parsed : null;
+        const searchSource = saved && Array.isArray(saved.searchZones)
+          ? saved.searchZones
+          : locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : [];
+        const castingSource = saved && Array.isArray(saved.castingZones)
+          ? saved.castingZones
+          : locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : [];
+        const validZones = (source: any[]) => source.filter((zone: any) =>
           zone && Array.isArray(zone.points) && zone.points.length >= 3 &&
           zone.points.every((point: any) => Number.isFinite(point.x) && Number.isFinite(point.y))
         );
+        magnetBlockedZonesRef.current = validZones(searchSource);
+        magnetCastingZonesRef.current = validZones(castingSource);
       } catch {
         magnetBlockedZonesRef.current = locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : [];
+        magnetCastingZonesRef.current = locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : [];
       }
     };
     loadMagnetZones();
@@ -593,7 +600,9 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const castMagnet = () => {
     if (magnetCasting || digging || result) return;
     if (!gameState.ownedGearIds.includes('gear_magnet_fishing')) { setStatus('Пошукового магніту немає в рюкзаку.'); return; }
+    if (gameState.equippedGearIds.includes('gear_metal_detector')) { setStatus('Спочатку зніми металошукач у рюкзаку й оснастись пошуковим магнітом. Одночасно працює лише один прилад.'); return; }
     if (!gameState.equippedGearIds.includes('gear_magnet_fishing')) { setStatus('Відкрий рюкзак → «Металопошук і магніт» та натисни «ОДЯГНУТИ».'); return; }
+    if (!magnetCastingZonesRef.current.some((zone) => pointInsideObstacle(player, zone))) { setStatus('Підійди до берега й стань у зелену зону закидання. У воду заходити не потрібно.'); return; }
     const durability = Math.round(gameState.itemDurability.gear_magnet_fishing ?? 100);
     if (durability <= 0) { setStatus('Магніт зношений. Потрібен ремонт у майстра.'); return; }
     if (!magnetBlockedZonesRef.current.length) { setStatus('Для цієї водойми не задані зони пошуку. Відкрий «МАГНІТНИЙ ПОШУК» і познач воду.'); return; }
@@ -853,10 +862,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         </div> : <button type="button" aria-label="Розгорнути редактор" title="Розгорнути редактор" onClick={() => setObstaclePanelOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/50 bg-[#08120f]/95 text-sky-100 shadow-xl backdrop-blur-md"><ChevronDown className="h-6 w-6" /></button>}
       </div>}
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 flex h-12 w-12 animate-bounce items-center justify-center p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
-      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат розкопки</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
+      {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат закидання магніту</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       {(locationId === 'zone-3' || locationId === 'zone-8') && (
         <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] left-2 z-20 sm:bottom-5 sm:left-5">
-          <button type="button" onClick={castMagnet} disabled={magnetCasting || digging || !gameState.equippedGearIds.includes('gear_magnet_fishing')} className="flex min-h-12 items-center gap-2 rounded-xl border border-amber-300/55 bg-[#171108]/95 px-3 py-2 text-[10px] font-black tracking-wide text-amber-100 shadow-[0_5px_20px_rgba(0,0,0,.7)] disabled:opacity-45">
+          <button type="button" onClick={castMagnet} disabled={magnetCasting || digging || !gameState.equippedGearIds.includes('gear_magnet_fishing') || gameState.equippedGearIds.includes('gear_metal_detector')} className="flex min-h-12 items-center gap-2 rounded-xl border border-amber-300/55 bg-[#171108]/95 px-3 py-2 text-[10px] font-black tracking-wide text-amber-100 shadow-[0_5px_20px_rgba(0,0,0,.7)] disabled:opacity-45">
             <span className="text-lg">🧲</span><span className="text-left">{magnetCasting ? 'ЗАКИДАННЯ…' : 'ЗАКИНУТИ МАГНІТ'}<span className="block text-[8px] font-medium text-amber-200/65">СТАН {Math.round(gameState.itemDurability.gear_magnet_fishing ?? 100)}%</span></span>
           </button>
         </div>
