@@ -305,9 +305,9 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   useEffect(() => {
     const loadMagnetZones = () => {
       try {
-        const raw = window.localStorage.getItem(`magnet-zones-v3-${locationId}`);
+        const raw = window.localStorage.getItem(`magnet-zones-v4-${locationId}`);
         const parsed = raw ? JSON.parse(raw) : null;
-        const saved = parsed?.version === 2 && parsed?.locationId === locationId ? parsed : null;
+        const saved = parsed?.version === 4 && parsed?.locationId === locationId ? parsed : null;
         const searchSource = saved && Array.isArray(saved.searchZones)
           ? saved.searchZones
           : locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : locationId === 'zone-8' ? ZONE_8_MAGNET_SEARCH_ZONES : [];
@@ -466,16 +466,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             const dy = velocity.y * factor * speed * delta;
             const desiredX = Math.max(3, Math.min(97, current.x + dx));
             const desiredY = Math.max(3, Math.min(97, current.y + dy));
-            // Кастинг-полігони позначають берегові майданчики: навіть якщо їхній
-            // контур торкається/перекривається водяним полігоном, тут персонаж може стояти.
-            // Уся решта води з searchZones залишається непрохідною.
-            const isBlockedAt = (x: number, y: number) => {
-              const point = { x, y };
-              const onCastingBank = locationId === 'zone-8' && magnetCastingZonesRef.current.some(zone => pointInsideObstacle(point, zone));
-              const blockedByLandmark = isPlayerBlocked(x, y, obstaclesRef.current);
-              const blockedByWater = !onCastingBank && isPlayerBlocked(x, y, magnetBlockedZonesRef.current);
-              return blockedByLandmark || blockedByWater;
-            };
+            // Водойма непрохідна для персонажа в обох локаціях; берегова зона
+            // використовується лише як місце, звідки дозволено закидати магніт.
+            const isBlockedAt = (x: number, y: number) =>
+              isPlayerBlocked(x, y, obstaclesRef.current) ||
+              isPlayerBlocked(x, y, magnetBlockedZonesRef.current);
 
             // Окремо перевіряємо осі: якщо стіна перекриває рух по діагоналі,
             // персонаж зможе ковзати вздовж неї, а не застрягатиме.
