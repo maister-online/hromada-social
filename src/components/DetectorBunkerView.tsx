@@ -240,7 +240,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
   const mapPointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
-  const [player, setPlayer] = useState(() => (locationId === 'zone-4' || locationId === 'zone-5') ? { x: 72, y: 90 } : (locationId === 'zone-3' || locationId === 'zone-7' || locationId === 'zone-1') ? { x: 20, y: 75 } : { x: 50, y: 50 });
+  const [player, setPlayer] = useState(() => (locationId === 'zone-4' || locationId === 'zone-5') ? { x: 72, y: 70 } : (locationId === 'zone-3' || locationId === 'zone-7' || locationId === 'zone-1') ? { x: 20, y: 75 } : { x: 50, y: 50 });
   const magnetBlockedZonesRef = useRef<ObstaclePolygon[]>([]);
   const magnetCastingZonesRef = useRef<ObstaclePolygon[]>([]);
   const [obstacleEditor, setObstacleEditor] = useState(false);
@@ -340,7 +340,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   // Spawn on the bank in Black Swamp, outside both magnet landing polygons.
   useEffect(() => {
-    setPlayer(locationId === 'zone-4' || locationId === 'zone-5' ? { x: 72, y: 90 } : locationId === 'zone-3' || locationId === 'zone-7' || locationId === 'zone-1' ? { x: 20, y: 75 } : locationId === 'zone-8' ? { x: 10, y: 90 } : { x: 50, y: 50 });
+    setPlayer(locationId === 'zone-4' || locationId === 'zone-5' ? { x: 72, y: 70 } : locationId === 'zone-3' || locationId === 'zone-7' || locationId === 'zone-1' ? { x: 20, y: 75 } : locationId === 'zone-8' ? { x: 10, y: 90 } : { x: 50, y: 50 });
   }, [locationId]);
 
   const magnetEquipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
