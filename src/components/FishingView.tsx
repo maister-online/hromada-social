@@ -595,8 +595,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const isDeepSpot = spot.depthNorm >= 0.62;
     const isShallowSpot = spot.depthNorm <= 0.34;
     const hookDepth = Math.min(
-      Math.max(0.4, spot.depthM - 0.1),
-      Math.max(0.4, fishingDepthRef.current)
+      Math.max(0.05, spot.depthM - 0.05),
+      Math.max(0.05, fishingDepthRef.current)
     );
     const depthRatio = hookDepth / Math.max(0.8, spot.depthM);
     const depthLayer: 'surface' | 'mid' | 'bottom' =
