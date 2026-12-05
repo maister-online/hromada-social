@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Footprints, Pickaxe, Radar, ScanSearch, Signal, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Footprints, Pickaxe, Radar, Signal, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
