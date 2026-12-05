@@ -36,10 +36,15 @@ function fitLayout(layout: Layout): Layout {
 function readLayout(): Layout {
   const fallback = defaultLayout();
   try {
-    // Clear every older saved position: previous versions stored the sonar away from the corner.
     LEGACY_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
-    localStorage.removeItem(STORAGE_KEY);
-    return fallback;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const saved = JSON.parse(raw) as Partial<Layout>;
+    if (
+      typeof saved.width !== 'number' || !Number.isFinite(saved.width) ||
+      typeof saved.height !== 'number' || !Number.isFinite(saved.height)
+    ) return fallback;
+    return fitLayout({ left: 0, top: 0, width: saved.width, height: saved.height });
   } catch {
     return fallback;
   }
@@ -51,18 +56,13 @@ function readLayout(): Layout {
  */
 export function GarminSonarModel({ screen, controls, visible = true }: Props) {
   const [layout, setLayout] = useState<Layout>(readLayout);
+  const [isSaved, setIsSaved] = useState(() => {
+    try { return Boolean(localStorage.getItem(STORAGE_KEY)); } catch { return false; }
+  });
   const gestureRef = useRef<Gesture | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
-    } catch {
-      // Private browsing or storage restrictions must not break the sonar.
-    }
-  }, [layout]);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -70,6 +70,7 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
       if (!gesture || gesture.pointerId !== event.pointerId) return;
       event.preventDefault();
 
+      setIsSaved(false);
       setLayout(current => fitLayout({
         ...current,
         width: gesture.originWidth + event.clientX - gesture.startX,
@@ -109,6 +110,7 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
   };
 
   const changeScale = (factor: number) => {
+    setIsSaved(false);
     setLayout(current => fitLayout({
       ...current,
       width: current.width * factor,
@@ -116,7 +118,20 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
     }));
   };
 
-  const resetPosition = () => setLayout(defaultLayout());
+  const resetPosition = () => {
+    setIsSaved(false);
+    setLayout(defaultLayout());
+  };
+
+  const saveLayout = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...layout, left: 0, top: 0 }));
+      setIsSaved(true);
+    } catch {
+      // Keep editing available if browser storage is unavailable.
+      setIsSaved(false);
+    }
+  };
 
   useEffect(() => {
     const host = hostRef.current;
@@ -308,24 +323,33 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden rounded-[2px] bg-[#031522]">{screen}</div>
       <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
 
-      <div
-        className="pointer-events-auto absolute left-1 top-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/35 bg-slate-950/95 px-1.5 text-white shadow-lg"
-        title="Налаштування розміру ехолота"
-      >
-        <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(1.12)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Збільшити ехолот">+</button>
-        <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(0.89)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Зменшити ехолот">−</button>
-        <button type="button" onPointerDown={event => event.stopPropagation()} onClick={resetPosition} className="h-6 rounded bg-white/15 px-1.5 text-[10px]">Кут</button>
-      </div>
+      {!isSaved ? (
+        <>
+          <div
+            className="pointer-events-auto absolute left-1 top-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/35 bg-slate-950/95 px-1.5 text-white shadow-lg"
+            title="Налаштування розміру ехолота"
+          >
+            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(1.12)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Збільшити ехолот">+</button>
+            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(0.89)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Зменшити ехолот">−</button>
+            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={resetPosition} className="h-6 rounded bg-white/15 px-1.5 text-[10px]">Скинути</button>
+            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={saveLayout} className="h-6 rounded bg-emerald-600 px-2 text-[10px] font-bold">Зберегти</button>
+          </div>
 
-      <div
-        onPointerDown={beginResize}
-        className="pointer-events-auto absolute bottom-0 right-0 z-30 h-7 w-7 rounded-tl-lg border-l border-t border-white/60 bg-slate-950/90"
-        style={{ touchAction: 'none', cursor: 'nwse-resize' }}
-        role="separator"
-        aria-label="Змінити розмір ехолота"
-      >
-        <span className="absolute bottom-1 right-1 text-xs leading-none text-white">◢</span>
-      </div>
+          <div
+            onPointerDown={beginResize}
+            className="pointer-events-auto absolute bottom-0 right-0 z-30 h-7 w-7 rounded-tl-lg border-l border-t border-white/60 bg-slate-950/90"
+            style={{ touchAction: 'none', cursor: 'nwse-resize' }}
+            role="separator"
+            aria-label="Змінити розмір ехолота"
+          >
+            <span className="absolute bottom-1 right-1 text-xs leading-none text-white">◢</span>
+          </div>
+        </>
+      ) : (
+        <div className="pointer-events-none absolute left-1 top-1 z-30 rounded-md border border-emerald-300/60 bg-slate-950/90 px-2 py-1 text-[10px] font-bold text-emerald-300 shadow-lg">
+          ЗБЕРЕЖЕНО
+        </div>
+      )}
     </div>,
     document.body,
   );
