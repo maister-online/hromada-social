@@ -537,7 +537,7 @@ export default function App() {
       audio.pause();
       audio.currentTime = 0;
     }
-  }, [screen, showBunkerMap, showCityPromo, muted]);
+  }, [screen, showBunkerMap, showCityPromo, muted, gameState.currentLocationId]);
 
   useEffect(() => {
     // Єдиний трек Сновидовичів продовжує звучати під час переходів
