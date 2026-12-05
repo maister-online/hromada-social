@@ -183,7 +183,7 @@ function createFreshSave(): SaveState {
     equippedBottomRigId: 'brig_none',
     equippedFlavoringId: 'flav_none',
     equippedAccessoryIds: [],
-    equippedGearIds: ['gear_metal_detector'],
+    equippedGearIds: ['gear_metal_detector', 'gear_magnet_fishing'],
     keepnetLevel: 1,
     radSuitLevel: 0,
     ownedRodIds: ['rod_bamboo'],
@@ -311,6 +311,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       ownedGearIds: [...new Set([
         ...(parsed.ownedGearIds ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)),
         'gear_metal_detector',
+        'gear_magnet_fishing',
       ])],
       equippedAccessoryIds: (parsed.equippedAccessoryIds ?? []).filter((id) =>
         ACCESSORIES.some((item) => item.id === id)
@@ -335,6 +336,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       itemDurability: {
         ...base.itemDurability,
         ...(parsed.itemDurability ?? {}),
+        gear_magnet_fishing: parsed.itemDurability?.gear_magnet_fishing ?? 100,
       },
       foundLoot: parsed.foundLoot ?? [],
       detectorMissedSpotIds: parsed.detectorMissedSpotIds ?? [],
