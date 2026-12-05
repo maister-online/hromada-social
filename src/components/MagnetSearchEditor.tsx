@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ZONE_3_MAGNET_BLOCKED_ZONES } from '../game/magnetNoWalkZones';
 
 type Point = { x: number; y: number };
 type Polygon = { id: string; points: Point[] };
@@ -32,7 +33,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
         setSearchZones(valid(parsed.searchZones));
       } else {
         setCastingZones([]);
-        setSearchZones([]);
+        setSearchZones(locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : []);
       }
     } catch {
       setCastingZones([]);
@@ -86,6 +87,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
     try {
       localStorage.setItem(storageKey(locationId), JSON.stringify(data));
       setDirty(false); setStatus(`Збережено: ${castingZones.length} зон закидання, ${searchZones.length} зон пошуку.`);
+      window.dispatchEvent(new CustomEvent('magnet-zones-updated', { detail: { locationId } }));
     } catch { setStatus('Не вдалося зберегти дані у пам’яті браузера. Експортуй JSON.'); }
   };
   const exportJson = () => {
