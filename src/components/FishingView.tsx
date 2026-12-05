@@ -503,11 +503,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
   );
   // Ехолот показує повний профіль від берега до фактичної дальності снасті.
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
-  // Each water body has its own sonar range, taken from its own depthRangeM.
-  // Example: the Lva river scales to 2.0 m, while a deep quarry scales to 9.0 m.
-  const sonarMaxDepth = Math.max(0.4, Number(location.depthRangeM[1]) || 0.4);
-  // Keep the bottom trace in a narrow strip at the very bottom of the display.
-  const sonarBottomY = 72 + (Math.min(sonarWaterSpot.depthM, sonarMaxDepth) / sonarMaxDepth) * 4;
+  // The range belongs to this water body; the full water column uses almost the whole screen.
+  const sonarMaxDepth = Math.max(0.1, Number(location.depthRangeM[1]) || 0.1);
+  const sonarSurfaceY = 10;
+  const sonarFloorY = 73;
+  const sonarWaterHeight = sonarFloorY - sonarSurfaceY;
+  const sonarDepthToY = (depthM: number) =>
+    sonarSurfaceY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * sonarWaterHeight;
+  const sonarBottomY = sonarDepthToY(sonarWaterSpot.depthM);
   const sonarProbeX = Math.max(0, Math.min(120,
     ((sonarDistanceM - 1) / Math.max(1, maxCastM - 1)) * 120
   ));
@@ -515,7 +518,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     return Array.from({ length: 21 }, (_, index) => {
       const distM = 1 + (index / 20) * Math.max(1, maxCastM - 1);
       const spot = getWaterSpotInfo(location, sonarCastSpot.yaw, distM, maxCastM);
-      return { x: index * 6, y: 72 + (Math.min(spot.depthM, sonarMaxDepth) / sonarMaxDepth) * 4 };
+      return { x: index * 6, y: sonarDepthToY(spot.depthM) };
     });
   }, [location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth]);
   const sonarBottomLineD = useMemo(
@@ -535,20 +538,23 @@ export const FishingView: React.FC<FishingViewProps> = ({
     ).map((blip) => ({
       ...blip,
       x: Math.max(2, Math.min(118, ((blip.distM - 1) / Math.max(1, maxCastM - 1)) * 120)),
-      y: Math.max(13, Math.min(69, 13 + (Math.min(blip.depthM, sonarMaxDepth) / sonarMaxDepth) * 56)),
+      y: Math.max(sonarSurfaceY + 2, Math.min(
+        sonarDepthToY(blip.bottomDepthM) - 2,
+        sonarDepthToY(blip.depthM)
+      )),
       strength: blip.sizeClass === 'giant' ? 1 : blip.sizeClass === 'large' ? 0.86 : blip.sizeClass === 'medium' ? 0.68 : 0.48,
     }));
   }, [activeGb, gameState.timeOfDay, gameState.weather, location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth, sonarScan]);
   const effectiveFishingDepthM = useMemo(() => {
-    const maxSafe = Math.max(0.4, Number((fishingWaterSpot.depthM - 0.1).toFixed(1)));
+    const maxSafe = Math.max(0.05, Number((fishingWaterSpot.depthM - 0.05).toFixed(2)));
     if (bottomLock || rigStats.hasBottomRig) return maxSafe;
-    return Number(Math.max(0.4, Math.min(maxSafe, fishingDepthM)).toFixed(1));
+    return Number(Math.max(0.05, Math.min(maxSafe, fishingDepthM)).toFixed(2));
   }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.hasBottomRig]);
   fishingDepthRef.current = effectiveFishingDepthM;
-  const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.4, sonarWaterSpot.depthM - 0.1));
-  const sonarProbeY = Math.min(
-    sonarBottomY - 3,
-    13 + (Math.min(sonarHookDepthM, sonarMaxDepth) / sonarMaxDepth) * 56
+  const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
+  const sonarProbeY = Math.max(
+    sonarSurfaceY + 4,
+    Math.min(sonarBottomY - 2, sonarDepthToY(sonarHookDepthM))
   );
 
   const handleChangeFishingDepth = useCallback(
@@ -557,13 +563,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
         ? { yaw: aimYawRef.current, distM: castDistRef.current }
         : activeCastSpotRef.current;
       const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
-      const maxSafe = Math.max(0.4, Number((spot.depthM - 0.1).toFixed(1)));
+      const maxSafe = Math.max(0.05, Number((spot.depthM - 0.05).toFixed(2)));
       if (lockBottom) {
         setBottomLock(true);
         setFishingDepthM(maxSafe);
         fishingDepthRef.current = maxSafe;
       } else {
-        const clamped = Number(Math.max(0.4, Math.min(maxSafe, nextDepthM)).toFixed(1));
+        const clamped = Number(Math.max(0.05, Math.min(maxSafe, nextDepthM)).toFixed(2));
         setBottomLock(false);
         setFishingDepthM(clamped);
         fishingDepthRef.current = clamped;
@@ -571,6 +577,17 @@ export const FishingView: React.FC<FishingViewProps> = ({
     },
     [location, maxCastM]
   );
+
+  const sonarDepthControlMax = Math.max(0.05, Math.min(sonarMaxDepth, fishingWaterSpot.depthM - 0.05));
+  const sonarDepthControlValue = Math.max(0.05, Math.min(sonarDepthControlMax, sonarHookDepthM));
+  const sonarDepthControlPercent = sonarDepthControlMax <= 0.05
+    ? 0
+    : ((sonarDepthControlValue - 0.05) / (sonarDepthControlMax - 0.05)) * 100;
+  const updateSonarDepthFromPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)));
+    handleChangeFishingDepth(0.05 + ratio * (sonarDepthControlMax - 0.05));
+  };
 
   const pickHookTarget = useCallback(() => {
     const castSpot = activeCastSpotRef.current;
@@ -1741,13 +1758,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
               </defs>
               <rect width="120" height="80" fill="url(#sonarWaterField)"/>
               <rect width="120" height="80" fill="url(#sonarScanTexture)"/>
-              <rect width="120" height="12" fill="#04131f" opacity=".98"/>
-              <text x="3" y="4.5" fontSize="3.5" fontWeight="bold" fill="#8de9e1">ГЛИБИНА</text>
-              <text x="3" y="10" fontSize="7" fontWeight="900" fill="#fff1a8">{sonarWaterSpot.depthM.toFixed(1)} м</text>
-              <text x="60" y="5" textAnchor="middle" fontSize="4" fontWeight="bold" fill="#d3fff7">POLISSIA SONAR</text>
-              <text x="117" y="4.5" textAnchor="end" fontSize="3.3" fontWeight="bold" fill="#8de9e1">ЛІСКА</text>
-              <text x="117" y="10" textAnchor="end" fontSize="5.5" fontWeight="900" fill="#8fffea">{sonarDistanceM.toFixed(1)} м</text>
-              {Array.from({length:7},(_,i)=><line key={`sonar-grid-${i}`} x1={i*20} y1="12" x2={i*20} y2="72" stroke="#b9fff4" strokeOpacity=".11" strokeDasharray="1 3"/>)}
+              <rect width="120" height="9" fill="#04131f" opacity=".88"/>
+              <text x="3" y="3.8" fontSize="3.1" fontWeight="bold" fill="#8de9e1">ГЛИБИНА</text>
+              <text x="3" y="8" fontSize="5.8" fontWeight="900" fill="#fff1a8">{sonarWaterSpot.depthM.toFixed(1)} м</text>
+              <text x="60" y="5.8" textAnchor="middle" fontSize="4" fontWeight="bold" fill="#d3fff7">0–{sonarMaxDepth.toFixed(1)} м</text>
+              <text x="117" y="3.8" textAnchor="end" fontSize="3.1" fontWeight="bold" fill="#8de9e1">ЛІСКА</text>
+              <text x="117" y="8" textAnchor="end" fontSize="4.8" fontWeight="900" fill="#8fffea">{sonarDistanceM.toFixed(1)} м</text>
+              {Array.from({length:7},(_,i)=><line key={`sonar-grid-${i}`} x1={i*20} y1="10" x2={i*20} y2="73" stroke="#b9fff4" strokeOpacity=".13" strokeDasharray="1 3"/>)}
               <path d={sonarBottomAreaD} fill="url(#sonarBottomCopper)" opacity=".94"/>
               <path d={sonarBottomLineD} fill="none" stroke="#f7a34b" strokeWidth="5" opacity=".72" filter="url(#sonarSoftGlow)"/>
               <path d={sonarBottomLineD} fill="none" stroke="#ffe6a1" strokeWidth="1.7"/>
@@ -1758,13 +1775,15 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <path d={`M${echo.x-6} ${echo.y+1} Q${echo.x} ${echo.y-6} ${echo.x+6} ${echo.y+1}`} fill="none" stroke={echo.sizeClass==="giant"||echo.sizeClass==="large"?"#ffd27b":"#7cf5df"} strokeWidth="1.1" filter="url(#sonarSoftGlow)"/>
                 <text x={Math.min(116,echo.x+6)} y={echo.y-3} fontSize="3.4" fontWeight="bold" fill="#f3fffc">{echo.depthM.toFixed(1)}м</text>
               </g>)}
-              <line x1={sonarProbeX} y1="13" x2={sonarProbeX} y2={sonarProbeY-2} stroke="#e8fff9" strokeWidth=".9" strokeDasharray="1.2 1.4"/>
-              <path d={`M${sonarProbeX-2.3} 14 L${sonarProbeX} 11.5 L${sonarProbeX+2.3} 14 L${sonarProbeX} 16.5Z`} fill="#f0b45d" stroke="#fff4d4" strokeWidth=".55"/>
+              <line x1={sonarProbeX} y1="15" x2={sonarProbeX} y2={sonarProbeY-3} stroke="#e8fff9" strokeWidth=".9" strokeDasharray="1.2 1.4"/>
+              <ellipse cx={sonarProbeX} cy="13.2" rx="1.8" ry="2.8" fill="#f7f7e9" stroke="#183746" strokeWidth=".55"/>
+              <path d={`M${sonarProbeX-1.8} 12.7 Q${sonarProbeX} 9.4 ${sonarProbeX+1.8} 12.7 L${sonarProbeX+1.4} 14.1 L${sonarProbeX-1.4} 14.1Z`} fill="#ff6658" stroke="#fff0d0" strokeWidth=".35"/>
+              <circle cx={sonarProbeX} cy="10.3" r=".7" fill="#fff5d5"/>
               <path d={`M${sonarProbeX} ${sonarProbeY-2} q-2 1 -1 3 q1 1 2 0 q1 -1 0 -2`} fill="none" stroke="#fff0c2" strokeWidth="1.1"/>
               <ellipse cx={sonarProbeX} cy={sonarProbeY-1.8} rx="2.1" ry="1.4" fill="#f6a64b" stroke="#fff0bd" strokeWidth=".65"/>
               <circle cx={sonarProbeX} cy={sonarProbeY-1.8} r=".55" fill="#fff5d5"/>
-              <rect x={Math.min(91,Math.max(2,sonarProbeX-15))} y={Math.max(17,sonarProbeY-9)} width="27" height="5.5" rx="1.2" fill="#071925" opacity=".92" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
-              <text x={Math.min(103,Math.max(15,sonarProbeX-1.5))} y={Math.max(21,sonarProbeY-5)} textAnchor="middle" fontSize="3.3" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(1)}м</text>
+              <rect x={Math.min(92,Math.max(2,sonarProbeX-13))} y={Math.max(17,sonarProbeY-8)} width="24" height="5" rx="1" fill="#071925" opacity=".94" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
+              <text x={Math.min(104,Math.max(14,sonarProbeX-1))} y={Math.max(20.5,sonarProbeY-4.5)} textAnchor="middle" fontSize="3.1" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(2)}м</text>
               <rect x="0" y="73.5" width="120" height="6.5" fill="#071522" opacity=".98"/>
               <text x="3" y="78" fontSize="3.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
             </svg>
@@ -2783,21 +2802,57 @@ export const FishingView: React.FC<FishingViewProps> = ({
         </div>
       )}
 
-      {/* Minimal vertical depth slider pinned to the phone viewport right edge; no panel or labels. */}
+      {/* Slim touch-first depth control: no card, no editor panel, pointer capture works on mobile. */}
       {showSonar && (
-        <input
-          aria-label="Регулятор глибини наживки"
-          title="Глибина наживки"
-          type="range"
-          min="0.4"
-          max={sonarMaxDepth}
-          step="0.1"
-          value={Math.min(sonarHookDepthM, sonarMaxDepth)}
-          disabled={rigStats.hasBottomRig || bottomLock}
-          onChange={(event) => handleChangeFishingDepth(Number(event.currentTarget.value))}
-          className="pointer-events-auto fixed right-1 top-1/2 z-[210] h-28 w-4 -translate-y-1/2 cursor-ns-resize accent-amber-400 disabled:opacity-35"
-          style={{ writingMode: "vertical-lr", direction: "ltr", touchAction: "none" }}
-        />
+        <div
+          role="slider"
+          aria-label="Глибина поплавка та наживки"
+          aria-valuemin={0.05}
+          aria-valuemax={sonarDepthControlMax}
+          aria-valuenow={sonarDepthControlValue}
+          aria-valuetext={`${sonarDepthControlValue.toFixed(2)} метра`}
+          aria-disabled={rigStats.hasBottomRig}
+          tabIndex={rigStats.hasBottomRig ? -1 : 0}
+          onPointerDown={(event) => {
+            if (rigStats.hasBottomRig) return;
+            event.preventDefault();
+            event.currentTarget.setPointerCapture(event.pointerId);
+            updateSonarDepthFromPointer(event);
+          }}
+          onPointerMove={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) updateSonarDepthFromPointer(event);
+          }}
+          onPointerUp={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onPointerCancel={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onKeyDown={(event) => {
+            if (rigStats.hasBottomRig) return;
+            if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+              event.preventDefault();
+              handleChangeFishingDepth(sonarDepthControlValue + 0.05);
+            } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+              event.preventDefault();
+              handleChangeFishingDepth(sonarDepthControlValue - 0.05);
+            } else if (event.key === "Home") {
+              event.preventDefault();
+              handleChangeFishingDepth(0.05);
+            } else if (event.key === "End") {
+              event.preventDefault();
+              handleChangeFishingDepth(sonarDepthControlMax);
+            }
+          }}
+          className={`pointer-events-auto fixed right-0 top-1/2 z-[210] flex h-28 w-6 -translate-y-1/2 items-center justify-center ${rigStats.hasBottomRig ? "opacity-35" : "cursor-ns-resize"}`}
+          style={{ touchAction: "none", userSelect: "none" }}
+        >
+          <span className="absolute h-full w-[3px] rounded-full bg-white/35 shadow-[0_0_4px_rgba(0,0,0,.8)]" />
+          <span
+            className="absolute left-1/2 h-3 w-3 rounded-full border border-white bg-amber-400 shadow-[0_0_5px_rgba(0,0,0,.9)]"
+            style={{ top: `${sonarDepthControlPercent}%`, transform: "translate(-50%, -50%)" }}
+          />
+        </div>
       )}
         </div>
   );
