@@ -73,7 +73,6 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
           className="absolute inset-0 block h-full w-full object-fill"
           draggable={false}
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30" />
         {!activeZone && zones.map((zone) => (
             <div
               key={zone.id}
