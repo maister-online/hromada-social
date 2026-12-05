@@ -150,6 +150,7 @@ function getLocalSaveCloudRevision(): number {
 }
 
 const MAP_BGM_TRACK_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Музика на карту_2026_11_26_10_12_26.mp3')}`;
+const SNOVIDOVYCHI_BGM_TRACK_URL = `${import.meta.env.BASE_URL}${encodeURIComponent('Князь Сновидовичи фон_2026_12_05_22_00_23.mp3')}`;
 
 const WEATHER_CYCLE: WeatherType[] = ['clear', 'fog', 'rain'];
 
@@ -395,6 +396,7 @@ export default function App() {
   const presentationVideoRef = useRef<HTMLVideoElement | null>(null);
   const presentationAudioRef = useRef<HTMLAudioElement | null>(null);
   const mapMusicRef = useRef<HTMLAudioElement | null>(null);
+  const snovydovychiMusicRef = useRef<HTMLAudioElement | null>(null);
   const [muted, setMuted] = useState(false);
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
   const [showInventory, setShowInventory] = useState(false);
@@ -536,9 +538,39 @@ export default function App() {
     }
   }, [screen, showBunkerMap, showCityPromo, muted]);
 
+  useEffect(() => {
+    const shouldPlaySnovydovychiTrack =
+      !muted && screen === 'FISHING' && gameState.currentLocationId === 'snovydovychi';
+
+    if (!snovydovychiMusicRef.current) {
+      const audio = new Audio(SNOVIDOVYCHI_BGM_TRACK_URL);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0.38;
+      snovydovychiMusicRef.current = audio;
+    }
+
+    const audio = snovydovychiMusicRef.current;
+    if (shouldPlaySnovydovychiTrack) {
+      audio.muted = false;
+      audio.volume = 0.38;
+      audio.loop = true;
+      if (audio.paused) {
+        void audio.play().catch(() => {
+          // Браузер може відкласти запуск до наступної взаємодії гравця.
+        });
+      }
+    } else {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, [screen, gameState.currentLocationId, muted]);
+
   useEffect(() => () => {
     mapMusicRef.current?.pause();
     mapMusicRef.current = null;
+    snovydovychiMusicRef.current?.pause();
+    snovydovychiMusicRef.current = null;
   }, []);
 
   useEffect(() => {
