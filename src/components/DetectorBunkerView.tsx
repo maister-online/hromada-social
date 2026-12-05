@@ -466,14 +466,23 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             const dy = velocity.y * factor * speed * delta;
             const desiredX = Math.max(3, Math.min(97, current.x + dx));
             const desiredY = Math.max(3, Math.min(97, current.y + dy));
-            const activeObstacles = [...obstaclesRef.current, ...magnetBlockedZonesRef.current];
+            // Кастинг-полігони позначають берегові майданчики: навіть якщо їхній
+            // контур торкається/перекривається водяним полігоном, тут персонаж може стояти.
+            // Уся решта води з searchZones залишається непрохідною.
+            const isBlockedAt = (x: number, y: number) => {
+              const point = { x, y };
+              const onCastingBank = magnetCastingZonesRef.current.some(zone => pointInsideObstacle(point, zone));
+              const blockedByLandmark = isPlayerBlocked(x, y, obstaclesRef.current);
+              const blockedByWater = !onCastingBank && isPlayerBlocked(x, y, magnetBlockedZonesRef.current);
+              return blockedByLandmark || blockedByWater;
+            };
 
             // Окремо перевіряємо осі: якщо стіна перекриває рух по діагоналі,
             // персонаж зможе ковзати вздовж неї, а не застрягатиме.
-            const nextX = isPlayerBlocked(desiredX, current.y, activeObstacles)
+            const nextX = isBlockedAt(desiredX, current.y)
               ? current.x
               : desiredX;
-            const nextY = isPlayerBlocked(nextX, desiredY, activeObstacles)
+            const nextY = isBlockedAt(nextX, desiredY)
               ? current.y
               : desiredY;
 
