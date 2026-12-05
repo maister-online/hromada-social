@@ -232,11 +232,15 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
       // The side-button mesh is physically tiny; enlarge its interactive overlay
       // so the depth controls remain usable on touch screens without covering the sonar.
       const isSideControls = name === 'Side_Buttons';
-      // Fit the control panel to the device's right-side strip, keeping it compact.
-      const overlayWidth = isSideControls ? Math.max(right - left, host.clientWidth * 0.14) : right - left;
-      const overlayHeight = isSideControls ? Math.max(bottom - top, host.clientHeight * 0.72) : bottom - top;
-      const overlayLeft = isSideControls ? Math.min(host.clientWidth - overlayWidth, Math.max(0, right - overlayWidth)) : left;
-      const overlayTop = isSideControls ? Math.max(0, (top + bottom) / 2 - overlayHeight / 2) : top;
+      // The control hit-area must stay entirely in the physical right-side strip,
+      // never extending over the sonar display.
+      const screenLeft = Number.parseFloat(screenRef.current?.style.left ?? '0') || 0;
+      const screenWidth = Number.parseFloat(screenRef.current?.style.width ?? '0') || 0;
+      const screenRight = screenLeft + screenWidth;
+      const overlayLeft = isSideControls ? Math.min(host.clientWidth - 1, Math.max(left, screenRight + 1)) : left;
+      const overlayWidth = isSideControls ? Math.max(1, host.clientWidth - overlayLeft) : right - left;
+      const overlayHeight = isSideControls ? Math.min(host.clientHeight, Math.max(bottom - top, host.clientHeight * 0.58)) : bottom - top;
+      const overlayTop = isSideControls ? Math.max(0, Math.min(host.clientHeight - overlayHeight, (top + bottom) / 2 - overlayHeight / 2)) : top;
       Object.assign(target.style, {
         left: `${overlayLeft}px`,
         top: `${overlayTop}px`,
