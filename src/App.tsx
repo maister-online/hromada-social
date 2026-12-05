@@ -2263,11 +2263,6 @@ export default function App() {
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && (
         <nav aria-label="Навігація гри" className="game-primary-dock fixed z-[130]" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
-            className="game-dock-button" aria-label="Відкрити карту" title="Карта">
-            <img src={MAP_IMAGE_URL} alt="" className="h-9 w-9 rounded-full object-cover" />
-          </button>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
             className="game-dock-button" aria-label="Відкрити чат" title="Чат">
             <MessageCircle className="h-7 w-7" />
@@ -2281,6 +2276,11 @@ export default function App() {
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); openProfile(); }}
             className="game-dock-button" aria-label="Мій акаунт" title="Мій акаунт">
             {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <UserRound className="h-7 w-7" />}
+          </button>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
+            className="game-dock-button" aria-label="Відкрити карту" title="Карта">
+            <img src={MAP_IMAGE_URL} alt="" className="h-9 w-9 rounded-full object-cover" />
           </button>
         </nav>
       )}
