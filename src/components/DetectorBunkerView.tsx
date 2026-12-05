@@ -617,7 +617,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         const dy = player.y - current.y;
         const metricDx = dx * 0.82;
         const remaining = Math.hypot(metricDx, dy);
-        const step = Math.min(0.70 * delta, remaining);
+        const step = Math.min(1.40 * delta, remaining);
         const next = {
           x: current.x + (metricDx / Math.max(remaining, 0.001)) * step / 0.82,
           y: current.y + (dy / Math.max(remaining, 0.001)) * step,
