@@ -1036,7 +1036,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
         const waterMax = getWaterDistBoundsForYaw(
           location,
-          aimYawRef.current,
+          activeCastSpotRef.current.yaw,
           maxCastM
         ).maxDistM;
         const fightMaxDist = Math.max(0.35, Math.min(waterMax, maxCastM));
