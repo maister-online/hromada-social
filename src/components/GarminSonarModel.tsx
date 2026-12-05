@@ -272,6 +272,9 @@ export function GarminSonarModel({ screen, visible = true }: Props) {
       gltf => {
         if (disposed) return;
         model = gltf.scene;
+        // Hide the physical side-button panel on the Garmin housing; depth is controlled by the separate slim slider.
+        const sideButtonsPanel = model.getObjectByName('Side_Buttons');
+        if (sideButtonsPanel) sideButtonsPanel.visible = false;
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
         const center = bounds.getCenter(new THREE.Vector3());
