@@ -993,7 +993,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             </svg> КОПАТИ
           </button>
         </div>
-        <div className="detector-instrument relative w-[min(58vw,248px)] overflow-hidden rounded-[22px] border border-[#a6b49e]/70 bg-[linear-gradient(145deg,#526057_0%,#202b25_18%,#080d0b_72%,#354239_100%)] p-[7px] shadow-[0_16px_42px_rgba(0,0,0,.9),inset_0_1px_1px_rgba(255,255,255,.35)] sm:w-[286px]">
+        <div className="detector-instrument relative -ml-[119px] w-[min(58vw,248px)] origin-bottom-right scale-[.52] overflow-hidden rounded-[22px] border border-[#a6b49e]/70 bg-[linear-gradient(145deg,#526057_0%,#202b25_18%,#080d0b_72%,#354239_100%)] p-[7px] shadow-[0_16px_42px_rgba(0,0,0,.9),inset_0_1px_1px_rgba(255,255,255,.35)] sm:-ml-[129px] sm:w-[286px] sm:scale-[.55]">
           <div className="pointer-events-none absolute inset-[3px] rounded-[19px] border border-white/10" />
           <div className="relative overflow-hidden rounded-[15px] border border-[#9aa995]/50 bg-[#06110d] p-2.5 font-mono shadow-[inset_0_0_30px_rgba(16,185,129,.12)]">
             <div className="flex items-center justify-between border-b border-emerald-300/20 pb-2">
