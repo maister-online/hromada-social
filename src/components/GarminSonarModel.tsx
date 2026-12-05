@@ -10,7 +10,7 @@ const LEGACY_STORAGE_KEYS = ['polissia-garmin-sonar-layout-v2', 'polissia-garmin
 type Layout = { left: number; top: number; width: number; height: number };
 type Gesture = { mode: 'resize'; pointerId: number; startX: number; startY: number; originWidth: number; originHeight: number };
 
-type Props = { screen: ReactNode; controls: ReactNode; visible?: boolean };
+type Props = { screen: ReactNode; visible?: boolean };
 
 function defaultLayout(): Layout {
   const width = Math.min(360, Math.round(window.innerWidth * 0.92));
@@ -54,7 +54,7 @@ function readLayout(): Layout {
  * Garmin overlay is rendered in a body portal so game panels cannot move it.
  * Its initial anchor is always the physical top-left screen corner.
  */
-export function GarminSonarModel({ screen, controls, visible = true }: Props) {
+export function GarminSonarModel({ screen, visible = true }: Props) {
   const [layout, setLayout] = useState<Layout>(readLayout);
   const [isSaved, setIsSaved] = useState(() => {
     try { return Boolean(localStorage.getItem(STORAGE_KEY)); } catch { return false; }
@@ -62,7 +62,6 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
   const gestureRef = useRef<Gesture | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
-  const controlsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -251,7 +250,6 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
 
     const positionOverlays = () => {
       placeMeshOverlay('Screen_Surface', screenRef.current);
-      placeMeshOverlay('Side_Buttons', controlsRef.current);
     };
 
     const resizeRenderer = () => {
@@ -337,7 +335,6 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
     >
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden rounded-[2px] bg-[#031522]">{screen}</div>
-      <div ref={controlsRef} className="pointer-events-auto absolute z-20 flex flex-col items-center justify-center gap-1 bg-transparent">{controls}</div>
 
       {!isSaved ? (
         <>
