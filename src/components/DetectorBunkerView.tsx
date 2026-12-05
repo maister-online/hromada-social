@@ -970,10 +970,27 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-2 sm:bottom-5 sm:right-5">
         <div className="flex flex-col gap-2">
           <button type="button" onClick={scanGround} disabled={digging} className="detector-action-button detector-scan-button flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-emerald-300/50 bg-[#07140f]/95 px-2 text-[9px] font-black tracking-wide text-emerald-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
-            <ScanSearch className="mb-0.5 h-4 w-4" /> СКАН
+            <svg viewBox="0 0 64 64" className="mb-0.5 h-6 w-6 drop-shadow-[0_2px_2px_rgba(0,0,0,.8)]" fill="none" aria-hidden="true">
+              <defs><linearGradient id="md-metal" x1="8" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse"><stop stopColor="#fff0bd"/><stop offset=".28" stopColor="#d6d0c2"/><stop offset=".58" stopColor="#68727a"/><stop offset=".82" stopColor="#f4a62a"/><stop offset="1" stopColor="#6b3b12"/></linearGradient><linearGradient id="md-coil" x1="8" y1="43" x2="48" y2="57" gradientUnits="userSpaceOnUse"><stop stopColor="#f7d28a"/><stop offset=".5" stopColor="#7d8790"/><stop offset="1" stopColor="#e69a28"/></linearGradient></defs>
+              <path d="M25 12 39 18 23 45" stroke="url(#md-metal)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="m23 11 20 6-3 10-20-6z" fill="#252c31" stroke="url(#md-metal)" strokeWidth="3"/>
+              <path d="m30 15 7 2-1 4-7-2z" fill="#f0a52b"/>
+              <path d="M22 43 15 49" stroke="#d99a3b" strokeWidth="3" strokeLinecap="round"/>
+              <ellipse cx="23" cy="51" rx="17" ry="7" stroke="url(#md-coil)" strokeWidth="5"/>
+              <ellipse cx="23" cy="51" rx="10" ry="3" stroke="#f5c36d" strokeWidth="1.5"/>
+              <path d="M43 39q7 5 0 10m5-16q12 11 0 22" stroke="#f3b34b" strokeWidth="2.5" strokeLinecap="round"/>
+            </svg> СКАН
           </button>
           <button type="button" onClick={digTarget} disabled={digging || availableTargets.length === 0} className="detector-action-button detector-dig-button flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-amber-300/50 bg-[#1b1207]/95 px-2 text-[9px] font-black tracking-wide text-amber-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
-            <Pickaxe className="mb-0.5 h-4 w-4" /> КОПАТИ
+            <svg viewBox="0 0 64 64" className="mb-0.5 h-6 w-6 drop-shadow-[0_2px_2px_rgba(0,0,0,.8)]" fill="none" aria-hidden="true">
+              <defs><linearGradient id="spade-steel" x1="18" y1="25" x2="46" y2="59" gradientUnits="userSpaceOnUse"><stop stopColor="#fff1c8"/><stop offset=".22" stopColor="#aeb7bd"/><stop offset=".55" stopColor="#59636c"/><stop offset=".78" stopColor="#e5a13c"/><stop offset="1" stopColor="#633d1d"/></linearGradient><linearGradient id="spade-wood" x1="29" y1="5" x2="43" y2="34" gradientUnits="userSpaceOnUse"><stop stopColor="#ffd37a"/><stop offset=".45" stopColor="#c77b22"/><stop offset="1" stopColor="#5b3518"/></linearGradient></defs>
+              <path d="M31 8q0-4 5-4h8q5 0 5 4v3q0 5-5 5h-2v3" stroke="url(#spade-wood)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="m39 18-5 25" stroke="url(#spade-wood)" strokeWidth="6" strokeLinecap="round"/>
+              <path d="m34 39-5 5" stroke="#f2c16d" strokeWidth="2" strokeLinecap="round"/>
+              <path d="M29 43q-1 3-3 7l-8 10q-2 3 2 3h26q4 0 2-4L37 45q-2-3-3-4z" fill="url(#spade-steel)" stroke="#e4d4b7" strokeWidth="2" strokeLinejoin="round"/>
+              <path d="m24 57 11-8 10 9" stroke="#f4d49d" strokeWidth="1.5" opacity=".75"/>
+              <path d="M8 61h48" stroke="#9a6330" strokeWidth="2" strokeLinecap="round"/>
+            </svg> КОПАТИ
           </button>
         </div>
         <div className="detector-instrument w-[174px] rounded-xl border-[3px] border-[#64746b] bg-gradient-to-b from-[#202b25] to-[#080e0b] p-1.5 shadow-[0_8px_28px_rgba(0,0,0,.8),inset_0_0_0_1px_rgba(255,255,255,.12)] sm:w-[210px]">
