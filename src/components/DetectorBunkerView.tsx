@@ -579,18 +579,20 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
     if (magnetAimMode) {
       const point = mapPointFromEvent(event);
-      if (!point) return;
-      const inWater = magnetBlockedZonesRef.current.some(zone => pointInsideObstacle(point, zone));
-      const distance = Math.hypot((point.x - player.x) * 0.82, point.y - player.y);
-      if (!inWater) { setStatus('Обери точку всередині водойми, у позначеній зоні пошуку.'); return; }
-      if (distance > 10.5) { setStatus('Занадто далеко. Стартовий магніт дістає приблизно на 5–7 метрів.'); return; }
-      magnetTargetRef.current = point;
-      setMagnetTarget(point);
-      setMagnetAimMode(false);
-      setMagnetCasting(true);
-      setStatus('Магніт у воді. Натисни й утримуй палець на екрані — він рівномірно підтягуватиметься до берега.');
-      event.currentTarget.setPointerCapture(event.pointerId);
-      return;
+      const inWater = point && magnetBlockedZonesRef.current.some(zone => pointInsideObstacle(point, zone));
+      // Торкання берега залишаємо для звичайного керування персонажем.
+      // Закидання спрацьовує лише тоді, коли гравець торкається водойми.
+      if (point && inWater) {
+        const distance = Math.hypot((point.x - player.x) * 0.82, point.y - player.y);
+        if (distance > 10.5) { setStatus('Занадто далеко. Стартовий магніт дістає приблизно на 5–7 метрів.'); return; }
+        magnetTargetRef.current = point;
+        setMagnetTarget(point);
+        setMagnetAimMode(false);
+        setMagnetCasting(true);
+        setStatus('Магніт у воді. Натисни й утримуй палець на екрані — він рівномірно підтягуватиметься до берега.');
+        event.currentTarget.setPointerCapture(event.pointerId);
+        return;
+      }
     }
     if (magnetTarget && magnetCasting) {
       // Утримуй палець у будь-якому місці карти: магніт повільно сам підтягується до берега.
@@ -896,11 +898,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
               </div>
             )}
-            {(locationId === 'zone-3' || locationId === 'zone-8') && <svg className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">{magnetCastingZonesRef.current.map((zone, index) => <polygon key={zone.id || index} points={zone.points.map(point => `${point.x},${point.y}`).join(' ')} fill="rgba(34,197,94,.12)" stroke="rgba(134,239,172,.85)" strokeWidth=".28" strokeDasharray="1.1 .7" vectorEffect="non-scaling-stroke" />)}</svg>}
+
             {magnetTarget && <svg className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1={player.x} y1={player.y} x2={magnetTarget.x} y2={magnetTarget.y} stroke="#e7c58a" strokeWidth="0.22" strokeDasharray="0.8 0.55" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="0.85" fill="#fbbf24" stroke="#fff0c2" strokeWidth="0.22" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="1.45" fill="none" stroke="#fbbf24" strokeOpacity=".55" strokeWidth="0.18" vectorEffect="non-scaling-stroke" /><rect x={(player.x + magnetTarget.x) / 2 - 3.4} y={(player.y + magnetTarget.y) / 2 - 1.25} width="6.8" height="2.5" rx=".55" fill="rgba(0,0,0,.78)" /><text x={(player.x + magnetTarget.x) / 2} y={(player.y + magnetTarget.y) / 2 + .55} fill="#ffe4ad" fontSize="1.45" fontWeight="700" textAnchor="middle">{magnetRopeLengthMeters.toFixed(1)} м</text></svg>}
-            {playerInMagnetCastingZone && !magnetTarget && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-emerald-300/55 bg-[#07140f]/90 px-3 py-2 text-center text-[11px] font-bold text-emerald-100">🧲 ЗОНА ЗАКИДАННЯ МАГНІТУ · ТОРКНИСЬ ВОДИ</div>}
+            {playerInMagnetCastingZone && !magnetTarget && <div className="pointer-events-none absolute inset-x-0 top-3 z-30 text-center"><span className="rounded bg-black/45 px-2 py-1 text-[9px] font-medium lowercase tracking-wide text-white/75">зона закидання магніту</span></div>}
             {magnetTarget && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-amber-300/50 bg-black/85 px-3 py-2 text-center text-[11px] font-bold text-amber-100">МОТУЗКА: {magnetRopeLengthMeters.toFixed(1)} м · УТРИМУЙ ПАЛЕЦЬ, ЩОБ ВИТЯГУВАТИ</div>}
-            {magnetAimMode && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-amber-300/50 bg-black/80 px-3 py-2 text-center text-[11px] font-bold text-amber-100">ОБЕРИ ТОЧКУ У ВОДІ · ДО 7 М</div>}
+
             {scanning && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
                 <div className="rounded-full border border-emerald-300/50 bg-black/75 px-3 py-1 text-[10px] font-bold tracking-wider text-emerald-200">
