@@ -610,6 +610,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       const point = mapPointFromEvent(event);
       const inWater = point && magnetBlockedZonesRef.current.some(zone => pointInsideObstacle(point, zone));
       if (point && inWater) {
+        // Закид дозволений лише з окресленої берегової зони, як у «Чорному болоті».
+        // Самої близькості до води недостатньо: персонаж має фізично стояти в casting polygon.
+        const playerAtCastingBank = magnetCastingZonesRef.current.some(zone => pointInsideObstacle(player, zone));
+        if (!playerAtCastingBank) {
+          setMagnetAimMode(false);
+          setStatus('Підійди до позначеної берегової зони, звідти можна закидати магніт.');
+          return;
+        }
         const distance = Math.hypot((point.x - player.x) * 0.82, point.y - player.y);
         if (distance > magnetMaxCastDistance) {
           setStatus('Точка закидання надто далеко. Максимальна дальність магніту — приблизно 15 метрів.');
