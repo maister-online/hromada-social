@@ -338,6 +338,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     setPlayer(locationId === 'zone-3' ? { x: 20, y: 75 } : { x: 50, y: 50 });
   }, [locationId]);
 
+  const magnetEquipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
+
   // Магнітна зона сама активує вибір точки — кнопка закидання не потрібна.
   useEffect(() => {
     if (locationId !== 'zone-3' && locationId !== 'zone-8') return;
@@ -432,7 +434,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     (gameState.detectorMissedSpotIds ?? []).includes(target.id)
   ).length;
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
-  const magnetEquipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
   const playerInMagnetCastingZone = (locationId === 'zone-3' || locationId === 'zone-8') && magnetCastingZonesRef.current.some(zone => pointInsideObstacle(player, zone));
   const magnetRopeLengthMeters = magnetTarget ? Math.hypot((magnetTarget.x - player.x) * 0.82, magnetTarget.y - player.y) / 1.5 : 0;
   // Дальність закидання збільшена приблизно до 15 метрів.
