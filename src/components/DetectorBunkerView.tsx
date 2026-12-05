@@ -153,9 +153,9 @@ function detectorPhotoSearch(item: LootItemDef) {
   return getDetectorPhoto(item.id, item.name);
 }
 
-type DetectorLayout = { bodyX: number; bodyY: number; bodyWidth: number; screenLeft: number; screenTop: number; screenWidth: number; screenHeight: number };
+type DetectorLayout = { bodyX: number; bodyY: number; bodyScale: number; screenLeft: number; screenTop: number; screenWidth: number; screenHeight: number };
 const DETECTOR_LAYOUT_KEY = 'detector-visual-layout-v1';
-const DEFAULT_DETECTOR_LAYOUT: DetectorLayout = { bodyX: 0, bodyY: 0, bodyWidth: 184, screenLeft: 20, screenTop: 22, screenWidth: 61, screenHeight: 30.5 };
+const DEFAULT_DETECTOR_LAYOUT: DetectorLayout = { bodyX: 0, bodyY: 0, bodyScale: 1, screenLeft: 20, screenTop: 22, screenWidth: 61, screenHeight: 30.5 };
 
 type ObstaclePoint = { x: number; y: number };
 const MAGNET_LOOT_IDS = ['loot_metal_scrap','loot_horseshoe','loot_old_weapon','loot_cartridge','loot_tin_can','loot_pot','loot_bucket','loot_chain','loot_bicycle','loot_knife','loot_keys','loot_old_reel','loot_radio','loot_dogtag','md_nail','md_screw','md_beercap','md_wire','md_can_tab','md_button','md_bullet_case','md_can','md_pipe','md_plate','md_hinge','md_poker','md_stove_frame','md_rail','md_stove_door','md_bearing'];
@@ -268,8 +268,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [detectorLayout, setDetectorLayout] = useState<DetectorLayout>(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(DETECTOR_LAYOUT_KEY) || '{}');
-      // Старі значення були у vw; переводимо їх у пікселі.
-      if (Number.isFinite(saved.bodyWidth) && saved.bodyWidth <= 75) saved.bodyWidth = Math.round(saved.bodyWidth * 4);
+      // Старий повзунок ширини більше не використовується: масштаб фото керується окремо.
       return { ...DEFAULT_DETECTOR_LAYOUT, ...saved };
     } catch { return DEFAULT_DETECTOR_LAYOUT; }
   });
@@ -987,7 +986,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         <div className="mb-2 flex items-center justify-between"><b className="text-xs text-cyan-100">НАЛАШТУВАННЯ МОДЕЛІ</b><button type="button" onClick={() => setDetectorLayoutEditorOpen(false)} className="rounded bg-white/10 px-2 py-1">ГОТОВО</button></div>
         <p className="mb-2 text-[10px] text-white/65">Рухай повзунки — корпус і межі дисплея одразу змінюються на екрані. Налаштування зберігаються на цьому пристрої.</p>
         <div className="space-y-2">
-          {([['Корпус: горизонталь','bodyX',-300,300,1],['Корпус: вертикаль','bodyY',-300,300,1],['Ширина корпуса (пікселі)','bodyWidth',40,260,2],['Екран: зліва','screenLeft',0,45,0.5],['Екран: зверху','screenTop',0,60,0.5],['Ширина екрана','screenWidth',25,95,0.5],['Висота екрана','screenHeight',10,65,0.5]] as const).map(([label,key,min,max,step]) => <label key={key} className="block"><span className="mb-0.5 flex justify-between gap-2"><span>{label}</span><b className="tabular-nums text-cyan-200">{detectorLayout[key]}{key.startsWith('screen') ? '%' : 'px'}</b></span><input aria-label={label} className="w-full accent-cyan-300" type="range" min={min} max={max} step={step} value={detectorLayout[key]} onChange={event => updateDetectorLayout(key,Number(event.target.value))}/></label>)}
+          {([['Корпус: горизонталь','bodyX',-300,300,1],['Корпус: вертикаль','bodyY',-300,300,1],['Масштаб фото корпуса','bodyScale',0.25,1.5,0.01],['Екран: зліва','screenLeft',0,45,0.5],['Екран: зверху','screenTop',0,60,0.5],['Ширина екрана','screenWidth',25,95,0.5],['Висота екрана','screenHeight',10,65,0.5]] as const).map(([label,key,min,max,step]) => <label key={key} className="block"><span className="mb-0.5 flex justify-between gap-2"><span>{label}</span><b className="tabular-nums text-cyan-200">{detectorLayout[key]}{key === 'bodyScale' ? '×' : key.startsWith('screen') ? '%' : 'px'}</b></span><input aria-label={label} className="w-full accent-cyan-300" type="range" min={min} max={max} step={step} value={detectorLayout[key]} onChange={event => updateDetectorLayout(key,Number(event.target.value))}/></label>)}
         </div>
         <div className="mt-3 flex gap-2"><button type="button" onClick={() => setDetectorLayout(DEFAULT_DETECTOR_LAYOUT)} className="flex-1 rounded-lg border border-white/20 bg-white/10 px-2 py-2 font-bold">СКИНУТИ</button><button type="button" onClick={() => { try { window.localStorage.setItem(DETECTOR_LAYOUT_KEY,JSON.stringify(detectorLayout)); } catch {} setDetectorLayoutEditorOpen(false); }} className="flex-1 rounded-lg border border-cyan-200/40 bg-cyan-400/20 px-2 py-2 font-bold text-cyan-100">ЗБЕРЕГТИ</button></div>
       </div>}
@@ -1018,7 +1017,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             </svg> КОПАТИ
           </button>
         </div>
-        <div className="detector-instrument relative origin-bottom-right overflow-hidden" style={{ width: `${detectorLayout.bodyWidth}px`, transform: `translate(${detectorLayout.bodyX}px, ${detectorLayout.bodyY}px)` }}><div className="relative w-full">
+        <div className="detector-instrument relative origin-bottom-right overflow-visible" style={{ width: '184px', transform: `translate(${detectorLayout.bodyX}px, ${detectorLayout.bodyY}px) scale(${detectorLayout.bodyScale})` }}><div className="relative w-full">
 <img src={detectorImage} alt="Металошукач" className="block h-auto w-full select-none" draggable={false}/>
 <div className="absolute flex items-center justify-center overflow-hidden rounded-[2px] bg-[#050b0c] font-mono shadow-[inset_0_0_18px_rgba(0,0,0,.98)]" style={{ left: `${detectorLayout.screenLeft}%`, top: `${detectorLayout.screenTop}%`, width: `${detectorLayout.screenWidth}%`, height: `${detectorLayout.screenHeight}%` }}>
 <div className="absolute inset-0 border border-cyan-100/10" />
