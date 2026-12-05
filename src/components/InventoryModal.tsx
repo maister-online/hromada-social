@@ -414,7 +414,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         </div>
                         <button type="button" onClick={() => onToggleAccessory(a.id)}
                           className={`min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold ${active ? 'bg-sky-400/20 text-sky-200 border border-sky-400/40' : 'bg-white/5 text-slate-300 border border-white/10'}`}>
-                          {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
+                          {active ? 'ЗНЯТИ' : otherToolActive ? 'ЗАМІНИТИ Й ОСНАСТИТИ' : 'ОСНАСТИТИ'}
                         </button>
                       </div>
                     );
@@ -1011,7 +1011,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'gear' && (
             <section className="space-y-4">
               <h3 className="text-xs font-semibold text-slate-300">
-                Металопошук: металошукач і пошуковий магніт ({gameState.ownedGearIds.filter((id) => id === 'gear_metal_detector' || id === 'gear_magnet_fishing').length}/2)
+                Металошукач і магніт — у рюкзаку можуть бути обидва, але оснастити можна тільки один
               </h3>
               {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-400 bg-[#070d0a] border border-white/10 rounded-xl">
@@ -1021,6 +1021,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).map((g) => {
                     const active = gameState.equippedGearIds.includes(g.id);
+                    const otherToolActive = gameState.equippedGearIds.some((id) => (id === 'gear_metal_detector' || id === 'gear_magnet_fishing') && id !== g.id);
                     return (
                       <div key={g.id} className="rounded-xl border border-white/12 bg-[#070d0a] p-3.5">
                         <CatalogPhoto query={g.id === 'gear_metal_detector' ? 'handheld metal detector search coil' : 'double sided neodymium fishing magnet with rope'} fallbackQueries={g.id === 'gear_metal_detector' ? ['metal detector equipment'] : ['magnet fishing rope magnet']} alt={g.name} className="w-full h-28 rounded-lg mb-3" />
