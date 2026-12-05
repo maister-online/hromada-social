@@ -9,6 +9,7 @@ import { ZONE_9_OBSTACLES } from '../game/zone9Obstacles';
 import { BUNKER_OBSTACLES } from '../game/bunkerObstacles';
 import { ZONE_2_OBSTACLES } from '../game/zone2Obstacles';
 import { MagnetSearchEditor } from './MagnetSearchEditor';
+import { ZONE_3_MAGNET_BLOCKED_ZONES } from '../game/magnetNoWalkZones';
 
 type DetectorTarget = {
   id: string;
@@ -223,7 +224,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
   const mapPointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
-  const [player, setPlayer] = useState({ x: 50, y: 50 });
+  const [player, setPlayer] = useState(() => locationId === 'zone-3' ? { x: 20, y: 75 } : { x: 50, y: 50 });
+  const magnetBlockedZonesRef = useRef<ObstaclePolygon[]>([]);
   const [obstacleEditor, setObstacleEditor] = useState(false);
   const [magnetEditorOpen, setMagnetEditorOpen] = useState(false);
   const [obstaclePanelOpen, setObstaclePanelOpen] = useState(true);
@@ -275,6 +277,39 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
     setDraftObstacle([]);
     setObstacleEditor(false);
+  }, [locationId]);
+
+  // Magnet landing/search polygons are water or swamp areas: the player cannot walk into them.
+  // Shoreline casting polygons are intentionally not blocked.
+  useEffect(() => {
+    const loadMagnetZones = () => {
+      try {
+        const raw = window.localStorage.getItem(`magnet-zones-v1-${locationId}`);
+        const parsed = raw ? JSON.parse(raw) : null;
+        const saved = parsed?.version === 1 && parsed?.locationId === locationId && Array.isArray(parsed.searchZones)
+          ? parsed.searchZones
+          : null;
+        const source = saved ?? (locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : []);
+        magnetBlockedZonesRef.current = source.filter((zone: any) =>
+          zone && Array.isArray(zone.points) && zone.points.length >= 3 &&
+          zone.points.every((point: any) => Number.isFinite(point.x) && Number.isFinite(point.y))
+        );
+      } catch {
+        magnetBlockedZonesRef.current = locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : [];
+      }
+    };
+    loadMagnetZones();
+    const onZonesUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ locationId?: string }>).detail;
+      if (!detail?.locationId || detail.locationId === locationId) loadMagnetZones();
+    };
+    window.addEventListener('magnet-zones-updated', onZonesUpdated);
+    return () => window.removeEventListener('magnet-zones-updated', onZonesUpdated);
+  }, [locationId]);
+
+  // Spawn on the bank in Black Swamp, outside both magnet landing polygons.
+  useEffect(() => {
+    setPlayer(locationId === 'zone-3' ? { x: 20, y: 75 } : { x: 50, y: 50 });
   }, [locationId]);
 
   const saveObstacles = () => {
@@ -384,7 +419,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             const dy = velocity.y * factor * speed * delta;
             const desiredX = Math.max(3, Math.min(97, current.x + dx));
             const desiredY = Math.max(3, Math.min(97, current.y + dy));
-            const activeObstacles = obstaclesRef.current;
+            const activeObstacles = [...obstaclesRef.current, ...magnetBlockedZonesRef.current];
 
             // Окремо перевіряємо осі: якщо стіна перекриває рух по діагоналі,
             // персонаж зможе ковзати вздовж неї, а не застрягатиме.
