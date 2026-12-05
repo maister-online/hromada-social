@@ -571,15 +571,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
     [location, maxCastM]
   );
 
-  const updateSonarDepthFromPointer = useCallback((clientY: number, svg: SVGSVGElement | null) => {
-    if (!svg || rigStats.hasBottomRig || bottomLock) return;
-    const bounds = svg.getBoundingClientRect();
-    if (!bounds.height) return;
-    const viewY = Math.max(13, Math.min(69, ((clientY - bounds.top) / bounds.height) * 80));
-    const nextDepth = ((viewY - 13) / 56) * sonarMaxDepth;
-    handleChangeFishingDepth(nextDepth);
-  }, [bottomLock, handleChangeFishingDepth, rigStats.hasBottomRig, sonarMaxDepth]);
-
   const pickHookTarget = useCallback(() => {
     const castSpot = activeCastSpotRef.current;
     const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
@@ -1773,16 +1764,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <circle cx={sonarProbeX} cy={sonarProbeY-1.8} r=".55" fill="#fff5d5"/>
               <rect x={Math.min(91,Math.max(2,sonarProbeX-15))} y={Math.max(17,sonarProbeY-9)} width="27" height="5.5" rx="1.2" fill="#071925" opacity=".92" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
               <text x={Math.min(103,Math.max(15,sonarProbeX-1.5))} y={Math.max(21,sonarProbeY-5)} textAnchor="middle" fontSize="3.3" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(1)}м</text>
-              {/* Touch depth slider: drag the marker vertically along the right edge of the sonar screen. */}
-              <rect x="108" y="12" width="12" height="60" fill="transparent" style={{ touchAction: 'none', cursor: rigStats.hasBottomRig || bottomLock ? 'not-allowed' : 'ns-resize' }}
-                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); updateSonarDepthFromPointer(event.clientY, event.currentTarget.ownerSVGElement); }}
-                onPointerMove={(event) => { if (event.buttons !== 1) return; event.preventDefault(); updateSonarDepthFromPointer(event.clientY, event.currentTarget.ownerSVGElement); }}
-                onPointerUp={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}/>
-              <rect x="112.2" y="14" width="5.6" height="56" rx="2.8" fill="#03121d" fillOpacity=".72" stroke="#9ce9dd" strokeOpacity=".7" strokeWidth=".45" pointerEvents="none"/>
-              <line x1="115" y1="16" x2="115" y2="68" stroke="#d7fff6" strokeWidth=".65" strokeOpacity=".9" pointerEvents="none"/>
-              {Array.from({length:5},(_,i)=><line key={`sonar-touch-tick-${i}`} x1="113.5" y1={16+i*13} x2="116.5" y2={16+i*13} stroke="#e3fff9" strokeWidth=".65" pointerEvents="none"/>)}
-              <path d={`M109.5 ${sonarProbeY} L112 ${sonarProbeY-2.2} L117.5 ${sonarProbeY-2.2} L117.5 ${sonarProbeY+2.2} L112 ${sonarProbeY+2.2} Z`} fill={rigStats.hasBottomRig || bottomLock ? "#8b9295" : "#ffc36e"} stroke="#fff4d6" strokeWidth=".65" pointerEvents="none"/>
-              <text x="115" y="10" textAnchor="middle" fontSize="3.4" fontWeight="bold" fill="#fff0bd" pointerEvents="none">{sonarHookDepthM.toFixed(1)}м</text>
               <rect x="0" y="73.5" width="120" height="6.5" fill="#071522" opacity=".98"/>
               <text x="3" y="78" fontSize="3.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
             </svg>
@@ -2807,6 +2788,34 @@ export const FishingView: React.FC<FishingViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Independent touchscreen depth control fixed to the RIGHT EDGE of the phone screen, away from the sonar unit. */}
+      {showSonar && (
+        <div
+          className="pointer-events-auto fixed right-2 top-1/2 z-[210] flex -translate-y-1/2 flex-col items-center gap-2 rounded-xl border border-teal-200/50 bg-[#061923]/95 px-2 py-3 text-white shadow-[0_0_18px_rgba(20,184,166,.28)]"
+          style={{ touchAction: "none" }}
+          onPointerDown={(event) => event.stopPropagation()}
+          aria-label="Керування глибиною наживки"
+        >
+          <span className="text-[9px] font-black tracking-wide text-teal-100">ГЛИБИНА</span>
+          <span className="font-mono text-xs font-black text-amber-300">{sonarHookDepthM.toFixed(1)} м</span>
+          <input
+            aria-label="Змінити глибину наживки"
+            type="range"
+            min="0.4"
+            max={sonarMaxDepth}
+            step="0.1"
+            value={Math.min(sonarHookDepthM, sonarMaxDepth)}
+            disabled={rigStats.hasBottomRig || bottomLock}
+            onChange={(event) => handleChangeFishingDepth(Number(event.currentTarget.value))}
+            className="h-44 w-8 cursor-ns-resize accent-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+            style={{ writingMode: "vertical-lr", direction: "ltr", touchAction: "none" }}
+          />
+          <span className="text-[9px] font-bold text-slate-300">0 м</span>
+          <span className="text-[9px] font-bold text-slate-300">{sonarMaxDepth} м</span>
+          <span className="max-w-12 text-center text-[8px] leading-tight text-teal-100/80">ТЯГНИ ПАЛЬЦЕМ</span>
+        </div>
+      )}
     </div>
   );
-};
+}
