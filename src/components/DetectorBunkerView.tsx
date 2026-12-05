@@ -15,6 +15,7 @@ import { ZONE_2_OBSTACLES } from '../game/zone2Obstacles';
 import { MagnetSearchEditor } from './MagnetSearchEditor';
 import { ZONE_3_MAGNET_BLOCKED_ZONES, ZONE_3_MAGNET_CASTING_ZONES } from '../game/magnetNoWalkZones';
 import { ZONE_8_MAGNET_CASTING_ZONES, ZONE_8_MAGNET_SEARCH_ZONES } from '../game/zone8MagnetZones';
+import detectorImage from '../../photostudio_1796496441522.jpg';
 
 type DetectorTarget = {
   id: string;
@@ -1014,7 +1015,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           </button>
         </div>
         <div className="detector-instrument relative origin-bottom-right overflow-hidden" style={{ width: `clamp(120px, ${detectorLayout.bodyWidth}vw, 260px)`, transform: `translate(${detectorLayout.bodyX}px, ${detectorLayout.bodyY}px)` }}><div className="relative w-full">
-<img src={`${import.meta.env.BASE_URL}photostudio_1796496441522.jpg`} alt="Металошукач" className="block h-auto w-full select-none" draggable={false}/>
+<img src={detectorImage} alt="Металошукач" className="block h-auto w-full select-none" draggable={false}/>
 <div className="absolute flex items-center justify-center overflow-hidden rounded-[2px] bg-[#050b0c] font-mono shadow-[inset_0_0_18px_rgba(0,0,0,.98)]" style={{ left: `${detectorLayout.screenLeft}%`, top: `${detectorLayout.screenTop}%`, width: `${detectorLayout.screenWidth}%`, height: `${detectorLayout.screenHeight}%` }}>
 <div className="absolute inset-0 border border-cyan-100/10" />
 <div className="absolute right-[3%] top-[5%] flex items-center gap-[2px] text-[clamp(5px,1.4vw,8px)] font-bold leading-none tabular-nums text-cyan-100/90"><svg viewBox="0 0 20 10" className="h-[1em] w-[1.8em]" fill="none"><rect x="1" y="1" width="16" height="8" rx="1" stroke="currentColor" strokeWidth="1"/><path d="M18 3.2h1v3.6h-1" fill="currentColor"/><rect x="2.5" y="2.5" width="12" height="5" rx=".5" fill="currentColor"/></svg>{detectorDurability}%</div>
