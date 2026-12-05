@@ -305,7 +305,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   useEffect(() => {
     const loadMagnetZones = () => {
       try {
-        const raw = window.localStorage.getItem(`magnet-zones-v2-${locationId}`);
+        const raw = window.localStorage.getItem(`magnet-zones-v3-${locationId}`);
         const parsed = raw ? JSON.parse(raw) : null;
         const saved = parsed?.version === 2 && parsed?.locationId === locationId ? parsed : null;
         const searchSource = saved && Array.isArray(saved.searchZones)
