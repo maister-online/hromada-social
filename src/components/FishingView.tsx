@@ -1768,13 +1768,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <text x="3" y="78" fontSize="3.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
             </svg>
           )}
-          controls={(
-            <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-md border border-teal-200/60 bg-[#061a25]/95 p-0.5 text-white shadow-[0_0_12px_rgba(45,212,191,.28)]">
-              <button type="button" onClick={() => setShowSonar(false)} aria-label="Вимкнути ехолот" className="flex h-4 min-h-4 w-full items-center justify-center rounded border border-slate-400/50 bg-slate-950/90 text-[8px] font-black">⏻</button>
-              <span className="my-0.5 h-px w-full bg-white/20"/>
-              <button type="button" disabled={rigStats.hasBottomRig} onClick={() => handleChangeFishingDepth(fishingWaterSpot.depthM, !bottomLock)} className="h-7 min-h-7 w-full rounded border border-amber-200/60 bg-[#263b3d] px-0.5 text-[6px] font-black text-amber-100 disabled:opacity-40">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'ВІД ДНА' : 'ДО ДНА'}</button>
-            </div>
-          )}
         />
       ) : (
         <button type="button" onClick={() => setShowSonar(true)} aria-label="Увімкнути ехолот" className="pointer-events-auto fixed left-2 top-2 z-[60] flex h-7 w-7 items-center justify-center rounded-lg border border-slate-400/40 bg-[#101820]/85 text-slate-300 shadow backdrop-blur-sm"><Radar className="h-4 w-4"/></button>
@@ -2801,7 +2794,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           value={Math.min(sonarHookDepthM, sonarMaxDepth)}
           disabled={rigStats.hasBottomRig || bottomLock}
           onChange={(event) => handleChangeFishingDepth(Number(event.currentTarget.value))}
-          className="pointer-events-auto fixed right-1 top-1/2 z-[210] h-56 w-7 -translate-y-1/2 cursor-ns-resize accent-amber-400 disabled:opacity-35"
+          className="pointer-events-auto fixed right-1 top-1/2 z-[210] h-28 w-4 -translate-y-1/2 cursor-ns-resize accent-amber-400 disabled:opacity-35"
           style={{ writingMode: "vertical-lr", direction: "ltr", touchAction: "none" }}
         />
       )}
