@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -8,8 +8,6 @@ const STORAGE_KEY = 'polissia-garmin-sonar-layout-v5';
 const LEGACY_STORAGE_KEYS = ['polissia-garmin-sonar-layout-v2', 'polissia-garmin-sonar-layout-v3', 'polissia-garmin-sonar-layout-v4'];
 
 type Layout = { left: number; top: number; width: number; height: number };
-type Gesture = { mode: 'resize'; pointerId: number; startX: number; startY: number; originWidth: number; originHeight: number };
-
 type Props = { screen: ReactNode; visible?: boolean };
 
 function defaultLayout(): Layout {
@@ -56,81 +54,14 @@ function readLayout(): Layout {
  */
 export function GarminSonarModel({ screen, visible = true }: Props) {
   const [layout, setLayout] = useState<Layout>(readLayout);
-  const [isSaved, setIsSaved] = useState(() => {
-    try { return Boolean(localStorage.getItem(STORAGE_KEY)); } catch { return false; }
-  });
-  const gestureRef = useRef<Gesture | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const onMove = (event: PointerEvent) => {
-      const gesture = gestureRef.current;
-      if (!gesture || gesture.pointerId !== event.pointerId) return;
-      event.preventDefault();
-
-      setIsSaved(false);
-      setLayout(current => fitLayout({
-        ...current,
-        width: gesture.originWidth + event.clientX - gesture.startX,
-        height: gesture.originHeight + event.clientY - gesture.startY,
-      }));
-    };
-
-    const onEnd = (event: PointerEvent) => {
-      if (gestureRef.current?.pointerId === event.pointerId) gestureRef.current = null;
-    };
-
     const onViewportResize = () => setLayout(current => fitLayout(current));
-    window.addEventListener('pointermove', onMove, { passive: false });
-    window.addEventListener('pointerup', onEnd);
-    window.addEventListener('pointercancel', onEnd);
     window.addEventListener('resize', onViewportResize);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
-      window.removeEventListener('resize', onViewportResize);
-    };
+    return () => window.removeEventListener('resize', onViewportResize);
   }, []);
-
-  const beginResize = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    gestureRef.current = {
-      mode: 'resize',
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      originWidth: layout.width,
-      originHeight: layout.height,
-    };
-  };
-
-  const changeScale = (factor: number) => {
-    setIsSaved(false);
-    setLayout(current => fitLayout({
-      ...current,
-      width: current.width * factor,
-      height: current.height * factor,
-    }));
-  };
-
-  const resetPosition = () => {
-    setIsSaved(false);
-    setLayout(defaultLayout());
-  };
-
-  const saveLayout = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...layout, left: 0, top: 0 }));
-      setIsSaved(true);
-    } catch {
-      // Keep editing available if browser storage is unavailable.
-      setIsSaved(false);
-    }
-  };
 
   useEffect(() => {
     const host = hostRef.current;
@@ -339,29 +270,7 @@ export function GarminSonarModel({ screen, visible = true }: Props) {
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden rounded-[2px] bg-[#031522]">{screen}</div>
 
-      {!isSaved ? (
-        <>
-          <div
-            className="pointer-events-auto absolute left-1 top-1 z-30 flex h-7 items-center gap-1 rounded-md border border-white/35 bg-slate-950/95 px-1.5 text-white shadow-lg"
-            title="Налаштування розміру ехолота"
-          >
-            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(1.12)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Збільшити ехолот">+</button>
-            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={() => changeScale(0.89)} className="h-6 min-w-6 rounded bg-white/15 px-1 text-sm" aria-label="Зменшити ехолот">−</button>
-            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={resetPosition} className="h-6 rounded bg-white/15 px-1.5 text-[10px]">Скинути</button>
-            <button type="button" onPointerDown={event => event.stopPropagation()} onClick={saveLayout} className="h-6 rounded bg-emerald-600 px-2 text-[10px] font-bold">Зберегти</button>
-          </div>
 
-          <div
-            onPointerDown={beginResize}
-            className="pointer-events-auto absolute bottom-0 right-0 z-30 h-7 w-7 rounded-tl-lg border-l border-t border-white/60 bg-slate-950/90"
-            style={{ touchAction: 'none', cursor: 'nwse-resize' }}
-            role="separator"
-            aria-label="Змінити розмір ехолота"
-          >
-            <span className="absolute bottom-1 right-1 text-xs leading-none text-white">◢</span>
-          </div>
-        </>
-      ) : null}
     </div>,
     document.body,
   );
