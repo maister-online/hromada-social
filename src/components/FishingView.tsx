@@ -506,7 +506,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
   // User-adjustable sonar depth scale; actual water depth remains location-derived.
   const sonarMaxDepth = Math.max(2, sonarRange);
-  const sonarBottomY = 24 + (sonarWaterSpot.depthM / sonarMaxDepth) * 40;
+  const sonarBottomY = 24 + (Math.min(sonarWaterSpot.depthM, sonarMaxDepth) / sonarMaxDepth) * 40;
   const sonarProbeX = Math.max(0, Math.min(120,
     ((sonarDistanceM - 1) / Math.max(1, maxCastM - 1)) * 120
   ));
@@ -514,7 +514,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     return Array.from({ length: 21 }, (_, index) => {
       const distM = 1 + (index / 20) * Math.max(1, maxCastM - 1);
       const spot = getWaterSpotInfo(location, sonarCastSpot.yaw, distM, maxCastM);
-      return { x: index * 6, y: 24 + (spot.depthM / sonarMaxDepth) * 40 };
+      return { x: index * 6, y: 24 + (Math.min(spot.depthM, sonarMaxDepth) / sonarMaxDepth) * 40 };
     });
   }, [location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth]);
   const sonarBottomLineD = useMemo(
@@ -547,7 +547,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.4, sonarWaterSpot.depthM - 0.1));
   const sonarProbeY = Math.min(
     sonarBottomY - 3,
-    16 + (sonarHookDepthM / sonarMaxDepth) * 43
+    16 + (Math.min(sonarHookDepthM, sonarMaxDepth) / sonarMaxDepth) * 43
   );
 
   const handleChangeFishingDepth = useCallback(
@@ -1772,7 +1772,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <text x="4" y="76.2" fontSize="3.8" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
               <text x="116" y="76.2" textAnchor="end" fontSize="3.8" fontWeight="bold" fill="#8fffea">0–{sonarMaxDepth.toFixed(0)}м</text>
             </svg>
-          )}
           )}
           controls={(
             <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-md border border-teal-200/60 bg-[#061a25]/95 p-1 text-white shadow-[0_0_12px_rgba(45,212,191,.28)]">
