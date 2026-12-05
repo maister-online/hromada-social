@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   Anchor,
@@ -2803,7 +2804,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       )}
 
       {/* Slim touch-first depth control: no card, no editor panel, pointer capture works on mobile. */}
-      {showSonar && (
+      {showSonar && createPortal(
         <div
           role="slider"
           aria-label="Глибина поплавка та наживки"
@@ -2852,7 +2853,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
             className="absolute left-1/2 h-3 w-3 rounded-full border border-white bg-amber-400 shadow-[0_0_5px_rgba(0,0,0,.9)]"
             style={{ top: `${sonarDepthControlPercent}%`, transform: "translate(-50%, -50%)" }}
           />
-        </div>
+        </div>,
+        document.body
       )}
         </div>
   );
