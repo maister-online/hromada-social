@@ -7,6 +7,7 @@ import { Stalker3D } from './Stalker3D';
 import { detectorPhotoSearch as getDetectorPhoto } from '../game/detectorPhotoSearch';
 import { ZONE_9_OBSTACLES } from '../game/zone9Obstacles';
 import { BUNKER_OBSTACLES } from '../game/bunkerObstacles';
+import { ZONE_2_OBSTACLES } from '../game/zone2Obstacles';
 
 type DetectorTarget = {
   id: string;
@@ -187,7 +188,7 @@ const isZone9TemplateObstacle = (candidate: ObstaclePolygon) =>
   );
 
 const getDefaultObstacles = (locationId: string): ObstaclePolygon[] => {
-  const source = locationId === 'zone-9' ? ZONE_9_OBSTACLES : locationId === 'bunker' ? BUNKER_OBSTACLES : [];
+  const source = locationId === 'zone-9' ? ZONE_9_OBSTACLES : locationId === 'bunker' ? BUNKER_OBSTACLES : locationId === 'zone-2' ? ZONE_2_OBSTACLES : [];
   return source.map((item) => ({ id: item.id, points: item.points.map((point) => ({ x: point.x, y: point.y })) }));
 };
 
