@@ -164,13 +164,17 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
     });
     host.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xddeeff, 0x202a32, 2.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+    // New Polissia sonar palette: cool teal body highlights with a warm copper rim.
+    scene.add(new THREE.HemisphereLight(0xc9fff6, 0x101e28, 2.25));
+    const keyLight = new THREE.DirectionalLight(0xffd6a3, 2.45);
     keyLight.position.set(-3, 4, 5);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x8bb8d5, 1.15);
+    const fillLight = new THREE.DirectionalLight(0x29d7c6, 1.55);
     fillLight.position.set(4, 1, -3);
     scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0xe58a52, 0.8);
+    rimLight.position.set(0, 2, -4);
+    scene.add(rimLight);
 
     const fitCamera = () => {
       if (!model) return;
