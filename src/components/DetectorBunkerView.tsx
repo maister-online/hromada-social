@@ -177,8 +177,13 @@ function isPlayerBlocked(x: number, y: number, polygons: ObstaclePolygon[]): boo
 const obstacleStorageKey = (locationId: string) => `detector-obstacles-v1-${locationId}`;
 const isSnovydovychiLocation = (locationId: string) => locationId === 'bunker' || /^zone-[1-9]$/.test(locationId);
 
-// Усі дев’ять фото-локацій починають з базових контурів «Криниці бажань».
-// Після першого збереження кожна локація має власний незалежний набір перешкод.
+// Базові контури належать тільки «Криниці бажань» (zone-9).
+// Інші локації починаються порожніми та зберігають власні перешкоди окремо.
+const isZone9TemplateObstacle = (candidate: ObstaclePolygon) =>
+  ZONE_9_OBSTACLES.some((template) =>
+    template.id === candidate.id &&
+    JSON.stringify(template.points) === JSON.stringify(candidate.points)
+  );
 
 interface DetectorBunkerViewProps {
   mapImageUrl: string;
@@ -238,16 +243,25 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(obstacleStorageKey(locationId));
-      // На новому пристрої або після очищення браузера беремо базові перешкоди з гри.
-      // Локально збережені контури мають пріоритет, щоб не втратити подальше редагування.
-      const parsed = raw ? JSON.parse(raw) : (isSnovydovychiLocation(locationId) ? ZONE_9_OBSTACLES : []);
+      // Кожна локація читає тільки власний ключ. Лише zone-9 має вбудований стартовий шаблон.
+      const parsed = raw
+        ? JSON.parse(raw)
+        : (locationId === 'zone-9' ? ZONE_9_OBSTACLES : []);
       const valid = Array.isArray(parsed)
         ? parsed.filter((item: any) => Array.isArray(item.points) && item.points.length >= 3 && item.points.every((p: any) => Number.isFinite(p.x) && Number.isFinite(p.y)))
         : [];
-      setObstacles(valid);
-      obstaclesRef.current = valid;
+      // Прибираємо з інших локацій старі копії шаблону, які могли бути збережені
+      // попередньою версією редактора. Власні намальовані контури залишаються.
+      const isolated = locationId === 'zone-9'
+        ? valid
+        : valid.filter((item) => !isZone9TemplateObstacle(item));
+      if (raw && isolated.length !== valid.length) {
+        window.localStorage.setItem(obstacleStorageKey(locationId), JSON.stringify(isolated));
+      }
+      setObstacles(isolated);
+      obstaclesRef.current = isolated;
     } catch {
-      const fallback: ObstaclePolygon[] = isSnovydovychiLocation(locationId)
+      const fallback: ObstaclePolygon[] = locationId === 'zone-9'
         ? ZONE_9_OBSTACLES.map((item) => ({
             id: item.id,
             points: item.points.map((point) => ({ x: point.x, y: point.y })),
