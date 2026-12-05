@@ -258,8 +258,15 @@ export function scanSectorFish(
 
     // Deeper pits hold larger fish closer to the bottom; smaller fish cruise midwater/upper column
     const bottomBias = sizeClass === 'giant' || sizeClass === 'large' ? 0.68 : 0.25;
-    const depthFrac = Math.min(0.92, Math.max(0.18, bottomBias + r4 * (0.9 - bottomBias)));
-    const swimDepthM = Number(Math.max(0.4, Math.min(spot.depthM - 0.25, spot.depthM * depthFrac)).toFixed(1));
+    const depthFrac = Math.min(0.92, Math.max(0.08, bottomBias + r4 * (0.9 - bottomBias)));
+    // Never place an echo deeper than the local bottom or force a 0.4 m minimum
+    // in very shallow water; preserve centimetre precision for near-shore fish.
+    const bottomClearance = Math.min(0.12, spot.depthM * 0.15);
+    const maxSwimDepth = Math.max(0.03, spot.depthM - bottomClearance);
+    const minSwimDepth = Math.min(0.18, maxSwimDepth);
+    const swimDepthM = Number(
+      Math.max(minSwimDepth, Math.min(maxSwimDepth, spot.depthM * depthFrac)).toFixed(2)
+    );
 
     const isMutant = Boolean(sp?.isMutant);
     const label =
