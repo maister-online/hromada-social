@@ -558,13 +558,33 @@ export default function App() {
     audio.muted = muted || !isSnovydovychiArea;
     audio.volume = 0.38;
     audio.loop = true;
-    if (isSnovydovychiArea && audio.paused) {
-      void audio.play().catch(() => {
-        // Браузер може відкласти запуск до наступної взаємодії гравця.
-      });
-    } else if (!isSnovydovychiArea && !audio.paused) {
+
+    const tryStart = () => {
+      if (!isSnovydovychiArea || muted) return;
+      audio.muted = false;
+      if (audio.paused) {
+        void audio.play().catch(() => {
+          // Повторна спроба буде після наступної дії гравця.
+        });
+      }
+    };
+
+    if (isSnovydovychiArea) {
+      tryStart();
+      // На мобільних браузерах запуск HTMLAudio з useEffect може бути
+      // заблокований політикою autoplay. Повторюємо запуск у реальному жесті.
+      window.addEventListener('pointerdown', tryStart);
+      window.addEventListener('touchstart', tryStart);
+      window.addEventListener('keydown', tryStart);
+    } else {
       audio.pause();
     }
+
+    return () => {
+      window.removeEventListener('pointerdown', tryStart);
+      window.removeEventListener('touchstart', tryStart);
+      window.removeEventListener('keydown', tryStart);
+    };
   }, [screen, gameState.currentLocationId, muted]);
 
   useEffect(() => () => {
