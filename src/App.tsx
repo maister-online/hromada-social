@@ -157,6 +157,15 @@ function calcLevel(xp: number): number {
   return Math.floor(xp / 250) + 1;
 }
 
+// Металошукач і пошуковий магніт — взаємовиключні активні інструменти.
+function normalizeEquippedGearIds(ids: string[] | undefined): string[] {
+  const valid = [...new Set((ids ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)))];
+  const activeTool = valid.includes('gear_magnet_fishing')
+    ? 'gear_magnet_fishing'
+    : 'gear_metal_detector';
+  return [...valid.filter((id) => id !== 'gear_metal_detector' && id !== 'gear_magnet_fishing'), activeTool];
+}
+
 function createFreshSave(): SaveState {
   return {
     day: 1,
@@ -183,7 +192,7 @@ function createFreshSave(): SaveState {
     equippedBottomRigId: 'brig_none',
     equippedFlavoringId: 'flav_none',
     equippedAccessoryIds: [],
-    equippedGearIds: ['gear_metal_detector', 'gear_magnet_fishing'],
+    equippedGearIds: ['gear_metal_detector'],
     keepnetLevel: 1,
     radSuitLevel: 0,
     ownedRodIds: ['rod_bamboo'],
@@ -316,11 +325,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       equippedAccessoryIds: (parsed.equippedAccessoryIds ?? []).filter((id) =>
         ACCESSORIES.some((item) => item.id === id)
       ),
-      equippedGearIds: [...new Set([
-        ...(parsed.equippedGearIds ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)),
-        'gear_metal_detector',
-        'gear_magnet_fishing',
-      ])],
+      equippedGearIds: normalizeEquippedGearIds(parsed.equippedGearIds),
       baitInventory: { ...base.baitInventory, ...(parsed.baitInventory ?? {}) },
       flavoringInventory: {
         ...base.flavoringInventory,
@@ -1623,11 +1628,16 @@ export default function App() {
           ...prev,
           credits: has ? prev.credits : prev.credits - item.price,
           ownedGearIds: has ? prev.ownedGearIds : [...prev.ownedGearIds, gearId],
-          equippedGearIds: !has
-            ? [...prev.equippedGearIds, gearId]
-            : isEq
-              ? prev.equippedGearIds.filter((id) => id !== gearId)
-              : [...prev.equippedGearIds, gearId],
+          equippedGearIds: (() => {
+            const isExclusiveTool = gearId === 'gear_metal_detector' || gearId === 'gear_magnet_fishing';
+            if (!has || !isEq) {
+              const base = isExclusiveTool
+                ? prev.equippedGearIds.filter((id) => id !== 'gear_metal_detector' && id !== 'gear_magnet_fishing')
+                : prev.equippedGearIds;
+              return [...base, gearId];
+            }
+            return prev.equippedGearIds.filter((id) => id !== gearId);
+          })(),
           itemDurability: has
             ? prev.itemDurability
             : { ...prev.itemDurability, [gearId]: 100 },
@@ -1878,7 +1888,7 @@ export default function App() {
   }, [showToast]);
 
   const handleEquipTackleSet = useCallback((set: SavedTackleSet) => {
-    setGameState((prev) => ({ ...prev, ...set }));
+    setGameState((prev) => ({ ...prev, ...set, equippedGearIds: normalizeEquippedGearIds(set.equippedGearIds) }));
     showToast(`Комплект «${set.name}» встановлено.`);
   }, [showToast]);
 
