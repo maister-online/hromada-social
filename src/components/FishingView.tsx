@@ -426,7 +426,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const [showRigDrawer, setShowRigDrawer] = useState(false);
   const [rigTab, setRigTab] = useState<RigTab>('rod');
   const [showSonar, setShowSonar] = useState(true);
-  const [sonarRange, setSonarRange] = useState(10);
   const [sonarScan, setSonarScan] = useState(0);
   const [reticlePos, setReticlePos] = useState<{
     xPct: number;
@@ -504,8 +503,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
   );
   // Ехолот показує повний профіль від берега до фактичної дальності снасті.
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
-  // User-adjustable sonar depth scale; actual water depth remains location-derived.
-  const sonarMaxDepth = Math.max(2, sonarRange);
+  // Internal display range only; no oversized numeric depth ruler is drawn on the screen.
+  const sonarMaxDepth = 10;
   // Bottom relief stays in a narrow strip at the lower edge; the rest is water column.
   const sonarBottomY = 72 + (Math.min(sonarWaterSpot.depthM, sonarMaxDepth) / sonarMaxDepth) * 4;
   const sonarProbeX = Math.max(0, Math.min(120,
@@ -1747,10 +1746,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <text x="60" y="5" textAnchor="middle" fontSize="4" fontWeight="bold" fill="#d3fff7">POLISSIA SONAR</text>
               <text x="117" y="4.5" textAnchor="end" fontSize="3.3" fontWeight="bold" fill="#8de9e1">ЛІСКА</text>
               <text x="117" y="10" textAnchor="end" fontSize="5.5" fontWeight="900" fill="#8fffea">{sonarDistanceM.toFixed(1)} м</text>
-              {Array.from({length:5},(_,i)=><g key={`sonar-depth-${i}`}>
-                <line x1="0" y1={13+i*14} x2="120" y2={13+i*14} stroke="#b9fff4" strokeOpacity=".2" strokeDasharray="1.2 2"/>
-                <text x="1.5" y={12+i*14} fontSize="3.1" fontWeight="bold" fill="#d7f9f4">{(sonarMaxDepth*i/4).toFixed(0)}</text>
-              </g>)}
               {Array.from({length:7},(_,i)=><line key={`sonar-grid-${i}`} x1={i*20} y1="12" x2={i*20} y2="72" stroke="#b9fff4" strokeOpacity=".11" strokeDasharray="1 3"/>)}
               <path d={sonarBottomAreaD} fill="url(#sonarBottomCopper)" opacity=".94"/>
               <path d={sonarBottomLineD} fill="none" stroke="#f7a34b" strokeWidth="5" opacity=".72" filter="url(#sonarSoftGlow)"/>
@@ -1771,16 +1766,11 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <text x={Math.min(104,Math.max(15,sonarProbeX-1.5))} y={Math.max(21,sonarProbeY-5)} textAnchor="middle" fontSize="3.3" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(1)}м</text>
               <rect x="0" y="73.5" width="120" height="6.5" fill="#071522" opacity=".98"/>
               <text x="3" y="78" fontSize="3.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
-              <text x="117" y="78" textAnchor="end" fontSize="3.5" fontWeight="bold" fill="#8fffea">0–{sonarMaxDepth.toFixed(0)}м</text>
             </svg>
           )}
           controls={(
             <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-md border border-teal-200/60 bg-[#061a25]/95 p-0.5 text-white shadow-[0_0_12px_rgba(45,212,191,.28)]">
               <button type="button" onClick={() => setShowSonar(false)} aria-label="Вимкнути ехолот" className="flex h-4 min-h-4 w-full items-center justify-center rounded border border-slate-400/50 bg-slate-950/90 text-[8px] font-black">⏻</button>
-              <span className="text-[6px] font-black tracking-wide text-teal-100">ДІАПАЗОН</span>
-              <button type="button" aria-label="Збільшити діапазон глибини ехолота" onClick={() => setSonarRange(value => Math.min(20, value + 1))} className="h-4 min-h-4 w-full rounded border border-teal-200/70 bg-[#145365] text-xs font-black text-white active:scale-95">+</button>
-              <span className="font-mono text-[8px] font-black text-amber-100">0–{sonarMaxDepth.toFixed(0)}м</span>
-              <button type="button" aria-label="Зменшити діапазон глибини ехолота" onClick={() => setSonarRange(value => Math.max(2, value - 1))} className="h-4 min-h-4 w-full rounded border border-teal-200/70 bg-[#145365] text-xs font-black text-white active:scale-95">−</button>
               <span className="my-0.5 h-px w-full bg-white/20"/>
               <span className="text-[6px] font-black tracking-wide text-amber-100">НАЖИВКА</span>
               <button type="button" disabled={rigStats.hasBottomRig || bottomLock} aria-label="Опустити наживку глибше" onClick={() => handleChangeFishingDepth(Math.min(Math.max(0.4, fishingWaterSpot.depthM - 0.1), effectiveFishingDepthM + 0.1))} className="h-4 min-h-4 w-full rounded border border-amber-200/70 bg-[#704322] text-xs font-black text-white disabled:opacity-40 active:scale-95">+</button>
