@@ -929,7 +929,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               draggable={false}
               className="block h-full w-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
+            <div className={`pointer-events-none absolute inset-0 ${locationId === 'zone-7' ? 'bg-transparent' : 'bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]'}`} />
             
             {(
               <div
