@@ -993,31 +993,46 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             </svg> КОПАТИ
           </button>
         </div>
-        <div className="detector-instrument w-[174px] rounded-xl border-[3px] border-[#64746b] bg-gradient-to-b from-[#202b25] to-[#080e0b] p-1.5 shadow-[0_8px_28px_rgba(0,0,0,.8),inset_0_0_0_1px_rgba(255,255,255,.12)] sm:w-[210px]">
-          <div className="detector-instrument-screen rounded-md border border-[#789080]/40 bg-[#07150f] px-2.5 py-2 font-mono shadow-[inset_0_0_18px_rgba(16,185,129,.12)]">
-            <div className="flex items-center justify-between border-b border-emerald-300/15 pb-1 text-[8px] font-bold tracking-[.18em] text-emerald-300/80">
-              <span>POLISSIA · MD-01</span><span>БАТ {detectorDurability}%</span>
+        <div className="detector-instrument relative w-[min(58vw,248px)] overflow-hidden rounded-[22px] border border-[#a6b49e]/70 bg-[linear-gradient(145deg,#526057_0%,#202b25_18%,#080d0b_72%,#354239_100%)] p-[7px] shadow-[0_16px_42px_rgba(0,0,0,.9),inset_0_1px_1px_rgba(255,255,255,.35)] sm:w-[286px]">
+          <div className="pointer-events-none absolute inset-[3px] rounded-[19px] border border-white/10" />
+          <div className="relative overflow-hidden rounded-[15px] border border-[#9aa995]/50 bg-[#06110d] p-2.5 font-mono shadow-[inset_0_0_30px_rgba(16,185,129,.12)]">
+            <div className="flex items-center justify-between border-b border-emerald-300/20 pb-2">
+              <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_9px_#34d399]" /><span className="text-[9px] font-black tracking-[.22em] text-emerald-100">ДИКЕ ПОЛІССЯ</span></div>
+              <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-100/80"><Signal className="h-3 w-3" /> MD–01</div>
             </div>
-            <div className="mt-1 flex items-end justify-between gap-2">
+            <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-2">
               <div>
-                <div className="text-[7px] tracking-widest text-emerald-100/50">TARGET ID</div>
-                <div className="text-[25px] font-black leading-none tracking-wider text-emerald-300" style={{ textShadow: '0 0 12px rgba(223,189,120,.65)' }}>
-                  {scanning ? Math.round(18 + displayedSignalStrength * 74).toString().padStart(2, '0') : '--'}
-                </div>
+                <div className="text-[8px] tracking-[.2em] text-emerald-100/50">ІНДЕКС МЕТАЛУ</div>
+                <div className="mt-0.5 text-[38px] font-black leading-none tracking-tight text-[#b9f7cf]" style={{textShadow:'0 0 18px rgba(52,211,153,.65)'}}>{scanning ? Math.round(18 + displayedSignalStrength * 74).toString().padStart(2,'0') : '––'}</div>
+                <div className="mt-1 text-[8px] font-bold tracking-wider text-emerald-300/75">{scanning && nearest ? nearest.depth.toUpperCase() : 'ОЧІКУВАННЯ СИГНАЛУ'}</div>
               </div>
-              <div className="min-w-0 flex-1 pb-0.5">
-                <div className="mb-1 flex items-center justify-between text-[7px] text-emerald-100/65"><span>СИГНАЛ</span><span>{scanning ? Math.round(displayedSignalStrength * 100) + '%' : '0%'}</span></div>
-                <div className="flex h-5 items-end gap-[2px]">
-                  {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex-1 rounded-t-[2px] transition-all" style={{ height: (scanning ? Math.max(3, Math.min(20, displayedSignalStrength * 20 + Math.sin(i * 1.7) * displayedSignalStrength * 7)) : 3) + 'px', background: scanning && i < Math.round(displayedSignalStrength * 12) ? '#e5c27c' : '#51402a', boxShadow: scanning && i < Math.round(displayedSignalStrength * 12) ? '0 0 5px #dfbd78' : 'none' }} />)}
-                </div>
+              <div className="relative flex h-[76px] w-[76px] items-center justify-center rounded-full border border-emerald-300/25 bg-[radial-gradient(circle,#123b2b_0%,#071b13_58%,#040b08_100%)] shadow-[inset_0_0_18px_rgba(16,185,129,.25)]">
+                <div className="absolute inset-2 rounded-full border border-emerald-300/20" />
+                <div className="absolute inset-[19px] rounded-full border border-emerald-300/25" />
+                <div className="absolute h-px w-full bg-emerald-300/20" /><div className="absolute h-full w-px bg-emerald-300/20" />
+                <div className="absolute inset-0 rounded-full" style={{background:scanning?'conic-gradient(from 0deg, transparent 0deg, rgba(52,211,153,.38) 65deg, transparent 115deg)':'none',animation:scanning?'spin 2.4s linear infinite':'none'}} />
+                <span className="relative text-[9px] font-black tracking-widest text-emerald-200">{scanning ? 'SCAN' : 'READY'}</span>
+                <span className="absolute right-[13px] top-[23px] h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fbbf24]" style={{opacity:scanning?1:0.25}} />
               </div>
             </div>
-            <div className="mt-1 flex items-center justify-between border-t border-emerald-300/15 pt-1 text-[7px] text-emerald-100/70">
-              <span>{scanning && nearest ? 'ГЛИБИНА: ' + nearest.depth.toUpperCase() : 'ГОТОВИЙ ДО ПОШУКУ'}</span>
-              <span className={scanning && signalStrength >= detectorStats.precision ? 'font-black text-amber-300' : 'text-emerald-200/70'}>{scanning && signalStrength >= detectorStats.precision ? 'КОПАЙ!' : scanning ? 'ПОШУК' : 'ГОТОВИЙ'}</span>
+            <div className="mt-2 rounded-lg border border-emerald-300/15 bg-black/35 p-2">
+              <div className="mb-1.5 flex items-center justify-between text-[8px] font-bold tracking-[.16em] text-emerald-100/70"><span>РІВЕНЬ СИГНАЛУ</span><span className="text-amber-200">{scanning ? Math.round(displayedSignalStrength*100)+'%' : '0%'}</span></div>
+              <div className="flex h-7 items-end gap-[3px]">
+                {Array.from({length:22},(_,i)=><span key={i} className="flex-1 rounded-t-[2px] transition-all duration-150" style={{height:(scanning?Math.max(3,Math.min(27,displayedSignalStrength*27+Math.sin(i*1.7)*displayedSignalStrength*8)):3)+'px',background:scanning&&i<Math.round(displayedSignalStrength*22)?'linear-gradient(180deg,#f5d58c,#b8873e)':'#263b30',boxShadow:scanning&&i<Math.round(displayedSignalStrength*22)?'0 0 7px rgba(245,213,140,.5)':'none'}} />)}
+              </div>
             </div>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              <div className="rounded-md border border-white/10 bg-white/[.035] px-1.5 py-1.5"><div className="text-[7px] tracking-wider text-emerald-100/45">ГЛИБИНА</div><div className="mt-1 text-[10px] font-black text-white">{scanning&&nearest?nearest.depth.toUpperCase():'— —'}</div></div>
+              <div className="rounded-md border border-white/10 bg-white/[.035] px-1.5 py-1.5"><div className="text-[7px] tracking-wider text-emerald-100/45">ЧАСТОТА</div><div className="mt-1 text-[10px] font-black text-white">15.2 <small className="text-[7px] text-emerald-200/60">kHz</small></div></div>
+              <div className="rounded-md border border-white/10 bg-white/[.035] px-1.5 py-1.5"><div className="text-[7px] tracking-wider text-emerald-100/45">БАТАРЕЯ</div><div className="mt-1 flex items-center gap-1 text-[10px] font-black text-white">{detectorDurability}%</div><div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400" style={{width:detectorDurability+'%'}} /></div></div>
+            </div>
+            <div className="mt-2 flex items-center justify-between rounded-md border border-amber-200/20 bg-amber-300/[.06] px-2 py-1.5">
+              <span className="text-[8px] font-bold tracking-widest text-amber-100/65">СТАН ПРИЛАДУ</span>
+              <span className={`text-[9px] font-black tracking-wider ${scanning && signalStrength >= detectorStats.precision ? 'text-amber-300' : 'text-emerald-300'}`}>{scanning && signalStrength >= detectorStats.precision ? '● ЦІЛЬ ПОРУЧ · КОПАЙ' : scanning ? '◉ АНАЛІЗ ҐРУНТУ' : '● ГОТОВИЙ ДО РОБОТИ'}</span>
+            </div>
+            {gameState.treasureMapActive && <div className="mt-2 rounded-md bg-amber-300/10 py-1 text-center text-[8px] font-black tracking-widest text-amber-200">✦ КАРТА СКАРБІВ АКТИВНА</div>}
           </div>
-          {gameState.treasureMapActive && <div className="pt-1 text-center text-[7px] font-bold tracking-wide text-amber-300">КАРТА СКАРБІВ АКТИВНА · 1 СПРОБА</div>}
+          <div className="relative flex items-center justify-between px-2 pt-1.5 text-[7px] font-bold tracking-[.2em] text-[#c1c9bd]/55"><span>POLISSIA FIELD EQUIPMENT</span><span>V.1.0</span></div>
         </div>
       </div>
     </div>
