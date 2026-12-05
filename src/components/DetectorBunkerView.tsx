@@ -339,6 +339,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   }, [locationId]);
 
   const magnetEquipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
+  const detectorEquipped = gameState.equippedGearIds.includes('gear_metal_detector') && !magnetEquipped;
 
   // Магнітна зона сама активує вибір точки — кнопка закидання не потрібна.
   useEffect(() => {
@@ -438,7 +439,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const magnetRopeLengthMeters = magnetTarget ? Math.hypot((magnetTarget.x - player.x) * 0.82, magnetTarget.y - player.y) / 1.5 : 0;
   // Дальність закидання збільшена приблизно до 15 метрів.
   const magnetMaxCastDistance = 22.5;
-  const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
+  const canDig = Boolean(detectorEquipped && detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
   // Рух з інерцією: плавний розгін/гальмування, однакова швидкість по діагоналі
   // та незалежність від FPS. Керування не телепортує персонажа по карті.
@@ -740,6 +741,18 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   };
 
   const scanGround = () => {
+    if (!detectorEquipped) {
+      setScanning(false);
+      setReadyTargetId(null);
+      setStatus('Металошукач не екіпірований. Одягни його в рюкзаку, щоб сканувати місцевість.');
+      return;
+    }
+    if (detectorDurability <= 0) {
+      setScanning(false);
+      setReadyTargetId(null);
+      setStatus('Металошукач зношений. Спочатку відремонтуй його.');
+      return;
+    }
     if (!availableTargets.length) {
       setStatus(foundCount < DETECTOR_TARGET_COUNT ? 'Усі доступні для цього рівня сигнали перевірені. Покращ металошукач, щоб відкрити глибші шари.' : 'У цій зоні знайдено всі предмети.');
       return;
@@ -785,6 +798,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   };
 
   const digTarget = () => {
+    if (!detectorEquipped) {
+      setStatus('Металошукач не екіпірований. Одягни його в рюкзаку, щоб копати знайдені сигнали.');
+      return;
+    }
     if (digging || !availableTargets.length) {
       if (!availableTargets.length) setStatus(foundCount < DETECTOR_TARGET_COUNT ? 'Глибші шари поки недоступні. Потрібна модернізація металошукача.' : 'Усі позначені сигнали в цій тестовій зоні вже перевірені.');
       return;
