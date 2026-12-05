@@ -3095,3 +3095,21 @@ html, body, #root {
     height: 34px !important;
   }
 }
+
+
+/* Snovydovychi transition hitboxes: remove global RPG button frame/outline. */
+#root .mystic-location-interface button:not(.mystic-map-back),
+#root .mystic-location-interface button:not(.mystic-map-back):hover,
+#root .mystic-location-interface button:not(.mystic-map-back):focus,
+#root .mystic-location-interface button:not(.mystic-map-back):focus-visible,
+#root .mystic-location-interface button:not(.mystic-map-back):active {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  filter: none !important;
+}
