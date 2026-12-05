@@ -157,13 +157,16 @@ function calcLevel(xp: number): number {
   return Math.floor(xp / 250) + 1;
 }
 
-// Металошукач і пошуковий магніт — взаємовиключні активні інструменти.
+// У кожній категорії спорядження може бути лише один активний предмет.
 function normalizeEquippedGearIds(ids: string[] | undefined): string[] {
   const valid = [...new Set((ids ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)))];
-  const activeTool = valid.includes('gear_metal_detector')
-    ? 'gear_metal_detector'
-    : 'gear_magnet_fishing';
-  return [...valid.filter((id) => id !== 'gear_metal_detector' && id !== 'gear_magnet_fishing'), activeTool];
+  const usedGroups = new Set<string>();
+  return valid.filter((id) => {
+    const item = GEAR_ITEMS.find((entry) => entry.id === id);
+    if (!item || usedGroups.has(item.gearGroup)) return false;
+    usedGroups.add(item.gearGroup);
+    return true;
+  });
 }
 
 function createFreshSave(): SaveState {
@@ -1629,11 +1632,9 @@ export default function App() {
           credits: has ? prev.credits : prev.credits - item.price,
           ownedGearIds: has ? prev.ownedGearIds : [...prev.ownedGearIds, gearId],
           equippedGearIds: (() => {
-            const isExclusiveTool = gearId === 'gear_metal_detector' || gearId === 'gear_magnet_fishing';
             if (!has || !isEq) {
-              const base = isExclusiveTool
-                ? prev.equippedGearIds.filter((id) => id !== 'gear_metal_detector' && id !== 'gear_magnet_fishing')
-                : prev.equippedGearIds;
+              const group = item.gearGroup;
+              const base = prev.equippedGearIds.filter((id) => GEAR_ITEMS.find((entry) => entry.id === id)?.gearGroup !== group);
               return [...base, gearId];
             }
             return prev.equippedGearIds.filter((id) => id !== gearId);
@@ -1665,10 +1666,8 @@ export default function App() {
           amberShards: (prev.amberShards ?? 0) - amberCost,
           ownedGearIds: [...prev.ownedGearIds, gearId],
           equippedGearIds: (() => {
-            const isExclusiveTool = gearId === 'gear_metal_detector' || gearId === 'gear_magnet_fishing';
-            const base = isExclusiveTool
-              ? prev.equippedGearIds.filter((id) => id !== 'gear_metal_detector' && id !== 'gear_magnet_fishing')
-              : prev.equippedGearIds;
+            const group = item.gearGroup;
+            const base = prev.equippedGearIds.filter((id) => GEAR_ITEMS.find((entry) => entry.id === id)?.gearGroup !== group);
             return [...base, gearId];
           })(),
           itemDurability: { ...prev.itemDurability, [gearId]: 100 },
