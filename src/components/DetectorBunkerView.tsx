@@ -990,7 +990,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         </div>
         <div className="mt-3 flex gap-2"><button type="button" onClick={() => setDetectorLayout(DEFAULT_DETECTOR_LAYOUT)} className="flex-1 rounded-lg border border-white/20 bg-white/10 px-2 py-2 font-bold">СКИНУТИ</button><button type="button" onClick={() => { try { window.localStorage.setItem(DETECTOR_LAYOUT_KEY,JSON.stringify(detectorLayout)); } catch {} setDetectorLayoutEditorOpen(false); }} className="flex-1 rounded-lg border border-cyan-200/40 bg-cyan-400/20 px-2 py-2 font-bold text-cyan-100">ЗБЕРЕГТИ</button></div>
       </div>}
-      <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-2 sm:bottom-5 sm:right-5">
+      <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-0 sm:bottom-5 sm:right-5">
         <div className="flex flex-col gap-2">
           <button type="button" onClick={() => setDetectorLayoutEditorOpen(open => !open)} className="rounded-lg border border-cyan-200/50 bg-[#061b20]/95 px-2 py-2 text-[9px] font-black text-cyan-100 shadow-lg">{detectorLayoutEditorOpen ? 'ЗАКРИТИ РЕДАКТОР' : 'НАЛАШТУВАТИ МОДЕЛЬ'}</button>
           <button type="button" onClick={scanGround} disabled={digging} className="detector-action-button detector-scan-button flex h-10 min-w-[66px] flex-col items-center justify-center rounded-lg border border-emerald-300/50 bg-[#07140f]/95 px-2 text-[9px] font-black tracking-wide text-emerald-200 shadow-[0_4px_18px_rgba(0,0,0,.65)] active:scale-95 disabled:opacity-40">
