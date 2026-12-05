@@ -502,33 +502,42 @@ export const FishingView: React.FC<FishingViewProps> = ({
       : currentWaterSpot,
     [activeCastSpot.distM, activeCastSpot.yaw, currentWaterSpot, isLineDeployed, location, maxCastM]
   );
-  // Ехолот показує повний профіль від берега до фактичної дальності снасті.
+  // Sonar is a local transducer cone around the deployed float, not a radar/map of the whole location.
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
-  // The range belongs to this water body; the full water column uses almost the whole screen.
   const sonarMaxDepth = Math.max(0.1, Number(location.depthRangeM[1]) || 0.1);
-  const sonarSurfaceY = 4;
+  const sonarSurfaceY = 6;
+  const sonarWaterTopY = 8;
+  const sonarWaterFloorY = 44;
+  const sonarWaterHeight = sonarWaterFloorY - sonarWaterTopY;
+  const sonarBottomBandTopY = 69;
   const sonarFloorY = 76;
-  const sonarWaterHeight = sonarFloorY - sonarSurfaceY;
   const sonarDepthToY = (depthM: number) =>
-    sonarSurfaceY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * sonarWaterHeight;
-  const sonarBottomY = sonarDepthToY(sonarWaterSpot.depthM);
-  const sonarProbeX = Math.max(0, Math.min(120,
-    ((sonarDistanceM - 1) / Math.max(1, maxCastM - 1)) * 120
+    sonarWaterTopY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * sonarWaterHeight;
+  const sonarBottomToY = (depthM: number) =>
+    sonarBottomBandTopY + (Math.max(0, Math.min(sonarMaxDepth, depthM)) / sonarMaxDepth) * (sonarFloorY - sonarBottomBandTopY);
+  const sonarBottomY = sonarBottomToY(sonarWaterSpot.depthM);
+  // A narrow 5 m slice follows the actual float instead of plotting the whole shoreline-to-cast transect.
+  const sonarProfileSpanM = Math.min(5, Math.max(2, maxCastM - 1));
+  const sonarProfileStartM = Math.max(1, sonarDistanceM - sonarProfileSpanM / 2);
+  const sonarProfileEndM = Math.min(maxCastM, sonarDistanceM + sonarProfileSpanM / 2);
+  const sonarProfileRangeM = Math.max(0.5, sonarProfileEndM - sonarProfileStartM);
+  const sonarProbeX = Math.max(2, Math.min(106,
+    ((sonarDistanceM - sonarProfileStartM) / sonarProfileRangeM) * 106
   ));
   const sonarProfile = useMemo(() => {
     return Array.from({ length: 21 }, (_, index) => {
-      const distM = 1 + (index / 20) * Math.max(1, maxCastM - 1);
+      const distM = sonarProfileStartM + (index / 20) * sonarProfileRangeM;
       const spot = getWaterSpotInfo(location, sonarCastSpot.yaw, distM, maxCastM);
-      return { x: index * 6, y: sonarDepthToY(spot.depthM) };
+      return { x: index * 5.3, y: sonarBottomToY(spot.depthM) };
     });
-  }, [location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth]);
+  }, [location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth, sonarProfileRangeM, sonarProfileStartM]);
   const sonarBottomLineD = useMemo(
     () => sonarProfile.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' '),
     [sonarProfile]
   );
-  const sonarBottomAreaD = `${sonarBottomLineD} L120 80 L0 80 Z`;
+  const sonarBottomAreaD = `${sonarBottomLineD} L106 80 L0 80 Z`;
   const sonarEchoes = useMemo(() => {
-    return scanSectorFish(
+    const localTargets = scanSectorFish(
       location,
       sonarCastSpot.yaw,
       maxCastM,
@@ -536,16 +545,21 @@ export const FishingView: React.FC<FishingViewProps> = ({
       gameState.weather,
       Boolean(activeGb),
       sonarScan
-    ).map((blip) => ({
+    ).filter((blip) => blip.distM >= sonarProfileStartM && blip.distM <= sonarProfileEndM);
+    return localTargets.map((blip) => ({
       ...blip,
-      x: Math.max(2, Math.min(118, ((blip.distM - 1) / Math.max(1, maxCastM - 1)) * 120)),
-      y: Math.max(sonarSurfaceY + 2, Math.min(
-        sonarDepthToY(blip.bottomDepthM) - 2,
+      x: Math.max(2, Math.min(104, ((blip.distM - sonarProfileStartM) / sonarProfileRangeM) * 106)),
+      y: Math.max(sonarWaterTopY + 2, Math.min(
+        sonarDepthToY(blip.bottomDepthM) - 1.5,
         sonarDepthToY(blip.depthM)
       )),
       strength: blip.sizeClass === 'giant' ? 1 : blip.sizeClass === 'large' ? 0.86 : blip.sizeClass === 'medium' ? 0.68 : 0.48,
     }));
-  }, [activeGb, gameState.timeOfDay, gameState.weather, location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth, sonarScan]);
+  }, [activeGb, gameState.timeOfDay, gameState.weather, location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth, sonarProfileEndM, sonarProfileRangeM, sonarProfileStartM, sonarScan]);
+  const sonarDepthTicks = Array.from({ length: 5 }, (_, index) => ({
+    depth: (sonarMaxDepth * index) / 4,
+    y: sonarWaterTopY + (sonarWaterHeight * index) / 4,
+  }));
   const effectiveFishingDepthM = useMemo(() => {
     const maxSafe = Math.max(0.05, Number((fishingWaterSpot.depthM - 0.05).toFixed(2)));
     if (bottomLock || rigStats.hasBottomRig) return maxSafe;
@@ -554,8 +568,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
   fishingDepthRef.current = effectiveFishingDepthM;
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
   const sonarProbeY = Math.max(
-    sonarSurfaceY + 5,
-    Math.min(sonarBottomY - 2, sonarDepthToY(sonarHookDepthM))
+    sonarWaterTopY + 2,
+    Math.min(sonarDepthToY(sonarWaterSpot.depthM) - 1.5, sonarDepthToY(sonarHookDepthM))
   );
 
   const handleChangeFishingDepth = useCallback(
@@ -1743,6 +1757,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           screen={(
             <svg viewBox="0 0 120 80" preserveAspectRatio="none" className="block h-full w-full" role="img" aria-label={`Ехолот: глибина ${sonarWaterSpot.depthM.toFixed(1)} метра, рельєф дна, наживка на ${sonarHookDepthM.toFixed(1)} метра`}>
               <defs>
+                <clipPath id="sonarWaterColumnClip"><rect x="0" y="5" width="108" height="41"/></clipPath>
                 <linearGradient id="sonarWaterField" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#0c7187"/><stop offset="34%" stopColor="#07516d"/><stop offset="100%" stopColor="#061b35"/>
                 </linearGradient>
@@ -1763,26 +1778,34 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <text x="3" y="3.3" fontSize="2.8" fontWeight="bold" fill="#fff1a8">ГЛИБИНА {sonarWaterSpot.depthM.toFixed(1)}м</text>
               <text x="60" y="3.3" textAnchor="middle" fontSize="2.8" fontWeight="bold" fill="#d3fff7">0–{sonarMaxDepth.toFixed(1)}м</text>
               <text x="117" y="3.3" textAnchor="end" fontSize="2.8" fontWeight="bold" fill="#8fffea">ЛІСКА {sonarDistanceM.toFixed(1)}м</text>
-              {Array.from({length:7},(_,i)=><line key={`sonar-grid-${i}`} x1={i*20} y1="4" x2={i*20} y2="76" stroke="#b9fff4" strokeOpacity=".13" strokeDasharray="1 3"/>)}
+              {Array.from({length:6},(_,i)=><line key={`sonar-grid-${i}`} x1={i*20} y1="5" x2={i*20} y2="76" stroke="#b9fff4" strokeOpacity=".10" strokeDasharray="1 3"/>)}
+              <rect x="108" y="5" width="12" height="42" fill="#041522" opacity=".92"/>
+              <g clipPath="url(#sonarWaterColumnClip)">
+                {sonarEchoes.map((echo,index)=><g key={`sonar-fish-${index}`} opacity={Math.max(.72,echo.strength)}>
+                  <path d={`M${echo.x-5} ${echo.y+1} Q${echo.x-1} ${echo.y-4.5} ${echo.x+4.5} ${echo.y} Q${echo.x+1} ${echo.y+4} ${echo.x-5} ${echo.y+1}Z`} fill="url(#sonarFishSilver)" stroke="#effffb" strokeWidth=".65"/>
+                  <path d={`M${echo.x+3.5} ${echo.y} l3 -2.5 v5Z`} fill="#f6bd68"/>
+                  <circle cx={echo.x-2.5} cy={echo.y-.4} r=".55" fill="#092a3b"/>
+                  <path d={`M${echo.x-6} ${echo.y+1} Q${echo.x} ${echo.y-6} ${echo.x+6} ${echo.y+1}`} fill="none" stroke={echo.sizeClass==="giant"||echo.sizeClass==="large"?"#ffd27b":"#7cf5df"} strokeWidth="1.1" filter="url(#sonarSoftGlow)"/>
+                  <text x={Math.min(103,echo.x+6)} y={echo.y-3} fontSize="3.2" fontWeight="bold" fill="#f3fffc">{echo.depthM.toFixed(1)}м</text>
+                </g>)}
+                <line x1={sonarProbeX} y1="9" x2={sonarProbeX} y2={Math.max(9, sonarProbeY-2)} stroke="#e8fff9" strokeWidth=".9" strokeDasharray="1.2 1.4"/>
+                <ellipse cx={sonarProbeX} cy="7.2" rx="1.8" ry="2.5" fill="#f7f7e9" stroke="#183746" strokeWidth=".55"/>
+                <path d={`M${sonarProbeX-1.8} 6.8 Q${sonarProbeX} 4.2 ${sonarProbeX+1.8} 6.8 L${sonarProbeX+1.4} 8.2 L${sonarProbeX-1.4} 8.2Z`} fill="#ff6658" stroke="#fff0d0" strokeWidth=".35"/>
+                <circle cx={sonarProbeX} cy="4.8" r=".65" fill="#fff5d5"/>
+                <path d={`M${sonarProbeX} ${sonarProbeY-2} q-2 1 -1 3 q1 1 2 0 q1 -1 0 -2`} fill="none" stroke="#fff0c2" strokeWidth="1.1"/>
+                <ellipse cx={sonarProbeX} cy={sonarProbeY} rx="2.1" ry="1.4" fill="#f6a64b" stroke="#fff0bd" strokeWidth=".65"/>
+                <circle cx={sonarProbeX} cy={sonarProbeY} r=".55" fill="#fff5d5"/>
+                <rect x={Math.min(82,Math.max(2,sonarProbeX-12))} y={Math.max(12,sonarProbeY-7)} width="22" height="4.5" rx=".9" fill="#071925" opacity=".94" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
+                <text x={Math.min(93,Math.max(13,sonarProbeX-1))} y={Math.max(15.2,sonarProbeY-3.8)} textAnchor="middle" fontSize="2.9" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(2)}м</text>
+              </g>
               <path d={sonarBottomAreaD} fill="url(#sonarBottomCopper)" opacity=".94"/>
               <path d={sonarBottomLineD} fill="none" stroke="#f7a34b" strokeWidth="5" opacity=".72" filter="url(#sonarSoftGlow)"/>
               <path d={sonarBottomLineD} fill="none" stroke="#ffe6a1" strokeWidth="1.7"/>
-              {sonarEchoes.map((echo,index)=><g key={`sonar-fish-${index}`} opacity={Math.max(.72,echo.strength)}>
-                <path d={`M${echo.x-5} ${echo.y+1} Q${echo.x-1} ${echo.y-4.5} ${echo.x+4.5} ${echo.y} Q${echo.x+1} ${echo.y+4} ${echo.x-5} ${echo.y+1}Z`} fill="url(#sonarFishSilver)" stroke="#effffb" strokeWidth=".65"/>
-                <path d={`M${echo.x+3.5} ${echo.y} l3 -2.5 v5Z`} fill="#f6bd68"/>
-                <circle cx={echo.x-2.5} cy={echo.y-.4} r=".55" fill="#092a3b"/>
-                <path d={`M${echo.x-6} ${echo.y+1} Q${echo.x} ${echo.y-6} ${echo.x+6} ${echo.y+1}`} fill="none" stroke={echo.sizeClass==="giant"||echo.sizeClass==="large"?"#ffd27b":"#7cf5df"} strokeWidth="1.1" filter="url(#sonarSoftGlow)"/>
-                <text x={Math.min(116,echo.x+6)} y={echo.y-3} fontSize="3.4" fontWeight="bold" fill="#f3fffc">{echo.depthM.toFixed(1)}м</text>
+              <line x1="110" y1={sonarWaterTopY} x2="110" y2={sonarWaterFloorY} stroke="#c6fff5" strokeOpacity=".55" strokeWidth=".45"/>
+              {sonarDepthTicks.map((tick,index)=><g key={`sonar-depth-tick-${index}`}>
+                <line x1="108.5" y1={tick.y} x2="112" y2={tick.y} stroke="#d9fff8" strokeWidth=".55"/>
+                <text x="118.5" y={tick.y+1.4} textAnchor="end" fontSize="3.8" fontWeight="bold" fill="#e8fff8" stroke="#041522" strokeWidth=".35" paintOrder="stroke">{tick.depth.toFixed(1)}</text>
               </g>)}
-              <line x1={sonarProbeX} y1="9" x2={sonarProbeX} y2={Math.max(9, sonarProbeY-2)} stroke="#e8fff9" strokeWidth=".9" strokeDasharray="1.2 1.4"/>
-              <ellipse cx={sonarProbeX} cy="7.2" rx="1.8" ry="2.5" fill="#f7f7e9" stroke="#183746" strokeWidth=".55"/>
-              <path d={`M${sonarProbeX-1.8} 6.8 Q${sonarProbeX} 4.2 ${sonarProbeX+1.8} 6.8 L${sonarProbeX+1.4} 8.2 L${sonarProbeX-1.4} 8.2Z`} fill="#ff6658" stroke="#fff0d0" strokeWidth=".35"/>
-              <circle cx={sonarProbeX} cy="4.8" r=".65" fill="#fff5d5"/>
-              <path d={`M${sonarProbeX} ${sonarProbeY-2} q-2 1 -1 3 q1 1 2 0 q1 -1 0 -2`} fill="none" stroke="#fff0c2" strokeWidth="1.1"/>
-              <ellipse cx={sonarProbeX} cy={sonarProbeY} rx="2.1" ry="1.4" fill="#f6a64b" stroke="#fff0bd" strokeWidth=".65"/>
-              <circle cx={sonarProbeX} cy={sonarProbeY} r=".55" fill="#fff5d5"/>
-              <rect x={Math.min(94,Math.max(2,sonarProbeX-12))} y={Math.max(12,sonarProbeY-7)} width="22" height="4.5" rx=".9" fill="#071925" opacity=".94" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
-              <text x={Math.min(105,Math.max(13,sonarProbeX-1))} y={Math.max(15.2,sonarProbeY-3.8)} textAnchor="middle" fontSize="2.9" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(2)}м</text>
               <rect x="0" y="77.5" width="120" height="2.5" fill="#071522" opacity=".98"/>
               <text x="3" y="79.5" fontSize="2.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
             </svg>
