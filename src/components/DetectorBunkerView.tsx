@@ -471,7 +471,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             // Уся решта води з searchZones залишається непрохідною.
             const isBlockedAt = (x: number, y: number) => {
               const point = { x, y };
-              const onCastingBank = magnetCastingZonesRef.current.some(zone => pointInsideObstacle(point, zone));
+              const onCastingBank = locationId === 'zone-8' && magnetCastingZonesRef.current.some(zone => pointInsideObstacle(point, zone));
               const blockedByLandmark = isPlayerBlocked(x, y, obstaclesRef.current);
               const blockedByWater = !onCastingBank && isPlayerBlocked(x, y, magnetBlockedZonesRef.current);
               return blockedByLandmark || blockedByWater;
