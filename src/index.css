@@ -3113,3 +3113,14 @@ html, body, #root {
   background: transparent !important;
   filter: none !important;
 }
+
+
+/* Raise the entire left navigation dock by one icon step. */
+#root .game-primary-dock {
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px) !important;
+}
+@media (max-width: 640px) {
+  #root .game-primary-dock {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 50px) !important;
+  }
+}
