@@ -1017,7 +1017,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             </svg> КОПАТИ
           </button>
         </div>
-        <div className="detector-instrument relative origin-bottom-right overflow-visible" style={{ width: '184px', transform: `translate(${detectorLayout.bodyX}px, ${detectorLayout.bodyY}px) scale(${detectorLayout.bodyScale})` }}><div className="relative w-full">
+        <div className="detector-instrument relative shrink-0 origin-bottom-right overflow-visible" style={{ width: `${184 * detectorLayout.bodyScale}px`, transform: `translate(${detectorLayout.bodyX}px, ${detectorLayout.bodyY}px)` }}><div className="relative w-full">
 <img src={detectorImage} alt="Металошукач" className="block h-auto w-full select-none" draggable={false}/>
 <div className="absolute flex items-center justify-center overflow-hidden rounded-[2px] bg-[#050b0c] font-mono shadow-[inset_0_0_18px_rgba(0,0,0,.98)]" style={{ left: `${detectorLayout.screenLeft}%`, top: `${detectorLayout.screenTop}%`, width: `${detectorLayout.screenWidth}%`, height: `${detectorLayout.screenHeight}%` }}>
 <div className="absolute inset-0 border border-cyan-100/10" />
