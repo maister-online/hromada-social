@@ -150,7 +150,7 @@ function getLocalSaveCloudRevision(): number {
 }
 
 const MAP_BGM_TRACK_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Музика на карту_2026_11_26_10_12_26.mp3')}`;
-const SNOVIDOVYCHI_BGM_TRACK_URL = `${import.meta.env.BASE_URL}${encodeURIComponent('Князь Сновидовичи фон_2026_12_05_22_00_23.mp3')}`;
+const SNOVIDOVYCHI_BGM_TRACK_URL = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Князь Сновидовичи фон_2026_12_05_22_00_23.mp3')}`;
 
 const WEATHER_CYCLE: WeatherType[] = ['clear', 'fog', 'rain'];
 
