@@ -504,9 +504,11 @@ export const FishingView: React.FC<FishingViewProps> = ({
   );
   // Sonar is a local transducer cone around the deployed float, not a radar/map of the whole location.
   const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
-  const sonarMaxDepth = Math.max(0.1, Number(location.depthRangeM[1]) || 0.1);
+  // Auto-range follows the actual transducer point in this location, not the deepest value configured for another part of the map.
+  // Each location's deterministic bathymetry supplies this spot depth and the profile around the float.
+  const sonarMaxDepth = Math.max(0.1, Number(sonarWaterSpot.depthM) || Number(location.depthRangeM[0]) || 0.1);
   const sonarWaterTopY = 8;
-  const sonarWaterFloorY = 44;
+  const sonarWaterFloorY = 68;
   const sonarWaterHeight = sonarWaterFloorY - sonarWaterTopY;
   const sonarBottomBandTopY = 69;
   const sonarFloorY = 76;
@@ -1799,10 +1801,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <path d={sonarBottomAreaD} fill="url(#sonarBottomCopper)" opacity=".94"/>
               <path d={sonarBottomLineD} fill="none" stroke="#f7a34b" strokeWidth="5" opacity=".72" filter="url(#sonarSoftGlow)"/>
               <path d={sonarBottomLineD} fill="none" stroke="#ffe6a1" strokeWidth="1.7"/>
-              <line x1="110" y1={sonarWaterTopY} x2="110" y2={sonarWaterFloorY} stroke="#c6fff5" strokeOpacity=".55" strokeWidth=".45"/>
+              <line x1="106" y1={sonarWaterTopY} x2="106" y2={sonarWaterFloorY} stroke="#c6fff5" strokeOpacity=".72" strokeWidth=".55"/>
               {sonarDepthTicks.map((tick,index)=><g key={`sonar-depth-tick-${index}`}>
-                <line x1="108.5" y1={tick.y} x2="112" y2={tick.y} stroke="#d9fff8" strokeWidth=".55"/>
-                <text x="118.5" y={tick.y+1.4} textAnchor="end" fontSize="3.8" fontWeight="bold" fill="#e8fff8" stroke="#041522" strokeWidth=".35" paintOrder="stroke">{tick.depth.toFixed(1)}</text>
+                <line x1="103" y1={tick.y} x2="106" y2={tick.y} stroke="#d9fff8" strokeWidth=".7"/>
+                <text x="101.5" y={tick.y+1.5} textAnchor="end" fontSize="4.2" fontWeight="bold" fill="#ffffff" stroke="#041522" strokeWidth=".55" paintOrder="stroke">{tick.depth.toFixed(1)} м</text>
               </g>)}
               <rect x="0" y="77.5" width="120" height="2.5" fill="#071522" opacity=".98"/>
               <text x="3" y="79.5" fontSize="2.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
