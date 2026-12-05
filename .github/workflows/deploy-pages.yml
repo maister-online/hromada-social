@@ -1,6 +1,7 @@
 name: Deploy Polissia Fishing to GitHub Pages
 
 # Build every proposed change; publish only commits merged into main.
+# A fresh push deployment also refreshes Pages after repository visibility changes.
 on:
   push:
     branches: [main]
