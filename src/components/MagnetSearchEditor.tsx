@@ -4,7 +4,7 @@ import { ZONE_3_MAGNET_BLOCKED_ZONES, ZONE_3_MAGNET_CASTING_ZONES } from '../gam
 type Point = { x: number; y: number };
 type Polygon = { id: string; points: Point[] };
 type ZoneKind = 'casting' | 'search';
-type SavedData = { version: 2; locationId: string; castingZones: Polygon[]; searchZones: Polygon[] };
+type SavedData = { version: 1 | 2; locationId: string; castingZones: Polygon[]; searchZones: Polygon[] };
 
 const storageKey = (locationId: string) => `magnet-zones-v2-${locationId}`;
 
@@ -101,7 +101,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as SavedData;
-      if (parsed.version !== 2 || parsed.locationId !== locationId) throw new Error('Цей файл належить іншій локації.');
+      if ((parsed.version !== 1 && parsed.version !== 2) || parsed.locationId !== locationId) throw new Error('Цей файл належить іншій локації.');
       const valid = (items: unknown): Polygon[] => Array.isArray(items) ? items.filter((p: any) =>
         p && typeof p.id === 'string' && Array.isArray(p.points) && p.points.length >= 3 &&
         p.points.every((v: any) => Number.isFinite(v.x) && Number.isFinite(v.y) && v.x >= 0 && v.x <= 100 && v.y >= 0 && v.y <= 100)
