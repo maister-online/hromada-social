@@ -341,7 +341,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   // Магнітна зона сама активує вибір точки — кнопка закидання не потрібна.
   useEffect(() => {
     if (locationId !== 'zone-3' && locationId !== 'zone-8') return;
-    const equipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
+    const equipped = magnetEquipped;
     if (!equipped || magnetCasting || magnetTarget || digging || result) {
       if (!equipped && magnetAimMode) setMagnetAimMode(false);
       return;
@@ -349,7 +349,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     const inside = magnetCastingZonesRef.current.some(zone => pointInsideObstacle(player, zone));
     if (inside && !magnetAimMode) { setMagnetAimMode(true); setStatus('ЗОНА ЗАКИДАННЯ МАГНІТУ. Торкнись води, щоб вибрати точку.'); }
     else if (!inside && magnetAimMode) { setMagnetAimMode(false); setStatus('Підійди до позначеної зони на березі для закидання магніту.'); }
-  }, [locationId, player.x, player.y, gameState.equippedGearIds, magnetCasting, magnetTarget, magnetAimMode, digging, result]);
+  }, [locationId, player.x, player.y, magnetEquipped, magnetCasting, magnetTarget, magnetAimMode, digging, result]);
 
   const saveObstacles = () => {
     try {
@@ -432,8 +432,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     (gameState.detectorMissedSpotIds ?? []).includes(target.id)
   ).length;
   const detectorDurability = Math.round(gameState.itemDurability.gear_metal_detector ?? 100);
+  const magnetEquipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
   const playerInMagnetCastingZone = (locationId === 'zone-3' || locationId === 'zone-8') && magnetCastingZonesRef.current.some(zone => pointInsideObstacle(player, zone));
   const magnetRopeLengthMeters = magnetTarget ? Math.hypot((magnetTarget.x - player.x) * 0.82, magnetTarget.y - player.y) / 1.5 : 0;
+  // Дальність закидання збільшена приблизно до 15 метрів.
+  const magnetMaxCastDistance = 22.5;
   const canDig = Boolean(detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
 
   // Рух з інерцією: плавний розгін/гальмування, однакова швидкість по діагоналі
@@ -577,19 +580,22 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       pointerActive.current = false;
       return;
     }
-    if (magnetAimMode) {
+    // Закидання перевіряється безпосередньо в момент дотику до водойми,
+    // а не лише через режим прицілювання, який міг не встигнути активуватися.
+    if (magnetEquipped && (locationId === 'zone-3' || locationId === 'zone-8') && !magnetCasting && !magnetTarget) {
       const point = mapPointFromEvent(event);
       const inWater = point && magnetBlockedZonesRef.current.some(zone => pointInsideObstacle(point, zone));
-      // Торкання берега залишаємо для звичайного керування персонажем.
-      // Закидання спрацьовує лише тоді, коли гравець торкається водойми.
       if (point && inWater) {
         const distance = Math.hypot((point.x - player.x) * 0.82, point.y - player.y);
-        if (distance > 10.5) { setStatus('Занадто далеко. Стартовий магніт дістає приблизно на 5–7 метрів.'); return; }
+        if (distance > magnetMaxCastDistance) {
+          setStatus('Точка закидання надто далеко. Максимальна дальність магніту — приблизно 15 метрів.');
+          return;
+        }
         magnetTargetRef.current = point;
         setMagnetTarget(point);
         setMagnetAimMode(false);
         setMagnetCasting(true);
-        setStatus('Магніт у воді. Натисни й утримуй палець на екрані — він рівномірно підтягуватиметься до берега.');
+        setStatus('Магніт у воді. Утримуй палець на екрані, щоб рівномірно витягувати його.');
         event.currentTarget.setPointerCapture(event.pointerId);
         return;
       }
