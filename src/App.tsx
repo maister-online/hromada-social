@@ -512,6 +512,7 @@ export default function App() {
     // Перехід між цими екранами не повинен перезапускати або зупиняти аудіо.
     const shouldPlayMapTrack =
       !muted &&
+      gameState.currentLocationId !== 'snovydovychi' &&
       (screen === 'MAP' || screen === 'CITY' || showCityPromo || (screen === 'BUNKER' && showBunkerMap));
 
     if (!mapMusicRef.current) {
@@ -539,8 +540,11 @@ export default function App() {
   }, [screen, showBunkerMap, showCityPromo, muted]);
 
   useEffect(() => {
-    const shouldPlaySnovydovychiTrack =
-      !muted && screen === 'FISHING' && gameState.currentLocationId === 'snovydovychi';
+    // Єдиний трек Сновидовичів продовжує звучати під час переходів
+    // між основною локацією та її зонами (екран карти/зон не перезапускає аудіо).
+    const isSnovydovychiArea =
+      gameState.currentLocationId === 'snovydovychi' &&
+      screen !== 'TITLE' && screen !== 'HOME' && screen !== 'CITY' && screen !== 'BUNKER';
 
     if (!snovydovychiMusicRef.current) {
       const audio = new Audio(SNOVIDOVYCHI_BGM_TRACK_URL);
@@ -551,18 +555,15 @@ export default function App() {
     }
 
     const audio = snovydovychiMusicRef.current;
-    if (shouldPlaySnovydovychiTrack) {
-      audio.muted = false;
-      audio.volume = 0.38;
-      audio.loop = true;
-      if (audio.paused) {
-        void audio.play().catch(() => {
-          // Браузер може відкласти запуск до наступної взаємодії гравця.
-        });
-      }
-    } else {
+    audio.muted = muted || !isSnovydovychiArea;
+    audio.volume = 0.38;
+    audio.loop = true;
+    if (isSnovydovychiArea && audio.paused) {
+      void audio.play().catch(() => {
+        // Браузер може відкласти запуск до наступної взаємодії гравця.
+      });
+    } else if (!isSnovydovychiArea && !audio.paused) {
       audio.pause();
-      audio.currentTime = 0;
     }
   }, [screen, gameState.currentLocationId, muted]);
 
