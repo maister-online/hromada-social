@@ -5,9 +5,9 @@ import { ZONE_8_MAGNET_CASTING_ZONES, ZONE_8_MAGNET_SEARCH_ZONES } from '../game
 type Point = { x: number; y: number };
 type Polygon = { id: string; points: Point[] };
 type ZoneKind = 'casting' | 'search';
-type SavedData = { version: 1 | 2 | 3; locationId: string; castingZones: Polygon[]; searchZones: Polygon[] };
+type SavedData = { version: 1 | 2 | 3 | 4; locationId: string; castingZones: Polygon[]; searchZones: Polygon[] };
 
-const storageKey = (locationId: string) => `magnet-zones-v3-${locationId}`;
+const storageKey = (locationId: string) => `magnet-zones-v4-${locationId}`;
 
 export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: string }> = ({ locationId, locationName }) => {
   const [kind, setKind] = useState<ZoneKind>('casting');
@@ -29,7 +29,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
         p && typeof p.id === 'string' && Array.isArray(p.points) && p.points.length >= 3 &&
         p.points.every((v: any) => Number.isFinite(v.x) && Number.isFinite(v.y) && v.x >= 0 && v.x <= 100 && v.y >= 0 && v.y <= 100)
       ) : [];
-      if (parsed && parsed.version === 3 && parsed.locationId === locationId) {
+      if (parsed && parsed.version === 4 && parsed.locationId === locationId) {
         setCastingZones(valid(parsed.castingZones));
         setSearchZones(valid(parsed.searchZones));
       } else {
@@ -84,7 +84,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
   };
 
   const save = () => {
-    const data: SavedData = { version: 3, locationId, castingZones, searchZones };
+    const data: SavedData = { version: 4, locationId, castingZones, searchZones };
     try {
       localStorage.setItem(storageKey(locationId), JSON.stringify(data));
       setDirty(false); setStatus(`Збережено: ${castingZones.length} зон закидання, ${searchZones.length} зон пошуку.`);
@@ -92,7 +92,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
     } catch { setStatus('Не вдалося зберегти дані у пам’яті браузера. Експортуй JSON.'); }
   };
   const exportJson = () => {
-    const data: SavedData = { version: 2, locationId, castingZones, searchZones };
+    const data: SavedData = { version: 4, locationId, castingZones, searchZones };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob); const link = document.createElement('a');
     link.href = url; link.download = `magnet-zones-${locationId}.json`; link.click(); URL.revokeObjectURL(url);
@@ -102,7 +102,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as SavedData;
-      if ((parsed.version !== 1 && parsed.version !== 2 && parsed.version !== 3) || parsed.locationId !== locationId) throw new Error('Цей файл належить іншій локації.');
+      if ((parsed.version !== 1 && parsed.version !== 2 && parsed.version !== 3 && parsed.version !== 4) || parsed.locationId !== locationId) throw new Error('Цей файл належить іншій локації.');
       const valid = (items: unknown): Polygon[] => Array.isArray(items) ? items.filter((p: any) =>
         p && typeof p.id === 'string' && Array.isArray(p.points) && p.points.length >= 3 &&
         p.points.every((v: any) => Number.isFinite(v.x) && Number.isFinite(v.y) && v.x >= 0 && v.x <= 100 && v.y >= 0 && v.y <= 100)
