@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ZONE_3_MAGNET_BLOCKED_ZONES, ZONE_3_MAGNET_CASTING_ZONES } from '../game/magnetNoWalkZones';
+import { ZONE_8_MAGNET_CASTING_ZONES, ZONE_8_MAGNET_SEARCH_ZONES } from '../game/zone8MagnetZones';
 
 type Point = { x: number; y: number };
 type Polygon = { id: string; points: Point[] };
@@ -32,8 +33,8 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
         setCastingZones(valid(parsed.castingZones));
         setSearchZones(valid(parsed.searchZones));
       } else {
-        setCastingZones(locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : []);
-        setSearchZones(locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : []);
+        setCastingZones(locationId === 'zone-3' ? ZONE_3_MAGNET_CASTING_ZONES : locationId === 'zone-8' ? ZONE_8_MAGNET_CASTING_ZONES : []);
+        setSearchZones(locationId === 'zone-3' ? ZONE_3_MAGNET_BLOCKED_ZONES : locationId === 'zone-8' ? ZONE_8_MAGNET_SEARCH_ZONES : []);
       }
     } catch {
       setCastingZones([]);
