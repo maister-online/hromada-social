@@ -540,15 +540,36 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         const rare = pool.filter(item => item.rarity === 'rare');
         const selectedPool = roll < 82 ? common : roll < 96 ? uncommon : rare;
         const choices = selectedPool.length ? selectedPool : pool;
-        const item = choices[Math.floor(Math.random() * choices.length)];
-        if (!item) setResult({ item: null, message: 'Магніт зачепився за мул і повернувся без знахідки.' });
+        if (!choices.length) setResult({ item: null, message: 'Магніт зачепився за мул і повернувся без знахідки.' });
         else {
+          // Зазвичай магніт тягне одну річ. Кілька предметів — рідкісна знахідка:
+          // 2 предмети трапляються частіше, а 5 — винятково рідко.
+          const multiRoll = Math.random() * 100;
+          const itemCount = multiRoll < 80 ? 1 : multiRoll < 93 ? 2 : multiRoll < 98 ? 3 : multiRoll < 99.7 ? 4 : 5;
+          const foundItems = Array.from({ length: itemCount }, () => choices[Math.floor(Math.random() * choices.length)]);
+          const firstItem = foundItems[0];
           const conditionPct = 45 + Math.floor(Math.random() * 56);
-          const value = Math.round(item.sellValue * (0.45 + conditionPct / 200));
-          const entry: FoundLootEntry = { uid: 'magnet_' + locationId + '_' + Date.now() + '_' + magnetCastCount.current, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y };
-          onFindLoot(item, entry);
-          setResult({ item, value, conditionPct, message: 'Магніт витягнув: ' + item.name + '. Предмет додано до рюкзака.' });
-          setStatus('Знайдено: ' + item.name + '.');
+          const value = Math.round(firstItem.sellValue * (0.45 + conditionPct / 200));
+          const timestamp = Date.now();
+          foundItems.forEach((item, index) => {
+            const itemCondition = index === 0 ? conditionPct : 45 + Math.floor(Math.random() * 56);
+            const itemValue = Math.round(item.sellValue * (0.45 + itemCondition / 200));
+            const entry: FoundLootEntry = {
+              uid: 'magnet_' + locationId + '_' + timestamp + '_' + magnetCastCount.current + '_' + index,
+              itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day,
+              value: itemValue, depthLayer: 'bottom', conditionPct: itemCondition,
+              mapX: target.x, mapY: target.y,
+            };
+            onFindLoot(item, entry);
+          });
+          const names = foundItems.map(item => item.name);
+          const message = itemCount === 1
+            ? 'Магніт витягнув: ' + names[0] + '. Предмет додано до рюкзака.'
+            : 'Рідкісна подвійна знахідка! Магніт витягнув ' + itemCount + ' предмети: ' + names.join(', ') + '. Усі предмети додано до рюкзака.';
+          setResult({ item: firstItem, value, conditionPct, message });
+          setStatus(itemCount === 1
+            ? 'Знайдено: ' + names[0] + '.'
+            : 'Рідкісна знахідка: одразу ' + itemCount + ' предмети!');
         }
       }
       magnetTargetRef.current = null;
