@@ -160,9 +160,9 @@ function calcLevel(xp: number): number {
 // Металошукач і пошуковий магніт — взаємовиключні активні інструменти.
 function normalizeEquippedGearIds(ids: string[] | undefined): string[] {
   const valid = [...new Set((ids ?? []).filter((id) => GEAR_ITEMS.some((item) => item.id === id)))];
-  const activeTool = valid.includes('gear_magnet_fishing')
-    ? 'gear_magnet_fishing'
-    : 'gear_metal_detector';
+  const activeTool = valid.includes('gear_metal_detector')
+    ? 'gear_metal_detector'
+    : 'gear_magnet_fishing';
   return [...valid.filter((id) => id !== 'gear_metal_detector' && id !== 'gear_magnet_fishing'), activeTool];
 }
 
