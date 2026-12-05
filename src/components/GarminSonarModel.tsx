@@ -345,11 +345,7 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
             <span className="absolute bottom-1 right-1 text-xs leading-none text-white">◢</span>
           </div>
         </>
-      ) : (
-        <div className="pointer-events-none absolute left-1 top-1 z-30 rounded-md border border-emerald-300/60 bg-slate-950/90 px-2 py-1 text-[10px] font-bold text-emerald-300 shadow-lg">
-          ЗБЕРЕЖЕНО
-        </div>
-      )}
+      ) : null}
     </div>,
     document.body,
   );
