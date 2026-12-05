@@ -397,6 +397,7 @@ export default function App() {
   const presentationAudioRef = useRef<HTMLAudioElement | null>(null);
   const mapMusicRef = useRef<HTMLAudioElement | null>(null);
   const snovydovychiMusicRef = useRef<HTMLAudioElement | null>(null);
+  const wasSnovydovychiAreaRef = useRef(false);
   const [muted, setMuted] = useState(false);
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
   const [showInventory, setShowInventory] = useState(false);
@@ -570,6 +571,13 @@ export default function App() {
     };
 
     if (isSnovydovychiArea) {
+      // Перезапускаємо трек лише при новому вході в Сновидовичі.
+      // Переходи між зонами всередині локації залишають музику безперервною.
+      if (!wasSnovydovychiAreaRef.current) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      wasSnovydovychiAreaRef.current = true;
       tryStart();
       // На мобільних браузерах запуск HTMLAudio з useEffect може бути
       // заблокований політикою autoplay. Повторюємо запуск у реальному жесті.
@@ -577,6 +585,7 @@ export default function App() {
       window.addEventListener('touchstart', tryStart);
       window.addEventListener('keydown', tryStart);
     } else {
+      wasSnovydovychiAreaRef.current = false;
       audio.pause();
     }
 
