@@ -2789,33 +2789,22 @@ export const FishingView: React.FC<FishingViewProps> = ({
         </div>
       )}
 
-      {/* Independent touchscreen depth control fixed to the RIGHT EDGE of the phone screen, away from the sonar unit. */}
+      {/* Minimal vertical depth slider pinned to the phone viewport right edge; no panel or labels. */}
       {showSonar && (
-        <div
-          className="pointer-events-auto fixed right-2 top-1/2 z-[210] flex -translate-y-1/2 flex-col items-center gap-2 rounded-xl border border-teal-200/50 bg-[#061923]/95 px-2 py-3 text-white shadow-[0_0_18px_rgba(20,184,166,.28)]"
-          style={{ touchAction: "none" }}
-          onPointerDown={(event) => event.stopPropagation()}
-          aria-label="Керування глибиною наживки"
-        >
-          <span className="text-[9px] font-black tracking-wide text-teal-100">ГЛИБИНА</span>
-          <span className="font-mono text-xs font-black text-amber-300">{sonarHookDepthM.toFixed(1)} м</span>
-          <input
-            aria-label="Змінити глибину наживки"
-            type="range"
-            min="0.4"
-            max={sonarMaxDepth}
-            step="0.1"
-            value={Math.min(sonarHookDepthM, sonarMaxDepth)}
-            disabled={rigStats.hasBottomRig || bottomLock}
-            onChange={(event) => handleChangeFishingDepth(Number(event.currentTarget.value))}
-            className="h-44 w-8 cursor-ns-resize accent-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
-            style={{ writingMode: "vertical-lr", direction: "ltr", touchAction: "none" }}
-          />
-          <span className="text-[9px] font-bold text-slate-300">0 м</span>
-          <span className="text-[9px] font-bold text-slate-300">{sonarMaxDepth} м</span>
-          <span className="max-w-12 text-center text-[8px] leading-tight text-teal-100/80">ТЯГНИ ПАЛЬЦЕМ</span>
-        </div>
+        <input
+          aria-label="Регулятор глибини наживки"
+          title="Глибина наживки"
+          type="range"
+          min="0.4"
+          max={sonarMaxDepth}
+          step="0.1"
+          value={Math.min(sonarHookDepthM, sonarMaxDepth)}
+          disabled={rigStats.hasBottomRig || bottomLock}
+          onChange={(event) => handleChangeFishingDepth(Number(event.currentTarget.value))}
+          className="pointer-events-auto fixed right-1 top-1/2 z-[210] h-56 w-7 -translate-y-1/2 cursor-ns-resize accent-amber-400 disabled:opacity-35"
+          style={{ writingMode: "vertical-lr", direction: "ltr", touchAction: "none" }}
+        />
       )}
-    </div>
+        </div>
   );
 }
