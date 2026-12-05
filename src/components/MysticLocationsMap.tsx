@@ -77,9 +77,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
         {!activeZone && zones.map((zone) => (
             <div
               key={zone.id}
-              className={zone.id === 6
-                ? "absolute rounded-md border border-amber-200/30 bg-amber-300/[0.04] transition-colors hover:bg-amber-300/15"
-                : "absolute rounded-md border border-transparent bg-transparent"}
+              className="absolute rounded-none border-0 bg-transparent"
               style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
             >
               <button
