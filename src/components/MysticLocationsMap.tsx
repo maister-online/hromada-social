@@ -85,7 +85,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
                 onClick={() => setActiveZone(zone)}
                 aria-label={`Почати пошук металошукачем: ${zone.name}`}
                 title={`Дослідити: ${zone.name}`}
-                className="absolute inset-0 z-10 cursor-pointer rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-200"
+                className="absolute inset-0 z-10 m-0 cursor-pointer appearance-none rounded-none border-0 bg-transparent p-0 shadow-none outline-none ring-0 focus:border-0 focus:bg-transparent focus:shadow-none focus:outline-none focus:ring-0 focus-visible:border-0 focus-visible:outline-none" style={{ border: "none", outline: "none", boxShadow: "none" }}
               />
               <span className="pointer-events-none absolute left-1 right-1 top-1 rounded-sm bg-black/55 px-1.5 py-1 text-center text-[10px] font-extrabold leading-tight text-[#f4dfad] shadow-[0_2px_8px_rgba(0,0,0,0.95)] sm:text-xs" style={{ fontFamily: '"Cormorant SC", "Palatino Linotype", Georgia, serif', letterSpacing: '0.045em', textShadow: '0 1px 1px #000, 0 0 5px #000' }}>
                 {zone.id}. {zone.name}
