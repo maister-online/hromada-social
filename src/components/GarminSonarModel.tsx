@@ -225,11 +225,18 @@ export function GarminSonarModel({ screen, controls, visible = true }: Props) {
       const top = Math.min(...points.map(point => point.y));
       const right = Math.max(...points.map(point => point.x));
       const bottom = Math.max(...points.map(point => point.y));
+      // The side-button mesh is physically tiny; enlarge its interactive overlay
+      // so the depth controls remain usable on touch screens without covering the sonar.
+      const isSideControls = name === 'Side_Buttons';
+      const overlayWidth = isSideControls ? Math.max(right - left, host.clientWidth * 0.095) : right - left;
+      const overlayHeight = isSideControls ? Math.max(bottom - top, host.clientHeight * 0.62) : bottom - top;
+      const overlayLeft = isSideControls ? Math.min(host.clientWidth - overlayWidth, Math.max(0, right - overlayWidth)) : left;
+      const overlayTop = isSideControls ? Math.max(0, (top + bottom) / 2 - overlayHeight / 2) : top;
       Object.assign(target.style, {
-        left: `${left}px`,
-        top: `${top}px`,
-        width: `${Math.max(1, right - left)}px`,
-        height: `${Math.max(1, bottom - top)}px`,
+        left: `${overlayLeft}px`,
+        top: `${overlayTop}px`,
+        width: `${Math.max(1, overlayWidth)}px`,
+        height: `${Math.max(1, overlayHeight)}px`,
       });
     };
 
