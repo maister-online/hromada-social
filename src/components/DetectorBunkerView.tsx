@@ -241,6 +241,10 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [obstacleEditor, setObstacleEditor] = useState(false);
   const [magnetEditorOpen, setMagnetEditorOpen] = useState(false);
   const [magnetCasting, setMagnetCasting] = useState(false);
+  const [magnetAimMode, setMagnetAimMode] = useState(false);
+  const [magnetTarget, setMagnetTarget] = useState<ObstaclePoint | null>(null);
+  const magnetReelPointer = useRef<{ pointerId: number; lastX: number; lastY: number } | null>(null);
+  const magnetResolving = useRef(false);
   const magnetCastCount = useRef(0);
   const [obstaclePanelOpen, setObstaclePanelOpen] = useState(true);
   const [obstacles, setObstacles] = useState<ObstaclePolygon[]>([]);
@@ -492,6 +496,44 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     setMoveVector({ x: 0, y: 0 });
   };
 
+  const completeMagnetRetrieval = (target: ObstaclePoint) => {
+    if (magnetResolving.current) return;
+    magnetResolving.current = true;
+    magnetReelPointer.current = null;
+    setMagnetCasting(true);
+    setStatus('Магніт біля берега. Витягуємо мотузку й перевіряємо знахідку…');
+    window.setTimeout(() => {
+      magnetCastCount.current += 1;
+      onDamageTackle({ gear_magnet_fishing: -1.5 });
+      const roll = Math.random() * 100;
+      if (roll < 32) {
+        setResult({ item: null, message: 'Магніт повернувся порожнім. На дні мул, каміння або немагнітний бруд. Спробуй іншу точку.' });
+        setStatus('Промах. Можна закидати ще раз.');
+      } else {
+        const pool = MAGNET_LOOT_IDS.map(id => LOOT_ITEMS.find(item => item.id === id)).filter((item): item is LootItemDef => Boolean(item));
+        const common = pool.filter(item => item.rarity === 'common');
+        const uncommon = pool.filter(item => item.rarity === 'uncommon');
+        const rare = pool.filter(item => item.rarity === 'rare');
+        const selectedPool = roll < 82 ? common : roll < 96 ? uncommon : rare;
+        const choices = selectedPool.length ? selectedPool : pool;
+        const item = choices[Math.floor(Math.random() * choices.length)];
+        if (!item) setResult({ item: null, message: 'Магніт зачепився за мул і повернувся без знахідки.' });
+        else {
+          const conditionPct = 45 + Math.floor(Math.random() * 56);
+          const value = Math.round(item.sellValue * (0.45 + conditionPct / 200));
+          const entry: FoundLootEntry = { uid: 'magnet_' + locationId + '_' + Date.now() + '_' + magnetCastCount.current, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y };
+          onFindLoot(item, entry);
+          setResult({ item, value, conditionPct, message: 'Магніт витягнув: ' + item.name + '. Предмет додано до рюкзака.' });
+          setStatus('Знайдено: ' + item.name + '.');
+        }
+      }
+      setMagnetTarget(null);
+      setMagnetCasting(false);
+      setMagnetAimMode(false);
+      magnetResolving.current = false;
+    }, 1600);
+  };
+
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (digging || result) return;
     const target = event.target as HTMLElement;
@@ -513,6 +555,26 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
       pinchStart.current = { distance: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), zoom: mapZoom, panX: mapPan.x, panY: mapPan.y, midX, midY };
       pointerActive.current = false;
+      return;
+    }
+    if (magnetAimMode) {
+      const point = mapPointFromEvent(event);
+      if (!point) return;
+      const inWater = magnetBlockedZonesRef.current.some(zone => pointInsideObstacle(point, zone));
+      const distance = Math.hypot((point.x - player.x) * 0.82, point.y - player.y);
+      if (!inWater) { setStatus('Обери точку всередині водойми, у позначеній зоні пошуку.'); return; }
+      if (distance > 10.5) { setStatus('Занадто далеко. Стартовий магніт дістає приблизно на 5–7 метрів.'); return; }
+      setMagnetTarget(point);
+      setMagnetAimMode(false);
+      setMagnetCasting(true);
+      setStatus('Магніт у воді. Проведи пальцем у напрямку берега, щоб підтягувати його мотузкою.');
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
+    if (magnetTarget && magnetCasting) {
+      magnetReelPointer.current = { pointerId: event.pointerId, lastX: event.clientX, lastY: event.clientY };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setStatus('Тягни пальцем у напрямку персонажа — магніт рухатиметься вздовж мотузки.');
       return;
     }
     if (obstacleEditor) {
@@ -567,6 +629,28 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       }
       return;
     }
+    if (magnetReelPointer.current?.pointerId === event.pointerId && magnetTarget) {
+      event.preventDefault();
+      const reel = magnetReelPointer.current;
+      const rect = mapRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const dx = event.clientX - reel.lastX;
+      const dy = event.clientY - reel.lastY;
+      reel.lastX = event.clientX; reel.lastY = event.clientY;
+      const vx = (player.x - magnetTarget.x) * rect.width / 100;
+      const vy = (player.y - magnetTarget.y) * rect.height / 100;
+      const length = Math.hypot(vx, vy) || 1;
+      const toward = (dx * vx + dy * vy) / length;
+      if (toward > 0) {
+        const advance = toward / Math.max(rect.width, rect.height) * 100 * 1.35;
+        const remaining = Math.hypot((player.x - magnetTarget.x) * 0.82, player.y - magnetTarget.y);
+        const step = Math.min(advance, remaining);
+        const next = { x: magnetTarget.x + (player.x - magnetTarget.x) * step / Math.max(remaining, 0.001), y: magnetTarget.y + (player.y - magnetTarget.y) * step / Math.max(remaining, 0.001) };
+        setMagnetTarget(next);
+        if (remaining - step <= 1.4) completeMagnetRetrieval(next);
+      }
+      return;
+    }
     if (!pointerActive.current) return;
     event.preventDefault();
     updateTouchMovement(event);
@@ -591,6 +675,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setDraftCursorPoint(null);
     }
     pointerActive.current = false;
+    if (magnetReelPointer.current?.pointerId === event.pointerId) magnetReelPointer.current = null;
     if (moveTouchStart.current?.pointerId === event.pointerId) stopTouchMovement();
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -598,7 +683,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   };
 
   const castMagnet = () => {
-    if (magnetCasting || digging || result) return;
+    if (magnetCasting || magnetAimMode || magnetTarget || digging || result) return;
     if (!gameState.ownedGearIds.includes('gear_magnet_fishing')) { setStatus('Пошукового магніту немає в рюкзаку.'); return; }
     if (gameState.equippedGearIds.includes('gear_metal_detector')) { setStatus('Спочатку зніми металошукач у рюкзаку й оснастись пошуковим магнітом. Одночасно працює лише один прилад.'); return; }
     if (!gameState.equippedGearIds.includes('gear_magnet_fishing')) { setStatus('Відкрий рюкзак → «Металопошук і магніт» та натисни «ОДЯГНУТИ».'); return; }
@@ -606,37 +691,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     const durability = Math.round(gameState.itemDurability.gear_magnet_fishing ?? 100);
     if (durability <= 0) { setStatus('Магніт зношений. Потрібен ремонт у майстра.'); return; }
     if (!magnetBlockedZonesRef.current.length) { setStatus('Для цієї водойми не задані зони пошуку. Відкрий «МАГНІТНИЙ ПОШУК» і познач воду.'); return; }
-    const candidates = magnetBlockedZonesRef.current.map(randomPointInsidePolygon).filter((point): point is ObstaclePoint => Boolean(point));
-    if (!candidates.length) { setStatus('Не вдалося вибрати точку у воді. Перевір контури зон пошуку.'); return; }
-    const target = candidates[Math.floor(Math.random() * candidates.length)];
-    setMagnetCasting(true); setStatus('Магніт летить у воду… Мотузка натягується.');
-    window.setTimeout(() => {
-      magnetCastCount.current += 1;
-      onDamageTackle({ gear_magnet_fishing: -1.5 });
-      const roll = Math.random() * 100;
-      if (roll < 32) {
-        setResult({ item: null, message: 'Магніт повернувся порожнім. На дні мул, каміння або немагнітний бруд. Спробуй іншу точку.' });
-        setStatus('Промах. Можна закидати ще раз.');
-      } else {
-        const pool = MAGNET_LOOT_IDS.map(id => LOOT_ITEMS.find(item => item.id === id)).filter((item): item is LootItemDef => Boolean(item));
-        const common = pool.filter(item => item.rarity === 'common');
-        const uncommon = pool.filter(item => item.rarity === 'uncommon');
-        const rare = pool.filter(item => item.rarity === 'rare');
-        const selectedPool = roll < 82 ? common : roll < 96 ? uncommon : rare;
-        const choices = selectedPool.length ? selectedPool : pool;
-        const item = choices[Math.floor(Math.random() * choices.length)];
-        if (!item) setResult({ item: null, message: 'Магніт зачепився за мул і повернувся без знахідки.' });
-        else {
-          const conditionPct = 45 + Math.floor(Math.random() * 56);
-          const value = Math.round(item.sellValue * (0.45 + conditionPct / 200));
-          const entry: FoundLootEntry = { uid: 'magnet_' + locationId + '_' + Date.now() + '_' + magnetCastCount.current, itemId: item.id, locationId: 'snovydovychi', foundDay: gameState.day, value, depthLayer: 'bottom', conditionPct, mapX: target.x, mapY: target.y };
-          onFindLoot(item, entry);
-          setResult({ item, value, conditionPct, message: 'Магніт витягнув: ' + item.name + '. Предмет додано до рюкзака.' });
-          setStatus('Знайдено: ' + item.name + '.');
-        }
-      }
-      setMagnetCasting(false);
-    }, 2200);
+    setMagnetAimMode(true);
+    setStatus('Торкнись потрібної точки у воді. Стартовий магніт дістає на 5–7 метрів від берега.');
   };
   const playSignal = (strength: number) => {
     if (muted) return;
@@ -826,6 +882,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
               </div>
             )}
+            {magnetTarget && <svg className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1={player.x} y1={player.y} x2={magnetTarget.x} y2={magnetTarget.y} stroke="#e7c58a" strokeWidth="0.65" strokeDasharray="1.2 0.65" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="1.7" fill="#fbbf24" stroke="#fff0c2" strokeWidth="0.45" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="2.8" fill="none" stroke="#fbbf24" strokeOpacity=".55" strokeWidth="0.35" vectorEffect="non-scaling-stroke" /></svg>}
+            {magnetAimMode && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-amber-300/50 bg-black/80 px-3 py-2 text-center text-[11px] font-bold text-amber-100">ОБЕРИ ТОЧКУ У ВОДІ · ДО 7 М</div>}
             {scanning && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
                 <div className="rounded-full border border-emerald-300/50 bg-black/75 px-3 py-1 text-[10px] font-bold tracking-wider text-emerald-200">
@@ -865,8 +923,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат закидання магніту</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       {(locationId === 'zone-3' || locationId === 'zone-8') && (
         <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] left-2 z-20 sm:bottom-5 sm:left-5">
-          <button type="button" onClick={castMagnet} disabled={magnetCasting || digging || !gameState.equippedGearIds.includes('gear_magnet_fishing') || gameState.equippedGearIds.includes('gear_metal_detector')} className="flex min-h-12 items-center gap-2 rounded-xl border border-amber-300/55 bg-[#171108]/95 px-3 py-2 text-[10px] font-black tracking-wide text-amber-100 shadow-[0_5px_20px_rgba(0,0,0,.7)] disabled:opacity-45">
-            <span className="text-lg">🧲</span><span className="text-left">{magnetCasting ? 'ЗАКИДАННЯ…' : 'ЗАКИНУТИ МАГНІТ'}<span className="block text-[8px] font-medium text-amber-200/65">СТАН {Math.round(gameState.itemDurability.gear_magnet_fishing ?? 100)}%</span></span>
+          <button type="button" onClick={castMagnet} disabled={magnetCasting || magnetAimMode || Boolean(magnetTarget) || digging || !gameState.equippedGearIds.includes('gear_magnet_fishing') || gameState.equippedGearIds.includes('gear_metal_detector')} className="flex min-h-12 items-center gap-2 rounded-xl border border-amber-300/55 bg-[#171108]/95 px-3 py-2 text-[10px] font-black tracking-wide text-amber-100 shadow-[0_5px_20px_rgba(0,0,0,.7)] disabled:opacity-45">
+            <span className="text-lg">🧲</span><span className="text-left">{magnetAimMode ? 'ОБЕРИ ТОЧКУ…' : magnetCasting ? 'ТЯГНИ МОТУЗКУ' : 'ЗАКИНУТИ МАГНІТ'}<span className="block text-[8px] font-medium text-amber-200/65">СТАН {Math.round(gameState.itemDurability.gear_magnet_fishing ?? 100)}%</span></span>
           </button>
         </div>
       )}
