@@ -1775,13 +1775,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <path d={`M${echo.x-6} ${echo.y+1} Q${echo.x} ${echo.y-6} ${echo.x+6} ${echo.y+1}`} fill="none" stroke={echo.sizeClass==="giant"||echo.sizeClass==="large"?"#ffd27b":"#7cf5df"} strokeWidth="1.1" filter="url(#sonarSoftGlow)"/>
                 <text x={Math.min(116,echo.x+6)} y={echo.y-3} fontSize="3.4" fontWeight="bold" fill="#f3fffc">{echo.depthM.toFixed(1)}м</text>
               </g>)}
-              <line x1={sonarProbeX} y1="15" x2={sonarProbeX} y2={sonarProbeY-3} stroke="#e8fff9" strokeWidth=".9" strokeDasharray="1.2 1.4"/>
+              <line x1={sonarProbeX} y1="15" x2={sonarProbeX} y2={Math.max(15, sonarProbeY-2)} stroke="#e8fff9" strokeWidth=".9" strokeDasharray="1.2 1.4"/>
               <ellipse cx={sonarProbeX} cy="13.2" rx="1.8" ry="2.8" fill="#f7f7e9" stroke="#183746" strokeWidth=".55"/>
               <path d={`M${sonarProbeX-1.8} 12.7 Q${sonarProbeX} 9.4 ${sonarProbeX+1.8} 12.7 L${sonarProbeX+1.4} 14.1 L${sonarProbeX-1.4} 14.1Z`} fill="#ff6658" stroke="#fff0d0" strokeWidth=".35"/>
               <circle cx={sonarProbeX} cy="10.3" r=".7" fill="#fff5d5"/>
               <path d={`M${sonarProbeX} ${sonarProbeY-2} q-2 1 -1 3 q1 1 2 0 q1 -1 0 -2`} fill="none" stroke="#fff0c2" strokeWidth="1.1"/>
-              <ellipse cx={sonarProbeX} cy={sonarProbeY-1.8} rx="2.1" ry="1.4" fill="#f6a64b" stroke="#fff0bd" strokeWidth=".65"/>
-              <circle cx={sonarProbeX} cy={sonarProbeY-1.8} r=".55" fill="#fff5d5"/>
+              <ellipse cx={sonarProbeX} cy={sonarProbeY} rx="2.1" ry="1.4" fill="#f6a64b" stroke="#fff0bd" strokeWidth=".65"/>
+              <circle cx={sonarProbeX} cy={sonarProbeY} r=".55" fill="#fff5d5"/>
               <rect x={Math.min(92,Math.max(2,sonarProbeX-13))} y={Math.max(17,sonarProbeY-8)} width="24" height="5" rx="1" fill="#071925" opacity=".94" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
               <text x={Math.min(104,Math.max(14,sonarProbeX-1))} y={Math.max(20.5,sonarProbeY-4.5)} textAnchor="middle" fontSize="3.1" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(2)}м</text>
               <rect x="0" y="73.5" width="120" height="6.5" fill="#071522" opacity=".98"/>
