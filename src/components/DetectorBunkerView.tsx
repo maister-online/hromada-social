@@ -243,6 +243,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [magnetCasting, setMagnetCasting] = useState(false);
   const [magnetAimMode, setMagnetAimMode] = useState(false);
   const [magnetTarget, setMagnetTarget] = useState<ObstaclePoint | null>(null);
+  const magnetTargetRef = useRef<ObstaclePoint | null>(null);
+  const magnetReelTimer = useRef<number | null>(null);
   const magnetReelPointer = useRef<{ pointerId: number; lastX: number; lastY: number } | null>(null);
   const magnetResolving = useRef(false);
   const magnetCastCount = useRef(0);
@@ -500,6 +502,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     if (magnetResolving.current) return;
     magnetResolving.current = true;
     magnetReelPointer.current = null;
+    if (magnetReelTimer.current !== null) window.clearInterval(magnetReelTimer.current);
+    magnetReelTimer.current = null;
     setMagnetCasting(true);
     setStatus('Магніт біля берега. Витягуємо мотузку й перевіряємо знахідку…');
     window.setTimeout(() => {
@@ -527,6 +531,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           setStatus('Знайдено: ' + item.name + '.');
         }
       }
+      magnetTargetRef.current = null;
       setMagnetTarget(null);
       setMagnetCasting(false);
       setMagnetAimMode(false);
@@ -564,6 +569,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       const distance = Math.hypot((point.x - player.x) * 0.82, point.y - player.y);
       if (!inWater) { setStatus('Обери точку всередині водойми, у позначеній зоні пошуку.'); return; }
       if (distance > 10.5) { setStatus('Занадто далеко. Стартовий магніт дістає приблизно на 5–7 метрів.'); return; }
+      magnetTargetRef.current = point;
       setMagnetTarget(point);
       setMagnetAimMode(false);
       setMagnetCasting(true);
@@ -572,9 +578,26 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       return;
     }
     if (magnetTarget && magnetCasting) {
+      // Утримуй палець у будь-якому місці карти: магніт повільно сам підтягується до берега.
       magnetReelPointer.current = { pointerId: event.pointerId, lastX: event.clientX, lastY: event.clientY };
       event.currentTarget.setPointerCapture(event.pointerId);
-      setStatus('Тягни пальцем у напрямку персонажа — магніт рухатиметься вздовж мотузки.');
+      if (magnetReelTimer.current !== null) window.clearInterval(magnetReelTimer.current);
+      magnetReelTimer.current = window.setInterval(() => {
+        const current = magnetTargetRef.current;
+        if (!current || magnetResolving.current) return;
+        const dx = player.x - current.x;
+        const dy = player.y - current.y;
+        const remaining = Math.hypot(dx * 0.82, dy);
+        const step = Math.min(0.035, remaining);
+        const next = {
+          x: current.x + dx * step / Math.max(remaining, 0.001),
+          y: current.y + dy * step / Math.max(remaining, 0.001),
+        };
+        magnetTargetRef.current = next;
+        setMagnetTarget(next);
+        if (remaining - step <= 1.4) completeMagnetRetrieval(next);
+      }, 50);
+      setStatus('Утримуй палець на екрані — магніт повільно підтягується до берега. Відпусти, щоб зупинити.');
       return;
     }
     if (obstacleEditor) {
@@ -675,7 +698,11 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       setDraftCursorPoint(null);
     }
     pointerActive.current = false;
-    if (magnetReelPointer.current?.pointerId === event.pointerId) magnetReelPointer.current = null;
+    if (magnetReelPointer.current?.pointerId === event.pointerId) {
+      magnetReelPointer.current = null;
+      if (magnetReelTimer.current !== null) window.clearInterval(magnetReelTimer.current);
+      magnetReelTimer.current = null;
+    }
     if (moveTouchStart.current?.pointerId === event.pointerId) stopTouchMovement();
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -882,7 +909,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
                 <span className="mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white">ТИ</span>
               </div>
             )}
-            {magnetTarget && <svg className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1={player.x} y1={player.y} x2={magnetTarget.x} y2={magnetTarget.y} stroke="#e7c58a" strokeWidth="0.65" strokeDasharray="1.2 0.65" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="1.7" fill="#fbbf24" stroke="#fff0c2" strokeWidth="0.45" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="2.8" fill="none" stroke="#fbbf24" strokeOpacity=".55" strokeWidth="0.35" vectorEffect="non-scaling-stroke" /></svg>}
+            {magnetTarget && <svg className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1={player.x} y1={player.y} x2={magnetTarget.x} y2={magnetTarget.y} stroke="#e7c58a" strokeWidth="0.22" strokeDasharray="0.8 0.55" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="0.85" fill="#fbbf24" stroke="#fff0c2" strokeWidth="0.22" vectorEffect="non-scaling-stroke" /><circle cx={magnetTarget.x} cy={magnetTarget.y} r="1.45" fill="none" stroke="#fbbf24" strokeOpacity=".55" strokeWidth="0.18" vectorEffect="non-scaling-stroke" /></svg>}
             {magnetAimMode && <div className="pointer-events-none absolute inset-x-3 top-3 z-30 rounded-lg border border-amber-300/50 bg-black/80 px-3 py-2 text-center text-[11px] font-bold text-amber-100">ОБЕРИ ТОЧКУ У ВОДІ · ДО 7 М</div>}
             {scanning && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
