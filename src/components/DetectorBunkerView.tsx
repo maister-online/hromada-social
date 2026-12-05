@@ -906,8 +906,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="truncate text-sm font-extrabold sm:text-base">Пошук · {locationName}</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
-          {(locationId === 'zone-3' || locationId === 'zone-8') && <button type="button" onClick={() => setMagnetEditorOpen(value => !value)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${magnetEditorOpen ? 'border-amber-300/60 bg-amber-400/20 text-amber-100' : 'border-amber-300/40 bg-amber-400/10 text-amber-100'}`}>{magnetEditorOpen ? 'ЗАКРИТИ МАГНІТ' : 'МАГНІТНИЙ ПОШУК'}</button>}
-          {isSnovydovychiLocation(locationId) && <button type="button" onClick={() => { setObstacleEditor(value => { const next = !value; setObstaclePanelOpen(next); return next; }); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
         </div>
       </header>
 
@@ -932,23 +930,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               className="block h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
-            {magnetEditorOpen && (locationId === 'zone-3' || locationId === 'zone-8') && <MagnetSearchEditor locationId={locationId} locationName={locationName} />}
-            {isSnovydovychiLocation(locationId) && obstacleEditor && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-              {/* Збережені зони не зафарбовують карту: під час редагування видно лише тонкий контур. */}
-              {obstacles.map(poly => <polygon key={poly.id} points={poly.points.map(p => `${p.x},${p.y}`).join(' ')} fill="transparent" stroke="rgba(250,204,21,.85)" strokeWidth=".22" vectorEffect="non-scaling-stroke" />)}
-              {draftObstacle.length > 0 && <g>
-                <polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#07110d" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                <polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#00e5ff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                {draftObstacle.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r=".62" fill="#fff" stroke="#003b49" strokeWidth=".28" vectorEffect="non-scaling-stroke" />)}
-              </g>}
-              {obstacleEditor && draftCursorPoint && <g transform={`translate(${draftCursorPoint.x} ${draftCursorPoint.y})`}>
-                <circle r="2.15" fill="rgba(0,229,255,.16)" stroke="#07110d" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
-                <circle r="1.45" fill="none" stroke="#00e5ff" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
-                <circle r=".34" fill="#fff" stroke="#003b49" strokeWidth=".25" vectorEffect="non-scaling-stroke" />
-                <path d="M-3.2 0H-1.8 M1.8 0H3.2 M0-3.2V-1.8 M0 1.8V3.2" fill="none" stroke="#07110d" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-                <path d="M-3.2 0H-1.8 M1.8 0H3.2 M0-3.2V-1.8 M0 1.8V3.2" fill="none" stroke="#fff" strokeWidth=".65" vectorEffect="non-scaling-stroke" />
-              </g>}
-            </svg>}
             
             {(
               <div
@@ -984,22 +965,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
 
       </div>
-
-      {isSnovydovychiLocation(locationId) && obstacleEditor && <div className={`absolute right-2 top-[76px] z-40 ${obstaclePanelOpen ? 'w-[min(92vw,390px)]' : 'w-11'}`} onPointerDown={e => e.stopPropagation()}>
-        {obstaclePanelOpen ? <div className="rounded-xl border border-sky-200/40 bg-[#08120f]/95 p-3 shadow-2xl backdrop-blur-md">
-        <div className="flex items-center justify-between gap-2"><div className="text-xs font-black text-sky-100">РЕДАКТОР НЕПРОХІДНИХ ЗОН</div><button type="button" aria-label="Згорнути редактор" title="Згорнути" onClick={() => setObstaclePanelOpen(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200/30 bg-sky-300/10 text-sky-100"><ChevronUp className="h-5 w-5" /></button></div>
-        <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Проведи пальцем по контуру дерева, будинку, паркану чи іншої перешкоди. Відпусти палець — контур додасться. Червоні ділянки блокують рух.</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={saveObstacles} className="rounded-lg border border-emerald-300/40 bg-emerald-400/15 px-3 py-2 text-[10px] font-bold text-emerald-100">ЗБЕРЕГТИ</button>
-          <button type="button" onClick={exportObstacles} className="rounded-lg border border-amber-300/40 bg-amber-400/15 px-3 py-2 text-[10px] font-bold text-amber-100">ЕКСПОРТ JSON</button>
-          <button type="button" onClick={() => setObstacles(current => { const next = current.slice(0,-1); obstaclesRef.current = next; return next; })} className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-bold text-white">СКАСУВАТИ ОСТАННЮ</button>
-          <button type="button" onClick={() => { setObstacles([]); obstaclesRef.current = []; setDraftObstacle([]); }} className="rounded-lg border border-rose-300/40 bg-rose-400/10 px-3 py-2 text-[10px] font-bold text-rose-100">ОЧИСТИТИ ВСЕ</button>
-          <button type="button" onClick={() => obstacleFileRef.current?.click()} className="rounded-lg border border-sky-300/40 bg-sky-400/10 px-3 py-2 text-[10px] font-bold text-sky-100">ІМПОРТ JSON</button>
-          <input ref={obstacleFileRef} type="file" accept="application/json,.json" className="hidden" onChange={e => { void importObstacles(e.target.files?.[0]); e.currentTarget.value = ''; }} />
-        </div>
-        <div className="mt-2 text-[10px] text-slate-400">Контурів: {obstacles.length} · Незбережені зміни зникнуть після перезавантаження.</div>
-        </div> : <button type="button" aria-label="Розгорнути редактор" title="Розгорнути редактор" onClick={() => setObstaclePanelOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/50 bg-[#08120f]/95 text-sky-100 shadow-xl backdrop-blur-md"><ChevronDown className="h-6 w-6" /></button>}
-      </div>}
       {digging && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35"><div className="rounded-2xl border border-amber-300/50 bg-black/90 px-7 py-5 text-center shadow-2xl"><div className="mx-auto mb-3 flex h-12 w-12 animate-bounce items-center justify-center p-2"><Pickaxe className="h-full w-full text-amber-200" /></div><div className="text-lg font-black tracking-widest text-amber-200">РОЗКОПУВАННЯ</div><div className="mt-1 text-xs text-slate-300">Перевіряємо, що приховано під землею…</div><div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full w-full origin-left animate-[digProgress_3s_linear_forwards] rounded-full bg-amber-400" /></div></div></div>}
       {result && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4"><div className="rpg-window w-full max-w-sm p-5 text-center"><button type="button" onClick={() => setResult(null)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><X className="h-4 w-4" /></button><div className="mb-2 text-xs font-bold uppercase tracking-widest text-amber-300">Результат закидання магніту</div>{result.item ? <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10"><Radar className="h-10 w-10 text-emerald-200" /></div><div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">{(() => { const photo = detectorPhotoSearch(result.item); return <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={result.item.name} className="h-full w-full rounded-md" />; })()}</div><div className="text-xl font-black text-emerald-200">{result.item.name}</div><div className="mt-1 text-sm text-slate-300">{result.message}</div><div className="mt-2 text-xs text-slate-300">{result.item.description}</div><div className="mt-2 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300"><div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{({ common: 'звичайна', uncommon: 'незвичайна', rare: 'рідкісна', epic: 'епічна', legendary: 'легендарна' } as Record<string, string>)[result.item.rarity]}</b></div><div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">{result.conditionPct ?? 100}%</b></div><div className="rounded-lg bg-white/5 p-2">Вага: <b>{result.item.weightKg < 1 ? `${Math.round(result.item.weightKg * 1000)} г` : `${result.item.weightKg.toFixed(2)} кг`}</b></div><div className="rounded-lg bg-white/5 p-2">Група: <b>{result.item.marketGroup === 'scrap' ? 'Брухт' : result.item.marketGroup === 'coins' ? 'Монети' : result.item.marketGroup === 'jewelry' ? 'Прикраси' : result.item.marketGroup === 'relics' ? 'Реліквії' : 'Артефакти'}</b></div></div><div className="mt-1 text-sm font-bold text-amber-200">Орієнтовна скупка: ₴ {result.value ?? result.item.sellValue}</div></> : <><div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-400/20 bg-white/5"><Pickaxe className="h-10 w-10 text-slate-400" /></div><div className="text-xl font-black text-slate-100">Порожньо</div><div className="mt-1 text-sm text-slate-300">{result.message}</div></>}<button type="button" onClick={() => setResult(null)} className="mt-5 min-h-11 w-full rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">ПРОДОВЖИТИ ПОШУК</button></div></div>}
       <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-2 z-20 flex items-end gap-2 sm:bottom-5 sm:right-5">
