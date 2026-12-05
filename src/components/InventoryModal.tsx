@@ -414,7 +414,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         </div>
                         <button type="button" onClick={() => onToggleAccessory(a.id)}
                           className={`min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold ${active ? 'bg-sky-400/20 text-sky-200 border border-sky-400/40' : 'bg-white/5 text-slate-300 border border-white/10'}`}>
-                          {active ? 'ЗНЯТИ' : otherToolActive ? 'ЗАМІНИТИ Й ОСНАСТИТИ' : 'ОСНАСТИТИ'}
+                          {active ? 'ЗНЯТИ' : 'ОСНАСТИТИ'}
                         </button>
                       </div>
                     );
