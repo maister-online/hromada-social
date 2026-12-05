@@ -227,6 +227,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [obstaclePanelOpen, setObstaclePanelOpen] = useState(true);
   const [obstacles, setObstacles] = useState<ObstaclePolygon[]>([]);
   const [draftObstacle, setDraftObstacle] = useState<ObstaclePoint[]>([]);
+  const [draftCursorPoint, setDraftCursorPoint] = useState<ObstaclePoint | null>(null);
   const obstaclesRef = useRef<ObstaclePolygon[]>([]);
   const drawingObstacleRef = useRef(false);
   const obstacleFileRef = useRef<HTMLInputElement | null>(null);
@@ -459,7 +460,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
     if (obstacleEditor) {
       const point = mapPointFromEvent(event);
-      if (point) { drawingObstacleRef.current = true; setDraftObstacle([point]); }
+      if (point) { drawingObstacleRef.current = true; setDraftObstacle([point]); setDraftCursorPoint(point); }
       event.currentTarget.setPointerCapture(event.pointerId);
       return;
     }
@@ -499,11 +500,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     if (obstacleEditor && drawingObstacleRef.current) {
       event.preventDefault();
       const point = mapPointFromEvent(event);
-      if (point) setDraftObstacle(current => {
-        const last = current[current.length - 1];
-        if (last && Math.hypot(point.x - last.x, point.y - last.y) < 1.15) return current;
-        return [...current, point];
-      });
+      if (point) {
+        setDraftCursorPoint(point);
+        setDraftObstacle(current => {
+          const last = current[current.length - 1];
+          if (last && Math.hypot(point.x - last.x, point.y - last.y) < 0.35) return current;
+          return [...current, point];
+        });
+      }
       return;
     }
     if (!pointerActive.current) return;
@@ -527,6 +531,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         setStatus('Контур додано. Можеш намалювати наступну перешкоду або зберегти всі контури.');
       } else setStatus('Для перешкоди потрібно обвести замкнену ділянку хоча б трьома точками.');
       setDraftObstacle([]);
+      setDraftCursorPoint(null);
     }
     pointerActive.current = false;
     if (moveTouchStart.current?.pointerId === event.pointerId) stopTouchMovement();
@@ -697,7 +702,18 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             {isSnovydovychiLocation(locationId) && obstacleEditor && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
               {/* Збережені зони не зафарбовують карту: під час редагування видно лише тонкий контур. */}
               {obstacles.map(poly => <polygon key={poly.id} points={poly.points.map(p => `${p.x},${p.y}`).join(' ')} fill="transparent" stroke="rgba(250,204,21,.85)" strokeWidth=".22" vectorEffect="non-scaling-stroke" />)}
-              {draftObstacle.length > 0 && <><polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#facc15" strokeWidth=".45" strokeDasharray="1 0.5" vectorEffect="non-scaling-stroke" />{draftObstacle.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r=".5" fill="#fde68a" />)}</>}
+              {draftObstacle.length > 0 && <g>
+                <polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#07110d" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                <polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#00e5ff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                {draftObstacle.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r=".62" fill="#fff" stroke="#003b49" strokeWidth=".28" vectorEffect="non-scaling-stroke" />)}
+              </g>}
+              {obstacleEditor && draftCursorPoint && <g transform={`translate(${draftCursorPoint.x} ${draftCursorPoint.y})`}>
+                <circle r="2.15" fill="rgba(0,229,255,.16)" stroke="#07110d" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
+                <circle r="1.45" fill="none" stroke="#00e5ff" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+                <circle r=".34" fill="#fff" stroke="#003b49" strokeWidth=".25" vectorEffect="non-scaling-stroke" />
+                <path d="M-3.2 0H-1.8 M1.8 0H3.2 M0-3.2V-1.8 M0 1.8V3.2" fill="none" stroke="#07110d" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                <path d="M-3.2 0H-1.8 M1.8 0H3.2 M0-3.2V-1.8 M0 1.8V3.2" fill="none" stroke="#fff" strokeWidth=".65" vectorEffect="non-scaling-stroke" />
+              </g>}
             </svg>}
             
             {(
