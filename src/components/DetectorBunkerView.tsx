@@ -7,6 +7,7 @@ import { Stalker3D } from './Stalker3D';
 import { detectorPhotoSearch as getDetectorPhoto } from '../game/detectorPhotoSearch';
 import { ZONE_9_OBSTACLES } from '../game/zone9Obstacles';
 import { ZONE_7_OBSTACLES } from '../game/zone7Obstacles';
+import { ZONE_1_OBSTACLES } from '../game/zone1Obstacles';
 import { BUNKER_OBSTACLES } from '../game/bunkerObstacles';
 import { ZONE_2_OBSTACLES } from '../game/zone2Obstacles';
 import { MagnetSearchEditor } from './MagnetSearchEditor';
@@ -203,7 +204,7 @@ const isZone9TemplateObstacle = (candidate: ObstaclePolygon) =>
   );
 
 const getDefaultObstacles = (locationId: string): ObstaclePolygon[] => {
-  const source = locationId === 'zone-9' ? ZONE_9_OBSTACLES : locationId === 'zone-7' ? ZONE_7_OBSTACLES : locationId === 'bunker' ? BUNKER_OBSTACLES : locationId === 'zone-2' ? ZONE_2_OBSTACLES : [];
+  const source = locationId === 'zone-9' ? ZONE_9_OBSTACLES : locationId === 'zone-7' ? ZONE_7_OBSTACLES : locationId === 'zone-1' ? ZONE_1_OBSTACLES : locationId === 'bunker' ? BUNKER_OBSTACLES : locationId === 'zone-2' ? ZONE_2_OBSTACLES : [];
   return source.map((item) => ({ id: item.id, points: item.points.map((point) => ({ x: point.x, y: point.y })) }));
 };
 
@@ -237,7 +238,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
   const mapPointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
-  const [player, setPlayer] = useState(() => (locationId === 'zone-3' || locationId === 'zone-7') ? { x: 20, y: 75 } : { x: 50, y: 50 });
+  const [player, setPlayer] = useState(() => (locationId === 'zone-3' || locationId === 'zone-7' || locationId === 'zone-1') ? { x: 20, y: 75 } : { x: 50, y: 50 });
   const magnetBlockedZonesRef = useRef<ObstaclePolygon[]>([]);
   const magnetCastingZonesRef = useRef<ObstaclePolygon[]>([]);
   const [obstacleEditor, setObstacleEditor] = useState(false);
@@ -337,7 +338,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
   // Spawn on the bank in Black Swamp, outside both magnet landing polygons.
   useEffect(() => {
-    setPlayer(locationId === 'zone-3' || locationId === 'zone-7' ? { x: 20, y: 75 } : locationId === 'zone-8' ? { x: 10, y: 90 } : { x: 50, y: 50 });
+    setPlayer(locationId === 'zone-3' || locationId === 'zone-7' || locationId === 'zone-1' ? { x: 20, y: 75 } : locationId === 'zone-8' ? { x: 10, y: 90 } : { x: 50, y: 50 });
   }, [locationId]);
 
   const magnetEquipped = gameState.equippedGearIds.includes('gear_magnet_fishing') && !gameState.equippedGearIds.includes('gear_metal_detector');
