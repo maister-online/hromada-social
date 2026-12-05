@@ -571,6 +571,15 @@ export const FishingView: React.FC<FishingViewProps> = ({
     [location, maxCastM]
   );
 
+  const updateSonarDepthFromPointer = useCallback((clientY: number, svg: SVGSVGElement | null) => {
+    if (!svg || rigStats.hasBottomRig || bottomLock) return;
+    const bounds = svg.getBoundingClientRect();
+    if (!bounds.height) return;
+    const viewY = Math.max(13, Math.min(69, ((clientY - bounds.top) / bounds.height) * 80));
+    const nextDepth = ((viewY - 13) / 56) * sonarMaxDepth;
+    handleChangeFishingDepth(nextDepth);
+  }, [bottomLock, handleChangeFishingDepth, rigStats.hasBottomRig, sonarMaxDepth]);
+
   const pickHookTarget = useCallback(() => {
     const castSpot = activeCastSpotRef.current;
     const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
@@ -1763,7 +1772,17 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <ellipse cx={sonarProbeX} cy={sonarProbeY-1.8} rx="2.1" ry="1.4" fill="#f6a64b" stroke="#fff0bd" strokeWidth=".65"/>
               <circle cx={sonarProbeX} cy={sonarProbeY-1.8} r=".55" fill="#fff5d5"/>
               <rect x={Math.min(91,Math.max(2,sonarProbeX-15))} y={Math.max(17,sonarProbeY-9)} width="27" height="5.5" rx="1.2" fill="#071925" opacity=".92" stroke="#f5c47c" strokeOpacity=".75" strokeWidth=".35"/>
-              <text x={Math.min(104,Math.max(15,sonarProbeX-1.5))} y={Math.max(21,sonarProbeY-5)} textAnchor="middle" fontSize="3.3" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(1)}м</text>
+              <text x={Math.min(103,Math.max(15,sonarProbeX-1.5))} y={Math.max(21,sonarProbeY-5)} textAnchor="middle" fontSize="3.3" fontWeight="bold" fill="#ffe2a3">НАЖИВКА {sonarHookDepthM.toFixed(1)}м</text>
+              {/* Touch depth slider: drag the marker vertically along the right edge of the sonar screen. */}
+              <rect x="108" y="12" width="12" height="60" fill="transparent" style={{ touchAction: 'none', cursor: rigStats.hasBottomRig || bottomLock ? 'not-allowed' : 'ns-resize' }}
+                onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); updateSonarDepthFromPointer(event.clientY, event.currentTarget.ownerSVGElement); }}
+                onPointerMove={(event) => { if (event.buttons !== 1) return; event.preventDefault(); updateSonarDepthFromPointer(event.clientY, event.currentTarget.ownerSVGElement); }}
+                onPointerUp={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}/>
+              <rect x="112.2" y="14" width="5.6" height="56" rx="2.8" fill="#03121d" fillOpacity=".72" stroke="#9ce9dd" strokeOpacity=".7" strokeWidth=".45" pointerEvents="none"/>
+              <line x1="115" y1="16" x2="115" y2="68" stroke="#d7fff6" strokeWidth=".65" strokeOpacity=".9" pointerEvents="none"/>
+              {Array.from({length:5},(_,i)=><line key={`sonar-touch-tick-${i}`} x1="113.5" y1={16+i*13} x2="116.5" y2={16+i*13} stroke="#e3fff9" strokeWidth=".65" pointerEvents="none"/>)}
+              <path d={`M109.5 ${sonarProbeY} L112 ${sonarProbeY-2.2} L117.5 ${sonarProbeY-2.2} L117.5 ${sonarProbeY+2.2} L112 ${sonarProbeY+2.2} Z`} fill={rigStats.hasBottomRig || bottomLock ? "#8b9295" : "#ffc36e"} stroke="#fff4d6" strokeWidth=".65" pointerEvents="none"/>
+              <text x="115" y="10" textAnchor="middle" fontSize="3.4" fontWeight="bold" fill="#fff0bd" pointerEvents="none">{sonarHookDepthM.toFixed(1)}м</text>
               <rect x="0" y="73.5" width="120" height="6.5" fill="#071522" opacity=".98"/>
               <text x="3" y="78" fontSize="3.5" fontWeight="bold" fill="#ffe3a0">ДНО · {sonarWaterSpot.bottomLabel.slice(0,15).toUpperCase()}</text>
             </svg>
@@ -1772,11 +1791,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-md border border-teal-200/60 bg-[#061a25]/95 p-0.5 text-white shadow-[0_0_12px_rgba(45,212,191,.28)]">
               <button type="button" onClick={() => setShowSonar(false)} aria-label="Вимкнути ехолот" className="flex h-4 min-h-4 w-full items-center justify-center rounded border border-slate-400/50 bg-slate-950/90 text-[8px] font-black">⏻</button>
               <span className="my-0.5 h-px w-full bg-white/20"/>
-              <span className="text-[6px] font-black tracking-wide text-amber-100">НАЖИВКА</span>
-              <button type="button" disabled={rigStats.hasBottomRig || bottomLock} aria-label="Опустити наживку глибше" onClick={() => handleChangeFishingDepth(Math.min(Math.max(0.4, fishingWaterSpot.depthM - 0.1), effectiveFishingDepthM + 0.1))} className="h-4 min-h-4 w-full rounded border border-amber-200/70 bg-[#704322] text-xs font-black text-white disabled:opacity-40 active:scale-95">+</button>
-              <span className="font-mono text-[8px] font-black text-amber-100">{effectiveFishingDepthM.toFixed(1)}м</span>
-              <button type="button" disabled={rigStats.hasBottomRig || bottomLock} aria-label="Підняти наживку вище" onClick={() => handleChangeFishingDepth(Math.max(0.4, effectiveFishingDepthM - 0.1))} className="h-4 min-h-4 w-full rounded border border-amber-200/70 bg-[#704322] text-xs font-black text-white disabled:opacity-40 active:scale-95">−</button>
-              <button type="button" disabled={rigStats.hasBottomRig} onClick={() => handleChangeFishingDepth(fishingWaterSpot.depthM, !bottomLock)} className="h-4 min-h-4 w-full rounded border border-amber-200/60 bg-[#263b3d] text-[5px] font-black text-amber-100 disabled:opacity-40">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'ВІД ДНА' : 'ДО ДНА'}</button>
+              <button type="button" disabled={rigStats.hasBottomRig} onClick={() => handleChangeFishingDepth(fishingWaterSpot.depthM, !bottomLock)} className="h-7 min-h-7 w-full rounded border border-amber-200/60 bg-[#263b3d] px-0.5 text-[6px] font-black text-amber-100 disabled:opacity-40">{rigStats.hasBottomRig ? 'ДОНКА' : bottomLock ? 'ВІД ДНА' : 'ДО ДНА'}</button>
             </div>
           )}
         />
