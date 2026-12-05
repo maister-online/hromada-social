@@ -8,6 +8,7 @@ import { detectorPhotoSearch as getDetectorPhoto } from '../game/detectorPhotoSe
 import { ZONE_9_OBSTACLES } from '../game/zone9Obstacles';
 import { BUNKER_OBSTACLES } from '../game/bunkerObstacles';
 import { ZONE_2_OBSTACLES } from '../game/zone2Obstacles';
+import { MagnetSearchEditor } from './MagnetSearchEditor';
 
 type DetectorTarget = {
   id: string;
@@ -224,6 +225,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const pinchStart = useRef<{ distance: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
   const [player, setPlayer] = useState({ x: 50, y: 50 });
   const [obstacleEditor, setObstacleEditor] = useState(false);
+  const [magnetEditorOpen, setMagnetEditorOpen] = useState(false);
   const [obstaclePanelOpen, setObstaclePanelOpen] = useState(true);
   const [obstacles, setObstacles] = useState<ObstaclePolygon[]>([]);
   const [draftObstacle, setDraftObstacle] = useState<ObstaclePoint[]>([]);
@@ -674,6 +676,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="truncate text-sm font-extrabold sm:text-base">Пошук · {locationName}</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
+          {(locationId === 'zone-3' || locationId === 'zone-8') && <button type="button" onClick={() => setMagnetEditorOpen(value => !value)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${magnetEditorOpen ? 'border-amber-300/60 bg-amber-400/20 text-amber-100' : 'border-amber-300/40 bg-amber-400/10 text-amber-100'}`}>{magnetEditorOpen ? 'ЗАКРИТИ МАГНІТ' : 'МАГНІТНИЙ ПОШУК'}</button>}
           {isSnovydovychiLocation(locationId) && <button type="button" onClick={() => { setObstacleEditor(value => { const next = !value; setObstaclePanelOpen(next); return next; }); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
         </div>
       </header>
@@ -699,6 +702,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               className="block h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
+            {magnetEditorOpen && (locationId === 'zone-3' || locationId === 'zone-8') && <MagnetSearchEditor locationId={locationId} locationName={locationName} />}
             {isSnovydovychiLocation(locationId) && obstacleEditor && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
               {/* Збережені зони не зафарбовують карту: під час редагування видно лише тонкий контур. */}
               {obstacles.map(poly => <polygon key={poly.id} points={poly.points.map(p => `${p.x},${p.y}`).join(' ')} fill="transparent" stroke="rgba(250,204,21,.85)" strokeWidth=".22" vectorEffect="non-scaling-stroke" />)}
