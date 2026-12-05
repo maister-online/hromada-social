@@ -239,7 +239,10 @@ export function scanSectorFish(
     const r3 = pseudoRand(i * 4 + 4);
     const r4 = pseudoRand(i * 4 + 5);
 
-    const distM = Number((5.5 + r1 * Math.max(8, maxCastM - 7.5)).toFixed(1));
+    // Keep every detected fish inside the actual sonar/casting range, including short float-rod casts.
+    const scanNearM = Math.min(2.2, Math.max(1.2, maxCastM * 0.24));
+    const scanFarM = Math.max(scanNearM, maxCastM - 0.35);
+    const distM = Number((scanNearM + r1 * (scanFarM - scanNearM)).toFixed(1));
     const spot = getWaterSpotInfo(loc, yaw, distM, maxCastM);
 
     const sp = pool.length > 0 ? pool[Math.floor(r2 * pool.length)] : null;
