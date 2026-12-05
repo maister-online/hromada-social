@@ -175,6 +175,10 @@ function isPlayerBlocked(x: number, y: number, polygons: ObstaclePolygon[]): boo
 }
 
 const obstacleStorageKey = (locationId: string) => `detector-obstacles-v1-${locationId}`;
+const isSnovydovychiLocation = (locationId: string) => locationId === 'bunker' || /^zone-[1-9]$/.test(locationId);
+
+// Усі дев’ять фото-локацій починають з базових контурів «Криниці бажань».
+// Після першого збереження кожна локація має власний незалежний набір перешкод.
 
 interface DetectorBunkerViewProps {
   mapImageUrl: string;
@@ -236,14 +240,14 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       const raw = window.localStorage.getItem(obstacleStorageKey(locationId));
       // На новому пристрої або після очищення браузера беремо базові перешкоди з гри.
       // Локально збережені контури мають пріоритет, щоб не втратити подальше редагування.
-      const parsed = raw ? JSON.parse(raw) : (locationId === 'zone-9' ? ZONE_9_OBSTACLES : []);
+      const parsed = raw ? JSON.parse(raw) : (isSnovydovychiLocation(locationId) ? ZONE_9_OBSTACLES : []);
       const valid = Array.isArray(parsed)
         ? parsed.filter((item: any) => Array.isArray(item.points) && item.points.length >= 3 && item.points.every((p: any) => Number.isFinite(p.x) && Number.isFinite(p.y)))
         : [];
       setObstacles(valid);
       obstaclesRef.current = valid;
     } catch {
-      const fallback: ObstaclePolygon[] = locationId === 'zone-9'
+      const fallback: ObstaclePolygon[] = isSnovydovychiLocation(locationId)
         ? ZONE_9_OBSTACLES.map((item) => ({
             id: item.id,
             points: item.points.map((point) => ({ x: point.x, y: point.y })),
@@ -651,7 +655,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
             <div className="truncate text-sm font-extrabold sm:text-base">Пошук · {locationName}</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
-          {locationId === 'zone-9' && <button type="button" onClick={() => { setObstacleEditor(value => { const next = !value; setObstaclePanelOpen(next); return next; }); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
+          {isSnovydovychiLocation(locationId) && <button type="button" onClick={() => { setObstacleEditor(value => { const next = !value; setObstaclePanelOpen(next); return next; }); setDraftObstacle([]); drawingObstacleRef.current = false; }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold ${obstacleEditor ? 'border-rose-300/60 bg-rose-400/20 text-rose-100' : 'border-sky-300/40 bg-sky-400/10 text-sky-100'}`}>{obstacleEditor ? 'ЗАВЕРШИТИ' : 'ПЕРЕШКОДИ'}</button>}
         </div>
       </header>
 
@@ -676,7 +680,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               className="block h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]" />
-            {locationId === 'zone-9' && obstacleEditor && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            {isSnovydovychiLocation(locationId) && obstacleEditor && <svg className="pointer-events-none absolute inset-0 z-[8] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
               {/* Збережені зони не зафарбовують карту: під час редагування видно лише тонкий контур. */}
               {obstacles.map(poly => <polygon key={poly.id} points={poly.points.map(p => `${p.x},${p.y}`).join(' ')} fill="transparent" stroke="rgba(250,204,21,.85)" strokeWidth=".22" vectorEffect="non-scaling-stroke" />)}
               {draftObstacle.length > 0 && <><polyline points={draftObstacle.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#facc15" strokeWidth=".45" strokeDasharray="1 0.5" vectorEffect="non-scaling-stroke" />{draftObstacle.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r=".5" fill="#fde68a" />)}</>}
@@ -712,7 +716,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
 
       </div>
 
-      {locationId === 'zone-9' && obstacleEditor && <div className={`absolute right-2 top-[76px] z-40 ${obstaclePanelOpen ? 'w-[min(92vw,390px)]' : 'w-11'}`} onPointerDown={e => e.stopPropagation()}>
+      {isSnovydovychiLocation(locationId) && obstacleEditor && <div className={`absolute right-2 top-[76px] z-40 ${obstaclePanelOpen ? 'w-[min(92vw,390px)]' : 'w-11'}`} onPointerDown={e => e.stopPropagation()}>
         {obstaclePanelOpen ? <div className="rounded-xl border border-sky-200/40 bg-[#08120f]/95 p-3 shadow-2xl backdrop-blur-md">
         <div className="flex items-center justify-between gap-2"><div className="text-xs font-black text-sky-100">РЕДАКТОР НЕПРОХІДНИХ ЗОН</div><button type="button" aria-label="Згорнути редактор" title="Згорнути" onClick={() => setObstaclePanelOpen(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200/30 bg-sky-300/10 text-sky-100"><ChevronUp className="h-5 w-5" /></button></div>
         <p className="mt-1 text-[10px] leading-relaxed text-slate-300">Проведи пальцем по контуру дерева, будинку, паркану чи іншої перешкоди. Відпусти палець — контур додасться. Червоні ділянки блокують рух.</p>
