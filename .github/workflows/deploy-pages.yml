@@ -30,7 +30,12 @@ jobs:
         run: npm audit --audit-level=high
       - name: TypeScript check
         run: npm run typecheck
-      - name: Build game
+      - name: Install and build Durak game for GitHub Pages
+        working-directory: public/games/durak/source
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npm run build -- --base=/hromada-social/games/durak/ --outDir=..
+      - name: Build main game
         run: npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
