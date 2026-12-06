@@ -48,7 +48,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  <section className="club-hero"><div className="club-kicker"><span/> PRIVATE GAME ROOM</div><h1>ВЕЧІР <em>ВЕЛИКОЇ ГРИ</em></h1><p>Обери стіл. Відчуй атмосферу клубу. Грай за віртуальні гривні.</p><div className="club-hero-stats"><span><Gem size={15}/> Ігрові гривні</span><span><Zap size={15}/> Справжня анімація барабанів</span></div></section><section className="club-currency-strip"><div><small>ТВІЙ ІГРОВИЙ БАЛАНС</small><b>₴ {fmt(credits)}</b></div><div><small>СТАВКИ ТА ВИГРАШІ</small><b>БЕЗ ФІШОК</b></div></section>
  <div className="club-section-title"><div><small>ВИБІР ГРИ</small><h2>Зали та столи</h2></div><span>05 ІГОР</span></div>
  <div className="club-game-grid">{games.map(g=><button key={g.id} className={'club-game-tile tile-'+g.id} onClick={()=>start(g.id)}><span className="club-tile-art">{g.icon}</span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">УВІЙТИ ↗</span></button>)}</div>
- <div className="club-notice"><span>ⓘ</span><p>Розважальні мініігри. Гривні віртуальні, зберігаються на цьому пристрої та не мають грошової вартості. Без депозитів, виведення коштів чи обміну на реальні цінності.</p></div>
+ <div className="club-notice"><span>ⓘ</span><p>Розважальні мініігри. Ігрові гривні — віртуальний баланс персонажа, без реальної грошової вартості, депозитів або виведення коштів.</p></div>
  </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
  <div className={'club-felt felt-'+game}>
  {game==='slots'&&<><div className="pyramid-slot-scene"><div className="pyramid-skyline"><span>☼</span><i>𓂀</i><b>𓆣</b><small className="pyramid-photo-credit">Фото: kallerna · Wikimedia Commons · CC BY-SA 3.0</small></div><div className="pyramid-art"><span>𓃭</span><strong>𓇳</strong><span>𓋹</span></div><div className="slot-machine pyramid-machine"><div className="slot-top"><Crown size={18}/> PHARAOH PYRAMID JACKPOT <Crown size={18}/></div><div className={'slot-reels '+(spinning?'is-spinning':'')}>{reels.map((r,i)=><div key={i}>{r}</div>)}</div><div className="slot-payline">𓂀 · 𓇳 · 👑  JACKPOT ×15</div></div><p className="club-table-hint">Скарби фараонів · три однакові символи до ×15</p></div></>}
@@ -61,11 +61,11 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  <div className="club-actions">
  {game==='slots'&&<button className="club-play pyramid-spin-button" disabled={credits<bet||spinning} onClick={playSlots}>{spinning?'✦ БАРАБАНИ КРУТЯТЬСЯ…':'𓇳 ВІДКРИТИ СКАРБ · '+bet}</button>}
  {game==='roulette'&&<button className="club-play" disabled={credits<bet} onClick={playRoulette}>ЗРОБИТИ СТАВКУ · {bet}</button>}
- {game==='blackjack'&&player.length===0&&<button className="club-play" disabled={chips<bet} onClick={dealBlackjack}>РОЗДАТИ КАРТИ · {bet}</button>}
+ {game==='blackjack'&&player.length===0&&<button className="club-play" disabled={credits<bet} onClick={dealBlackjack}>РОЗДАТИ КАРТИ · {bet}</button>}
  {game==='blackjack'&&player.length>0&&!revealed&&<><button className="club-secondary" onClick={hit}>ВЗЯТИ КАРТУ</button><button className="club-play" onClick={stand}>ЗУПИНИТИСЯ</button></>}
- {game==='poker'&&player.length===0&&<button className="club-play" disabled={chips<bet} onClick={dealPoker}>РОЗДАТИ · {bet}</button>}
+ {game==='poker'&&player.length===0&&<button className="club-play" disabled={credits<bet} onClick={dealPoker}>РОЗДАТИ · {bet}</button>}
  {game==='poker'&&player.length>0&&!revealed&&<button className="club-play" onClick={finishPoker}>ВІДКРИТИ РАУНД</button>}
- {game==='seka'&&player.length===0&&<button className="club-play" disabled={chips<bet} onClick={dealSeka}>РОЗДАТИ · {bet}</button>}
+ {game==='seka'&&player.length===0&&<button className="club-play" disabled={credits<bet} onClick={dealSeka}>РОЗДАТИ · {bet}</button>}
  {game==='seka'&&player.length>0&&!revealed&&<button className="club-play" onClick={finishSeka}>ВІДКРИТИ КАРТИ</button>}
  {(revealed||game==='slots'&&message!=='Обери ставку та починай гру')&&<button className="club-secondary" onClick={()=>reset(game)}>ЩЕ РАУНД</button>}
  </div>{credits<bet&&<div className="club-low-balance">Недостатньо ігрових гривень для цієї ставки.</div>}</section>}</div>
