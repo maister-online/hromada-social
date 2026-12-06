@@ -1,4 +1,4 @@
-name: Extract Durak game archive
+name: Build Durak game for GitHub Pages
 
 on:
   workflow_dispatch:
@@ -12,50 +12,40 @@ permissions:
   contents: write
 
 jobs:
-  extract:
+  extract-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - name: Extract game files
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract and build standalone game
         shell: bash
         run: |
           set -euo pipefail
           ARCHIVE='підкидний-дурень-—-преміум-карткова-гра.zip'
-          test -s "$ARCHIVE"
-          mkdir -p public/games/durak/source
-          unzip -oq "$ARCHIVE" -d public/games/durak/source
-          ENTRY="$(find public/games/durak/source -type f -name 'index.html' -print -quit)"
-          if [ -z "$ENTRY" ]; then
-            ENTRY="$(find public/games/durak/source -type f -name 'index.htm' -print -quit)"
+          if [ -s "$ARCHIVE" ]; then
+            mkdir -p public/games/durak/source
+            unzip -oq "$ARCHIVE" -d public/games/durak/source
           fi
-          if [ -z "$ENTRY" ]; then
-            echo 'The archive does not contain index.html or index.htm' >&2
-            find public/games/durak/source -maxdepth 3 -type f | head -80
-            exit 1
-          fi
-          RELATIVE="${ENTRY#public/games/durak/}"
-          cat > public/games/durak/index.html <<EOF
-          <!doctype html>
-          <html lang="uk">
-          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07110d"><title>Підкидний дурень</title></head>
-          <body style="margin:0;background:#07110d">
-          <script>location.replace(new URL("./${RELATIVE}", location.href).href);</script>
-          </body>
-          </html>
-          EOF
+          test -s public/games/durak/source/package.json
+          cd public/games/durak/source
+          npm install --no-package-lock --no-audit --no-fund
+          npm run build -- --base=/games/durak/ --outDir=..
+          cd ../../..
           rm -f "$ARCHIVE"
-      - name: Commit extracted game
+      - name: Commit built game
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/games/durak
           git rm -f --ignore-unmatch 'підкидний-дурень-—-преміум-карткова-гра.zip'
           if git diff --cached --quiet; then
-            echo "No extracted game changes"
+            echo "No game build changes"
             exit 0
           fi
-          git commit -m "Extract Durak card game for Game Club"
+          git commit -m "Build Durak game for GitHub Pages"
           git push origin main
