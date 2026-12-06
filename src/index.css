@@ -3350,3 +3350,36 @@ html, body, #root {
  .club-game-grid.is-editing .club-game-tile .club-tile-art{font-size:25px}
  .club-game-grid.is-editing .club-game-tile>b{font-size:13px}
 }
+
+/* Clean photo-only game club lobby: five invisible, borderless hit areas. */
+.gameclub-screen{background:transparent!important}
+.gameclub-screen .gameclub-ambient{z-index:0!important;background:transparent!important}
+.gameclub-screen .gameclub-ambient img{filter:none!important;object-fit:cover!important;object-position:center center!important}
+.gameclub-screen .gameclub-ambient:after{display:none!important;content:none!important}
+.gameclub-screen .gameclub-content:has(.club-hotspot-stage){position:static!important;width:100%!important;max-width:none!important;height:0!important;margin:0!important;padding:0!important}
+.club-hotspot-stage{position:fixed!important;inset:0!important;z-index:10!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;pointer-events:none!important}
+.club-hotspot{
+ position:absolute!important;display:block!important;z-index:1!important;
+ width:42%!important;height:25%!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;
+ border:0!important;border-radius:0!important;outline:0!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ color:transparent!important;font-size:0!important;line-height:0!important;
+ opacity:1!important;pointer-events:auto!important;cursor:pointer!important;
+}
+.club-hotspot:before,.club-hotspot:after{display:none!important;content:none!important}
+.club-hotspot-poker{left:4%!important;top:7%!important}
+.club-hotspot-durak{right:4%!important;top:7%!important}
+.club-hotspot-blackjack{left:4%!important;top:37%!important}
+.club-hotspot-seka{right:4%!important;top:37%!important}
+.club-hotspot-slots{left:29%!important;top:68%!important;width:42%!important;height:25%!important}
+.club-hotspot:focus,.club-hotspot:focus-visible{outline:0!important;box-shadow:none!important}
+@media(max-width:600px){
+ .club-hotspot{width:46%!important;height:23%!important}
+ .club-hotspot-poker{left:2%!important;top:10%!important}
+ .club-hotspot-durak{right:2%!important;top:10%!important}
+ .club-hotspot-blackjack{left:2%!important;top:38%!important}
+ .club-hotspot-seka{right:2%!important;top:38%!important}
+ .club-hotspot-slots{left:27%!important;top:67%!important;width:46%!important;height:25%!important}
+}
