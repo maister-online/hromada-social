@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CityChat } from '../online/CityChat';
 import { Coins, Gem, MapPin, X, ArrowUpRight, Hospital, Shield, TrainFront, Utensils, Trees, Gamepad2, ShoppingBasket, Store, ArrowLeftRight, Hammer, Coffee, Warehouse } from 'lucide-react';
 
@@ -46,7 +46,29 @@ interface CityViewProps {
 export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberShards }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
-  const activePlace = DEFAULT_PLACES.find((place) => place.id === activeId);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [places, setPlaces] = useState<CityPlace[]>(() => DEFAULT_PLACES.map((place) => ({ ...place })));
+  const [draggingId, setDraggingId] = useState<PlaceId | null>(null);
+  const mapRef = useRef<HTMLElement | null>(null);
+  const activePlace = places.find((place) => place.id === activeId);
+
+  const movePlace = (id: PlaceId, event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!editorOpen || !mapRef.current) return;
+    const rect = mapRef.current.getBoundingClientRect();
+    const x = Math.max(2, Math.min(98, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(5, Math.min(95, ((event.clientY - rect.top) / rect.height) * 100));
+    setPlaces((current) => current.map((place) => place.id === id ? { ...place, x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) } : place));
+  };
+
+  const copyCoordinates = async () => {
+    const payload = { location: 'Місто Рокитне', format: 1, places: Object.fromEntries(places.map(({ id, x, y, size }) => [id, { x, y, size }])) };
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+      window.alert('Координати скопійовано. Надішли їх у чат, щоб записати в GitHub.');
+    } catch {
+      window.prompt('Скопіюй координати міста:', JSON.stringify(payload, null, 2));
+    }
+  };
 
   return (
     <main className="city-location-screen fixed inset-0 z-[95] isolate h-[100dvh] w-screen overflow-hidden bg-[#080d0b] text-white">
@@ -78,18 +100,23 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
           <span title="Золото" className="flex min-w-0 items-center gap-1 rounded-full border border-yellow-200/20 bg-yellow-200/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-yellow-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-yellow-300" />{goldCoins}</span>
           <span title="Бурштин" className="flex min-w-0 items-center gap-1 rounded-full border border-orange-200/20 bg-orange-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-orange-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-orange-300" />{amberShards}</span>
         </div>
+        <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
       </header>
 
-      <section className="absolute inset-0 z-10" aria-label="Заклади міста Рокитне">
-        {DEFAULT_PLACES.map(({ id, title, Icon, x, y, size }) => (
+      <section ref={mapRef} className={`absolute inset-0 z-10 ${editorOpen ? 'touch-none' : ''}`} aria-label="Заклади міста Рокитне">
+        {places.map(({ id, title, Icon, x, y, size }) => (
           <button
             key={id}
             type="button"
-            onClick={() => setActiveId(id)}
-            aria-label={title}
+            onClick={() => { if (!editorOpen) setActiveId(id); }}
+            onPointerDown={(event) => { if (editorOpen) { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setDraggingId(id); movePlace(id, event); } }}
+            onPointerMove={(event) => { if (editorOpen && draggingId === id) movePlace(id, event); }}
+            onPointerUp={() => setDraggingId(null)}
+            onPointerCancel={() => setDraggingId(null)}
+            aria-label={editorOpen ? 'Перетягнути: ' + title : title}
             title={title}
             style={{ left: x + '%', top: y + '%', transform: 'translate(-50%, -50%) scale(' + size + ')' }}
-            className="city-location-marker group absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-xl text-emerald-50 drop-shadow-[0_4px_10px_rgba(0,0,0,.95)] transition-transform duration-150 hover:z-20 hover:brightness-125 active:brightness-125"
+            className={`city-location-marker group absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-xl text-emerald-50 drop-shadow-[0_4px_10px_rgba(0,0,0,.95)] transition-transform duration-150 hover:z-20 hover:brightness-125 active:brightness-125 ${editorOpen ? 'cursor-grab ring-2 ring-amber-300/80' : ''} ${draggingId === id ? 'z-30 cursor-grabbing' : ''}`}
           >
             <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-100/80 bg-gradient-to-br from-[#315c43] via-[#173b29] to-[#08180f] text-emerald-50 shadow-[0_0_0_2px_rgba(0,0,0,.55),0_0_0_4px_rgba(185,238,199,.18),0_5px_14px_rgba(0,0,0,.8),inset_0_1px_0_rgba(255,255,255,.35)] transition-all group-hover:border-amber-200 group-hover:shadow-[0_0_0_2px_rgba(0,0,0,.55),0_0_0_4px_rgba(251,191,36,.28),0_0_20px_rgba(251,191,36,.4)]">
               <span className="absolute inset-[3px] rounded-[10px] border border-white/10" />
@@ -100,7 +127,17 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
         ))}
       </section>
 
-      {!activePlace && (
+      {editorOpen && (
+        <div className="absolute bottom-[max(18px,env(safe-area-inset-bottom))] left-1/2 z-50 w-[min(94vw,390px)] -translate-x-1/2 rounded-2xl border border-amber-200/30 bg-[#08120c]/95 p-3 text-white shadow-2xl backdrop-blur-xl">
+          <div className="flex items-center justify-between gap-2">
+            <div><p className="text-xs font-black text-amber-200">РЕДАКТОР МІСТА</p><p className="mt-1 text-[10px] text-white/65">Перетягни значок у потрібне місце</p></div>
+            <button type="button" onClick={copyCoordinates} className="rounded-xl border border-emerald-200/30 bg-emerald-500/15 px-3 py-2 text-[10px] font-black text-emerald-100">Копіювати координати</button>
+          </div>
+          <p className="mt-2 text-[10px] text-amber-100/80">Зараз редагується: {draggingId ? places.find((p) => p.id === draggingId)?.title : 'усі значки'}</p>
+        </div>
+      )}
+
+      {!activePlace && !editorOpen && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-[max(18px,env(safe-area-inset-bottom))]">
           <div className="rounded-full border border-white/15 bg-black/70 px-4 py-2 text-center text-[11px] font-semibold text-white/90 shadow-xl backdrop-blur-md">Натисни на позначку, щоб відкрити заклад</div>
         </div>
