@@ -1,0 +1,6 @@
+{
+  "name": "Підкидний Дурень — Преміум Карткова Гра",
+  "description": "Повноцінна карткова гра Підкидний Дурень (36 карт) з розумними суперниками офлайн та справжнім онлайн-мультиплеєром.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

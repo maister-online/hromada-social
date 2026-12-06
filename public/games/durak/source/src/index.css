@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #060908;
+    color: #f5f5f4;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luxury gaming room ambient backdrop */
+.club-room-bg {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 35%, rgba(22, 68, 44, 0.35) 0%, rgba(7, 12, 10, 0.96) 72%),
+    radial-gradient(circle at 20% 80%, rgba(120, 53, 15, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(120, 53, 15, 0.14) 0%, transparent 50%),
+    #050807;
+}
+
+/* Velvet felt micro-grain + warm overhead casino chandelier spotlight */
+.velvet-table-surface {
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 45%, rgba(40, 174, 106, 0.45) 0%, rgba(14, 92, 55, 0.92) 48%, rgba(6, 40, 24, 0.99) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.03) 0px,
+      rgba(0, 0, 0, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    #083620;
+  box-shadow:
+    inset 0 0 80px rgba(0, 0, 0, 0.65),
+    inset 0 2px 12px rgba(110, 231, 183, 0.12);
+}
+
+/* Carved mahogany wooden table rail with brass edge sheen */
+.mahogany-rail {
+  background:
+    linear-gradient(160deg, #6b351e 0%, #3a190d 38%, #4f2514 70%, #240d05 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 224, 180, 0.28),
+    inset 0 -10px 22px rgba(0, 0, 0, 0.85),
+    0 32px 85px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(217, 119, 6, 0.24);
+}
+
+/* Tactile brass-trimmed game plaque / panel */
+.game-plaque {
+  background: linear-gradient(180deg, rgba(22, 35, 28, 0.96) 0%, rgba(11, 18, 14, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Tactile 3D beveled arcade/tabletop buttons */
+.game-btn-gold {
+  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);
+  border-bottom: 4px solid #92400e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 8px 20px rgba(217, 119, 6, 0.38);
+  transition: transform 0.1s ease, filter 0.15s ease, border-bottom-width 0.1s ease;
+}
+.game-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+.game-btn-gold:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.game-btn-emerald {
+  background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+  border-bottom: 4px solid #065f46;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 8px 20px rgba(16, 185, 129, 0.32);
+  transition: transform 0.1s ease, filter 0.15s ease, border-bottom-width 0.1s ease;
+}
+.game-btn-emerald:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+.game-btn-emerald:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.game-btn-crimson {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 52%, #be123c 100%);
+  border-bottom: 4px solid #881337;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 8px 20px rgba(225, 29, 72, 0.35);
+  transition: transform 0.1s ease, filter 0.15s ease, border-bottom-width 0.1s ease;
+}
+.game-btn-crimson:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+.game-btn-crimson:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* 3D card perspective utilities */
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.card-shadow-rest {
+  box-shadow:
+    0 12px 22px -5px rgba(0, 0, 0, 0.68),
+    0 4px 8px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.card-shadow-lifted {
+  box-shadow:
+    0 24px 38px -6px rgba(0, 0, 0, 0.78),
+    0 10px 18px rgba(0, 0, 0, 0.55),
+    0 0 0 2.5px rgba(251, 191, 36, 0.95),
+    0 0 24px rgba(251, 191, 36, 0.35);
+}
+
+/* Physical 3D deck stack thickness */
+.deck-stack-3d {
+  box-shadow:
+    2px 2px 0 #e7e5e4,
+    3px 3px 0 #a8a29e,
+    5px 5px 0 #e7e5e4,
+    6px 6px 0 #78716c,
+    8px 8px 0 #e7e5e4,
+    9px 9px 0 #57534e,
+    12px 18px 26px rgba(0, 0, 0, 0.75);
+}
+
+/* Subtle linen weave on playing card faces */
+.card-linen-face {
+  background-color: #fcfbf7;
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(250, 245, 232, 0.4) 100%),
+    repeating-linear-gradient(0deg, rgba(120, 113, 108, 0.025) 0px, rgba(120, 113, 108, 0.025) 1px, transparent 1px, transparent 4px);
+}
+
+/* Custom thin scrollbar for chat & lobby lists */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.22);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.32);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
