@@ -63,6 +63,13 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const dealSeka=()=>{if(!charge())return;sfx('card');setPlayer(shuffle(deck()).slice(0,3));setDealer(shuffle(deck()).slice(0,3));setRevealed(false);setMessage('Порівняй суму трьох карт');};
  const finishSeka=()=>{setRevealed(true);const p=sekaValue(player),d=sekaValue(dealer);pay(p>d?bet*2:p===d?bet:0,p>d?'Сєка за тобою! ×2':p===d?'Нічия — ставку повернуто':'Суперник переміг');};
  const title=games.find(g=>g.id===game)?.name||'Ігровий клуб';
+ if(game==='durak') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
+  <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
+   <button type="button" onClick={()=>reset('lobby')} className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold text-amber-100 hover:bg-white/10"><ArrowLeft size={16}/><span>Ігровий клуб</span></button>
+   <span className="truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span>
+  </div>
+  <iframe className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/durak/index.html`} title="Підкидний дурень — преміум карткова гра" allow="fullscreen; autoplay; gamepad" allowFullScreen />
+ </main>;
  return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
  {game!=='lobby'&&<header className="gameclub-header"><button className="club-back" onClick={()=>reset('lobby')}><ArrowLeft size={18}/><span>Зал клубу</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>}
  <div className="gameclub-content">{game==='lobby'?<>
