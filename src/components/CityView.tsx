@@ -44,7 +44,7 @@ interface CityViewProps {
   onBack: () => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberShards }) => {
+export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberShards, onBuyChips }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -145,7 +145,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
       )}
 
       {activePlace?.id === 'gameclub' ? (
-        <GameClub onClose={() => setActiveId(null)} />
+        <GameClub credits={credits} onBuyChips={onBuyChips} onClose={() => setActiveId(null)} />
       ) : activePlace && (
         <section className="rpg-window city-detail-window absolute inset-x-0 bottom-0 z-40 mx-auto max-h-[78dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-[#09120d]/95 p-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-18px_60px_rgba(0,0,0,.65)] backdrop-blur-xl sm:max-w-2xl sm:rounded-3xl sm:bottom-5">
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
