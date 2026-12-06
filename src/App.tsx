@@ -2183,6 +2183,7 @@ export default function App() {
           goldCoins={gameState.goldCoins ?? 0}
           amberShards={gameState.amberShards ?? 0}
           onBack={() => setScreen('MAP')}
+          onBuyChips={(cost, amount) => setGameState((current) => current.credits >= cost ? { ...current, credits: current.credits - cost } : current)}
         />
       )}
 
