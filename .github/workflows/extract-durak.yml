@@ -2,11 +2,6 @@ name: Build Durak game for GitHub Pages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'підкидний-дурень-—-преміум-карткова-гра.zip'
-      - '.github/workflows/extract-durak.yml'
 
 permissions:
   contents: write
