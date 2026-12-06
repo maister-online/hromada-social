@@ -1,0 +1,62 @@
+name: Extract Durak game archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'підкидний-дурень-—-преміум-карткова-гра.zip'
+      - '.github/workflows/extract-durak.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Extract game files
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE='підкидний-дурень-—-преміум-карткова-гра.zip'
+          test -s "$ARCHIVE"
+          mkdir -p public/games/durak/source
+          unzip -oq "$ARCHIVE" -d public/games/durak/source
+          ENTRY="$(find public/games/durak/source -type f \\( -iname 'index.html' -o -iname 'index.htm' \\) | head -n 1)"
+          if [ -z "$ENTRY" ]; then
+            echo 'The archive does not contain index.html or index.htm' >&2
+            exit 1
+          fi
+          RELATIVE="${ENTRY#public/games/durak/}"
+          cat > public/games/durak/index.html <<EOF
+          <!doctype html>
+          <html lang="uk">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07110d"><title>Підкидний дурень</title></head>
+          <body style="margin:0;background:#07110d">
+          <script>location.replace(new URL("./${RELATIVE}", location.href).href);</script>
+          </body>
+          </html>
+          EOF
+          # Remove one unnecessary large JPG from the extracted game only (2–3 MB).
+          JPG="$(find public/games/durak/source -type f \\( -iname '*.jpg' -o -iname '*.jpeg' \\) -size +2M -size -3M -printf '%s %p\\n' | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
+          if [ -n "$JPG" ]; then
+            echo "Removing unnecessary image: $JPG"
+            rm -f "$JPG"
+          fi
+          rm -f "$ARCHIVE"
+      - name: Commit extracted game
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/games/durak
+          git rm -f --ignore-unmatch 'підкидний-дурень-—-преміум-карткова-гра.zip'
+          if git diff --cached --quiet; then
+            echo "No extracted game changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract Durak card game for Game Club"
+          git push origin main
