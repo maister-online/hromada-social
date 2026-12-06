@@ -59,7 +59,7 @@ function loadCityPlaces(): CityPlace[] {
     return DEFAULT_PLACES.map((place) => {
       const point = positions[place.id];
       return point && Number.isFinite(point.x) && Number.isFinite(point.y)
-        ? { ...place, x: Math.max(3, Math.min(97, point.x)), y: Math.max(8, Math.min(92, point.y)), size: Number.isFinite(point.size) ? Math.max(0.6, Math.min(1.8, point.size)) : place.size }
+        ? { ...place, x: Math.max(3, Math.min(97, point.x)), y: Math.max(8, Math.min(92, point.y)), size: Number.isFinite(point.size) ? Math.max(0.5, Math.min(2.5, point.size)) : place.size }
         : place;
     });
   } catch {
