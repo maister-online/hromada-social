@@ -171,7 +171,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
           </div>
         </section>
       )}
-      <CityChat />
+      {activeId !== 'gameclub' && <CityChat />}
     </main>
   );
 };
