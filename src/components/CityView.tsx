@@ -42,6 +42,7 @@ interface CityViewProps {
   goldCoins: number;
   amberShards: number;
   onBack: () => void;
+  onBuyChips: (cost: number, amount: number) => void;
 }
 
 export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberShards, onBuyChips }) => {
