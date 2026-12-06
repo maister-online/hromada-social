@@ -71,6 +71,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [editorPanelCollapsed, setEditorPanelCollapsed] = useState(false);
   const [draggingId, setDraggingId] = useState<PlaceId | null>(null);
   const mapRef = useRef<HTMLElement | null>(null);
   const activePlace = places.find((place) => place.id === activeId);
@@ -132,7 +133,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             <span className="flex items-center gap-1 text-yellow-200"><Gem className="h-3.5 w-3.5" />{goldCoins}</span>
             <span className="flex items-center gap-1 text-orange-200"><Gem className="h-3.5 w-3.5" />{amberShards}</span>
           </div>
-          <button type="button" onClick={() => { setEditorOpen((open) => !open); setActiveId(null); }} className="flex items-center gap-2 rounded-xl border border-emerald-200/30 bg-[#10291d]/95 px-3 py-2 text-xs font-bold text-emerald-100 shadow-lg">
+          <button type="button" onClick={() => { setEditorOpen((open) => !open); setEditorPanelCollapsed(false); setActiveId(null); }} className="flex items-center gap-2 rounded-xl border border-emerald-200/30 bg-[#10291d]/95 px-3 py-2 text-xs font-bold text-emerald-100 shadow-lg">
             <Pencil className="h-4 w-4" /> {editorOpen ? 'Закрити редактор' : 'Редактор міста'}
           </button>
         </div>
@@ -168,14 +169,17 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
         ))}
       </section>
 
-      {editorOpen && (
+      {editorOpen && !editorPanelCollapsed && (
         <aside className="absolute bottom-3 left-3 right-3 z-40 max-h-[43dvh] overflow-y-auto rounded-2xl border border-emerald-200/25 bg-[#07130d]/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-xl sm:bottom-5 sm:left-5 sm:right-auto sm:w-80 sm:max-h-[70dvh]">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-black text-emerald-100">Редактор міста</h2>
               <p className="mt-0.5 text-[10px] text-white/60">Перетягуй іконки пальцем по карті</p>
             </div>
-            <button type="button" onClick={resetLayout} title="Повернути початкове розташування" className="flex h-9 items-center gap-1 rounded-lg border border-white/15 px-2 text-[10px] text-white/75"><RotateCcw className="h-3.5 w-3.5" /> Скинути</button>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => setEditorPanelCollapsed(true)} title="Згорнути панель, щоб бачити карту" className="flex h-9 items-center gap-1 rounded-lg border border-emerald-200/20 bg-emerald-300/10 px-2 text-[10px] font-bold text-emerald-100"><X className="h-3.5 w-3.5" /> Згорнути</button>
+              <button type="button" onClick={resetLayout} title="Повернути початкове розташування" className="flex h-9 items-center gap-1 rounded-lg border border-white/15 px-2 text-[10px] text-white/75"><RotateCcw className="h-3.5 w-3.5" /> Скинути</button>
+            </div>
           </div>
           <div className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-400/10 px-2 py-2 text-[10px] text-emerald-100"><Check className="h-3.5 w-3.5" /> Розташування автоматично зберігається на цьому пристрої</div>
           <p className="mb-2 mt-3 text-[10px] font-bold uppercase tracking-wider text-white/50">Додати об'єкт</p>
@@ -196,6 +200,12 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             ))}
           </div>
         </aside>
+      )}
+
+      {editorOpen && editorPanelCollapsed && (
+        <button type="button" onClick={() => setEditorPanelCollapsed(false)} className="absolute bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl border border-emerald-200/30 bg-[#07130d]/95 px-4 py-3 text-xs font-bold text-emerald-100 shadow-2xl backdrop-blur-xl">
+          <Pencil className="h-4 w-4" /> Відкрити панель редактора
+        </button>
       )}
 
       {!activePlace && !editorOpen && (
