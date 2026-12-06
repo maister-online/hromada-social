@@ -3284,3 +3284,69 @@ html, body, #root {
  .club-game-grid.is-editing{height:650px!important;min-height:650px!important}
  .club-game-grid.is-editing .club-game-tile{width:43%!important;min-height:132px!important;padding:9px!important}
 }
+
+
+/* ROYAL POLISSIA — rebuilt entrance: one shared frame with five independent transparent game portals */
+.gameclub-content{width:min(100%,1120px);margin-inline:auto;padding-inline:clamp(12px,3vw,28px)}
+.club-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 16px}
+.club-section-title h2{font-size:clamp(25px,5vw,38px);font-weight:900;letter-spacing:.035em;color:#fff0c8;text-shadow:0 3px 14px #000}
+.club-section-title>span{border:1px solid #e9ce8d77;border-radius:999px;padding:7px 12px;color:#f7dfad;background:#07120d66;font-size:10px;font-weight:900;letter-spacing:.12em}
+.club-game-grid{
+ position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,18px);
+ width:100%;padding:clamp(12px,2.5vw,24px);margin:0 auto 16px;
+ border:2px solid rgba(240,207,137,.9);border-radius:22px;
+ background:linear-gradient(145deg,rgba(7,19,15,.26),rgba(4,10,9,.18));
+ box-shadow:0 0 0 5px rgba(5,12,9,.3),0 18px 50px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.15);
+ overflow:hidden;isolation:isolate;
+}
+.club-game-grid:before{content:"ІГРОВІ СТОЛИ · ОБЕРИ СВІЙ";position:absolute;top:7px;left:15px;z-index:0;color:rgba(255,231,183,.65);font-size:8px;font-weight:900;letter-spacing:.2em;pointer-events:none}
+.club-game-tile,
+.club-game-tile.tile-poker,.club-game-tile.tile-durak,.club-game-tile.tile-blackjack,.club-game-tile.tile-seka,.club-game-tile.tile-slots{
+ position:relative;display:flex;min-width:0;min-height:174px;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ padding:16px 12px;margin:0;overflow:hidden;
+ border:1px solid rgba(255,226,169,.84)!important;border-radius:15px!important;
+ background:rgba(0,0,0,.035)!important;background-image:none!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 5px 18px rgba(0,0,0,.12)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ color:#fff4d6;text-align:center;touch-action:pan-y;transition:border-color .18s,transform .18s;
+}
+.club-game-tile:before,.club-game-tile:after{display:none!important;content:none!important}
+.club-game-tile .club-tile-art{font-size:clamp(30px,5vw,43px);line-height:1.05;color:#ffe5a5;text-shadow:0 3px 12px #000,0 0 18px #e8c47a66}
+.club-game-tile .club-tile-tag{border:1px solid rgba(255,226,169,.45);border-radius:999px;background:rgba(0,0,0,.12);padding:4px 9px;color:#f4dca8;font-size:8px;font-weight:900;letter-spacing:.16em}
+.club-game-tile>b{color:#fff0c8;font-size:clamp(16px,2.5vw,20px);font-weight:900;letter-spacing:.035em;text-shadow:0 2px 7px #000}
+.club-game-tile>small{color:rgba(255,246,224,.88);font-size:10px;line-height:1.35;text-shadow:0 2px 6px #000}
+.club-game-tile .club-tile-enter{margin-top:4px;border-top:1px solid rgba(255,226,169,.42);padding-top:8px;color:#ffe3a0;font-size:9px;font-weight:1000;letter-spacing:.13em;text-shadow:0 2px 5px #000}
+.club-game-tile:active{transform:translateY(1px)}
+.club-game-tile.tile-slots{grid-column:1/-1;min-height:150px}
+.club-game-grid.is-editing{
+ display:block!important;height:640px!important;min-height:640px!important;padding:0!important;
+ border:2px solid rgba(240,207,137,.95)!important;border-radius:22px!important;
+ background:rgba(0,0,0,.10)!important;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px)!important;
+ background-size:10% 10%!important;overflow:hidden!important;touch-action:none!important;
+}
+.club-game-grid.is-editing:before{content:"ОДНА СПІЛЬНА РАМКА · 5 ОКРЕМИХ ПЕРЕХОДІВ";top:8px;left:12px}
+.club-game-grid.is-editing .club-game-tile,
+.club-game-grid.is-editing .club-game-tile.tile-poker,.club-game-grid.is-editing .club-game-tile.tile-durak,
+.club-game-grid.is-editing .club-game-tile.tile-blackjack,.club-game-grid.is-editing .club-game-tile.tile-seka,
+.club-game-grid.is-editing .club-game-tile.tile-slots{
+ position:absolute!important;display:flex!important;width:40%!important;min-height:138px!important;
+ margin:0!important;padding:10px!important;box-sizing:border-box!important;
+ background:rgba(0,0,0,.025)!important;background-image:none!important;
+ border:1px solid rgba(255,226,169,.92)!important;border-radius:13px!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;
+ cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
+ transition:none!important;will-change:left,top,transform
+}
+.club-game-grid.is-editing .club-game-tile.is-selected{z-index:8!important;outline:2px solid #ffe28e!important;outline-offset:3px!important}
+.club-game-grid.is-editing .club-game-tile:active{cursor:grabbing!important}
+.club-editor-help{max-width:680px;margin:10px auto 16px;color:#fff0ce;font-size:11px;line-height:1.55;text-align:center;text-shadow:0 2px 5px #000}
+.club-editor-toolbar{position:relative;z-index:2}
+@media(max-width:520px){
+ .club-game-grid{gap:9px;padding:18px 9px 10px;border-radius:16px}
+ .club-game-tile,.club-game-tile.tile-poker,.club-game-tile.tile-durak,.club-game-tile.tile-blackjack,.club-game-tile.tile-seka{min-height:152px;padding:10px 7px}
+ .club-game-tile.tile-slots{min-height:132px}
+ .club-game-grid.is-editing{height:620px!important;min-height:620px!important}
+ .club-game-grid.is-editing .club-game-tile,.club-game-grid.is-editing .club-game-tile.tile-poker,.club-game-grid.is-editing .club-game-tile.tile-durak,.club-game-grid.is-editing .club-game-tile.tile-blackjack,.club-game-grid.is-editing .club-game-tile.tile-seka,.club-game-grid.is-editing .club-game-tile.tile-slots{width:44%!important;min-height:128px!important;padding:7px!important}
+ .club-game-grid.is-editing .club-game-tile .club-tile-art{font-size:25px}
+ .club-game-grid.is-editing .club-game-tile>b{font-size:13px}
+}
