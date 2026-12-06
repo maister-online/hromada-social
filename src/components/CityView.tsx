@@ -19,6 +19,7 @@ type CityPlace = {
   services: string[];
   x: number;
   y: number;
+  size: number;
   Icon: React.ElementType;
 };
 
@@ -28,18 +29,18 @@ const CITY_IMAGE_URL =
 const CITY_LAYOUT_KEY = 'hromada-social-rokytne-city-layout-v1';
 
 const DEFAULT_PLACES: CityPlace[] = [
-  { id: 'market', title: 'Центральний ринок', subtitle: 'Торгівля та продукти', description: 'Міський ринок Рокитного — місце зустрічі місцевих торговців і мандрівників.', services: ['Риба, гриби та ягоди', 'Їжа й припаси', 'Бурштин і знайдені речі'], x: 23, y: 48, Icon: ShoppingBasket },
-  { id: 'shop', title: 'Універсальний магазин', subtitle: 'Спорядження та товари', description: 'Магазин повсякденних товарів і спорядження для подорожей Поліссям.', services: ['Продукти й одяг', 'Рибальські снасті', 'Інструменти'], x: 51, y: 36, Icon: Store },
-  { id: 'trade', title: 'Обмінник і ломбард', subtitle: 'Валюта та цінні речі', description: 'Тут можна буде обмінювати ігрові валюти, оцінювати та продавати знайдені цінності.', services: ['Обмін гривень і золотих монет', 'Оцінка бурштину', 'Застава й викуп речей'], x: 76, y: 52, Icon: ArrowLeftRight },
-  { id: 'amber', title: 'Бурштинова майстерня', subtitle: 'Обробка та оцінка', description: 'Майстерня поліських бурштинарів для роботи зі знайденим бурштином.', services: ['Сортування', 'Обробка бурштину', 'Оцінка знахідок'], x: 83, y: 25, Icon: Hammer },
-  { id: 'cafe', title: 'Кафе', subtitle: 'Їжа, відпочинок і чутки', description: 'Місце, де можна перепочити, поїсти та почути новини від місцевих.', services: ['Їжа та напої', 'Відпочинок', 'Новини й зустрічі'], x: 39, y: 72, Icon: Coffee },
-  { id: 'warehouse', title: 'Старий склад', subtitle: 'Схованки та таємні угоди', description: 'Покинутий склад на околиці міста. Тут можуть ховатися тайники та секретні персонажі.', services: ['Пошук схованок', 'Таємні угоди', 'Секретні маршрути'], x: 12, y: 27, Icon: Warehouse },
-  { id: 'hospital', title: 'Міська лікарня', subtitle: 'Медицина та відновлення', description: 'Міська лікарня Рокитного. Тут персонаж зможе отримати медичну допомогу та відновити сили.', services: ['Медична допомога', 'Лікування персонажа', 'Відновлення здоров’я'], x: 18, y: 68, Icon: Hospital },
-  { id: 'police', title: 'Поліцейський відділок', subtitle: 'Порядок і звернення', description: 'Відділок поліції міста. Тут можна буде повідомити про подію та отримати службові завдання.', services: ['Звернення до поліції', 'Повідомлення про події', 'Службові завдання'], x: 63, y: 20, Icon: Shield },
-  { id: 'railway', title: 'Залізничний вокзал', subtitle: 'Подорожі та транспорт', description: 'Міський залізничний вокзал — пункт відправлення до інших населених пунктів і локацій гри.', services: ['Залізничні подорожі', 'Вибір напрямку', 'Розклад рейсів'], x: 88, y: 70, Icon: TrainFront },
-  { id: 'restaurant', title: 'Ресторан', subtitle: 'Страви та замовлення', description: 'Міський ресторан, де персонаж зможе замовляти страви, харчуватися та відпочивати.', services: ['Меню страв', 'Замовлення їжі', 'Відновлення енергії'], x: 47, y: 83, Icon: Utensils },
-  { id: 'park', title: 'Міський парк', subtitle: 'Відпочинок і дозвілля', description: 'Зелена зона відпочинку в центрі Рокитного. Місце для прогулянок, зустрічей та міських подій.', services: ['Прогулянки', 'Зустрічі персонажів', 'Міські події та завдання'], x: 31, y: 20, Icon: Trees },
-  { id: 'gameclub', title: 'Ігровий клуб', subtitle: 'Онлайн-мініігри', description: 'Ігровий клуб із розважальними автоматами та онлайн-мінііграми. Для участі використовуються лише віртуальні ігрові гроші.', services: ['Онлайн-мініігри', 'Ігрові автомати', 'Віртуальні ігрові гроші'], x: 70, y: 83, Icon: Gamepad2 },
+  { id: 'market', title: 'Центральний ринок', subtitle: 'Торгівля та продукти', description: 'Міський ринок Рокитного — місце зустрічі місцевих торговців і мандрівників.', services: ['Риба, гриби та ягоди', 'Їжа й припаси', 'Бурштин і знайдені речі'], x: 23, y: 48, size: 1, Icon: ShoppingBasket },
+  { id: 'shop', title: 'Універсальний магазин', subtitle: 'Спорядження та товари', description: 'Магазин повсякденних товарів і спорядження для подорожей Поліссям.', services: ['Продукти й одяг', 'Рибальські снасті', 'Інструменти'], x: 51, y: 36, size: 1, Icon: Store },
+  { id: 'trade', title: 'Обмінник і ломбард', subtitle: 'Валюта та цінні речі', description: 'Тут можна буде обмінювати ігрові валюти, оцінювати та продавати знайдені цінності.', services: ['Обмін гривень і золотих монет', 'Оцінка бурштину', 'Застава й викуп речей'], x: 76, y: 52, size: 1, Icon: ArrowLeftRight },
+  { id: 'amber', title: 'Бурштинова майстерня', subtitle: 'Обробка та оцінка', description: 'Майстерня поліських бурштинарів для роботи зі знайденим бурштином.', services: ['Сортування', 'Обробка бурштину', 'Оцінка знахідок'], x: 83, y: 25, size: 1, Icon: Hammer },
+  { id: 'cafe', title: 'Кафе', subtitle: 'Їжа, відпочинок і чутки', description: 'Місце, де можна перепочити, поїсти та почути новини від місцевих.', services: ['Їжа та напої', 'Відпочинок', 'Новини й зустрічі'], x: 39, y: 72, size: 1, Icon: Coffee },
+  { id: 'warehouse', title: 'Старий склад', subtitle: 'Схованки та таємні угоди', description: 'Покинутий склад на околиці міста. Тут можуть ховатися тайники та секретні персонажі.', services: ['Пошук схованок', 'Таємні угоди', 'Секретні маршрути'], x: 12, y: 27, size: 1, Icon: Warehouse },
+  { id: 'hospital', title: 'Міська лікарня', subtitle: 'Медицина та відновлення', description: 'Міська лікарня Рокитного. Тут персонаж зможе отримати медичну допомогу та відновити сили.', services: ['Медична допомога', 'Лікування персонажа', 'Відновлення здоров’я'], x: 18, y: 68, size: 1, Icon: Hospital },
+  { id: 'police', title: 'Поліцейський відділок', subtitle: 'Порядок і звернення', description: 'Відділок поліції міста. Тут можна буде повідомити про подію та отримати службові завдання.', services: ['Звернення до поліції', 'Повідомлення про події', 'Службові завдання'], x: 63, y: 20, size: 1, Icon: Shield },
+  { id: 'railway', title: 'Залізничний вокзал', subtitle: 'Подорожі та транспорт', description: 'Міський залізничний вокзал — пункт відправлення до інших населених пунктів і локацій гри.', services: ['Залізничні подорожі', 'Вибір напрямку', 'Розклад рейсів'], x: 88, y: 70, size: 1, Icon: TrainFront },
+  { id: 'restaurant', title: 'Ресторан', subtitle: 'Страви та замовлення', description: 'Міський ресторан, де персонаж зможе замовляти страви, харчуватися та відпочивати.', services: ['Меню страв', 'Замовлення їжі', 'Відновлення енергії'], x: 47, y: 83, size: 1, Icon: Utensils },
+  { id: 'park', title: 'Міський парк', subtitle: 'Відпочинок і дозвілля', description: 'Зелена зона відпочинку в центрі Рокитного. Місце для прогулянок, зустрічей та міських подій.', services: ['Прогулянки', 'Зустрічі персонажів', 'Міські події та завдання'], x: 31, y: 20, size: 1, Icon: Trees },
+  { id: 'gameclub', title: 'Ігровий клуб', subtitle: 'Онлайн-мініігри', description: 'Ігровий клуб із розважальними автоматами та онлайн-мінііграми. Для участі використовуються лише віртуальні ігрові гроші.', services: ['Онлайн-мініігри', 'Ігрові автомати', 'Віртуальні ігрові гроші'], x: 70, y: 83, size: 1, Icon: Gamepad2 },
 ];
 
 interface CityViewProps {
@@ -58,7 +59,7 @@ function loadCityPlaces(): CityPlace[] {
     return DEFAULT_PLACES.map((place) => {
       const point = positions[place.id];
       return point && Number.isFinite(point.x) && Number.isFinite(point.y)
-        ? { ...place, x: Math.max(3, Math.min(97, point.x)), y: Math.max(8, Math.min(92, point.y)) }
+        ? { ...place, x: Math.max(3, Math.min(97, point.x)), y: Math.max(8, Math.min(92, point.y)), size: Number.isFinite(point.size) ? Math.max(0.6, Math.min(1.8, point.size)) : place.size }
         : place;
     });
   } catch {
@@ -79,7 +80,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
 
   useEffect(() => {
     try {
-      const positions = Object.fromEntries(places.map(({ id, x, y }) => [id, { x, y }]));
+      const positions = Object.fromEntries(places.map(({ id, x, y, size }) => [id, { x, y, size }]));
       window.localStorage.setItem(CITY_LAYOUT_KEY, JSON.stringify(positions));
     } catch {
       // Storage may be unavailable; the current layout still works for this session.
@@ -104,7 +105,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
     const data = {
       location: 'Місто Рокитне',
       format: 1,
-      places: Object.fromEntries(places.map(({ id, x, y }) => [id, { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) }]))
+      places: Object.fromEntries(places.map(({ id, x, y, size }) => [id, { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)), size: Number(size.toFixed(2)) }]))
     };
     setExportedCoordinates(JSON.stringify(data, null, 2));
   };
@@ -150,7 +151,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
       </header>
 
       <section ref={mapRef} className="absolute inset-0 z-10" aria-label="Заклади міста Рокитне">
-        {places.map(({ id, title, Icon, x, y }) => (
+        {places.map(({ id, title, Icon, x, y, size }) => (
           <button
             key={id}
             type="button"
@@ -168,7 +169,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             onClick={() => { if (!editorOpen) setActiveId(id); }}
             aria-label={editorOpen ? 'Перетягнути: ' + title : title}
             title={editorOpen ? 'Перетягни, щоб перемістити: ' + title : title}
-            style={{ left: x + '%', top: y + '%', touchAction: editorOpen ? 'none' : 'auto' }}
+            style={{ left: x + '%', top: y + '%', transform: 'translate(-50%, -50%) scale(' + size + ')', touchAction: editorOpen ? 'none' : 'auto' }}
             className={'city-location-marker absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full text-emerald-50 drop-shadow-[0_3px_8px_rgba(0,0,0,.95)] ' + (editorOpen ? 'cursor-grab active:cursor-grabbing' : '') + (draggingId === id ? ' z-40 scale-110' : '')}
           >
             <span className={'flex h-9 w-9 items-center justify-center rounded-full border-2 border-emerald-100 bg-[#10291d]/95 shadow-[0_0_0_4px_rgba(0,0,0,.28),0_0_18px_rgba(16,185,129,.4)] ' + (draggingId === id ? 'ring-4 ring-amber-300' : '')}>
@@ -210,10 +211,17 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
           </div>
           <p className="mb-2 mt-3 text-[10px] font-bold uppercase tracking-wider text-white/50">Розміщені об'єкти</p>
           <div className="space-y-1">
-            {places.map(({ id, title, Icon }) => (
-              <div key={id} className="flex items-center justify-between gap-2 rounded-lg bg-white/[.045] px-2 py-1.5">
-                <span className="flex items-center gap-2 text-[10px] text-white/80"><Icon className="h-3.5 w-3.5 text-emerald-200" />{title}</span>
-                <button type="button" onClick={() => setPlaces((current) => current.filter((place) => place.id !== id))} title={'Прибрати ' + title} className="rounded p-1 text-red-300/80"><Trash2 className="h-3.5 w-3.5" /></button>
+            {places.map(({ id, title, Icon, size }) => (
+              <div key={id} className="rounded-lg bg-white/[.045] px-2 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-[10px] text-white/80"><Icon className="h-3.5 w-3.5 text-emerald-200" />{title}</span>
+                  <button type="button" onClick={() => setPlaces((current) => current.filter((place) => place.id !== id))} title={'Прибрати ' + title} className="rounded p-1 text-red-300/80"><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
+                <div className="mt-1 flex items-center gap-2 text-[9px] text-white/55">
+                  <span>Розмір</span>
+                  <input aria-label={'Розмір іконки: ' + title} type="range" min="0.6" max="1.8" step="0.05" value={size} onChange={(event) => { const nextSize = Number(event.target.value); setPlaces((current) => current.map((place) => place.id === id ? { ...place, size: nextSize } : place)); }} className="min-w-0 flex-1 accent-emerald-400" />
+                  <span className="w-8 text-right">{Math.round(size * 100)}%</span>
+                </div>
               </div>
             ))}
           </div>
