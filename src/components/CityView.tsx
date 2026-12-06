@@ -53,7 +53,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
   const activePlace = places.find((place) => place.id === activeId);
 
   const movePlace = (id: PlaceId, event: React.PointerEvent<HTMLButtonElement>) => {
-    if (!editorOpen || !mapRef.current) return;
+    if (!editorOpen || id === 'trade' || !mapRef.current) return;
     const rect = mapRef.current.getBoundingClientRect();
     const x = Math.max(2, Math.min(98, ((event.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(5, Math.min(95, ((event.clientY - rect.top) / rect.height) * 100));
@@ -109,14 +109,14 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             key={id}
             type="button"
             onClick={() => { if (!editorOpen) setActiveId(id); }}
-            onPointerDown={(event) => { if (editorOpen) { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setDraggingId(id); movePlace(id, event); } }}
-            onPointerMove={(event) => { if (editorOpen && draggingId === id) movePlace(id, event); }}
+            onPointerDown={(event) => { if (editorOpen && id !== 'trade') { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setDraggingId(id); movePlace(id, event); } }}
+            onPointerMove={(event) => { if (editorOpen && id !== 'trade' && draggingId === id) movePlace(id, event); }}
             onPointerUp={() => setDraggingId(null)}
             onPointerCancel={() => setDraggingId(null)}
-            aria-label={editorOpen ? 'Перетягнути: ' + title : title}
+            aria-label={editorOpen && id !== 'trade' ? 'Перетягнути: ' + title : title}
             title={title}
             style={{ left: x + '%', top: y + '%', transform: 'translate(-50%, -50%) scale(' + size + ')' }}
-            className={`city-location-marker group absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-xl text-emerald-50 drop-shadow-[0_4px_10px_rgba(0,0,0,.95)] transition-transform duration-150 hover:z-20 hover:brightness-125 active:brightness-125 ${editorOpen ? 'cursor-grab ring-2 ring-amber-300/80' : ''} ${draggingId === id ? 'z-30 cursor-grabbing' : ''}`}
+            className={`city-location-marker group absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-xl text-emerald-50 drop-shadow-[0_4px_10px_rgba(0,0,0,.95)] transition-transform duration-150 hover:z-20 hover:brightness-125 active:brightness-125 ${editorOpen && id !== 'trade' ? 'cursor-grab ring-2 ring-amber-300/80' : ''} ${draggingId === id ? 'z-30 cursor-grabbing' : ''}`}
           >
             <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-100/80 bg-gradient-to-br from-[#315c43] via-[#173b29] to-[#08180f] text-emerald-50 shadow-[0_0_0_2px_rgba(0,0,0,.55),0_0_0_4px_rgba(185,238,199,.18),0_5px_14px_rgba(0,0,0,.8),inset_0_1px_0_rgba(255,255,255,.35)] transition-all group-hover:border-amber-200 group-hover:shadow-[0_0_0_2px_rgba(0,0,0,.55),0_0_0_4px_rgba(251,191,36,.28),0_0_20px_rgba(251,191,36,.4)]">
               <span className="absolute inset-[3px] rounded-[10px] border border-white/10" />
@@ -133,7 +133,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             <div><p className="text-xs font-black text-amber-200">РЕДАКТОР МІСТА</p><p className="mt-1 text-[10px] text-white/65">Перетягни значок у потрібне місце</p></div>
             <button type="button" onClick={copyCoordinates} className="rounded-xl border border-emerald-200/30 bg-emerald-500/15 px-3 py-2 text-[10px] font-black text-emerald-100">Копіювати координати</button>
           </div>
-          <p className="mt-2 text-[10px] text-amber-100/80">Зараз редагується: {draggingId ? places.find((p) => p.id === draggingId)?.title : 'усі значки'}</p>
+          <p className="mt-2 text-[10px] text-amber-100/80">Зараз редагуються всі значки, крім «Обмінник і ломбард»</p>
         </div>
       )}
 
