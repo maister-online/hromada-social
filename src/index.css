@@ -3225,3 +3225,19 @@ html, body, #root {
 .club-result{background:rgba(0,0,0,.22)}
 .gameclub-footer{color:rgba(255,245,220,.82);text-shadow:0 1px 4px #000}
 
+/* Touch editor for game-club transition tiles */
+.club-editor-toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.club-editor-toolbar>button{border:1px solid rgba(237,207,139,.55);border-radius:9px;background:rgba(8,14,20,.72);padding:9px 12px;color:#ffe4a6;font-size:9px;font-weight:900;letter-spacing:.07em}
+.club-editor-toolbar>button.active{background:rgba(32,93,79,.8);border-color:#83e6c5}
+.club-editor-toolbar>label{color:#f7e7c4;font-size:9px;font-weight:800}
+.club-editor-size{display:flex;align-items:center;gap:9px;border:1px solid #e4c77b66;border-radius:9px;background:#080e18c9;padding:4px 7px;color:#fff0c4}
+.club-editor-size button{width:32px;height:30px;border:1px solid #e5c77d66;border-radius:7px;background:#27324a;color:#fff;font-size:20px;line-height:1}
+.club-editor-size b{min-width:42px;text-align:center;font-size:10px}
+.club-editor-toolbar .club-editor-reset{color:#f4c0b2;border-color:#e59b8666}
+.club-game-grid.is-editing{position:relative;display:block;width:100%;height:560px;min-height:560px;border:1px dashed rgba(255,229,177,.38);border-radius:18px;background:rgba(3,8,14,.12);overflow:hidden;touch-action:none}
+.club-game-grid.is-editing .club-game-tile{position:absolute;width:40%;min-height:142px;margin:0;z-index:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.club-game-grid.is-editing .club-game-tile:active{cursor:grabbing;transform:translate(-50%,0) scale(var(--tile-scale,1))}
+.club-game-grid.is-editing .club-game-tile.is-selected{z-index:4;outline:2px solid #fff0a8;outline-offset:3px;box-shadow:0 0 0 5px #d9a7ff44,0 12px 30px #0009}
+.club-editor-help{margin:9px 2px 16px;color:#f4e7cb;font-size:10px;line-height:1.5;text-align:center;text-shadow:0 1px 4px #000}
+@media(max-width:520px){.club-game-grid.is-editing{height:590px;min-height:590px}.club-game-grid.is-editing .club-game-tile{width:43%;min-height:132px;padding:10px}.club-editor-toolbar{gap:6px}.club-editor-toolbar>button{padding:8px 9px;font-size:8px}}
+
