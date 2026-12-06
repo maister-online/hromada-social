@@ -3163,3 +3163,12 @@ html, body, #root {
 .slot-reels.is-spinning div{animation:pyramid-reel .075s linear infinite;filter:blur(1.5px)}
 .club-currency-strip{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:14px 0;padding:14px 17px;border:1px solid #8dd7ce55;border-radius:14px;background:linear-gradient(110deg,#0b2930dd,#231a37dd);box-shadow:0 10px 28px #0005}
 .club-currency-strip>div{display:flex;flex-direction:column;gap:5px}.club-currency-strip small{font-size:9px;color:#a9d8d0;letter-spacing:.13em}.club-currency-strip b{font-size:18px;color:#fff0c4}
+
+/* Pyramid slot: five reels, three rows and fifteen symbol cells */
+.pyramid-machine{width:min(96%,560px)}
+.pyramid-machine .slot-reels.pyramid-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,clamp(42px,8vw,66px));gap:4px;margin:13px 0 9px;padding:6px;border:1px solid #f7d98c88;border-radius:12px;background:linear-gradient(180deg,#160f28,#080e19);box-shadow:inset 0 0 20px #000b,0 0 18px #e8bb5b55}
+.pyramid-machine .slot-reels.pyramid-grid div{display:grid;place-items:center;min-width:0;min-height:0;border:2px solid #d6b56c;border-radius:7px;background:linear-gradient(145deg,#fffbe9,#d8c69d);font-size:clamp(20px,5vw,34px);line-height:1;text-shadow:0 2px 3px #fff}
+.pyramid-machine .slot-reels.pyramid-grid .scatter-symbol{background:linear-gradient(145deg,#f8dc8d,#a86d2b);border-color:#fff0ad;box-shadow:inset 0 0 12px #fff7,0 0 9px #ffd36c}
+.pyramid-machine .slot-reels.pyramid-grid .wild-symbol{background:linear-gradient(145deg,#f1b8ef,#7041a2);border-color:#f9d8ff;box-shadow:inset 0 0 12px #fff7,0 0 9px #e6a8ff}
+.pyramid-machine .slot-reels.pyramid-grid.is-spinning div{animation:pyramid-reel .075s linear infinite;filter:blur(1px)}
+@media(max-width:520px){.pyramid-machine{width:100%;padding:8px}.pyramid-machine .slot-reels.pyramid-grid{gap:3px;padding:4px;grid-template-rows:repeat(3,clamp(39px,12vw,55px))}.pyramid-machine .slot-reels.pyramid-grid div{border-width:1px}}
