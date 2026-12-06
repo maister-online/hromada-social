@@ -170,7 +170,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             aria-label={editorOpen ? 'Перетягнути: ' + title : title}
             title={editorOpen ? 'Перетягни, щоб перемістити: ' + title : title}
             style={{ left: x + '%', top: y + '%', transform: 'translate(-50%, -50%) scale(' + size + ')', touchAction: editorOpen ? 'none' : 'auto' }}
-            className={'city-location-marker absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full text-emerald-50 drop-shadow-[0_3px_8px_rgba(0,0,0,.95)] ' + (editorOpen ? 'cursor-grab active:cursor-grabbing' : '') + (draggingId === id ? ' z-40 scale-110' : '')}
+            className={'city-location-marker absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full text-emerald-50 drop-shadow-[0_3px_8px_rgba(0,0,0,.95)] ' + (editorOpen ? 'cursor-grab active:cursor-grabbing' : '') + (draggingId === id ? ' z-40' : '')}
           >
             <span className={'flex h-9 w-9 items-center justify-center rounded-full border-2 border-emerald-100 bg-[#10291d]/95 shadow-[0_0_0_4px_rgba(0,0,0,.28),0_0_18px_rgba(16,185,129,.4)] ' + (draggingId === id ? 'ring-4 ring-amber-300' : '')}>
               <Icon className="h-4 w-4" />
@@ -217,10 +217,12 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
                   <span className="flex items-center gap-2 text-[10px] text-white/80"><Icon className="h-3.5 w-3.5 text-emerald-200" />{title}</span>
                   <button type="button" onClick={() => setPlaces((current) => current.filter((place) => place.id !== id))} title={'Прибрати ' + title} className="rounded p-1 text-red-300/80"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
-                <div className="mt-1 flex items-center gap-2 text-[9px] text-white/55">
-                  <span>Розмір</span>
-                  <input aria-label={'Розмір іконки: ' + title} type="range" min="0.6" max="1.8" step="0.05" value={size} onChange={(event) => { const nextSize = Number(event.target.value); setPlaces((current) => current.map((place) => place.id === id ? { ...place, size: nextSize } : place)); }} className="min-w-0 flex-1 accent-emerald-400" />
-                  <span className="w-8 text-right">{Math.round(size * 100)}%</span>
+                <div className="mt-2 flex items-center gap-2 text-[10px] text-white/75">
+                  <span className="shrink-0">Розмір</span>
+                  <button type="button" aria-label={'Зменшити іконку: ' + title} onClick={() => setPlaces((current) => current.map((place) => place.id === id ? { ...place, size: Math.max(0.5, Math.round((place.size - 0.1) * 100) / 100) } : place))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-lg font-black text-white active:bg-white/20">−</button>
+                  <input aria-label={'Розмір іконки: ' + title} type="range" min="0.5" max="2.5" step="0.05" value={size} onChange={(event) => { const nextSize = Number(event.target.value); setPlaces((current) => current.map((place) => place.id === id ? { ...place, size: nextSize } : place)); }} className="h-8 min-w-0 flex-1 accent-emerald-400" />
+                  <button type="button" aria-label={'Збільшити іконку: ' + title} onClick={() => setPlaces((current) => current.map((place) => place.id === id ? { ...place, size: Math.min(2.5, Math.round((place.size + 0.1) * 100) / 100) } : place))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-200/30 bg-emerald-400/15 text-lg font-black text-emerald-100 active:bg-emerald-400/30">+</button>
+                  <span className="w-10 shrink-0 text-right font-bold tabular-nums">{Math.round(size * 100)}%</span>
                 </div>
               </div>
             ))}
