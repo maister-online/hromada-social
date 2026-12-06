@@ -77,9 +77,6 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             <span className="flex items-center gap-1 text-yellow-200"><Gem className="h-3.5 w-3.5" />{goldCoins}</span>
             <span className="flex items-center gap-1 text-orange-200"><Gem className="h-3.5 w-3.5" />{amberShards}</span>
           </div>
-          <button type="button" onClick={() => { setEditorOpen((open) => !open); setEditorPanelCollapsed(false); setActiveId(null); }} className="flex items-center gap-2 rounded-xl border border-emerald-200/30 bg-[#10291d]/95 px-3 py-2 text-xs font-bold text-emerald-100 shadow-lg">
-            <Pencil className="h-4 w-4" /> {editorOpen ? 'Закрити редактор' : 'Редактор міста'}
-          </button>
         </div>
       </header>
 
