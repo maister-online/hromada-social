@@ -55,7 +55,7 @@ function loadCityPlaces(): CityPlace[] {
   try {
     const saved = window.localStorage.getItem(CITY_LAYOUT_KEY);
     if (!saved) return DEFAULT_PLACES;
-    const positions = JSON.parse(saved) as Record<string, { x: number; y: number }>;
+    const positions = JSON.parse(saved) as Record<string, { x: number; y: number; size?: number }>;
     return DEFAULT_PLACES.map((place) => {
       const point = positions[place.id];
       return point && Number.isFinite(point.x) && Number.isFinite(point.y)
