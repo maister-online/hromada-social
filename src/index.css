@@ -3243,3 +3243,44 @@ html, body, #root {
 .club-editor-help{margin:9px 2px 16px;color:#f4e7cb;font-size:10px;line-height:1.5;text-align:center;text-shadow:0 1px 4px #000}
 @media(max-width:520px){.club-game-grid.is-editing{height:590px;min-height:590px}.club-game-grid.is-editing .club-game-tile{width:43%;min-height:132px;padding:10px}.club-editor-toolbar{gap:6px}.club-editor-toolbar>button{padding:8px 9px;font-size:8px}}
 
+
+
+/* Game-club editor: visible placement frame, draggable transparent transition cards */
+.club-game-grid.is-editing{
+  position:relative!important;display:block!important;width:100%!important;
+  height:620px!important;min-height:620px!important;box-sizing:border-box!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+  border:2px solid rgba(255,226,156,.95)!important;border-radius:16px!important;
+  background-color:rgba(4,10,12,.10)!important;
+  background-image:linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px)!important;
+  background-size:10% 10%!important;touch-action:none!important;overscroll-behavior:contain!important;
+}
+.club-game-grid.is-editing:before{
+  content:"ПОЛЕ РОЗТАШУВАННЯ · ПЕРЕТЯГУЙ КАРТКИ";position:absolute;left:10px;top:8px;
+  z-index:0;color:rgba(255,235,190,.75);font-size:8px;font-weight:800;letter-spacing:.13em;pointer-events:none
+}
+.club-game-grid.is-editing .club-game-tile,
+.club-game-grid.is-editing .club-game-tile.tile-poker,
+.club-game-grid.is-editing .club-game-tile.tile-durak,
+.club-game-grid.is-editing .club-game-tile.tile-blackjack,
+.club-game-grid.is-editing .club-game-tile.tile-seka,
+.club-game-grid.is-editing .club-game-tile.tile-slots{
+  position:absolute!important;display:flex!important;width:40%!important;min-height:142px!important;
+  margin:0!important;padding:12px!important;box-sizing:border-box!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:1px solid rgba(255,235,190,.9)!important;border-radius:12px!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
+  transition:none!important;will-change:left,top,transform
+}
+.club-game-grid.is-editing .club-game-tile:before,
+.club-game-grid.is-editing .club-game-tile:after{display:none!important;content:none!important}
+.club-game-grid.is-editing .club-game-tile.is-selected{
+  z-index:8!important;outline:3px solid #ffe28e!important;outline-offset:3px!important;
+  border:2px solid #fff0bd!important
+}
+.club-game-grid.is-editing .club-game-tile:active{cursor:grabbing!important;transform:translate(-50%,0) scale(var(--tile-scale,1))}
+@media(max-width:520px){
+ .club-game-grid.is-editing{height:650px!important;min-height:650px!important}
+ .club-game-grid.is-editing .club-game-tile{width:43%!important;min-height:132px!important;padding:9px!important}
+}
