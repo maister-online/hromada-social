@@ -8,7 +8,7 @@ type TilePosition = {x:number;y:number;scale:number};
 type TilePositions = Record<string,TilePosition>;
 const DEFAULT_TILE_POSITIONS:TilePositions = {
  poker:{x:24,y:8,scale:1},durak:{x:76,y:8,scale:1},
- blackjack:{x:24,y:43,scale:1},seka:{x:76,y:43,scale:1},slots:{x:50,y:78,scale:1}
+ blackjack:{x:24,y:43,scale:1},seka:{x:76,y:43,scale:1},slots:{x:50,y:72,scale:1}
 };
 const TILE_POSITIONS_KEY='royal-polissia-gameclub-tile-layout-v1';
 
@@ -36,7 +36,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const stageRef=useRef<HTMLDivElement>(null);
  const dragRef=useRef<{id:string;pointerId:number}|null>(null);
  const saveTilePositions=(next:TilePositions)=>{setTilePositions(next);try{localStorage.setItem(TILE_POSITIONS_KEY,JSON.stringify(next));}catch{}};
- const moveTile=(id:string,e:React.PointerEvent<HTMLButtonElement>)=>{if(!editorOpen||dragRef.current?.id!==id||!stageRef.current)return;const rect=stageRef.current.getBoundingClientRect();const next={...tilePositions,[id]:{...tilePositions[id],x:Math.max(8,Math.min(92,((e.clientX-rect.left)/rect.width)*100)),y:Math.max(3,Math.min(91,((e.clientY-rect.top)/rect.height)*100))}};saveTilePositions(next);};
+ const moveTile=(id:string,e:React.PointerEvent<HTMLButtonElement>)=>{if(!editorOpen||dragRef.current?.id!==id||!stageRef.current)return;const rect=stageRef.current.getBoundingClientRect();const next={...tilePositions,[id]:{...tilePositions[id],x:Math.max(22,Math.min(78,((e.clientX-rect.left)/rect.width)*100)),y:Math.max(3,Math.min(72,((e.clientY-rect.top)/rect.height)*100))}};saveTilePositions(next);};
  const copyTilePositions=()=>{const payload=JSON.stringify({location:'ігровий клуб',tiles:tilePositions},null,2);const fallback=()=>{const area=document.createElement('textarea');area.value=payload;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch{}area.remove();setMessage(ok?'Координати скопійовано. Надішли їх у чат.':'Не вдалося скопіювати. Спробуй ще раз.');};if(navigator.clipboard?.writeText){void navigator.clipboard.writeText(payload).then(()=>setMessage('Координати скопійовано. Надішли їх у чат.')).catch(fallback);}else fallback();};
  const changeTileScale=(delta:number)=>{const next={...tilePositions,[selectedTile]:{...tilePositions[selectedTile],scale:Math.max(.55,Math.min(1.8,Math.round((tilePositions[selectedTile].scale+delta)*100)/100))}};saveTilePositions(next);};
  const resetTilePositions=()=>saveTilePositions(DEFAULT_TILE_POSITIONS);
