@@ -147,7 +147,7 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile) {
       setConnectionStatus(isReconnect ? 'reconnecting' : 'connecting');
 
       // GitHub Pages hosts only the client. The WebSocket game server runs separately on Render.
-      const serverUrl = (import.meta.env.VITE_DURAK_SERVER_URL || 'https://hromada-durak-server.onrender.com').replace(/\\/+$/, '');
+      const serverUrl = (import.meta.env.VITE_DURAK_SERVER_URL || 'https://hromada-durak-server.onrender.com').replace(/\/+$/, '');
       const wsUrl = `${serverUrl.replace(/^http/, 'ws')}/ws`;
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
