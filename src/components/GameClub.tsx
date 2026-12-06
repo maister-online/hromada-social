@@ -1,16 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import gameClubPhoto from '../../Gaming_club_with_card_games_f1fd2929_2K.jpg';
 import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 
 type Game = 'lobby'|'slots'|'blackjack'|'poker'|'seka'|'durak';
 type Card = { rank:string; suit:string; value:number };
-type TilePosition = {x:number;y:number;scale:number};
-type TilePositions = Record<string,TilePosition>;
-const DEFAULT_TILE_POSITIONS:TilePositions = {
- poker:{x:24,y:8,scale:1},durak:{x:76,y:8,scale:1},
- blackjack:{x:24,y:43,scale:1},seka:{x:76,y:43,scale:1},slots:{x:50,y:72,scale:1}
-};
-const TILE_POSITIONS_KEY='royal-polissia-gameclub-tile-layout-v1';
 
 const suits = ['♠','♥','♦','♣'];
 const deck = ():Card[] => suits.flatMap(s=>['2','3','4','5','6','7','8','9','10','J','Q','K','A'].map(r=>({rank:r,suit:s,value:r==='A'?14:['J','Q','K'].includes(r)?10:Number(r)})));
@@ -30,17 +23,6 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const [win,setWin]=useState(0);
  const [soundOn,setSoundOn]=useState(true);
  const [spinning,setSpinning]=useState(false);
- const [editorOpen,setEditorOpen]=useState(false);
- const [selectedTile,setSelectedTile]=useState('poker');
- const [tilePositions,setTilePositions]=useState<TilePositions>(()=>{try{const saved=localStorage.getItem(TILE_POSITIONS_KEY);return saved?{...DEFAULT_TILE_POSITIONS,...JSON.parse(saved)}:DEFAULT_TILE_POSITIONS;}catch{return DEFAULT_TILE_POSITIONS;}});
- const stageRef=useRef<HTMLDivElement>(null);
- const dragRef=useRef<{id:string;pointerId:number;startX:number;startY:number;baseX:number;baseY:number;stageWidth:number;stageHeight:number}|null>(null);
- const saveTilePositions=(next:TilePositions)=>{setTilePositions(next);try{localStorage.setItem(TILE_POSITIONS_KEY,JSON.stringify(next));}catch{}};
- const beginTileDrag=(e:React.PointerEvent<HTMLButtonElement>,id:string)=>{if(!editorOpen||!stageRef.current)return;e.preventDefault();e.stopPropagation();const stage=stageRef.current.getBoundingClientRect();try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}dragRef.current={id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,baseX:tilePositions[id].x,baseY:tilePositions[id].y,stageWidth:stage.width,stageHeight:stage.height};setSelectedTile(id);};
- const moveTile=(e:React.PointerEvent<HTMLButtonElement>)=>{const drag=dragRef.current;if(!editorOpen||!drag||drag.pointerId!==e.pointerId)return;e.preventDefault();const pos=tilePositions[drag.id];const halfWidth=21.5*pos.scale;const maxY=Math.max(0,82-(pos.scale-1)*12);const x=Math.max(halfWidth,Math.min(100-halfWidth,drag.baseX+(e.clientX-drag.startX)/drag.stageWidth*100));const y=Math.max(0,Math.min(maxY,drag.baseY+(e.clientY-drag.startY)/drag.stageHeight*100));saveTilePositions({...tilePositions,[drag.id]:{...pos,x,y}});};
- const copyTilePositions=()=>{const payload=JSON.stringify({location:'ігровий клуб',tiles:tilePositions},null,2);const fallback=()=>{const area=document.createElement('textarea');area.value=payload;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch{}area.remove();setMessage(ok?'Координати скопійовано. Надішли їх у чат.':'Не вдалося скопіювати. Спробуй ще раз.');};if(navigator.clipboard?.writeText){void navigator.clipboard.writeText(payload).then(()=>setMessage('Координати скопійовано. Надішли їх у чат.')).catch(fallback);}else fallback();};
- const changeTileScale=(delta:number)=>{const next={...tilePositions,[selectedTile]:{...tilePositions[selectedTile],scale:Math.max(.55,Math.min(1.8,Math.round((tilePositions[selectedTile].scale+delta)*100)/100))}};saveTilePositions(next);};
- const resetTilePositions=()=>saveTilePositions(DEFAULT_TILE_POSITIONS);
 
  const sfx=(kind:'spin'|'win'|'lose'|'card'|'click')=>{if(!soundOn)return;try{const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const now=ctx.currentTime;const notes=kind==='win'?[660,880,1100]:kind==='lose'?[220,165]:kind==='card'?[520,680]:kind==='click'?[440]:[180,240,320,420,520];notes.forEach((hz,i)=>{const o=ctx.createOscillator();const gain=ctx.createGain();o.type=kind==='spin'?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*(kind==='spin'? 0.075:.11));gain.gain.setValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11));gain.gain.exponentialRampToValueAtTime(kind==='win'?.09:.045,now+i*(kind==='spin'? 0.075:.11)+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11)+.12);o.connect(gain);gain.connect(ctx.destination);o.start(now+i*(kind==='spin'? 0.075:.11));o.stop(now+i*(kind==='spin'? 0.075:.11)+.13);});window.setTimeout(()=>void ctx.close(),1200);}catch{}};
  const reset=(g:Game)=>{sfx('click');setGame(g);setMessage('Обери ставку та починай гру');setPlayer([]);setDealer([]);setRevealed(false);setWin(0);};
@@ -82,13 +64,9 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const finishSeka=()=>{setRevealed(true);const p=sekaValue(player),d=sekaValue(dealer);pay(p>d?bet*2:p===d?bet:0,p>d?'Сєка за тобою! ×2':p===d?'Нічия — ставку повернуто':'Суперник переміг');};
  const title=games.find(g=>g.id===game)?.name||'Ігровий клуб';
  return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
- <header className="gameclub-header"><button className="club-back" onClick={()=>game==='lobby'?onClose():reset('lobby')}><ArrowLeft size={18}/><span>{game==='lobby'?'До міста':'Зал клубу'}</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>
+ {game!=='lobby'&&<header className="gameclub-header"><button className="club-back" onClick={()=>game==='lobby'?onClose():reset('lobby')}><ArrowLeft size={18}/><span>{game==='lobby'?'До міста':'Зал клубу'}</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>}
  <div className="gameclub-content">{game==='lobby'?<>
- <div className="club-section-title"><div><small>ROYAL POLISSIA · ІГРОВІ ЗАЛИ</small><h2>Обери гру</h2></div><span>05 ІГОР</span></div>
- <div className="club-editor-toolbar"><button className={editorOpen?'active':''} onClick={()=>setEditorOpen(v=>!v)}>{editorOpen?'ЗАВЕРШИТИ РЕДАГУВАННЯ':'✥ РЕДАГУВАТИ ПЕРЕХОДИ'}</button>{editorOpen&&<><label>ОБРАНО: {games.find(g=>g.id===selectedTile)?.name}</label><div className="club-editor-size"><button onClick={()=>changeTileScale(-.1)} aria-label="Зменшити">−</button><b>{Math.round(tilePositions[selectedTile].scale*100)}%</b><button onClick={()=>changeTileScale(.1)} aria-label="Збільшити">+</button></div><button onClick={copyTilePositions}>СКОПІЮВАТИ КООРДИНАТИ</button><button className="club-editor-reset" onClick={resetTilePositions}>СКИНУТИ</button></>}</div>
- <div ref={stageRef} className={'club-game-grid '+(editorOpen?'is-editing':'')}>{games.map(g=>{const pos=tilePositions[g.id];return <button key={g.id} className={'club-game-tile tile-'+g.id+(editorOpen&&selectedTile===g.id?' is-selected':'')} style={editorOpen?{left:pos.x+'%',top:pos.y+'%',transform:'translate(-50%,0) scale('+pos.scale+')',transformOrigin:'top center'}:undefined} onPointerDown={e=>beginTileDrag(e,g.id)} onPointerMove={moveTile} onPointerUp={e=>{if(dragRef.current?.pointerId===e.pointerId){try{e.currentTarget.releasePointerCapture(e.pointerId);}catch{}dragRef.current=null;}}} onPointerCancel={()=>{dragRef.current=null;}} onClick={()=>{if(editorOpen){setSelectedTile(g.id);return;}start(g.id);}}><span className="club-tile-art">{g.icon}</span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">{editorOpen?'ПЕРЕТЯГНИ МЕНЕ':'ВІДКРИТИ ГРУ ↗'}</span></button>})}</div>
- {editorOpen&&<p className="club-editor-help">Перетягни картку пальцем. Вибери її, щоб змінити розмір. Координати копіюються окремо для всіх п’яти переходів.</p>}
- <div className="club-notice"><span>ⓘ</span><p>Розважальні мініігри. Ігрові гривні — віртуальний баланс персонажа, без реальної грошової вартості, депозитів або виведення коштів.</p></div>
+ <div className="club-hotspot-stage" aria-label="Ігрові переходи">{games.map(g=><button key={g.id} type="button" className={'club-hotspot club-hotspot-'+g.id} aria-label={g.name} title={g.name} onClick={()=>start(g.id)}/>)}</div>
  </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
  <div className={'club-felt felt-'+game}>
  {game==='slots'&&<><div className="pyramid-slot-scene"><div className="pyramid-skyline"><span>☼</span><i>𓂀</i><b>𓆣</b><small className="pyramid-photo-credit">Фото: kallerna · Wikimedia Commons · CC BY-SA 3.0</small></div><div className="pyramid-art"><span>𓃭</span><strong>𓇳</strong><span>𓋹</span></div><div className="slot-machine pyramid-machine"><div className="slot-top"><Crown size={18}/> PHARAOH PYRAMID JACKPOT <Crown size={18}/></div><div className={'slot-reels pyramid-grid '+(spinning?'is-spinning':'')}>{reels.map((r,i)=><div key={i} className={r==='𓊝'?'scatter-symbol':r==='👸'?'wild-symbol':''}>{r}</div>)}</div><div className="slot-payline">15 ЛІНІЙ · WILD 👸 · SCATTER 𓊝 · 5 FREE SPINS</div></div><p className="club-table-hint">Скарби фараонів · 5 барабанів × 3 ряди · 15 ліній виплат</p></div></>}
@@ -108,5 +86,5 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  {game==='seka'&&player.length>0&&!revealed&&<button className="club-play" onClick={finishSeka}>ВІДКРИТИ КАРТИ</button>}
  {(revealed||game==='slots'&&message!=='Обери ставку та починай гру')&&<button className="club-secondary" onClick={()=>reset(game)}>ЩЕ РАУНД</button>}
  </div>{credits<bet&&<div className="club-low-balance">Недостатньо ігрових гривень для цієї ставки.</div>}</section>}</div>
- <footer className="gameclub-footer"><span>♛ ROYAL POLISSIA</span><span>ВІРТУАЛЬНА ГРА · БЕЗ РЕАЛЬНИХ ГРОШЕЙ</span></footer></main>;
+ {game!=='lobby'&&<footer className="gameclub-footer"><span>♛ ROYAL POLISSIA</span><span>ВІРТУАЛЬНА ГРА · БЕЗ РЕАЛЬНИХ ГРОШЕЙ</span></footer>}</main>;
 };
