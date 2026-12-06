@@ -4,7 +4,7 @@ import {
   Coins, Gem, ShoppingBasket, Store, ArrowLeftRight,
   Hammer, Coffee, Warehouse, MapPin, X, ArrowUpRight,
   Hospital, Shield, TrainFront, Utensils, Trees, Gamepad2,
-  Pencil, Plus, RotateCcw, Check, Trash2,
+  Pencil, Plus, RotateCcw, Check, Trash2, Copy,
 } from 'lucide-react';
 
 type PlaceId =
@@ -73,6 +73,7 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorPanelCollapsed, setEditorPanelCollapsed] = useState(false);
   const [draggingId, setDraggingId] = useState<PlaceId | null>(null);
+  const [exportedCoordinates, setExportedCoordinates] = useState('');
   const mapRef = useRef<HTMLElement | null>(null);
   const activePlace = places.find((place) => place.id === activeId);
 
@@ -97,6 +98,15 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
     const place = DEFAULT_PLACES.find((item) => item.id === id);
     if (!place || places.some((item) => item.id === id)) return;
     setPlaces((current) => [...current, { ...place }]);
+  };
+
+  const prepareCoordinates = () => {
+    const data = {
+      location: 'Місто Рокитне',
+      format: 1,
+      places: Object.fromEntries(places.map(({ id, x, y }) => [id, { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) }]))
+    };
+    setExportedCoordinates(JSON.stringify(data, null, 2));
   };
 
   const resetLayout = () => {
@@ -182,6 +192,14 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-400/10 px-2 py-2 text-[10px] text-emerald-100"><Check className="h-3.5 w-3.5" /> Розташування автоматично зберігається на цьому пристрої</div>
+          <button type="button" onClick={prepareCoordinates} className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-amber-200/30 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100"><Copy className="h-4 w-4" /> Підготувати координати для GitHub</button>
+          {exportedCoordinates && (
+            <div className="mt-2 rounded-lg border border-white/10 bg-black/40 p-2">
+              <p className="mb-1 text-[10px] text-emerald-100">Скопіюй цей текст і надішли мені в чат. Я внесу координати у файл репозиторію.</p>
+              <textarea readOnly value={exportedCoordinates} onFocus={(event) => event.currentTarget.select()} className="h-28 w-full resize-y rounded bg-black/50 p-2 font-mono text-[9px] text-white/80" aria-label="Експорт координат міста" />
+              <button type="button" onClick={() => { if (navigator.clipboard?.writeText) navigator.clipboard.writeText(exportedCoordinates).catch(() => undefined); }} className="mt-2 flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white"><Copy className="h-3.5 w-3.5" /> Скопіювати текст</button>
+            </div>
+          )}
           <p className="mb-2 mt-3 text-[10px] font-bold uppercase tracking-wider text-white/50">Додати об'єкт</p>
           <div className="grid grid-cols-2 gap-2">
             {DEFAULT_PLACES.filter((place) => !places.some((current) => current.id === place.id)).map(({ id, title, Icon }) => (
