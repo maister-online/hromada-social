@@ -3172,3 +3172,15 @@ html, body, #root {
 .pyramid-machine .slot-reels.pyramid-grid .wild-symbol{background:linear-gradient(145deg,#f1b8ef,#7041a2);border-color:#f9d8ff;box-shadow:inset 0 0 12px #fff7,0 0 9px #e6a8ff}
 .pyramid-machine .slot-reels.pyramid-grid.is-spinning div{animation:pyramid-reel .075s linear infinite;filter:blur(1px)}
 @media(max-width:520px){.pyramid-machine{width:100%;padding:8px}.pyramid-machine .slot-reels.pyramid-grid{gap:3px;padding:4px;grid-template-rows:repeat(3,clamp(39px,12vw,55px))}.pyramid-machine .slot-reels.pyramid-grid div{border-width:1px}}
+
+/* Game club: keep the uploaded venue photo visible behind a clean five-game entrance. */
+.gameclub-content{padding-top:clamp(12px,2vw,22px)}
+.club-game-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.club-game-tile{min-height:178px;background:linear-gradient(155deg,rgba(20,48,35,.82),rgba(5,12,9,.88));backdrop-filter:blur(5px)}
+.tile-durak{background:linear-gradient(145deg,rgba(48,35,23,.88),rgba(12,13,11,.9))}
+.durak-entry-panel{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#f7e7bf}
+.durak-entry-emblem{font-size:clamp(30px,8vw,54px);letter-spacing:.12em;text-shadow:0 4px 18px #000}
+.durak-entry-panel h2{font-size:clamp(20px,5vw,30px);font-weight:1000;letter-spacing:.12em}
+.durak-entry-panel p{font-size:12px;color:#e6d9bd}
+.durak-entry-panel span{margin-top:8px;border:1px solid #d8b56d66;border-radius:999px;padding:9px 15px;background:#080d0bbd;font-size:9px;font-weight:900;letter-spacing:.16em}
+@media(max-width:420px){.club-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.club-game-tile{min-height:148px;padding:12px}.club-game-tile>b{font-size:13px}}
