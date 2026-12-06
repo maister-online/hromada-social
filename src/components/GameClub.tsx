@@ -13,7 +13,8 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
 
  const [bet,setBet]=useState(25);
  const [message,setMessage]=useState('Обери стіл і випробуй удачу');
- const [reels,setReels]=useState(['✦','7','✦']);
+ const [reels,setReels]=useState(['𓂀','𓆣','👑','𓇳','𓋹','🐈','𓆣','𓂀','💎','👸','𓇳','𓋹','🐈','𓆣','𓂀']);
+ const [freeSpins,setFreeSpins]=useState(0);
  const [roulette,setRoulette]=useState<number|null>(null);
  const [choice,setChoice]=useState<'red'|'black'|'green'>('red');
  const [player,setPlayer]=useState<Card[]>([]);
@@ -31,7 +32,27 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const sekaValue=(h:Card[])=>h.reduce((s,c)=>s+(c.rank==='A'?11:c.value>10?10:c.value),0);
  const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);setWin(0);return true;};
  const games=[{id:'slots' as Game,name:'Слотові автомати',desc:'Барабани та джекпот',icon:'🎰',tag:'JACKPOT'},{id:'roulette' as Game,name:'Рулетка',desc:'Червоне, чорне або зеро',icon:'🎡',tag:'EUROPEAN'},{id:'blackjack' as Game,name:'Блекджек',desc:'21 проти дилера',icon:'🂡',tag:'21'},{id:'poker' as Game,name:'Покер',desc:'П’ятикарткова комбінація',icon:'♠',tag:'POKER'},{id:'seka' as Game,name:'Сєка',desc:'Три карти проти суперника',icon:'🃏',tag:'СЄКА'}];
- const playSlots=()=>{if(spinning||!charge())return;setSpinning(true);sfx('spin');const symbols=['𓂀','𓃭','𓆣','𓇳','𓊝','𓋹','👑'];const result=Array.from({length:3},()=>symbols[Math.floor(Math.random()*symbols.length)]);let stopped=0;const timer=window.setInterval(()=>setReels(prev=>prev.map((v,i)=>i<stopped?v:symbols[Math.floor(Math.random()*symbols.length)])),70);window.setTimeout(()=>{stopped=1;setReels(prev=>[result[0],prev[1],prev[2]]);sfx('card');},1100);window.setTimeout(()=>{stopped=2;setReels(prev=>[result[0],result[1],prev[2]]);sfx('card');},1750);window.setTimeout(()=>{window.clearInterval(timer);setReels(result);setSpinning(false);const n=result.every(x=>x==='👑')?bet*15:result.every(x=>x===result[0])?bet*7:result.filter(x=>x==='𓂀').length===2?bet*3:result.filter(x=>x==='𓇳').length>=2?bet*2:0;pay(n,n?'ДЖЕКПОТ ПІРАМІДИ! '+result.join(' ')+' · +₴'+fmt(n):'Комбінація '+result.join(' ')+' · ставка ₴'+fmt(bet)+' програла');},2450);};
+ const paylines:number[][]=[
+  [0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],
+  [0,1,0,1,0],[2,1,2,1,2],[0,0,1,0,0],[2,2,1,2,2],
+  [1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0],[2,1,1,1,2],
+  [0,1,2,1,0],[2,1,0,1,2],[1,0,1,2,1],[1,2,1,0,1]
+ ];
+ const playSlots=()=>{
+  if(spinning||(!freeSpins&&credits<bet))return;
+  if(freeSpins>0)setFreeSpins(v=>v-1);else if(!charge())return;
+  setSpinning(true);sfx('spin');
+  const symbols=['𓂀','𓆣','𓇳','𓋹','💎','🐈','👸','👑','𓊝'];
+  const result=Array.from({length:15},()=>symbols[Math.floor(Math.random()*symbols.length)]);
+  const timer=window.setInterval(()=>setReels(Array.from({length:15},()=>symbols[Math.floor(Math.random()*symbols.length)])),65);
+  window.setTimeout(()=>{window.clearInterval(timer);setReels(result);setSpinning(false);
+   let total=0;let wins=0;
+   paylines.forEach(line=>{const seq=line.map((row,col)=>result[row*5+col]);const first=seq.find(v=>v!=='👸')||seq[0];let count=0;for(const sym of seq){if(sym===first||sym==='👸')count++;else break;}if(count>=3){const premium=['👑','𓂀'].includes(first);total+=bet*(count===5?(premium?15:10):count===4?(premium?7:5):premium?3:2);wins++;}});
+   const bonus=result.filter(v=>v==='𓊝').length>=3?5:0;
+   if(bonus)setFreeSpins(v=>v+bonus);
+   pay(total,(total?'Виграш за '+wins+' лініями · +₴'+fmt(total):'Немає виграшної лінії')+(bonus?' · БОНУС: +'+bonus+' безкоштовних обертань':''));
+  },1750);
+ };
  const playRoulette=()=>{if(!charge())return;sfx('spin');const n=Math.floor(Math.random()*37);setRoulette(n);const color=n===0?'green':n%2?'red':'black';const nwin=color===choice?bet*(color==='green'?14:2):0;pay(nwin,'Випало '+n+' · '+color+(nwin?' · +'+fmt(nwin)+' ₴':' · ставка не зіграла'));};
  const dealBlackjack=()=>{if(!charge())return;sfx('card');const d=shuffle(deck());const p=d.slice(0,2),q=d.slice(2,4);setPlayer(p);setDealer(q);setRevealed(false);if(value(p)===21){setRevealed(true);pay(bet*2.5,'Блекджек! Виплата 2,5×');}else setMessage('Візьми карту або зупинися');};
  const hit=()=>{sfx('card');const h=[...player,shuffle(deck())[0]];setPlayer(h);if(value(h)>21){setRevealed(true);pay(0,'Перебір! Дилер переміг');}};
@@ -51,15 +72,15 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  <div className="club-notice"><span>ⓘ</span><p>Розважальні мініігри. Ігрові гривні — віртуальний баланс персонажа, без реальної грошової вартості, депозитів або виведення коштів.</p></div>
  </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
  <div className={'club-felt felt-'+game}>
- {game==='slots'&&<><div className="pyramid-slot-scene"><div className="pyramid-skyline"><span>☼</span><i>𓂀</i><b>𓆣</b><small className="pyramid-photo-credit">Фото: kallerna · Wikimedia Commons · CC BY-SA 3.0</small></div><div className="pyramid-art"><span>𓃭</span><strong>𓇳</strong><span>𓋹</span></div><div className="slot-machine pyramid-machine"><div className="slot-top"><Crown size={18}/> PHARAOH PYRAMID JACKPOT <Crown size={18}/></div><div className={'slot-reels '+(spinning?'is-spinning':'')}>{reels.map((r,i)=><div key={i}>{r}</div>)}</div><div className="slot-payline">𓂀 · 𓇳 · 👑  JACKPOT ×15</div></div><p className="club-table-hint">Скарби фараонів · три однакові символи до ×15</p></div></>}
+ {game==='slots'&&<><div className="pyramid-slot-scene"><div className="pyramid-skyline"><span>☼</span><i>𓂀</i><b>𓆣</b><small className="pyramid-photo-credit">Фото: kallerna · Wikimedia Commons · CC BY-SA 3.0</small></div><div className="pyramid-art"><span>𓃭</span><strong>𓇳</strong><span>𓋹</span></div><div className="slot-machine pyramid-machine"><div className="slot-top"><Crown size={18}/> PHARAOH PYRAMID JACKPOT <Crown size={18}/></div><div className={'slot-reels pyramid-grid '+(spinning?'is-spinning':'')}>{reels.map((r,i)=><div key={i} className={r==='𓊝'?'scatter-symbol':r==='👸'?'wild-symbol':''}>{r}</div>)}</div><div className="slot-payline">15 ЛІНІЙ · WILD 👸 · SCATTER 𓊝 · 5 FREE SPINS</div></div><p className="club-table-hint">Скарби фараонів · 5 барабанів × 3 ряди · 15 ліній виплат</p></div></>}
  {game==='roulette'&&<><div className="roulette-wheel"><div className="roulette-number">{roulette===null?'0':roulette}</div><div className="roulette-caption">EUROPEAN ROULETTE</div></div><div className="roulette-options">{(['red','black','green'] as const).map(v=><button key={v} className={'roulette-'+v+(choice===v?' chosen':'')} onClick={()=>setChoice(v)}>{v==='red'?'ЧЕРВОНЕ':v==='black'?'ЧОРНЕ':'ЗЕРО'}</button>)}</div><p className="club-table-hint">Колір ×2 · Зеро ×14</p></>}
  {game==='blackjack'&&<><div className="club-hand-label">ДИЛЕР {revealed&&dealer.length?'· '+value(dealer):''}</div><div className="club-cards">{dealer.map((c,i)=>revealed||i===0?card(c,i):<div className="club-card-back" key={i}>♛</div>)}</div><div className="club-hand-label player-label">ТВОЇ КАРТИ · {value(player)}</div><div className="club-cards">{player.map(card)}</div></>}
  {game==='poker'&&<><div className="club-hand-label">ТВОЯ РУКА</div><div className="club-cards poker-cards">{player.map(card)}</div>{revealed&&<><div className="club-hand-label">ДИЛЕР</div><div className="club-cards poker-cards">{dealer.map(card)}</div></>}</>}
  {game==='seka'&&<><div className="club-hand-label">СУПЕРНИК {revealed?'· '+sekaValue(dealer)+' ОЧКІВ':''}</div><div className="club-cards">{dealer.map((c,i)=>revealed?card(c,i):<div className="club-card-back" key={i}>♛</div>)}</div><div className="club-hand-label player-label">ТВОЇ КАРТИ · {sekaValue(player)} ОЧКІВ</div><div className="club-cards">{player.map(card)}</div></>}
  </div>
- <div className="club-result"><span>{win>0?<Trophy size={18}/>:<Dices size={18}/>}</span><div><b>{message}</b><small>{win>0?'Виграш: +'+fmt(win)+' фішок':'Удачі за столом'}</small></div></div>
+ <div className="club-result"><span>{win>0?<Trophy size={18}/>:<Dices size={18}/>}</span><div><b>{message}</b><small>{win>0?'Виграш: +₴'+fmt(win):'Удачі за столом'}</small></div></div>
  <div className="club-actions">
- {game==='slots'&&<button className="club-play pyramid-spin-button" disabled={credits<bet||spinning} onClick={playSlots}>{spinning?'✦ БАРАБАНИ КРУТЯТЬСЯ…':'𓇳 ВІДКРИТИ СКАРБ · '+bet}</button>}
+ {game==='slots'&&<button className="club-play pyramid-spin-button" disabled={(credits<bet&&freeSpins===0)||spinning} onClick={playSlots}>{spinning?'✦ БАРАБАНИ КРУТЯТЬСЯ…':freeSpins>0?'БЕЗКОШТОВНЕ ОБЕРТАННЯ · '+freeSpins:'𓇳 КРУТИТИ · '+bet}</button>}
  {game==='roulette'&&<button className="club-play" disabled={credits<bet} onClick={playRoulette}>ЗРОБИТИ СТАВКУ · {bet}</button>}
  {game==='blackjack'&&player.length===0&&<button className="club-play" disabled={credits<bet} onClick={dealBlackjack}>РОЗДАТИ КАРТИ · {bet}</button>}
  {game==='blackjack'&&player.length>0&&!revealed&&<><button className="club-secondary" onClick={hit}>ВЗЯТИ КАРТУ</button><button className="club-play" onClick={stand}>ЗУПИНИТИСЯ</button></>}
