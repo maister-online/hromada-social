@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import gameClubPhoto from '../../Gaming_club_with_card_games_f1fd2929_2K.jpg';
 import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 
 type Game = 'lobby'|'slots'|'roulette'|'blackjack'|'poker'|'seka';
@@ -63,7 +64,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const dealSeka=()=>{if(!charge())return;sfx('card');setPlayer(shuffle(deck()).slice(0,3));setDealer(shuffle(deck()).slice(0,3));setRevealed(false);setMessage('Порівняй суму трьох карт');};
  const finishSeka=()=>{setRevealed(true);const p=sekaValue(player),d=sekaValue(dealer);pay(p>d?bet*2:p===d?bet:0,p>d?'Сєка за тобою! ×2':p===d?'Нічия — ставку повернуто':'Суперник переміг');};
  const title=games.find(g=>g.id===game)?.name||'Ігровий клуб';
- return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"/>
+ return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
  <header className="gameclub-header"><button className="club-back" onClick={()=>game==='lobby'?onClose():reset('lobby')}><ArrowLeft size={18}/><span>{game==='lobby'?'До міста':'Зал клубу'}</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>
  <div className="gameclub-content">{game==='lobby'?<>
  <section className="club-hero"><div className="club-kicker"><span/> PRIVATE GAME ROOM</div><h1>ВЕЧІР <em>ВЕЛИКОЇ ГРИ</em></h1><p>Обери стіл. Відчуй атмосферу клубу. Грай за віртуальні гривні.</p><div className="club-hero-stats"><span><Gem size={15}/> Ігрові гривні</span><span><Zap size={15}/> Справжня анімація барабанів</span></div></section><section className="club-currency-strip"><div><small>ТВІЙ ІГРОВИЙ БАЛАНС</small><b>₴ {fmt(credits)}</b></div><div><small>СТАВКИ ТА ВИГРАШІ</small><b>БЕЗ ФІШОК</b></div></section>
