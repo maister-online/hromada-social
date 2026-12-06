@@ -3202,13 +3202,15 @@ html, body, #root {
 .club-game-tile.tile-blackjack,
 .club-game-tile.tile-seka,
 .club-game-tile.tile-slots{
-  background:rgba(8,15,17,.22)!important;
-  border-color:rgba(236,211,157,.42);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.2);
-  backdrop-filter:blur(2px);
-  -webkit-backdrop-filter:blur(2px);
+  background:transparent!important;
+  border-color:rgba(255,235,190,.78);
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
 }
-.club-game-tile:before{opacity:.35}
+.club-game-tile:before{display:none!important}
+.club-game-tile .club-tile-art,.club-game-tile .club-tile-tag,.club-game-tile>b,.club-game-tile>small,.club-game-tile .club-tile-enter{text-shadow:0 2px 7px #000,0 1px 2px #000}
+
 .club-notice{
   background:rgba(4,9,10,.18);
   border-color:rgba(255,255,255,.2);
@@ -3234,10 +3236,10 @@ html, body, #root {
 .club-editor-size button{width:32px;height:30px;border:1px solid #e5c77d66;border-radius:7px;background:#27324a;color:#fff;font-size:20px;line-height:1}
 .club-editor-size b{min-width:42px;text-align:center;font-size:10px}
 .club-editor-toolbar .club-editor-reset{color:#f4c0b2;border-color:#e59b8666}
-.club-game-grid.is-editing{position:relative;display:block;width:100%;height:560px;min-height:560px;border:1px dashed rgba(255,229,177,.38);border-radius:18px;background:rgba(3,8,14,.12);overflow:hidden;touch-action:none}
-.club-game-grid.is-editing .club-game-tile{position:absolute;width:40%;min-height:142px;margin:0;z-index:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.club-game-grid.is-editing .club-game-tile:active{cursor:grabbing;transform:translate(-50%,0) scale(var(--tile-scale,1))}
-.club-game-grid.is-editing .club-game-tile.is-selected{z-index:4;outline:2px solid #fff0a8;outline-offset:3px;box-shadow:0 0 0 5px #d9a7ff44,0 12px 30px #0009}
+.club-game-grid.is-editing{position:relative;display:block;width:100%;height:560px;min-height:560px;border:2px dashed rgba(255,229,177,.78);border-radius:18px;background:transparent!important;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.club-game-grid.is-editing .club-game-tile{position:absolute;width:40%;min-height:142px;margin:0;z-index:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;pointer-events:auto}
+.club-game-grid.is-editing .club-game-tile:active{cursor:grabbing}
+.club-game-grid.is-editing .club-game-tile.is-selected{z-index:4;outline:3px solid #fff0a8;outline-offset:4px;box-shadow:0 0 0 5px #d9a7ff44!important}
 .club-editor-help{margin:9px 2px 16px;color:#f4e7cb;font-size:10px;line-height:1.5;text-align:center;text-shadow:0 1px 4px #000}
 @media(max-width:520px){.club-game-grid.is-editing{height:590px;min-height:590px}.club-game-grid.is-editing .club-game-tile{width:43%;min-height:132px;padding:10px}.club-editor-toolbar{gap:6px}.club-editor-toolbar>button{padding:8px 9px;font-size:8px}}
 
