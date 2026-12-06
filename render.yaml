@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: hromada-durak-server
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: public/games/durak/source
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: node server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: NODE_ENV
+        value: production
