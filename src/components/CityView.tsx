@@ -65,18 +65,18 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
         )}
       </div>
 
-      <header className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 pt-[max(12px,env(safe-area-inset-top))] sm:p-5">
-        <div className="rounded-xl border border-white/15 bg-black/60 px-3 py-2 shadow-xl backdrop-blur-md">
-          <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.2em] text-emerald-200"><MapPin className="h-3.5 w-3.5" /> МІСЬКА ЛОКАЦІЯ</div>
-          <h1 className="mt-0.5 text-2xl font-black tracking-wider sm:text-3xl">РОКИТНЕ</h1>
-          <p className="text-[10px] text-white/70">Полісся · міський центр</p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex gap-2 rounded-xl border border-white/15 bg-black/65 px-3 py-2 text-[11px] shadow-lg backdrop-blur-md">
-            <span className="flex items-center gap-1 text-amber-200"><Coins className="h-3.5 w-3.5" />₴{credits}</span>
-            <span className="flex items-center gap-1 text-yellow-200"><Gem className="h-3.5 w-3.5" />{goldCoins}</span>
-            <span className="flex items-center gap-1 text-orange-200"><Gem className="h-3.5 w-3.5" />{amberShards}</span>
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-2.5 pt-[max(9px,env(safe-area-inset-top))] sm:px-4 sm:pt-4">
+        <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-emerald-200/30 bg-[#07130e]/85 px-3 py-1.5 shadow-[0_5px_22px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.1)] backdrop-blur-xl">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-emerald-200/35 bg-emerald-400/15 text-emerald-200"><MapPin className="h-3.5 w-3.5" /></span>
+          <div className="leading-none">
+            <h1 className="text-[12px] font-black tracking-[.16em] text-white sm:text-sm">РОКИТНЕ</h1>
+            <p className="mt-1 text-[8px] font-bold tracking-[.16em] text-emerald-200/75">ПОЛІССЯ</p>
           </div>
+        </div>
+        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-amber-100/20 bg-[#090d0b]/90 p-1 shadow-[0_5px_22px_rgba(0,0,0,.6)] backdrop-blur-xl sm:gap-1.5 sm:p-1.5">
+          <span title="Гроші" className="flex min-w-0 items-center gap-1 rounded-full border border-amber-300/20 bg-amber-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-amber-100 sm:px-2.5 sm:text-xs"><Coins className="h-3.5 w-3.5 shrink-0 text-amber-300" />{credits}</span>
+          <span title="Золото" className="flex min-w-0 items-center gap-1 rounded-full border border-yellow-200/20 bg-yellow-200/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-yellow-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-yellow-300" />{goldCoins}</span>
+          <span title="Бурштин" className="flex min-w-0 items-center gap-1 rounded-full border border-orange-200/20 bg-orange-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-orange-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-orange-300" />{amberShards}</span>
         </div>
       </header>
 
@@ -89,12 +89,13 @@ export const CityView: React.FC<CityViewProps> = ({ credits, goldCoins, amberSha
             aria-label={title}
             title={title}
             style={{ left: x + '%', top: y + '%', transform: 'translate(-50%, -50%) scale(' + size + ')' }}
-            className="city-location-marker absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full text-emerald-50 drop-shadow-[0_3px_8px_rgba(0,0,0,.95)]"
+            className="city-location-marker group absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-xl text-emerald-50 drop-shadow-[0_4px_10px_rgba(0,0,0,.95)] transition-transform duration-150 hover:z-20 hover:brightness-125 active:brightness-125"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-emerald-100 bg-[#10291d]/95 shadow-[0_0_0_4px_rgba(0,0,0,.28),0_0_18px_rgba(16,185,129,.4)]">
-              <Icon className="h-4 w-4" />
+            <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-100/80 bg-gradient-to-br from-[#315c43] via-[#173b29] to-[#08180f] text-emerald-50 shadow-[0_0_0_2px_rgba(0,0,0,.55),0_0_0_4px_rgba(185,238,199,.18),0_5px_14px_rgba(0,0,0,.8),inset_0_1px_0_rgba(255,255,255,.35)] transition-all group-hover:border-amber-200 group-hover:shadow-[0_0_0_2px_rgba(0,0,0,.55),0_0_0_4px_rgba(251,191,36,.28),0_0_20px_rgba(251,191,36,.4)]">
+              <span className="absolute inset-[3px] rounded-[10px] border border-white/10" />
+              <Icon className="relative h-[18px] w-[18px] drop-shadow" />
             </span>
-            <span className="max-w-28 rounded-md border border-white/15 bg-black/75 px-2 py-1 text-center text-[9px] font-extrabold leading-tight text-white shadow-lg backdrop-blur-sm">{title}</span>
+            <span className="max-w-32 whitespace-nowrap rounded-md border border-amber-100/25 bg-gradient-to-b from-[#29372d]/95 to-[#080e0a]/95 px-2.5 py-1 text-center text-[9px] font-black leading-tight tracking-wide text-[#fff5d8] shadow-[0_3px_10px_rgba(0,0,0,.8),inset_0_1px_0_rgba(255,255,255,.14)] backdrop-blur-sm group-hover:border-amber-200/70 group-hover:text-amber-100">{title}</span>
           </button>
         ))}
       </section>
