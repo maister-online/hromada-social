@@ -3184,3 +3184,44 @@ html, body, #root {
 .durak-entry-panel p{font-size:12px;color:#e6d9bd}
 .durak-entry-panel span{margin-top:8px;border:1px solid #d8b56d66;border-radius:999px;padding:9px 15px;background:#080d0bbd;font-size:9px;font-weight:900;letter-spacing:.16em}
 @media(max-width:420px){.club-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.club-game-tile{min-height:148px;padding:12px}.club-game-tile>b{font-size:13px}}
+
+/* Game club location: transparent transition windows so the venue photo stays visible. */
+.gameclub-ambient img{filter:brightness(.66) saturate(.94)}
+.gameclub-ambient:after{
+  background:linear-gradient(180deg,rgba(4,8,6,.28),rgba(4,8,6,.12) 38%,rgba(4,8,6,.34)),
+    radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.18) 100%);
+}
+.gameclub-header{
+  background:linear-gradient(180deg,rgba(5,9,8,.42),rgba(5,9,8,.22));
+  border-bottom-color:rgba(213,174,91,.16);
+  backdrop-filter:blur(5px);
+}
+.club-game-tile,
+.club-game-tile.tile-poker,
+.club-game-tile.tile-durak,
+.club-game-tile.tile-blackjack,
+.club-game-tile.tile-seka,
+.club-game-tile.tile-slots{
+  background:rgba(8,15,17,.22)!important;
+  border-color:rgba(236,211,157,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.2);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+}
+.club-game-tile:before{opacity:.35}
+.club-notice{
+  background:rgba(4,9,10,.18);
+  border-color:rgba(255,255,255,.2);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+}
+.club-table-view{
+  background:rgba(5,11,13,.22);
+  border-color:rgba(220,190,125,.42);
+  box-shadow:0 12px 35px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+}
+.club-result{background:rgba(0,0,0,.22)}
+.gameclub-footer{color:rgba(255,245,220,.82);text-shadow:0 1px 4px #000}
+
