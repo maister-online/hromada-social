@@ -105,8 +105,8 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
   const grantCredits = async () => {
     if (!target || busy) return;
     const value = Number(amount);
-    if (!Number.isSafeInteger(value) || value < 1 || value > 100000) {
-      setError('Вкажи ціле число від 1 до 100 000 кредитів.');
+    if (!Number.isSafeInteger(value) || value < 1) {
+      setError('Вкажи додатне ціле число кредитів.');
       return;
     }
     setBusy(true); setError(''); setMessage('');
@@ -120,6 +120,7 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
         if (!state || typeof state !== 'object') throw new Error('Структура збереження гравця некоректна.');
         const current = typeof state.credits === 'number' && Number.isFinite(state.credits) ? state.credits : 0;
         const next = current + value;
+        if (!Number.isSafeInteger(next)) throw new Error('Сума перевищує безпечний числовий ліміт. Введи меншу суму.');
         const revision = Number.isSafeInteger(data.revision) && data.revision >= 0 ? data.revision : 0;
         transaction.update(saveRef, { state: { ...state, credits: next }, revision: revision + 1 });
         return next;
@@ -161,8 +162,8 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
             <div className="mt-3 flex items-center justify-between"><span className="text-xs text-white/55">Поточний баланс</span><b className="text-lg text-amber-200">₴ {target.credits.toLocaleString('uk-UA')}</b></div>
           </div>}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-white/70">Скільки додати (1–100 000)</label>
-            <input type="number" min="1" max="100000" step="1" value={amount} onChange={(event) => setAmount(event.target.value)}
+            <label className="block text-xs font-bold text-white/70">Скільки додати (будь-яка додатна ціла сума)</label>
+            <input type="number" min="1" step="1" value={amount} onChange={(event) => setAmount(event.target.value)}
               className="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm outline-none focus:border-amber-300" />
             <button type="button" onClick={grantCredits} disabled={busy || !target}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-700 px-4 py-3 text-sm font-black disabled:opacity-50">
