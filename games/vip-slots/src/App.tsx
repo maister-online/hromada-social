@@ -434,10 +434,13 @@ export default function App() {
 
   const handleJackpotRoll = useCallback(
     async (roundId: string, totalBet: number): Promise<void> => {
-      // In the integrated game club, the parent host sends every paid stake to the
-      // shared server jackpot. Do not run a second, browser-local jackpot roll here.
-      if (isHostEmbedded) return;
+      // The host runs one shared server jackpot for all games. Ask it to roll
+      // only after this slot spin has fully settled (never on a refunded/failed spin).
       const gameId: GameId = screen === 'crazy_monkey' ? 'crazy_monkey' : 'aztec_gold';
+      if (isHostEmbedded) {
+        window.parent.postMessage({ type: 'GAME_JACKPOT_ROLL', roundId, totalBet, gameId }, window.location.origin);
+        return;
+      }
       const { nextState, winEvent } = await evaluateJackpotWithServer(jackpotState, {
         gameId,
         roundId,
