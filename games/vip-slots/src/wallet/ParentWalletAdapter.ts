@@ -7,7 +7,7 @@ export class ParentWalletAdapter implements GameWalletAdapter {
   private done = new Map<string,WalletTransaction>();
   setHostBalance(v:number) { if(Number.isFinite(v)&&v>=0) this.balance=Math.round(v*100)/100; }
   private send(delta:number,roundId?:string,gameId?:string) { if(window.parent!==window&&delta) window.parent.postMessage({type:'GAME_BALANCE_DELTA',delta,roundId,gameId},window.location.origin); }
-  async getBalance():Promise<WalletBalance> { return {available:this.balance,currencyLabel:'₴ ГРИВНІ',isDemoMode:false}; }
+  async getBalance():Promise<WalletBalance> { return {available:this.balance,currencyLabel:'₴ ГРИВНІ',isDemoMode:true}; }
   async debitStake(p:DebitStakeParams):Promise<WalletTransaction> {
     const old=this.done.get(p.idempotencyKey); if(old)return old;
     if(!Number.isFinite(p.amount)||p.amount<=0||this.balance<p.amount) throw new Error('Недостатньо ігрових грошей.');
