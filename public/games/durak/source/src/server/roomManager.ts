@@ -18,8 +18,6 @@ import type {
   StakeCategory,
 } from '../shared/types.ts';
 
-const INITIAL_PLAYER_BALANCE = 10_000;
-
 interface InternalSeat extends RoomSeatInfo {
   sessionToken: string;
   ws: WebSocket | null;
@@ -88,8 +86,8 @@ export class RoomManager {
   private getBalance(playerId: string): number {
     const existing = this.playerBalances.get(playerId);
     if (typeof existing === 'number') return existing;
-    this.playerBalances.set(playerId, INITIAL_PLAYER_BALANCE);
-    return INITIAL_PLAYER_BALANCE;
+    this.playerBalances.set(playerId, 0);
+    return 0;
   }
 
   private sendBalanceUpdate(playerId: string): void {
@@ -279,7 +277,7 @@ export class RoomManager {
 
     if (reasonText) {
       const suffix =
-        refunded > 0 ? ` Ставку ${formatChips(refunded)} фішок повернуто.` : '';
+        refunded > 0 ? ` Ставку ${formatChips(refunded)} ігрових грошей повернуто.` : '';
       this.addSystemChat(room, `${reasonText}${suffix}`);
     }
     this.broadcastRoomUpdated(room);
@@ -317,7 +315,7 @@ export class RoomManager {
         if (Number.isFinite(hostBalance)) {
           this.playerBalances.set(playerId, Math.max(0, Math.min(1_000_000_000, Math.floor(hostBalance))));
         } else if (!this.playerBalances.has(playerId)) {
-          this.playerBalances.set(playerId, INITIAL_PLAYER_BALANCE);
+          this.playerBalances.set(playerId, 0)
         }
         const balance = this.getBalance(playerId);
         this.send(ws, { type: 'WELCOME', playerId, balance });
@@ -334,23 +332,6 @@ export class RoomManager {
         const updated = Math.max(0, Math.min(1_000_000_000, Math.floor(hostBalance)));
         this.playerBalances.set(session.playerId, updated);
         this.sendBalanceUpdate(session.playerId);
-        return;
-      }
-
-      case 'CLAIM_BONUS': {
-        if (!session.playerId) return;
-        const current = this.getBalance(session.playerId);
-        if (current >= 1000) {
-          this.send(ws, {
-            type: 'ERROR',
-            code: 'BONUS_NOT_NEEDED',
-            message: 'Поповнення доступне, коли баланс менший за 1 000 фішок.',
-          });
-          return;
-        }
-        const updated = current + 2000;
-        this.playerBalances.set(session.playerId, updated);
-        this.send(ws, { type: 'BALANCE_UPDATED', balance: updated });
         return;
       }
 
@@ -432,7 +413,7 @@ export class RoomManager {
           this.send(ws, {
             type: 'ERROR',
             code: 'INSUFFICIENT_CHIPS',
-            message: `Недостатньо фішок для створення столу зі ставкою ${formatChips(stakeCheck.amount)} (у вас ${formatChips(ownerBalance)}).`,
+            message: `Недостатньо ігрових грошей для створення столу зі ставкою ${formatChips(stakeCheck.amount)} (у вас ${formatChips(ownerBalance)}).`,
           });
           return;
         }
@@ -484,7 +465,7 @@ export class RoomManager {
               id: crypto.randomUUID(),
               senderId: 'system',
               senderName: 'Стіл',
-              text: `${name} створив(ла) стіл #${roomNumber} (${variant === 'perevodnoy' ? 'Перевідний' : 'Підкидний'}, ставка ${formatChips(stakeCheck.amount)} фішок, ${maxPlayers} гравці).`,
+              text: `${name} створив(ла) стіл #${roomNumber} (${variant === 'perevodnoy' ? 'Перевідний' : 'Підкидний'}, ставка ${formatChips(stakeCheck.amount)} ігрових грошей, ${maxPlayers} гравці).`,
               timestamp: Date.now(),
               system: true,
             },
@@ -762,7 +743,7 @@ export class RoomManager {
           this.send(ws, {
             type: 'ERROR',
             code: 'INSUFFICIENT_CHIPS',
-            message: `Недостатньо фішок для ставки (потрібно ${formatChips(room.stakeAmount)}, у вас ${formatChips(bal)}).`,
+            message: `Недостатньо ігрових грошей для ставки (потрібно ${formatChips(room.stakeAmount)}, у вас ${formatChips(bal)}).`,
           });
           return;
         }
@@ -777,7 +758,7 @@ export class RoomManager {
         this.addSystemChat(
           room,
           room.stakeAmount > 0
-            ? `${seat.name} поставив(ла) ставку ${formatChips(room.stakeAmount)} фішок.`
+            ? `${seat.name} поставив(ла) ставку ${formatChips(room.stakeAmount)} ігрових грошей.`
             : `${seat.name} підтвердив(ла) участь (ставка 0).`
         );
         this.broadcastRoomUpdated(room);
@@ -796,7 +777,7 @@ export class RoomManager {
         this.addSystemChat(
           room,
           refunded > 0
-            ? `${seat.name} скасував(ла) ставку (${formatChips(refunded)} фішок повернуто).`
+            ? `${seat.name} скасував(ла) ставку (${formatChips(refunded)} ігрових грошей повернуто).`
             : `${seat.name} скасував(ла) підтвердження ставки.`
         );
         this.broadcastRoomUpdated(room);
@@ -866,7 +847,7 @@ export class RoomManager {
 
         this.addSystemChat(
           room,
-          `Партію розпочато (${room.variant === 'perevodnoy' ? 'Перевідний' : 'Підкидний'}, банк ${formatChips(room.stakeAmount * room.seats.length)} фішок)! Успіхів за столом.`
+          `Партію розпочато (${room.variant === 'perevodnoy' ? 'Перевідний' : 'Підкидний'}, банк ${formatChips(room.stakeAmount * room.seats.length)} ігрових грошей)! Успіхів за столом.`
         );
         this.broadcastRoomUpdated(room);
         this.broadcastGameState(room);
@@ -967,7 +948,7 @@ export class RoomManager {
             if (room.gameState.potAmount > 0) {
               this.addSystemChat(
                 room,
-                `Банк ${formatChips(room.gameState.potAmount)} фішок розіграно!`
+                `Банк ${formatChips(room.gameState.potAmount)} ігрових грошей розіграно!`
               );
             }
           }
