@@ -204,8 +204,11 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
           <button
             type="button"
             disabled={isSpinning || (freeSpinsLeft === 0 && balance < totalBet)}
-            onClick={onSpin}
-            className={`vip-shimmer-btn flex-1 lg:flex-none min-h-[52px] min-w-[156px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-b ${spinGradient} px-7 text-base font-extrabold tracking-wide active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed transition`}
+            onClick={() => {
+              soundEngine.playStartButton();
+              onSpin();
+            }}
+            className={`cabinet-start-btn vip-shimmer-btn flex-1 lg:flex-none min-h-[66px] min-w-[190px] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b ${spinGradient} px-8 text-lg font-black tracking-[0.12em] active:translate-y-1 disabled:opacity-45 disabled:cursor-not-allowed transition`}
           >
             <Play className="h-5 w-5 fill-current" />
             <span>
@@ -213,7 +216,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
                 ? 'ОБЕРТАННЯ...'
                 : freeSpinsLeft > 0
                 ? `ФРІСПІН (${freeSpinsLeft})`
-                : 'SPIN'}
+                : 'START'}
             </span>
           </button>
         </div>
