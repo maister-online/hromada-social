@@ -987,16 +987,16 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 <div className="font-mono-num text-xs sm:text-base font-black text-stone-950">
                   ВИГРАШ (ДЕМО):{' '}
                   {savedState.lastWin > 0
-                    ? `+${savedState.lastWin.toLocaleString('uk-UA')} КРД`
-                    : '0 КРД'}
+                    ? `+${savedState.lastWin.toLocaleString('uk-UA')} ГРН`
+                    : '0 ГРН'}
                 </div>
               ) : savedState.lastWin > 0 ? (
                 <div className="font-mono-num text-xs sm:text-base font-extrabold text-amber-300">
-                  WIN: +{savedState.lastWin.toLocaleString('uk-UA')} КРД
+                  WIN: +{savedState.lastWin.toLocaleString('uk-UA')} ГРН
                 </div>
               ) : (
                 <div className="font-mono-num text-xs sm:text-sm font-extrabold text-amber-200">
-                  PLAY 1 TO 450 CREDITS
+                  ГРАЙТЕ ВІД 1 ДО 450 ГРН
                 </div>
               )}
             </div>
@@ -1012,7 +1012,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
         {/* PHYSICAL 3D METALLIC ARCADE BUTTON DECK */}
         <div className="mt-2 rounded-2xl border-2 border-stone-600 bg-gradient-to-b from-[#4b525c] via-[#2d3239] to-[#1e2228] p-2 sm:p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.75)]">
           <div className="flex flex-wrap items-center justify-center xl:justify-between gap-1.5">
-            {/* Left Group: PAYTABLE · RULES */}
+            {/* Left Group: PAYTABLE · ПРАВИЛА */}
             <div className="flex flex-wrap items-center justify-center gap-1">
               <button
                 type="button"
@@ -1022,7 +1022,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 }}
                 className="min-h-[44px] rounded-lg border-2 border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 px-2.5 text-[10px] sm:text-[11px] font-extrabold text-stone-900 shadow active:translate-y-0.5 cursor-pointer"
               >
-                HELP / PAY
+                ТАБЛИЦЯ ВИГРАШІВ
               </button>
 
               <button
@@ -1033,7 +1033,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 }}
                 className="min-h-[44px] rounded-lg border-2 border-stone-400 bg-gradient-to-b from-stone-200 to-stone-300 px-2.5 text-[10px] sm:text-[11px] font-extrabold text-stone-900 shadow cursor-pointer"
               >
-                RULES
+                ПРАВИЛА
               </button>
             </div>
 
@@ -1053,13 +1053,13 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                         : 'border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 text-stone-900 hover:brightness-105'
                     }`}
                   >
-                    {linesNum} LINE
+                    {linesNum} ЛІНІЙ
                   </button>
                 );
               })}
             </div>
 
-            {/* Right: MAX BET · BET · RISK/TAKE · START/SKIP · AUTOPLAY · TURBO */}
+            {/* Right: МАКС. СТАВКА · BET · RISK/TAKE · START/SKIP · AUTOPLAY · ТУРБО */}
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
@@ -1074,7 +1074,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 }}
                 className="min-h-[44px] rounded-lg border-2 border-stone-300 bg-gradient-to-b from-stone-100 to-stone-300 px-2.5 text-[10px] sm:text-[11px] font-black text-stone-900 shadow active:translate-y-0.5 disabled:opacity-45 cursor-pointer"
               >
-                MAX BET
+                МАКС. СТАВКА
               </button>
 
               <button
@@ -1090,7 +1090,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 title="Змінити ставку на лінію (Стрілки ↑ / ↓)"
                 className="min-h-[44px] rounded-lg border-2 border-red-300 bg-gradient-to-b from-red-500 to-red-700 px-3 text-xs font-black text-white shadow active:translate-y-0.5 disabled:opacity-45 cursor-pointer"
               >
-                BET ({lineBet})
+                СТАВКА ({lineBet})
               </button>
 
               <div className="flex flex-none items-center justify-center gap-1.5">
@@ -1103,7 +1103,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                   className={`min-h-[54px] min-w-[88px] rounded-xl border-[3px] border-amber-200 bg-gradient-to-b from-red-500 via-red-600 to-red-900 px-2.5 text-xs font-black tracking-widest text-white shadow-[0_5px_0_#571313,0_9px_18px_rgba(0,0,0,.55),inset_0_2px_4px_rgba(255,255,255,.4)] active:translate-y-1 active:shadow-[0_1px_0_#571313] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed`}
                 >
                   <Flame className="h-3.5 w-3.5" />
-                  <span>RISK ×2</span>
+                  <span>РИЗИК ×2</span>
                 </button>
                 <button
                   type="button"
@@ -1112,7 +1112,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                   title="Забрати поточний виграш"
                   className="min-h-[54px] min-w-[88px] rounded-xl border-2 border-emerald-200 bg-gradient-to-b from-emerald-300 to-emerald-600 px-2 text-[10px] font-black text-stone-950 shadow-[0_4px_0_#14532d,0_7px_14px_rgba(0,0,0,.4)] active:translate-y-1 disabled:opacity-25 disabled:cursor-not-allowed"
                 >
-                  TAKE WIN
+                  ЗАБРАТИ ВИГРАШ
                 </button>
                 <button
                   type="button"
@@ -1129,7 +1129,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                       : 'border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-600 text-stone-950'
                   }`}
                 >
-                  {isSpinning ? 'SKIP' : 'START'}
+                  {isSpinning ? 'ЗУПИНИТИ' : 'СТАРТ'}
                 </button>
               </div>
 
@@ -1145,7 +1145,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                     : 'border-stone-300 bg-gradient-to-b from-stone-100 to-stone-300 text-stone-900'
                 }`}
               >
-                {autoplay ? 'STOP' : 'AUTOPLAY'}
+                {autoplay ? 'СТОП' : 'АВТОГРА'}
               </button>
 
               <button
@@ -1162,7 +1162,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 }`}
               >
                 <Zap className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">TURBO</span>
+                <span className="hidden sm:inline">ТУРБО</span>
               </button>
             </div>
           </div>
