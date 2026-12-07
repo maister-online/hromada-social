@@ -67,7 +67,7 @@ export const JackpotBar: React.FC<JackpotBarProps> = ({
       <div className="flex items-center justify-between gap-2 mb-1">
         <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-extrabold tracking-wider text-amber-300">
           <Crown className="h-3.5 w-3.5 text-amber-300 shrink-0" />
-          <span>VIP JACKPOT «ДИКОГО ПОЛІССЯ»</span>
+          <span>ЄДИНИЙ JACKPOT «ДИКОГО ПОЛІССЯ»</span>
         </div>
         {onOpenRules && (
           <button
