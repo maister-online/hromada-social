@@ -26,7 +26,6 @@ import { SlotReelColumn } from './SlotReelColumn';
 import { PaylineOverlay } from './PaylineOverlay';
 import { TreasureWinOverlay } from './ParticleAtmosphere';
 import { SymbolArtwork } from './SymbolArtwork';
-import { CrazyMonkeyBonusStage } from './bonus/CrazyMonkeyBonusStage';
 
 export type MonkeyAnimState = 'idle' | 'moving' | 'jumping' | 'happy' | 'shielded' | 'bonked';
 
@@ -155,6 +154,31 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
 
   const onUpdateStateRef = useRef(onUpdateState);
   onUpdateStateRef.current = onUpdateState;
+  const settledMonkeySuperGameRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const onSuperGameMessage = async (event: MessageEvent) => {
+      const frame = document.getElementById('monkey-super-game-frame') as HTMLIFrameElement | null;
+      if (event.origin !== window.location.origin || event.source !== frame?.contentWindow) return;
+      const message = event.data as { type?: string; result?: { sessionId?: string; totalWin?: number; totalMultiplier?: number } };
+      if (message?.type !== 'MONKEY_SUPER_GAME_COMPLETE' || !message.result) return;
+      const result = message.result;
+      if (!bonusScene?.active || result.sessionId !== bonusScene.roundId || bonusScene.credited) return;
+      if (settledMonkeySuperGameRef.current.has(result.sessionId)) return;
+      settledMonkeySuperGameRef.current.add(result.sessionId);
+      const totalWin = Math.max(0, Math.round(Number(result.totalWin) || 0));
+      const multiplier = Math.max(0, Number(result.totalMultiplier) || 0);
+      setBonusScene((prev) => (prev ? { ...prev, credited: true } : null));
+      if (totalWin > 0) {
+        await onCreditWin(bonusScene.roundId, totalWin, `Monkey Super Game · Бонусний виграш (×${multiplier})`, `credit-monkey-super-game-${bonusScene.roundId}`);
+      }
+      onUpdateState((prev) => ({ ...prev, lastWin: totalWin, riskableWin: 0, riskRoundId: null, bonusScene: null }));
+      if (totalWin > 0 && multiplier >= 15) setBigWinOverlay({ amount: totalWin, mult: multiplier, title: 'MONKEY SUPER WIN!' });
+      setBonusScene(null);
+    };
+    window.addEventListener('message', onSuperGameMessage);
+    return () => window.removeEventListener('message', onSuperGameMessage);
+  }, [bonusScene, onCreditWin, onUpdateState]);
 
   // Persist active bonus & risk scenes into App/localStorage safely
   useEffect(() => {
@@ -366,10 +390,8 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
         setAutoplay(false);
         soundEngine.playBonusTrigger('monkey');
         const hasHelmet = roundStake >= MONKEY_HELMET_MIN_TOTAL_BET;
-        const [ropes, preloadedTablets] = await Promise.all([
-          requestMonkeyRopes(),
-          requestMonkeySuperTablets(),
-        ]);
+        const ropes: RopeResult[] = [];
+        const preloadedTablets: SuperTabletResult | null = null;
         setBonusScene({
           active: true,
           stage: 'ropes',
@@ -1131,15 +1153,15 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
         </div>
       </div>
 
-      {/* DEDICATED FULL-SCREEN PHYSICS 5-ROPE BONUS & ? TABLETS SUPER BONUS SCENE */}
+      {/* New standalone Monkey Super Game replaces the old rope bonus scene */}
       {bonusScene?.active && (
-        <CrazyMonkeyBonusStage
-          bonusScene={bonusScene}
-          isSandboxMode={isSandboxMode}
-          onExitSandbox={onExitSandbox}
-          onPullRope={handlePullRope}
-          onPickSuperTablet={handlePickSuperTablet}
-          onFinishBonus={handleFinishBonus}
+        <iframe
+          id="monkey-super-game-frame"
+          key={bonusScene.roundId}
+          title="Monkey Super Game"
+          className="fixed inset-0 z-[70] h-full w-full border-0 bg-black"
+          allow="autoplay; fullscreen"
+          src={`${import.meta.env.BASE_URL}monkey-super-game/dist/index.html?embedded=1&lineBet=${encodeURIComponent(lineBet)}&activeLines=${encodeURIComponent(activeLines)}&totalBet=${encodeURIComponent(bonusScene.totalBet)}&balance=${encodeURIComponent(balance)}&sessionId=${encodeURIComponent(bonusScene.roundId)}`}
         />
       )}
 
