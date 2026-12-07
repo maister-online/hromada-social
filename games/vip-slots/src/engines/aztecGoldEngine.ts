@@ -333,33 +333,39 @@ export interface DiamondCellOutcome {
  * Finding the Diamond Pyramid unlocks the Diamond Chamber.
  */
 export function generatePyramidOptions(rng: RngProvider = defaultRng): PyramidOption[] {
-  const templates: Array<{
+  // The original Pyramid Bonus presents 51 selectable pyramids and allows
+  // three picks. The fixed tiers are multipliers of the full round stake,
+  // not the per-line bet: at 1 credit × 5 lines, Bronze pays 80 and Silver 200.
+  const tiers: Array<{
     tier: PyramidTier;
     labelUk: string;
-    pool: number[];
-    unlocksDiamondChamber: boolean;
+    multiplier: number;
+    count: number;
+    unlocksDiamondChamber?: boolean;
   }> = [
-    { tier: 'wood', labelUk: 'Дерев’яна піраміда', pool: [4, 5, 7], unlocksDiamondChamber: false },
-    { tier: 'stone', labelUk: 'Кам’яна піраміда', pool: [6, 8, 10], unlocksDiamondChamber: false },
-    { tier: 'bronze', labelUk: 'Бронзова піраміда', pool: [9, 12, 14], unlocksDiamondChamber: false },
-    { tier: 'silver', labelUk: 'Срібна піраміда', pool: [12, 16, 20], unlocksDiamondChamber: false },
-    { tier: 'gold', labelUk: 'Золота піраміда', pool: [18, 22, 26], unlocksDiamondChamber: false },
-    { tier: 'diamond', labelUk: 'Алмазна піраміда', pool: [30], unlocksDiamondChamber: true },
+    { tier: 'wood', labelUk: 'Дерев’яна піраміда', multiplier: 4, count: 10 },
+    { tier: 'stone', labelUk: 'Кам’яна піраміда', multiplier: 8, count: 10 },
+    { tier: 'bronze', labelUk: 'Бронзова піраміда', multiplier: 16, count: 10 },
+    { tier: 'silver', labelUk: 'Срібна піраміда', multiplier: 40, count: 10 },
+    { tier: 'gold', labelUk: 'Золота піраміда', multiplier: 80, count: 10 },
+    { tier: 'diamond', labelUk: 'Алмазна піраміда', multiplier: 0, count: 1, unlocksDiamondChamber: true },
   ];
 
-  const shuffled = [...templates];
-  for (let i = shuffled.length - 1; i > 0; i--) {
+  const options = tiers.flatMap((tier) =>
+    Array.from({ length: tier.count }, () => ({
+      tier: tier.tier,
+      labelUk: tier.labelUk,
+      multiplier: tier.multiplier,
+      unlocksDiamondChamber: Boolean(tier.unlocksDiamondChamber),
+    }))
+  );
+
+  for (let i = options.length - 1; i > 0; i--) {
     const j = rng.nextInt(i + 1);
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    [options[i], options[j]] = [options[j], options[i]];
   }
 
-  return shuffled.map((t, idx) => ({
-    id: idx,
-    tier: t.tier,
-    labelUk: t.labelUk,
-    multiplier: t.pool[rng.nextInt(t.pool.length)],
-    unlocksDiamondChamber: t.unlocksDiamondChamber,
-  }));
+  return options.map((option, id) => ({ ...option, id }));
 }
 /**
  * Генерує рядок із 5 кам'яних блоків для Алмазної Кімнати (5 рівнів знизу вгору).
