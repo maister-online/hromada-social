@@ -71,12 +71,12 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
         <header className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="text-xs font-black tracking-[.2em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
           <div className="flex items-center gap-2">
-            {user.uid === 'OEa7oSbZ4YPWrrmES88xc8qQoPZ2' && <button type="button" onClick={() => setShowAdminPanel(true)} aria-label="Адмін-панель" title="Адмін-панель" className="flex h-10 min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-amber-300/60 bg-amber-900/60 px-3 text-xs font-black text-amber-100 shadow-lg"><ShieldCheck className="h-5 w-5" /><span>АДМІН-ПАНЕЛЬ</span></button>}
             <button type="button" onClick={onOpenInventory} aria-label="Відкрити рюкзак" className="flex min-h-10 items-center gap-2 rounded-xl border border-amber-300/40 bg-black/25 px-3 text-xs font-bold text-amber-100"><Backpack className="h-4 w-4" />РЮКЗАК</button>
             <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
           </div>
         </header>
 
+        {user.uid === 'OEa7oSbZ4YPWrrmES88xc8qQoPZ2' && <div className="border-b border-amber-300/20 bg-amber-950/30 px-4 py-3"><button type="button" onClick={() => setShowAdminPanel(true)} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-amber-300/60 bg-amber-800/70 px-4 py-3 text-sm font-black tracking-wide text-amber-50 shadow-lg"><ShieldCheck className="h-5 w-5" />АДМІН-ПАНЕЛЬ НАРАХУВАННЯ КРЕДИТІВ</button></div>}
         <div className="flex items-center gap-4 border-b border-white/10 bg-gradient-to-r from-emerald-950/70 to-[#09130e] p-4 sm:p-5">
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-emerald-300/70 bg-[#13271b]">
             {user.photoURL
