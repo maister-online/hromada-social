@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, Backpack, BookMarked, Camera, CheckCircle2, ChevronRight, Fish, MessageCircle, ScrollText, ShieldCheck, Trophy, X } from 'lucide-react';
+import { Award, Backpack, BookMarked, Camera, Check, CheckCircle2, ChevronRight, Copy, Fish, MessageCircle, ScrollText, ShieldCheck, Trophy, X } from 'lucide-react';
 import { GoogleAuthProvider, linkWithPopup, type User } from 'firebase/auth';
 import { auth } from './firebase';
 import type { SaveState } from '../game/types';
@@ -25,6 +25,16 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
   const [linkingGoogle, setLinkingGoogle] = useState(false);
   const [accountMessage, setAccountMessage] = useState('');
   const [signingOut, setSigningOut] = useState(false);
+  const [idCopied, setIdCopied] = useState(false);
+  const copyAccountId = async () => {
+    try {
+      await navigator.clipboard.writeText(user.uid);
+      setIdCopied(true);
+      window.setTimeout(() => setIdCopied(false), 2200);
+    } catch {
+      setAccountMessage('Не вдалося скопіювати ID автоматично. Виділи його та скопіюй вручну.');
+    }
+  };
   const linkGoogle = async () => {
     if (!auth.currentUser || linkingGoogle) return;
     setLinkingGoogle(true); setAccountMessage('');
@@ -87,7 +97,15 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-black sm:text-2xl">{displayName || 'Гравець'}</h2>
             {user.email && <div className="mt-1 break-all text-xs text-white/60">{user.email}</div>}
-            <div className="mt-1 select-all break-all text-[10px] text-white/35">ID акаунта: {user.uid}</div>
+            <div className="mt-3 rounded-xl border border-emerald-300/35 bg-emerald-950/50 p-3 shadow-inner">
+              <div className="text-[10px] font-black tracking-[.18em] text-emerald-200">ТВІЙ ОСОБИСТИЙ ID АКАУНТА</div>
+              <div className="mt-2 select-all break-all rounded-lg bg-black/35 px-3 py-2 font-mono text-xs leading-relaxed text-white">{user.uid}</div>
+              <button type="button" onClick={copyAccountId} className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-300/35 bg-emerald-700/70 px-3 py-2 text-xs font-black text-white active:scale-[.99]">
+                {idCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {idCopied ? 'ID СКОПІЙОВАНО' : 'СКОПІЮВАТИ ID'}
+              </button>
+              <p className="mt-2 text-[10px] leading-relaxed text-emerald-100/65">Цей ID належить лише твоєму акаунту. Збережи його — він допоможе знайти саме твій профіль.</p>
+            </div>
             <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
               <div className="mb-2 text-[10px] font-black tracking-wider text-white/55">СПОСОБИ ВХОДУ ТА ЗАХИСТ ПРОГРЕСУ</div>
               <div className="flex flex-wrap gap-2 text-[10px]">
