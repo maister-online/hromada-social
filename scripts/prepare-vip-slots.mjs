@@ -13,6 +13,7 @@ fs.mkdirSync(temp, { recursive: true });
 execFileSync('unzip', ['-q', archive, '-d', temp]);
 fs.cpSync(path.join(temp, 'src'), path.join(target, 'src'), { recursive: true });
 fs.copyFileSync(path.join(temp, 'index.html'), path.join(target, 'index.html'));
+fs.copyFileSync(path.join(temp, 'tsconfig.json'), path.join(target, 'tsconfig.json'));
 fs.rmSync(temp, { recursive: true, force: true });
 
 const adapter = [
