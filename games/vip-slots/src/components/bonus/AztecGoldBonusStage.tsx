@@ -835,7 +835,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                       key={level.tier}
                       className={`flex min-h-[39px] sm:min-h-[47px] items-center gap-1.5 rounded-lg border px-1.5 sm:px-2 transition-all ${isActive ? `${palette.border} ${palette.bg} shadow-[0_0_18px_rgba(250,204,21,0.3)]` : 'border-white/10 bg-black/35 opacity-80'}`}
                     >
-                      <PyramidCanvasGraphic tier={level.tier} compact />
+                      <PyramidCanvasGraphic tier={level.tier} hovered={isActive} compact />
                       <div className="min-w-0 flex-1">
                         <div className={`truncate text-[8px] sm:text-[10px] font-black leading-tight ${palette.badge}`}>
                           {level.label}
