@@ -169,7 +169,7 @@ export const AZTEC_REEL_STRIPS: readonly AztecSymbolId[][] = [
   ],
 ];
 
-export const AZTEC_LINE_BET_OPTIONS = [0.2, 0.5, 1, 2, 5, 10] as const;
+export const AZTEC_LINE_BET_OPTIONS = [1, 2, 5, 10, 20, 50] as const;
 export const AZTEC_LINE_PRESETS = [1, 3, 5, 10, 15, 20, 21] as const;
 export const AZTEC_LINES_COUNT = 21;
 
