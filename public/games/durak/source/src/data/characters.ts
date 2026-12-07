@@ -23,7 +23,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
     styleTitle: 'Холоднокровний стратег',
     personality: 'strategist',
     description: 'Ретельно рахує вийшли карти й береже старші козирі до фінальної розіграшки.',
-    portraitUrl: 'portraitMaksym',
+    portraitUrl: portraitMaksym,
     accentColor: '#D4AF37',
   },
   {
@@ -32,7 +32,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
     styleTitle: 'Пікова Дама',
     personality: 'queen',
     description: 'Впевнено тримає захист, рідко здається і вміло перехоплює ініціативу.',
-    portraitUrl: 'portraitOlena',
+    portraitUrl: portraitOlena,
     accentColor: '#10B981',
   },
   {
@@ -41,7 +41,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
     styleTitle: 'Поліський лис',
     personality: 'fox',
     description: 'Любить заходити з пар та активно підкидати карти, виснажуючи руку захисника.',
-    portraitUrl: 'portraitTaras',
+    portraitUrl: portraitTaras,
     accentColor: '#F59E0B',
   },
   {
@@ -50,7 +50,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
     styleTitle: 'Крижана леді',
     personality: 'ice',
     description: 'Терпляча та обережна: не ризикує марно, але нещадно добиває у кінцівці.',
-    portraitUrl: 'portraitSolomiya',
+    portraitUrl: portraitSolomiya,
     accentColor: '#E11D48',
   },
   {
@@ -59,7 +59,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
     styleTitle: 'Старий капітан',
     personality: 'captain',
     description: 'Досвідчений гравець із бездоганним відчуттям темпу та контролю колоди.',
-    portraitUrl: 'portraitBogdan',
+    portraitUrl: portraitBogdan,
     accentColor: '#38BDF8',
   },
   {
@@ -68,7 +68,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
     styleTitle: 'Авантюристка',
     personality: 'wildcard',
     description: 'Агресивний темп гри, несподівані підкидання та сміливі ходи під тиском.',
-    portraitUrl: 'portraitKateryna',
+    portraitUrl: portraitKateryna,
     accentColor: '#A78BFA',
   },
 ];
