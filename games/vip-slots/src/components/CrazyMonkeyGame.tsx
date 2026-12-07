@@ -992,7 +992,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 </div>
               ) : savedState.lastWin > 0 ? (
                 <div className="font-mono-num text-xs sm:text-base font-extrabold text-amber-300">
-                  WIN: +{savedState.lastWin.toLocaleString('uk-UA')} ГРН
+                  ВИГРАШ: +{savedState.lastWin.toLocaleString('uk-UA')} ГРН
                 </div>
               ) : (
                 <div className="font-mono-num text-xs sm:text-sm font-extrabold text-amber-200">
@@ -1059,7 +1059,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
               })}
             </div>
 
-            {/* Right: МАКС. СТАВКА · BET · RISK/TAKE · START/SKIP · AUTOPLAY · ТУРБО */}
+            {/* Right: МАКС. СТАВКА · BET · РИЗИК/ЗАБРАТИ · СТАРТ/ЗУПИНКА · АВТОГРА · ТУРБО */}
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
