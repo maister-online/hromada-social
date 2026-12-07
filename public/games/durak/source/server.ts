@@ -31,7 +31,7 @@ async function startServer() {
   // It uses virtual game credits only; no payment or cash-out endpoints exist.
   const JACKPOT_SEED = 32500;
   const JACKPOT_CONTRIBUTION = 0.0105;
-  const JACKPOT_BASE_CHANCE_AT_50 = 0.00062323;
+  const JACKPOT_BASE_CHANCE_AT_50 = 0.0000067; // близько 1 виграшу на 149 254 ставки по 50 ₴
   let jackpotPool = JACKPOT_SEED;
   let jackpotLastWin: Record<string, unknown> | null = null;
   const jackpotRounds = new Map<string, { pool: number; winEvent: Record<string, unknown> | null }>();
