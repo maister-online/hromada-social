@@ -126,7 +126,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
             >
               <Minus className="h-4 w-4" />
             </button>
-            <span className="px-2.5 text-xs font-bold text-stone-200 select-none">BET</span>
+            <span className="px-2.5 text-xs font-bold text-stone-200 select-none">СТАВКА</span>
             <button
               type="button"
               disabled={isSpinning || freeSpinsLeft > 0}
@@ -150,7 +150,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
             }}
             className="min-h-[44px] rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 transition whitespace-nowrap"
           >
-            MAX BET
+            MAX СТАВКА
           </button>
 
           <button
