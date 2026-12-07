@@ -301,7 +301,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
         debitTxId = await onDebitStake(
           roundId,
           totalBet,
-          `Aztec Gold · Ставка ${totalBet} (${activeLines} лін.)`
+          `Піраміди · Ставка ${totalBet} (${activeLines} лін.)`
         );
       }
 
@@ -414,7 +414,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
         await onCreditWin(
           roundId,
           evalResult.totalWin,
-          `Aztec Gold · Виграш (${evalResult.lineWins.length} лін.${
+          `Піраміди · Виграш (${evalResult.lineWins.length} лін.${
             evalResult.scatterWin ? ' + Scatter' : ''
           })`,
           `credit-spin-${roundId}`
@@ -547,7 +547,7 @@ if (evalResult.freeSpinsAwarded > 0) {
 
     if (picked.rank > dealer.rank) {
       setRiskScene({ ...riskScene, revealedIdx: idx, busy: true });
-      await onCreditWin(riskScene.roundId, riskScene.currentAmount, `Aztec Gold · Ризик-гра DOUBLE (×2)`);
+      await onCreditWin(riskScene.roundId, riskScene.currentAmount, `Піраміди · Ризик-гра DOUBLE (×2)`);
       soundEngine.playWin(false, 'aztec');
       const doubled = Math.round(riskScene.currentAmount * 2 * 100) / 100;
       onUpdateState({ ...savedState, lastWin: doubled, riskableWin: doubled });
@@ -563,7 +563,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       setRiskScene({ ...riskScene, revealedIdx: idx, outcome: 'push', busy: false });
     } else {
       setRiskScene({ ...riskScene, revealedIdx: idx, busy: true });
-      await onDebitStake(riskScene.roundId, riskScene.currentAmount, `Aztec Gold · Програш у DOUBLE`);
+      await onDebitStake(riskScene.roundId, riskScene.currentAmount, `Піраміди · Програш у DOUBLE`);
       soundEngine.playMonkeyObstacle(false);
       onUpdateState({ ...savedState, lastWin: 0, riskableWin: 0, riskRoundId: null });
       setMatrixMessage('DOUBLE LOST · GOOD LUCK');
@@ -684,7 +684,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       await onCreditWin(
         bonusStage.roundId,
         winAmount,
-        `Aztec Gold · Піраміда (×${selectedMultiplier})`,
+        `Піраміди · Піраміда (×${selectedMultiplier})`,
         `credit-bonus-${bonusStage.roundId}`
       );
       onUpdateState((prev) => ({ ...prev, lastWin: winAmount, riskableWin: 0, riskRoundId: null }));
@@ -741,7 +741,7 @@ if (evalResult.freeSpinsAwarded > 0) {
         await onCreditWin(
           bonusStage.roundId,
           totalWin,
-          `Aztec Gold · Алмазна Кімната (×${bonusStage.accumulatedMultiplier})`,
+          `Піраміди · Алмазна Кімната (×${bonusStage.accumulatedMultiplier})`,
           `credit-bonus-${bonusStage.roundId}`
         );
         onUpdateState((prev) => ({ ...prev, lastWin: totalWin, riskableWin: 0, riskRoundId: null }));
@@ -785,7 +785,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       await onCreditWin(
         bonusStage.roundId,
         totalWin,
-        `Aztec Gold · Повна Алмазна Кімната! (×${nextAccum})`,
+        `Піраміди · Повна Алмазна Кімната! (×${nextAccum})`,
         `credit-bonus-${bonusStage.roundId}`
       );
       onUpdateState((prev) => ({ ...prev, lastWin: totalWin, riskableWin: 0, riskRoundId: null }));
