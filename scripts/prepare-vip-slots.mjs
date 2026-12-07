@@ -64,9 +64,9 @@ if(!app.includes(importLine)) throw new Error('Wallet import not found.');
 app=app.replace(importLine,importLine+"\nimport { ParentWalletAdapter } from './wallet/ParentWalletAdapter';");
 const walletLine='  const walletAdapter: GameWalletAdapter = useMemo(() => new DemoWalletAdapter(10000), []);';
 if(!app.includes(walletLine)) throw new Error('Demo wallet initialization not found.');
-app=app.replace(walletLine,\`  const requestedHostGame = new URLSearchParams(window.location.search).get('game');
+app=app.replace(walletLine,`  const requestedHostGame = new URLSearchParams(window.location.search).get('game');
   const isHostEmbedded = window.parent !== window && (requestedHostGame === 'aztec_gold' || requestedHostGame === 'crazy_monkey');
-  const walletAdapter: GameWalletAdapter = useMemo(() => isHostEmbedded ? new ParentWalletAdapter() : new DemoWalletAdapter(10000), [isHostEmbedded]);\`);
+  const walletAdapter: GameWalletAdapter = useMemo(() => isHostEmbedded ? new ParentWalletAdapter() : new DemoWalletAdapter(10000), [isHostEmbedded]);`);
 const screen='  const [screen, setScreen] = useState<ScreenView>(() => {\n    if (typeof window === \\'undefined\\' || !window.localStorage) return \\'lobby\\';';
 if(!app.includes(screen)) throw new Error('Initial screen state not found.');
 app=app.replace(screen,'  const [screen, setScreen] = useState<ScreenView>(() => {\n    if (isHostEmbedded) return requestedHostGame === \\'crazy_monkey\\' ? \\'crazy_monkey\\' : \\'aztec_gold\\';\n    if (typeof window === \\'undefined\\' || !window.localStorage) return \\'lobby\\';');
@@ -74,7 +74,7 @@ app=app.replace('  const [balance, setBalance] = useState<number>(10000);','  co
 app=app.replace("  const [currencyLabel, setCurrencyLabel] = useState<string>('КРД (ДЕМО)');","  const [currencyLabel, setCurrencyLabel] = useState<string>(isHostEmbedded ? 'ІГРОВІ ГРОШІ' : 'КРД (ДЕМО)');");
 const sync='  useEffect(() => {\n    syncWalletState();\n  }, [syncWalletState]);';
 if(!app.includes(sync)) throw new Error('Wallet sync effect not found.');
-app=app.replace(sync,sync+\`
+app=app.replace(sync,sync+`
 
   useEffect(() => {
     if (!isHostEmbedded || !(walletAdapter instanceof ParentWalletAdapter)) return;
@@ -89,17 +89,17 @@ app=app.replace(sync,sync+\`
     window.addEventListener('message',receive);
     window.parent.postMessage({type:'GAME_READY'},window.location.origin);
     return () => window.removeEventListener('message',receive);
-  },[isHostEmbedded,walletAdapter,syncWalletState]);\`);
-const recover=\`  const handleHardRecover = useCallback(() => {
+  },[isHostEmbedded,walletAdapter,syncWalletState]);`);
+const recover=`  const handleHardRecover = useCallback(() => {
     setSandboxSession(null);
     setInBonus(false);
     setIsBusySpinning(false);
     setAztecState(DEFAULT_AZTEC_STATE);
     setMonkeyState(DEFAULT_MONKEY_STATE);
     setScreen('lobby');
-  }, []);\`;
+  }, []);`;
 if(!app.includes(recover)) throw new Error('Hard recovery handler not found.');
-app=app.replace(recover,\`  const handleHardRecover = useCallback(() => {
+app=app.replace(recover,`  const handleHardRecover = useCallback(() => {
     setSandboxSession(null);setInBonus(false);setIsBusySpinning(false);
     setAztecState(DEFAULT_AZTEC_STATE);setMonkeyState(DEFAULT_MONKEY_STATE);
     if(isHostEmbedded) window.parent.postMessage({type:'GAME_EXIT'},window.location.origin);
@@ -109,18 +109,18 @@ app=app.replace(recover,\`  const handleHardRecover = useCallback(() => {
     setInBonus(false);
     if(isHostEmbedded) window.parent.postMessage({type:'GAME_EXIT'},window.location.origin);
     else setScreen('lobby');
-  },[isHostEmbedded]);\`);
+  },[isHostEmbedded]);`);
 app=app.replace(/onBackToLobby=\\{\\(\\) => \\{[\\s\\S]*?setScreen\\('lobby'\\);[\\s\\S]*?\\}\\}/g,'onBackToLobby={handleBackToLobby}');
 if(/onBackToLobby=\\{\\(\\) =>/.test(app)) throw new Error('Some back handlers remain unconnected.');
 fs.writeFileSync(appPath,app);
 
-const vite=\`import {defineConfig} from 'vite';
+const vite=`import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 const projectRoot=path.dirname(fileURLToPath(import.meta.url));
 const outputDir=path.resolve(projectRoot,'../../public/games/vip-slots');
 export default defineConfig({root:projectRoot,base:'/hromada-social/games/vip-slots/',plugins:[react(),tailwindcss(),{name:'copy-slot-assets',apply:'build',closeBundle(){const src=path.resolve(projectRoot,'src/assets');const dest=path.resolve(outputDir,'src/assets');if(fs.existsSync(src))fs.cpSync(src,dest,{recursive:true,force:true});}}],resolve:{alias:{'@':projectRoot}},build:{outDir:outputDir,emptyOutDir:true}});
-\`;
+`;
 fs.writeFileSync(path.join(target,'vite.config.ts'),vite);
 console.log('Original Aztec Gold and Crazy Monkey extracted and connected to the shared game credits.');
