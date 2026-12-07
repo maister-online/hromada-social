@@ -721,9 +721,18 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
     );
   }
 
-  /* -------------------- STAGE 1: 51 STEPPED PYRAMIDS COURTYARD -------------------- */
+  /* -------------------- STAGE 1: PYRAMID BONUS -------------------- */
   if (bonusStage.type === 'pyramid') {
     const showPlainSummary = bonusStage.finished && !bonusStage.unlockedDiamond;
+    const lastRevealedOption = bonusStage.options[bonusStage.revealedIds[bonusStage.revealedIds.length - 1]];
+    const pyramidLevels: Array<{ tier: PyramidTier; label: string; multiplier: number }> = [
+      { tier: 'diamond', label: 'DIAMOND BONUS', multiplier: 51 },
+      { tier: 'gold', label: 'GOLD', multiplier: 25 },
+      { tier: 'silver', label: 'SILVER', multiplier: 20 },
+      { tier: 'bronze', label: 'BRONZE', multiplier: 15 },
+      { tier: 'stone', label: 'STONE', multiplier: 12 },
+      { tier: 'wood', label: 'WOOD', multiplier: 10 },
+    ];
 
     return (
       <div
@@ -757,7 +766,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                   БОНУС «ЗОЛОТА ПІРАМІДА»
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-200 mt-1">
-                  На полі 51 піраміда. У вас є три спроби знайти найцінніші призи.{' '}
+                  Є три спроби піднятися сходинками призів — від дерев’яної до золотої піраміди.{' '}
                   <strong className="text-cyan-300">Алмазна піраміда</strong> миттєво відкриває Супербонус!
                 </p>
               </div>
@@ -780,53 +789,66 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
               </div>
             </div>
 
-            <div className="my-4 grid grid-cols-3 sm:grid-cols-6 md:grid-cols-9 xl:grid-cols-[repeat(17,minmax(0,1fr))] gap-1 sm:gap-1.5">
-              {bonusStage.options.map((opt, idx) => {
-                const isRevealed = bonusStage.revealedIds.includes(opt.id);
-                const palette = PYRAMID_PALETTE_STYLE[opt.tier];
-                const isHovered = hoveredPyramid === idx && !isRevealed && !bonusStage.finished;
-
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={bonusStage.finished || isRevealed}
-                    onMouseEnter={() => setHoveredPyramid(idx)}
-                    onMouseLeave={() => setHoveredPyramid(null)}
-                    onClick={() => onPickPyramid(opt.id)}
-                    className={`group flex flex-col items-center justify-between rounded-xl border-2 p-1 text-center transition-all min-h-[84px] backdrop-blur-sm ${
-                      isRevealed
-                        ? `${palette.border} ${palette.bg} shadow-2xl scale-[1.01]`
-                        : 'border-amber-500/55 bg-black/70 hover:border-yellow-300 hover:-translate-y-1.5 hover:shadow-[0_0_28px_rgba(250,204,21,0.35)] cursor-pointer'
-                    }`}
-                  >
-                    <div className="text-[8px] sm:text-[9px] font-black tracking-wide text-amber-200/80">
-                      ПІРАМІДА №{idx + 1}
+            <div className="my-4 grid grid-cols-[minmax(0,1fr)_128px] sm:grid-cols-[minmax(0,1fr)_190px] gap-3 sm:gap-5 items-stretch">
+              <div className="flex min-h-[290px] flex-col items-center justify-center rounded-2xl border border-amber-400/35 bg-black/55 p-3 sm:p-5 text-center">
+                <div className="mb-2 text-[11px] sm:text-sm font-black tracking-[0.2em] text-amber-200">
+                  ПІРАМІДА ВИБОРУ
+                </div>
+                <PyramidCanvasGraphic
+                  tier={lastRevealedOption?.tier ?? 'hidden'}
+                  hovered={!lastRevealedOption && !bonusStage.finished}
+                />
+                {lastRevealedOption ? (
+                  <div className="mt-2">
+                    <div className={`text-sm sm:text-lg font-black ${PYRAMID_PALETTE_STYLE[lastRevealedOption.tier].badge}`}>
+                      {lastRevealedOption.labelUk}
                     </div>
+                    <div className="font-mono-num text-2xl sm:text-3xl font-black text-emerald-300">
+                      ×{lastRevealedOption.multiplier}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-2 text-xs sm:text-sm text-stone-300">
+                    Зробіть спробу — результат визначається випадково
+                  </div>
+                )}
+                {!bonusStage.finished && (
+                  <button
+                    type="button"
+                    onClick={() => onPickPyramid(bonusStage.revealedIds.length)}
+                    className="vip-shimmer-btn mt-4 min-h-[48px] w-full max-w-xs rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 px-4 text-sm sm:text-base font-black text-stone-950 shadow-xl cursor-pointer hover:brightness-110 transition"
+                  >
+                    ВІДКРИТИ ПІРАМІДУ · {bonusStage.revealedIds.length + 1}/3
+                  </button>
+                )}
+              </div>
 
-                    <PyramidCanvasGraphic
-                      tier={isRevealed ? opt.tier : 'hidden'}
-                      hovered={isHovered}
-                      compact
-                    />
-
-                    {isRevealed ? (
-                      <div className="mt-1">
-                        <div className={`text-[8px] sm:text-[9px] font-black leading-tight ${palette.badge}`}>
-                          {opt.labelUk}
+              <div className="flex flex-col justify-between gap-1.5 rounded-2xl border border-amber-400/35 bg-black/65 p-2 sm:p-3">
+                <div className="mb-1 text-center text-[9px] sm:text-[11px] font-black tracking-wider text-amber-200">
+                  РІВНІ ПРИЗІВ
+                </div>
+                {pyramidLevels.map((level) => {
+                  const palette = PYRAMID_PALETTE_STYLE[level.tier];
+                  const isActive = lastRevealedOption?.tier === level.tier;
+                  return (
+                    <div
+                      key={level.tier}
+                      className={`flex min-h-[39px] sm:min-h-[47px] items-center gap-1.5 rounded-lg border px-1.5 sm:px-2 transition-all ${isActive ? `${palette.border} ${palette.bg} shadow-[0_0_18px_rgba(250,204,21,0.3)]` : 'border-white/10 bg-black/35 opacity-80'}`}
+                    >
+                      <PyramidCanvasGraphic tier={level.tier} compact />
+                      <div className="min-w-0 flex-1">
+                        <div className={`truncate text-[8px] sm:text-[10px] font-black leading-tight ${palette.badge}`}>
+                          {level.label}
                         </div>
-                        <div className="font-mono-num text-xs sm:text-sm font-black text-emerald-300 mt-0.5">
-                          ×{opt.multiplier}
+                        <div className="font-mono-num text-[10px] sm:text-xs font-bold text-stone-100">
+                          ×{level.multiplier}
                         </div>
                       </div>
-                    ) : (
-                      <span className="mt-1 rounded-lg border border-amber-400/50 bg-amber-500/20 px-1.5 py-0.5 text-[8px] font-extrabold text-amber-200 group-hover:bg-amber-400 group-hover:text-stone-950 transition">
-                        Відкрити
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                      {isActive && <Sparkles className="h-3.5 w-3.5 shrink-0 text-yellow-300" />}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-amber-400/20">
