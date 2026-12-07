@@ -32,7 +32,7 @@ const MONKEY_STATE_STORAGE_KEY = 'dp_vip_slots_monkey_v2';
 
 const DEFAULT_AZTEC_STATE: AztecSavedState = {
   stops: [0, 3, 7, 11, 4],
-  lineBetIdx: 2, // 1 * 50 = 50 total bet
+  lineBetIdx: 0, // 1 ₴ × 21 активна лінія = 21 ₴ за спін
   activeLines: 21,
   lastWin: 0,
   riskableWin: 0,
