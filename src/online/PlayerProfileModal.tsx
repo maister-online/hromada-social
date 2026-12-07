@@ -71,7 +71,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
         <header className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="text-xs font-black tracking-[.2em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
           <div className="flex items-center gap-2">
-            {user.uid === 'hopzl7sDg6RIIXXZw8hXIoyxbX93' && <button type="button" onClick={() => setShowAdminPanel(true)} aria-label="Адмін-панель" title="Адмін-панель" className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-300/35 bg-amber-950/35 text-amber-200"><ShieldCheck className="h-5 w-5" /></button>}
+            {user.uid === 'OEa7oSbZ4YPWrrmES88xc8qQoPZ2' && <button type="button" onClick={() => setShowAdminPanel(true)} aria-label="Адмін-панель" title="Адмін-панель" className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-300/35 bg-amber-950/35 text-amber-200"><ShieldCheck className="h-5 w-5" /></button>}
             <button type="button" onClick={onOpenInventory} aria-label="Відкрити рюкзак" className="flex min-h-10 items-center gap-2 rounded-xl border border-amber-300/40 bg-black/25 px-3 text-xs font-bold text-amber-100"><Backpack className="h-4 w-4" />РЮКЗАК</button>
             <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
           </div>
