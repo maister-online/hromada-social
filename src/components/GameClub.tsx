@@ -63,6 +63,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    const data=event.data;
    if(!data || typeof data.type!=='string') return;
    if(data.type==='GAME_READY'){sendExternalGameInit();return;}
+   if(data.type==='GAME_EXIT'){reset('lobby');return;}
    if(data.type==='GAME_BALANCE_DELTA' && Number.isFinite(data.delta)){
     const delta=Math.trunc(data.delta);
     if(delta!==0) onChangeCredits(delta);
@@ -99,7 +100,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">{game==='aztec'?'AZTEC GOLD · ПІРАМІДИ':'CRAZY MONKEY · МАВПИ'}</span><span className="block truncate text-[9px] text-emerald-200/80">Спільний ігровий баланс «Дикого Полісся»</span></div>
    <div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div>
   </div>
-  <iframe ref={externalGameFrameRef} onLoad={sendExternalGameInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/${game==='aztec'?'aztec-gold':'crazy-monkey'}/index.html`} title={game==='aztec'?'Aztec Gold — Піраміди':'Crazy Monkey — Мавпи'} allow="fullscreen; autoplay" allowFullScreen />
+  <iframe ref={externalGameFrameRef} onLoad={sendExternalGameInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/vip-slots/index.html?game=${game==='aztec'?'aztec_gold':'crazy_monkey'}`} title={game==='aztec'?'Aztec Gold — Піраміди':'Crazy Monkey — Мавпи'} allow="fullscreen; autoplay" allowFullScreen />
  </main>;
  if(game==='durak') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
   <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
