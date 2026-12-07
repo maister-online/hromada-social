@@ -532,11 +532,13 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
     bananas: HTMLImageElement | null;
     anvil: HTMLImageElement | null;
     shrineBg: HTMLImageElement | null;
+    mascot: HTMLImageElement | null;
   }>({
     bg: null,
     bananas: null,
     anvil: null,
     shrineBg: null,
+    mascot: null,
   });
 
   useEffect(() => {
@@ -545,6 +547,7 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
       bananas: preloadImage(`${import.meta.env.BASE_URL}src/assets/images/symbols/cm_bananas.png`),
       anvil: preloadImage(`${import.meta.env.BASE_URL}src/assets/images/symbols/cm_anvil.png`),
       shrineBg: preloadImage(`${import.meta.env.BASE_URL}src/assets/images/jungle_monkey_bg_1796620079826.jpg`),
+      mascot: preloadImage(`${import.meta.env.BASE_URL}src/assets/images/symbols/cm_mascot.png`),
     };
   }, []);
 
@@ -963,15 +966,44 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
       const monkeyCanvasY = monkeyFloorY + sim.monkeyYOffset;
       const monkeyScale = Math.max(0.72, Math.min(1.18, h / 340));
 
-      drawArticulatedMonkey(ctx, {
-        x: monkeyCanvasX,
-        y: monkeyCanvasY,
-        scale: monkeyScale,
-        time: t,
-        mood: scene.monkeyMood,
-        hasHelmet: scene.helmetIntact,
-        facingDir: sim.facingDir,
-      });
+      const mascotImage = imagesRef.current.mascot;
+      if (mascotImage?.complete && mascotImage.naturalWidth > 0) {
+        // Use the exact same mascot artwork as the Super Bonus screen.
+        // Small motion is applied to the whole sprite so the character remains visually consistent.
+        const mascotBob =
+          scene.monkeyMood === 'happy' ? Math.abs(Math.sin(t * 12)) * 5 :
+          scene.monkeyMood === 'jumping' ? -Math.abs(Math.sin(t * 14)) * 8 :
+          Math.sin(t * 4.5) * 1.8;
+        ctx.save();
+        ctx.translate(monkeyCanvasX, monkeyCanvasY + mascotBob);
+        ctx.rotate(scene.monkeyMood === 'bonked' ? 0.08 : 0);
+        const mascotWidth = 132 * monkeyScale;
+        const mascotHeight = 145 * monkeyScale;
+        ctx.drawImage(
+          mascotImage,
+          -mascotWidth / 2,
+          -mascotHeight,
+          mascotWidth,
+          mascotHeight
+        );
+        if (scene.helmetIntact) {
+          ctx.save();
+          ctx.translate(0, -mascotHeight * 0.88);
+          drawHardHat(ctx, 23 * monkeyScale);
+          ctx.restore();
+        }
+        ctx.restore();
+      } else {
+        drawArticulatedMonkey(ctx, {
+          x: monkeyCanvasX,
+          y: monkeyCanvasY,
+          scale: monkeyScale,
+          time: t,
+          mood: scene.monkeyMood,
+          hasHelmet: scene.helmetIntact,
+          facingDir: sim.facingDir,
+        });
+      }
 
       // 4. Falling Item Physics (gravity acceleration + angular spin + canopy shadow)
       if (scene.fallingItem && scene.fallingItem.dropped) {
