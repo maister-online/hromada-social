@@ -26,11 +26,30 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // A player can read and change only their own profile and cloud save.
+    // Players can read their own profile; the admin can look up player profiles.
     match /players/{playerId} {
-      allow read, create, update, delete: if signedIn() && request.auth.uid == playerId;
+      allow read: if signedIn() && (request.auth.uid == playerId || isAdmin());
+      allow create, update, delete: if signedIn() && request.auth.uid == playerId;
+
       match /saves/{saveId} {
-        allow read, create, update, delete: if signedIn() && request.auth.uid == playerId;
+        function validAdminCreditGrant() {
+          return isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'revision'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasAll(['state', 'revision'])
+            && resource.data.state is map
+            && request.resource.data.state is map
+            && request.resource.data.state.diff(resource.data.state).affectedKeys().hasOnly(['credits'])
+            && request.resource.data.state.diff(resource.data.state).affectedKeys().hasAll(['credits'])
+            && resource.data.state.credits is number
+            && request.resource.data.state.credits is number
+            && request.resource.data.state.credits > resource.data.state.credits
+            && request.resource.data.state.credits <= resource.data.state.credits + 100000
+            && request.resource.data.revision == resource.data.revision + 1;
+        }
+
+        allow read: if signedIn() && (request.auth.uid == playerId || isAdmin());
+        allow create, delete: if signedIn() && request.auth.uid == playerId;
+        allow update: if signedIn() && request.auth.uid == playerId || validAdminCreditGrant();
       }
     }
 
