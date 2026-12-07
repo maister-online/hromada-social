@@ -46,7 +46,7 @@ const DEFAULT_AZTEC_STATE: AztecSavedState = {
 
 const DEFAULT_MONKEY_STATE: MonkeySavedState = {
   stops: [2, 8, 12, 5, 14],
-  lineBetIdx: 2, // 5 * 9 = 45 total bet (helmet active!)
+  lineBetIdx: 0, // Мінімальна ставка 1 ₴ на лінію
   activeLines: 9,
   lastWin: 0,
   riskableWin: 0,
@@ -94,7 +94,7 @@ function sanitizeAztecState(state: AztecSavedState): AztecSavedState {
     ...DEFAULT_AZTEC_STATE,
     ...state,
     stops: validStops,
-    lineBetIdx: Number.isFinite(state.lineBetIdx) ? Math.max(0, Math.min(4, state.lineBetIdx)) : 2,
+    lineBetIdx: Number.isFinite(state.lineBetIdx) ? Math.max(0, Math.min(5, state.lineBetIdx)) : 0,
     activeLines: typeof state.activeLines === 'number' && [1, 3, 5, 10, 15, 20, 21].includes(state.activeLines) ? state.activeLines : DEFAULT_AZTEC_STATE.activeLines,
     lastWin: Number.isFinite(state.lastWin) ? Math.max(0, state.lastWin) : 0,
     riskableWin: Number.isFinite(state.riskableWin) ? Math.max(0, state.riskableWin) : 0,
