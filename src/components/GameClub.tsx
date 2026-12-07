@@ -80,7 +80,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const card=(c:Card,i:number)=><div key={i} className={'club-playing-card '+(['♥','♦'].includes(c.suit)?'is-red':'')}><b>{c.rank}</b><span>{c.suit}</span><small>{c.suit}</small></div>;
  const value=(h:Card[])=>h.reduce((s,c)=>s+(c.rank==='A'?11:c.value>10?10:c.value),0);
  const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);setWin(0);return true;};
- const games=[{id:'poker' as Game,name:'Покер',desc:'Картковий стіл та комбінації',icon:'♠',tag:'POKER'},{id:'durak' as Game,name:'Дурень',desc:'Підкидний · колода 36 карт',icon:'🂠',tag:'36 КАРТ'},{id:'blackjack' as Game,name:'Блекджек',desc:'21 проти дилера',icon:'🂡',tag:'21'},{id:'aztec' as Game,name:'Aztec Gold — Піраміди',desc:'Окрема слот-гра · 5 барабанів',icon:'𓆣',tag:'AZTEC GOLD'},{id:'monkey' as Game,name:'Crazy Monkey — Мавпи',desc:'Окрема слот-гра · бонусна гра',icon:'🐒',tag:'CRAZY MONKEY'}];
+ const games=[{id:'aztec' as Game,name:'Aztec Gold — Піраміди',desc:'Класичний слот · 5 барабанів · бонус пірамід',icon:'🔺',tag:'AZTEC GOLD'},{id:'monkey' as Game,name:'Crazy Monkey — Мавпи',desc:'Класичний слот · мавпячий бонус · супергра',icon:'🐒',tag:'CRAZY MONKEY'}];
  const paylines:number[][]=[
   [0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],
   [0,1,0,1,0],[2,1,2,1,2],[0,0,1,0,0],[2,2,1,2,2],
