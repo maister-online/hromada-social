@@ -59,7 +59,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   useEffect(() => {
     if (activeId === 'gameclub') {
       window.dispatchEvent(new Event('hromada:gameclub-open'));
-      return () => window.dispatchEvent(new Event('hromada:gameclub-close'));
+      return () => { window.dispatchEvent(new Event('hromada:gameclub-close')); };
     }
   }, [activeId]);
 
