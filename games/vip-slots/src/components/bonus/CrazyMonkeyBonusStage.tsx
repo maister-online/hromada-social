@@ -818,8 +818,8 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
 
         // Spring pull stretch
         const targetStretch =
-          isActiveHere && scene.monkeyMood === 'jumping'
-            ? 28
+          isActiveHere && (scene.monkeyMood === 'jumping' || scene.monkeyMood === 'moving')
+            ? 34
             : isHovered
             ? 9
             : 0;
@@ -970,7 +970,7 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
       if (mascotImage?.complete && mascotImage.naturalWidth > 0) {
         // Use the exact same mascot artwork as the Super Bonus screen.
         // Small motion is applied to the whole sprite so the character remains visually consistent.
-        const isPullingRope = scene.monkeyMood === 'moving' && scene.activeRopeIdx !== null;
+        const isPullingRope = scene.activeRopeIdx !== null && (scene.monkeyMood === 'moving' || scene.monkeyMood === 'jumping');
         const pullCycle = isPullingRope && !prefersReducedMotion ? Math.sin(t * 18) : 0;
         const mascotBob =
           scene.monkeyMood === 'happy' ? Math.abs(Math.sin(t * 12)) * 5 :
@@ -998,12 +998,54 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
         }
         // A tug produces a visible body recoil while the selected vine snaps and swings.
         if (isPullingRope) {
-          const tugGlow = 0.12 + Math.abs(pullCycle) * 0.2;
-          ctx.strokeStyle = `rgba(255,214,102,${tugGlow})`;
+          // Two articulated forearms reach up and grip the selected vine.
+          // The feet remain planted on monkeyFloorY while the torso leans back
+          // and the hands pull down in a visible, rhythmic tug.
+          const tug = Math.sin(t * 18);
+          const shoulderY = -mascotHeight * 0.62;
+          const handY = -mascotHeight * (0.91 + Math.max(0, tug) * 0.025);
+          const handSpread = 12 + Math.abs(tug) * 2;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (const side of [-1, 1]) {
+            ctx.strokeStyle = '#4b1f0b';
+            ctx.lineWidth = 13 * monkeyScale;
+            ctx.beginPath();
+            ctx.moveTo(side * 30 * monkeyScale, shoulderY);
+            ctx.quadraticCurveTo(
+              side * 35 * monkeyScale,
+              shoulderY - 13 * monkeyScale,
+              side * handSpread * monkeyScale,
+              handY
+            );
+            ctx.stroke();
+            ctx.strokeStyle = '#a9571c';
+            ctx.lineWidth = 8 * monkeyScale;
+            ctx.beginPath();
+            ctx.moveTo(side * 30 * monkeyScale, shoulderY);
+            ctx.quadraticCurveTo(
+              side * 35 * monkeyScale,
+              shoulderY - 13 * monkeyScale,
+              side * handSpread * monkeyScale,
+              handY
+            );
+            ctx.stroke();
+            ctx.fillStyle = '#e8ad72';
+            ctx.strokeStyle = '#4b1f0b';
+            ctx.lineWidth = 2 * monkeyScale;
+            ctx.beginPath();
+            ctx.ellipse(side * handSpread * monkeyScale, handY, 7 * monkeyScale, 9 * monkeyScale, side * -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          // Bright contact glint makes the grip point readable against the vine.
+          ctx.strokeStyle = `rgba(255,214,102,${0.18 + Math.abs(tug) * 0.25})`;
           ctx.lineWidth = 4 * monkeyScale;
           ctx.beginPath();
           ctx.arc(0, -mascotHeight * 0.72, 42 * monkeyScale, Math.PI * 1.08, Math.PI * 1.92);
           ctx.stroke();
+          ctx.restore();
         }
         ctx.restore();
       } 
