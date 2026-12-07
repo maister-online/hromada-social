@@ -285,7 +285,6 @@ export default function App() {
           lastWin: eventWin,
         }));
         setHighlightedJackpotTier(eventWin.tier);
-        setActiveJackpotWin(eventWin);
         soundEngine.playJackpotWin(eventWin.tier);
         setCurrencyLabel('₴ ГРИВНІ');
         void syncWalletState();
