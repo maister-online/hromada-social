@@ -167,7 +167,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
   const [bigWinOverlay, setBigWinOverlay] = useState<{ amount: number; mult: number; title?: string } | null>(
     null
   );
-  const [matrixMessage, setMatrixMessage] = useState<string>(`AZTEC GOLD · ${savedState.activeLines ?? 21} LINES`);
+  const [matrixMessage, setMatrixMessage] = useState<string>(`ПІРАМІДИ · ${savedState.activeLines ?? 21} ЛІНІЙ`);
   const [bonusStage, setBonusStage] = useState<AztecBonusStage>(() => {
     const b = savedState.bonusStage;
     if (!b || b.type === 'none') return { type: 'none' };
@@ -328,7 +328,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
       setShowWinDetails(false);
       setEvaluation(verified);
       setIsSpinning(true);
-      setMatrixMessage(isFree ? `FREE SPIN ×${activeMult}` : `SPINNING · ${activeLines} LINES`);
+      setMatrixMessage(isFree ? `ФРІСПІН ×${activeMult}` : `ОБЕРТАННЯ · ${activeLines} ЛІНІЙ`);
       onUpdateState({
         ...savedState,
         stops: verified.stopIndices,
@@ -415,13 +415,13 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
           roundId,
           evalResult.totalWin,
           `Піраміди · Виграш (${evalResult.lineWins.length} лін.${
-            evalResult.scatterWin ? ' + Scatter' : ''
+            evalResult.scatterWin ? ' + Скатер' : ''
           })`,
           `credit-spin-${roundId}`
         );
         const mult = evalResult.totalWin / Math.max(1, roundStake);
         soundEngine.playWin(mult >= 12, 'aztec');
-        setMatrixMessage(`WIN ${evalResult.totalWin.toLocaleString('uk-UA')} (${evalResult.lineWins.length} LINES)`);
+        setMatrixMessage(`ВИГРАШ ${evalResult.totalWin.toLocaleString('uk-UA')} (${evalResult.lineWins.length} ЛІНІЙ)`);
         const canRiskNow =
           nextFreeSpins === 0 && !evalResult.bonusTriggered && evalResult.freeSpinsAwarded === 0;
         onUpdateState((prev) => ({
@@ -435,10 +435,10 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
 
         const dragonJackpot = evalResult.lineWins.some((lineWin) => lineWin.symbolId === 'dragon' && lineWin.count === 5);
         if ((mult >= 12 || dragonJackpot) && !evalResult.bonusTriggered && evalResult.freeSpinsAwarded === 0) {
-          setBigWinOverlay({ amount: evalResult.totalWin, mult, title: dragonJackpot ? 'JACKPOT!' : undefined });
+          setBigWinOverlay({ amount: evalResult.totalWin, mult, title: dragonJackpot ? 'ДЖЕКПОТ!' : undefined });
         }
       } else {
-        setMatrixMessage(nextFreeSpins > 0 ? `FREE SPINS: ${nextFreeSpins}` : 'GOOD LUCK · PRESS START');
+        setMatrixMessage(nextFreeSpins > 0 ? `ФРІСПІНИ: ${nextFreeSpins}` : 'УДАЧІ · НАТИСНІТЬ СТАРТ');
       }
 
 if (evalResult.freeSpinsAwarded > 0) {
@@ -500,7 +500,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       const safeIdx = curIdx === -1 ? AZTEC_LINE_PRESETS.length - 1 : curIdx;
       const nextIdx = Math.max(0, Math.min(AZTEC_LINE_PRESETS.length - 1, safeIdx + delta));
       const nextLines = AZTEC_LINE_PRESETS[nextIdx];
-      setMatrixMessage(`LINES SET TO ${nextLines}`);
+      setMatrixMessage(`ОБРАНО ЛІНІЙ: ${nextLines}`);
       onUpdateState({ ...savedState, activeLines: nextLines });
     },
     [isSpinning, bonusStage.type, riskScene?.active, savedState, activeLines, onUpdateState]
@@ -535,7 +535,7 @@ if (evalResult.freeSpinsAwarded > 0) {
   const handleTakeWin = useCallback(() => {
     if (savedState.riskableWin <= 0 || isSpinning) return;
     soundEngine.playWin(false, 'aztec');
-    setMatrixMessage(`COLLECTED ${savedState.riskableWin.toLocaleString('uk-UA')} KRD`);
+    setMatrixMessage(`COLLECTED ${savedState.riskableWin.toLocaleString('uk-UA')} ГРН`);
     onUpdateState({ ...savedState, riskableWin: 0, riskRoundId: null });
   }, [savedState, isSpinning, onUpdateState]);
 
@@ -551,7 +551,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       soundEngine.playWin(false, 'aztec');
       const doubled = Math.round(riskScene.currentAmount * 2 * 100) / 100;
       onUpdateState({ ...savedState, lastWin: doubled, riskableWin: doubled });
-      setMatrixMessage(`DOUBLE WIN ${doubled.toLocaleString('uk-UA')}`);
+      setMatrixMessage(`ПОДВІЙНИЙ ВИГРАШ ${doubled.toLocaleString('uk-UA')}`);
       setRiskScene({
         ...riskScene,
         revealedIdx: idx,
@@ -566,7 +566,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       await onDebitStake(riskScene.roundId, riskScene.currentAmount, `Піраміди · Програш у DOUBLE`);
       soundEngine.playMonkeyObstacle(false);
       onUpdateState({ ...savedState, lastWin: 0, riskableWin: 0, riskRoundId: null });
-      setMatrixMessage('DOUBLE LOST · GOOD LUCK');
+      setMatrixMessage('ПОДВОЄННЯ НЕ ВДАЛОСЯ');
       setRiskScene({
         ...riskScene,
         revealedIdx: idx,
