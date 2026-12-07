@@ -700,7 +700,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       accumulatedMultiplier: bonusStage.currentMultiplier,
       endedByCobra: false,
       finished: false,
-      statusText: 'Оберіть кам’яний блок на Рівні 1. Шукайте скарби, Дракона та Шамана!',
+      statusText: 'Оберіть кам’яний блок на Рівні 1. Шукайте скарби та Золотого Дракона, уникайте змії!',
       credited: false,
     });
   };
@@ -722,7 +722,7 @@ if (evalResult.freeSpinsAwarded > 0) {
         pickedPerLevel: nextPicked,
         endedByCobra: true,
         finished: true,
-        statusText: 'Зустріч із Коброю! Підйом зупинено, та всі знайдені скарби збережено.',
+        statusText: 'Змія зупинила підйом, але всі знайдені скарби збережено.',
         credited: true,
       });
       if (!alreadyCredited && totalWin > 0) {
