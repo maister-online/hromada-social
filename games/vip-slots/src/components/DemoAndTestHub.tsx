@@ -617,7 +617,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-display text-base sm:text-lg font-bold text-amber-300">
-                      Масова статистична перевірка (Серверний CSPRNG / Monte Carlo)
+                      Масова статистична перевірка (захищений генератор випадкових чисел / моделювання Монте-Карло)
                     </h3>
                     <p className="text-xs text-stone-400 mt-0.5">
                       Перевіряє реальну частоту бонусів, Супербонус, середні виграші та джекпоти без будь-яких змін гаманця.
@@ -760,7 +760,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </div>
 
                       <div className="border-t border-white/10 pt-2 text-[11px] font-mono-num text-stone-300 flex flex-wrap gap-x-4 gap-y-1">
-                        <span>JACKPOT: {simReport.crazyMonkey.jackpots.grand.hits} ({simReport.crazyMonkey.jackpots.grand.percent}%)</span>
+                        <span>ДЖЕКПОТ: {simReport.crazyMonkey.jackpots.grand.hits} ({simReport.crazyMonkey.jackpots.grand.percent}%)</span>
                       </div>
                     </div>
 
