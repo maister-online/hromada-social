@@ -52,7 +52,7 @@ const AUDIT_SUMMARY_ROWS = [
     hasSuperBonus: 'Так (2 кам’яні таблички «?»)',
     playerChoices: 'Так (мотузки + ліва/права табличка)',
     animationsAudio: 'Так (стрибок, падіння, каска, звук)',
-    jackpotStatus: 'Так (4 рівні VIP Jackpot)',
+    jackpotStatus: 'Так (один спільний Jackpot)',
   },
   {
     game: 'Aztec Gold (Піраміди)',
@@ -64,13 +64,13 @@ const AUDIT_SUMMARY_ROWS = [
     jackpotStatus: 'Так (4 рівні VIP Jackpot)',
   },
   {
-    game: 'VIP Jackpot (Спільний)',
-    hasBonus: 'Так (MINI, MINOR, MAJOR, GRAND)',
+    game: 'Єдиний VIP Jackpot (Спільний)',
+    hasBonus: 'Так (один спільний Jackpot)',
     worksFull: 'Так (накопичення, розіграш, скидання)',
     hasSuperBonus: 'Надбудова клубу «Дике Полісся»',
     playerChoices: 'Пасивний розіграш після платного спіну',
     animationsAudio: 'Так (дощ монет, фанфари, лічильники)',
-    jackpotStatus: 'Так (усі 4 рівні активні)',
+    jackpotStatus: 'Так (один пул активний)',
   },
 ];
 
@@ -219,7 +219,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
           {tab === 'demo' && (
             <div className="space-y-6">
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/25 p-4 text-xs sm:text-sm text-emerald-100 leading-relaxed">
-                Усі наведені нижче кнопки запускають <strong>справжні ігрові сцени</strong> автоматів Crazy Monkey, Aztec Gold та VIP Jackpot у тестовій пісочниці. Ви можете особисто тягнути мотузки, перевіряти каску, відкривати таблички «?», обирати піраміди, підніматися Алмазною Кімнаткою та переглядати кожен рівень джекпоту — без списання реального балансу і без запису в гаманець.
+                Усі наведені нижче кнопки запускають <strong>справжні ігрові сцени</strong> автоматів Crazy Monkey, Aztec Gold та VIP Jackpot у тестовій пісочниці. Ви можете особисто тягнути мотузки, перевіряти каску, відкривати таблички «?», обирати піраміди, підніматися Алмазною Кімнаткою та переглядати єдиний спільний джекпот — без списання реального балансу і без запису в гаманець.
               </div>
 
               {/* 1. Crazy Monkey Demo Section */}
@@ -432,11 +432,11 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                 </div>
               </section>
 
-              {/* 3. VIP Jackpot All 4 Tiers Demo */}
+              {/* 3. Єдиний спільний Jackpot */}
               <section className="space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-bold text-amber-300">
-                    3. VIP Jackpot — Демонстрація кожного з 4 рівнів
+                    3. Єдиний спільний VIP Jackpot
                   </h3>
                   <span className="text-xs text-stone-400">
                     Повноекранний виграш · Анімація монет · Фанфари · Без запису в гаманець
@@ -579,7 +579,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
 
               <div className="space-y-4">
                 <h3 className="font-display text-base sm:text-lg font-bold text-cyan-300">
-                  Встановлені математичні ймовірності — VIP Jackpot (4 рівні)
+                  Встановлені математичні ймовірності — один VIP Jackpot
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-white/10">
                   <table className="w-full text-left text-xs">
@@ -760,10 +760,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </div>
 
                       <div className="border-t border-white/10 pt-2 text-[11px] font-mono-num text-stone-300 flex flex-wrap gap-x-4 gap-y-1">
-                        <span>MINI: {simReport.crazyMonkey.jackpots.mini.hits} ({simReport.crazyMonkey.jackpots.mini.percent}%)</span>
-                        <span>MINOR: {simReport.crazyMonkey.jackpots.minor.hits} ({simReport.crazyMonkey.jackpots.minor.percent}%)</span>
-                        <span>MAJOR: {simReport.crazyMonkey.jackpots.major.hits} ({simReport.crazyMonkey.jackpots.major.percent}%)</span>
-                        <span>GRAND: {simReport.crazyMonkey.jackpots.grand.hits} ({simReport.crazyMonkey.jackpots.grand.percent}%)</span>
+                        <span>JACKPOT: {simReport.crazyMonkey.jackpots.grand.hits} ({simReport.crazyMonkey.jackpots.grand.percent}%)</span>
                       </div>
                     </div>
 
@@ -822,10 +819,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </div>
 
                       <div className="border-t border-white/10 pt-2 text-[11px] font-mono-num text-stone-300 flex flex-wrap gap-x-4 gap-y-1">
-                        <span>MINI: {simReport.aztecGold.jackpots.mini.hits} ({simReport.aztecGold.jackpots.mini.percent}%)</span>
-                        <span>MINOR: {simReport.aztecGold.jackpots.minor.hits} ({simReport.aztecGold.jackpots.minor.percent}%)</span>
-                        <span>MAJOR: {simReport.aztecGold.jackpots.major.hits} ({simReport.aztecGold.jackpots.major.percent}%)</span>
-                        <span>GRAND: {simReport.aztecGold.jackpots.grand.hits} ({simReport.aztecGold.jackpots.grand.percent}%)</span>
+                        <span>JACKPOT: {simReport.aztecGold.jackpots.grand.hits} ({simReport.aztecGold.jackpots.grand.percent}%)</span>
                       </div>
                     </div>
                   </div>
