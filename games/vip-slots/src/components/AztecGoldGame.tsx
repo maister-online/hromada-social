@@ -670,7 +670,7 @@ if (evalResult.freeSpinsAwarded > 0) {
     });
 
     if (done && !bonusStage.credited) {
-      const winAmount = Math.round(bestMultiplier * bonusStage.totalBet * 100) / 100;
+      const winAmount = Math.round(selectedMultiplier * bonusStage.totalBet * 100) / 100;
       await onCreditWin(
         bonusStage.roundId,
         winAmount,
