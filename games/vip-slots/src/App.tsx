@@ -305,6 +305,21 @@ export default function App() {
   }, [screen, sandboxSession, inBonus]);
 
   useEffect(() => {
+    if (!activeJackpotWin) return;
+    const timer = window.setTimeout(() => {
+      setActiveJackpotWin(null);
+      setHighlightedJackpotTier(null);
+    }, 6500);
+    return () => window.clearTimeout(timer);
+  }, [activeJackpotWin]);
+
+  useEffect(() => {
+    if (!sandboxJackpotWin) return;
+    const timer = window.setTimeout(() => setSandboxJackpotWin(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [sandboxJackpotWin]);
+
+  useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
@@ -873,6 +888,24 @@ export default function App() {
         onTopUpDemo={handleTopUpDemo}
         onClose={() => setHistoryOpen(false)}
       />
+
+      {(sandboxSession ? sandboxJackpotWin : activeJackpotWin) && (() => {
+        const jackpotWin = sandboxSession ? sandboxJackpotWin : activeJackpotWin;
+        if (!jackpotWin) return null;
+        const jackpotLabel = JACKPOT_CONFIG[jackpotWin.tier].labelUk;
+        return (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm" role="status" aria-live="assertive">
+            <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-[#3b2505] via-[#171006] to-black p-8 text-center shadow-[0_0_70px_rgba(251,191,36,0.75)] animate-in zoom-in duration-500">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(250,204,21,0.3),transparent_65%)] animate-pulse" />
+              <div className="relative text-5xl sm:text-7xl animate-bounce">🏆</div>
+              <div className="relative mt-3 text-3xl font-black tracking-widest text-amber-300 sm:text-5xl animate-pulse">JACKPOT!</div>
+              <div className="relative mt-3 text-lg font-bold tracking-wider text-yellow-100">{jackpotLabel}</div>
+              <div className="relative mt-4 text-4xl font-black text-white sm:text-6xl">{jackpotWin.amount.toLocaleString('uk-UA')} ₴</div>
+              <div className="relative mt-4 text-sm font-extrabold tracking-[0.25em] text-emerald-300">ВИГРАШ НАРАХОВАНО НА БАЛАНС</div>
+            </div>
+          </div>
+        );
+      })()}
 </div>
     </GameErrorBoundary>
   );
