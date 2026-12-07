@@ -640,9 +640,9 @@ if (evalResult.freeSpinsAwarded > 0) {
 
     const nextRevealed = [...bonusStage.revealedIds, optId];
     const nextAttempts = bonusStage.attemptsLeft - 1;
-    // The Pyramid Bonus keeps the best prize found across all three attempts.
-    // A later, lower pyramid must never overwrite an earlier higher result.
-    const bestMultiplier = Math.max(bonusStage.currentMultiplier, picked.multiplier);
+    // Each attempt replaces the previous pyramid prize; the third non-diamond
+    // result is the payout. A Diamond immediately starts the chamber at ×51.
+    const selectedMultiplier = picked.multiplier;
     soundEngine.playPyramidReveal(picked.unlocksDiamondChamber, optId);
 
     if (picked.unlocksDiamondChamber) {
@@ -650,7 +650,7 @@ if (evalResult.freeSpinsAwarded > 0) {
         ...bonusStage,
         revealedIds: nextRevealed,
         attemptsLeft: 0,
-        currentMultiplier: bestMultiplier,
+        currentMultiplier: selectedMultiplier,
         finished: true,
         unlockedDiamond: true,
         credited: false,
@@ -663,7 +663,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       ...bonusStage,
       revealedIds: nextRevealed,
       attemptsLeft: nextAttempts,
-      currentMultiplier: bestMultiplier,
+      currentMultiplier: selectedMultiplier,
       finished: done,
       unlockedDiamond: false,
       credited: done,
@@ -674,13 +674,13 @@ if (evalResult.freeSpinsAwarded > 0) {
       await onCreditWin(
         bonusStage.roundId,
         winAmount,
-        `Aztec Gold · Найкраща піраміда (×${bestMultiplier})`,
+        `Aztec Gold · Піраміда (×${selectedMultiplier})`,
         `credit-bonus-${bonusStage.roundId}`
       );
       onUpdateState((prev) => ({ ...prev, lastWin: winAmount, riskableWin: 0, riskRoundId: null }));
       setBigWinOverlay({
         amount: winAmount,
-        mult: bestMultiplier,
+        mult: selectedMultiplier,
         title: 'СКАРБ ПІРАМІДИ!',
       });
     }
