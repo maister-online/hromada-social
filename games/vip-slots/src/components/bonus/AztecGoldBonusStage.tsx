@@ -110,7 +110,8 @@ function usePrefersReducedMotion(): boolean {
 const PyramidCanvasGraphic: React.FC<{
   tier: PyramidTier | 'hidden';
   hovered: boolean;
-}> = ({ tier, hovered }) => {
+  compact?: boolean;
+}> = ({ tier, hovered, compact = false }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const reduced = usePrefersReducedMotion();
 
@@ -356,7 +357,7 @@ const PyramidCanvasGraphic: React.FC<{
   return (
     <canvas
       ref={canvasRef}
-      style={{ width: 190, height: 112 }}
+      style={{ width: compact ? 58 : 190, height: compact ? 36 : 112 }}
       className="mx-auto block drop-shadow-[0_8px_14px_rgba(0,0,0,0.7)]"
     />
   );
@@ -756,7 +757,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                   БОНУС «ЗОЛОТА ПІРАМІДА»
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-200 mt-1">
-                  Оберіть піраміду; у вас є три спроби знайти найціннішу.{' '}
+                  На полі 51 піраміда. У вас є три спроби знайти найцінніші призи.{' '}
                   <strong className="text-cyan-300">Алмазна піраміда</strong> миттєво відкриває Супербонус!
                 </p>
               </div>
@@ -779,7 +780,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
               </div>
             </div>
 
-            <div className="my-5 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div className="my-4 grid grid-cols-3 sm:grid-cols-6 md:grid-cols-9 xl:grid-cols-[repeat(17,minmax(0,1fr))] gap-1 sm:gap-1.5">
               {bonusStage.options.map((opt, idx) => {
                 const isRevealed = bonusStage.revealedIds.includes(opt.id);
                 const palette = PYRAMID_PALETTE_STYLE[opt.tier];
@@ -793,32 +794,33 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                     onMouseEnter={() => setHoveredPyramid(idx)}
                     onMouseLeave={() => setHoveredPyramid(null)}
                     onClick={() => onPickPyramid(opt.id)}
-                    className={`group flex flex-col items-center justify-between rounded-xl border-2 p-1.5 sm:p-2 text-center transition-all min-h-[192px] backdrop-blur-sm ${
+                    className={`group flex flex-col items-center justify-between rounded-xl border-2 p-1 text-center transition-all min-h-[84px] backdrop-blur-sm ${
                       isRevealed
                         ? `${palette.border} ${palette.bg} shadow-2xl scale-[1.01]`
                         : 'border-amber-500/55 bg-black/70 hover:border-yellow-300 hover:-translate-y-1.5 hover:shadow-[0_0_28px_rgba(250,204,21,0.35)] cursor-pointer'
                     }`}
                   >
-                    <div className="text-[10px] font-black tracking-widest text-amber-200/80">
+                    <div className="text-[8px] sm:text-[9px] font-black tracking-wide text-amber-200/80">
                       ПІРАМІДА №{idx + 1}
                     </div>
 
                     <PyramidCanvasGraphic
                       tier={isRevealed ? opt.tier : 'hidden'}
                       hovered={isHovered}
+                      compact
                     />
 
                     {isRevealed ? (
                       <div className="mt-1">
-                        <div className={`text-xs sm:text-sm font-black ${palette.badge}`}>
+                        <div className={`text-[8px] sm:text-[9px] font-black leading-tight ${palette.badge}`}>
                           {opt.labelUk}
                         </div>
-                        <div className="font-mono-num text-lg font-black text-emerald-300 mt-0.5">
+                        <div className="font-mono-num text-xs sm:text-sm font-black text-emerald-300 mt-0.5">
                           ×{opt.multiplier}
                         </div>
                       </div>
                     ) : (
-                      <span className="mt-1 rounded-lg border border-amber-400/50 bg-amber-500/20 px-3.5 py-1 text-xs font-extrabold text-amber-200 group-hover:bg-amber-400 group-hover:text-stone-950 transition">
+                      <span className="mt-1 rounded-lg border border-amber-400/50 bg-amber-500/20 px-1.5 py-0.5 text-[8px] font-extrabold text-amber-200 group-hover:bg-amber-400 group-hover:text-stone-950 transition">
                         Відкрити
                       </span>
                     )}
