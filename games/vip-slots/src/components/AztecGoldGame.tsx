@@ -398,6 +398,16 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
         remainingFreeSpinsBeforeAward,
       } = pending;
       pendingEvalRef.current = null;
+
+      // Jackpot is evaluated once after the paid spin settles; free spins do not add a stake.
+      if (!wasFreeSpin) {
+        try {
+          await onJackpotRoll(roundId, roundStake);
+        } catch {
+          setErrorBanner('Не вдалося обробити джекпот. Основний результат спіну збережено.');
+        }
+      }
+
       const nextFreeSpins = remainingFreeSpinsBeforeAward + evalResult.freeSpinsAwarded;
 
       if (evalResult.totalWin > 0) {
