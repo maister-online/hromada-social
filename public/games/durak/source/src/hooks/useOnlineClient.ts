@@ -104,6 +104,8 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
   const profileRef = useRef(profile);
   profileRef.current = profile;
   const balanceRef = useRef<number | null>(null);
+  const initialBalanceRef = useRef(initialBalance);
+  initialBalanceRef.current = initialBalance;
 
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
   const [balance, setBalance] = useState<number>(10_000);
@@ -168,7 +170,7 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
             playerId: p.playerId,
             name: p.name,
             avatarId: p.avatarId,
-            initialBalance,
+            initialBalance: initialBalanceRef.current,
           } satisfies ClientWsMessage)
         );
 
@@ -196,18 +198,10 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
         }
 
         switch (msg.type) {
-          case 'WELCOME': {
-            // The host game is the persistent wallet. Reconcile any newer server-side
-            // Durak balance back into the host save after reconnects/page reloads.
-            const hostBalance = Math.max(0, Math.floor(Number(initialBalance) || 0));
-            const delta = msg.balance - hostBalance;
+          case 'WELCOME':
             balanceRef.current = msg.balance;
             setBalance(msg.balance);
-            if (delta !== 0 && window.parent !== window) {
-              window.parent.postMessage({ type: 'DURAK_BALANCE_DELTA', delta }, window.location.origin);
-            }
             break;
-          }
           case 'BALANCE_UPDATED': {
             const previous = balanceRef.current;
             balanceRef.current = msg.balance;
@@ -320,7 +314,18 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
         wsRef.current = null;
       }
     };
-  }, [active, profile.playerId, initialBalance]);
+  }, [active, profile.playerId]);
+
+  useEffect(() => {
+    if (!active) return;
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({
+        type: 'SYNC_BALANCE',
+        balance: Math.max(0, Math.min(1_000_000_000, Math.floor(Number(initialBalance) || 0))),
+      } satisfies ClientWsMessage));
+    }
+  }, [active, initialBalance]);
 
   useEffect(() => {
     if (!active) return;
