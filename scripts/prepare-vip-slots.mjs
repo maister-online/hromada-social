@@ -67,12 +67,17 @@ if(!app.includes(walletLine)) throw new Error('Demo wallet initialization not fo
 app=app.replace(walletLine,`  const requestedHostGame = new URLSearchParams(window.location.search).get('game');
   const isHostEmbedded = window.parent !== window && (requestedHostGame === 'aztec_gold' || requestedHostGame === 'crazy_monkey');
   const walletAdapter: GameWalletAdapter = useMemo(() => isHostEmbedded ? new ParentWalletAdapter() : new DemoWalletAdapter(10000), [isHostEmbedded]);`);
-const screen='  const [screen, setScreen] = useState<ScreenView>(() => {\n    if (typeof window === \\'undefined\\' || !window.localStorage) return \\'lobby\\';';
-if(!app.includes(screen)) throw new Error('Initial screen state not found.');
-app=app.replace(screen,'  const [screen, setScreen] = useState<ScreenView>(() => {\n    if (isHostEmbedded) return requestedHostGame === \\'crazy_monkey\\' ? \\'crazy_monkey\\' : \\'aztec_gold\\';\n    if (typeof window === \\'undefined\\' || !window.localStorage) return \\'lobby\\';');
+const screen = `  const [screen, setScreen] = useState<ScreenView>(() => {
+    if (typeof window === 'undefined' || !window.localStorage) return 'lobby';`;
+if (!app.includes(screen)) throw new Error('Initial screen state not found.');
+app = app.replace(screen, `  const [screen, setScreen] = useState<ScreenView>(() => {
+    if (isHostEmbedded) return requestedHostGame === 'crazy_monkey' ? 'crazy_monkey' : 'aztec_gold';
+    if (typeof window === 'undefined' || !window.localStorage) return 'lobby';`);
 app=app.replace('  const [balance, setBalance] = useState<number>(10000);','  const [balance, setBalance] = useState<number>(isHostEmbedded ? 0 : 10000);');
 app=app.replace("  const [currencyLabel, setCurrencyLabel] = useState<string>('КРД (ДЕМО)');","  const [currencyLabel, setCurrencyLabel] = useState<string>(isHostEmbedded ? 'ІГРОВІ ГРОШІ' : 'КРД (ДЕМО)');");
-const sync='  useEffect(() => {\n    syncWalletState();\n  }, [syncWalletState]);';
+const sync = `  useEffect(() => {
+    syncWalletState();
+  }, [syncWalletState]);`;
 if(!app.includes(sync)) throw new Error('Wallet sync effect not found.');
 app=app.replace(sync,sync+`
 
