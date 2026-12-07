@@ -138,8 +138,8 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
   {id:'poker' as Game,name:'Покер',desc:'Картковий стіл та комбінації',icon:pokerGameCard,tag:'POKER'},
   {id:'durak' as Game,name:'Дурень',desc:'Підкидний · колода 36 карт',icon:durakGameCard,tag:'36 КАРТ'},
   {id:'blackjack' as Game,name:'Блекджек',desc:'21 проти дилера',icon:blackjackGameCard,tag:'21'},
-  {id:'aztec' as Game,name:'Aztec Gold — Піраміди',desc:'Класичний слот · 5 барабанів · бонус пірамід',icon:aztecGameCard,tag:'AZTEC GOLD'},
-  {id:'monkey' as Game,name:'Crazy Monkey — Мавпи',desc:'Класичний слот · мавпячий бонус · супергра',icon:monkeyGameCard,tag:'CRAZY MONKEY'}
+  {id:'aztec' as Game,name:'Піраміди',desc:'Ігровий автомат · 5 барабанів · бонус пірамід',icon:aztecGameCard,tag:'ПІРАМІДИ'},
+  {id:'monkey' as Game,name:'Шалена мавпа',desc:'Ігровий автомат · мавпячий бонус · супергра',icon:monkeyGameCard,tag:'ШАЛЕНА МАВПА'}
 ];
  const paylines:number[][]=[
   [0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],
@@ -160,7 +160,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">{game==='aztec'?'AZTEC GOLD · ПІРАМІДИ':'CRAZY MONKEY · МАВПИ'}</span><span className="block truncate text-[9px] text-emerald-200/80">Спільний ігровий баланс «Дикого Полісся»</span></div>
    <div className="text-right"><div className="text-[9px] font-black tracking-widest text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div><div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div></div>
   </div>
-  <iframe ref={externalGameFrameRef} onLoad={sendExternalGameInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/vip-slots/index.html?game=${game==='aztec'?'aztec_gold':'crazy_monkey'}`} title={game==='aztec'?'Aztec Gold — Піраміди':'Crazy Monkey — Мавпи'} allow="fullscreen; autoplay" allowFullScreen />
+  <iframe ref={externalGameFrameRef} onLoad={sendExternalGameInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/vip-slots/index.html?game=${game==='aztec'?'aztec_gold':'crazy_monkey'}`} title={game==='aztec'?'Піраміди':'Шалена мавпа'} allow="fullscreen; autoplay" allowFullScreen />
   {jackpotOverlay}
  </main>;
  if(game==='durak') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
