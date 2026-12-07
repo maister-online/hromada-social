@@ -204,7 +204,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
   } | null>(null);
 
   const activeLines = savedState.activeLines ?? 9;
-  const lineBet = MONKEY_LINE_BET_OPTIONS[savedState.lineBetIdx] ?? 5;
+  const lineBet = MONKEY_LINE_BET_OPTIONS[savedState.lineBetIdx] ?? 1;
   const totalBet = Math.round(lineBet * activeLines * 100) / 100;
   const helmetActive = totalBet >= MONKEY_HELMET_MIN_TOTAL_BET;
 
