@@ -1016,13 +1016,13 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                           <div className="relative h-full w-full flex flex-col items-center justify-end p-1">
                             <img
                               src={`${import.meta.env.BASE_URL}src/assets/images/aztec_cobra_guardian_1796626845935.jpg`}
-                              alt="Священна Кобра"
+                              alt="Змія, що охороняє скарби"
                               referrerPolicy="no-referrer"
                               draggable={false}
                               className="absolute inset-0 h-full w-full object-cover"
                             />
                             <span className="relative z-10 rounded bg-black/85 border border-rose-400/75 px-1.5 py-0.5 text-[10px] font-black text-rose-200">
-                              КОБРА
+                              ЗМІЯ
                             </span>
                           </div>
                         ) : (
@@ -1057,7 +1057,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                 <div>
                   <div className="text-sm sm:text-base font-extrabold text-amber-200">
                     {bonusStage.endedByCobra
-                      ? 'Зустріч із Коброю! Усі знайдені скарби збережено.'
+                      ? 'Змія зупинила підйом! Усі знайдені скарби збережено.'
                       : 'Алмазна Кімната повністю підкорена!'}
                   </div>
                   <div className="text-xs text-stone-300">
