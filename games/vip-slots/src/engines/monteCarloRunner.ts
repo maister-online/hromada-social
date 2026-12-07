@@ -101,7 +101,7 @@ export function runMonteCarloVerification(
   const cmLineBet =
     config.monkeyLineBet && config.monkeyLineBet > 0
       ? config.monkeyLineBet
-      : MONKEY_LINE_BET_OPTIONS[2]; // 5
+      : MONKEY_LINE_BET_OPTIONS[0]; // 1 ₴
   const cmLines =
     config.monkeyLines && config.monkeyLines >= 1 && config.monkeyLines <= MONKEY_LINES_COUNT
       ? config.monkeyLines
