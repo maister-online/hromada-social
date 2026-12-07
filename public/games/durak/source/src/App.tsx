@@ -26,6 +26,26 @@ type AppScreen = 'menu' | 'offline-setup' | 'offline-game' | 'online-lobby';
 export default function App() {
   const [screen, setScreen] = useState<AppScreen>('menu');
   const [profile, setProfile] = useState<PlayerProfile>(() => loadOrCreateProfile());
+  const [hostInitialBalance, setHostInitialBalance] = useState<number | null>(null);
+
+  useEffect(() => {
+    const receiveHostAccount = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      const data = event.data;
+      if (!data || data.type !== 'DURAK_HOST_INIT') return;
+      if (typeof data.playerId !== 'string' || !data.playerId.trim()) return;
+      const nextProfile: PlayerProfile = {
+        playerId: data.playerId.slice(0, 64),
+        name: typeof data.name === 'string' ? data.name.trim().slice(0, 24) || 'Гравець' : 'Гравець',
+        avatarId: typeof data.avatarId === 'string' ? data.avatarId.slice(0, 2048) || 'maksym' : 'maksym',
+      };
+      setProfile(nextProfile);
+      saveProfile(nextProfile);
+      if (Number.isFinite(data.balance)) setHostInitialBalance(Math.max(0, Math.floor(data.balance)));
+    };
+    window.addEventListener('message', receiveHostAccount);
+    return () => window.removeEventListener('message', receiveHostAccount);
+  }, []);
   const [muted, setMuted] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -38,7 +58,7 @@ export default function App() {
   const [offlineError, setOfflineError] = useState<string | null>(null);
 
   const onlineActive = screen === 'online-lobby';
-  const online = useOnlineClient(onlineActive, profile);
+  const online = useOnlineClient(onlineActive, profile, hostInitialBalance ?? 0);
 
   const handleSaveProfile = useCallback((next: PlayerProfile) => {
     setProfile(next);
