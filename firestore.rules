@@ -43,7 +43,6 @@ service cloud.firestore {
             && (!('credits' in resource.data.state) || resource.data.state.credits is number)
             && request.resource.data.state.credits is number
             && request.resource.data.state.credits > (('credits' in resource.data.state) ? resource.data.state.credits : 0)
-            && request.resource.data.state.credits <= (('credits' in resource.data.state) ? resource.data.state.credits : 0) + 100000
             && request.resource.data.revision == resource.data.revision + 1;
         }
 
