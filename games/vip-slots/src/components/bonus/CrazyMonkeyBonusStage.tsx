@@ -1270,8 +1270,8 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
   };
 
   return (
-
-<style>{`@keyframes tabletFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes tabletReveal{0%{transform:perspective(700px) rotateY(90deg) scale(.86);filter:brightness(1.8)}65%{transform:perspective(700px) rotateY(-8deg) scale(1.04)}100%{transform:perspective(700px) rotateY(0) scale(1);filter:brightness(1)}}@keyframes monkeyRopeIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}`}</style>
+    <>
+      <style>{`@keyframes tabletFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes tabletReveal{0%{transform:perspective(700px) rotateY(90deg) scale(.86);filter:brightness(1.8)}65%{transform:perspective(700px) rotateY(-8deg) scale(1.04)}100%{transform:perspective(700px) rotateY(0) scale(1);filter:brightness(1)}}@keyframes monkeyRopeIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}`}</style>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 overflow-y-auto"
       role="dialog"
@@ -1558,5 +1558,6 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
         )}
       </div>
     </div>
+    </>
   );
 };
