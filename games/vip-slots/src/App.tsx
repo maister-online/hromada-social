@@ -951,6 +951,12 @@ export default function App() {
           setSandboxBalance(10000);
           setSandboxJackpotState(createInitialJackpotState());
         }}
+        onAddSandboxBalance={(amount) => {
+          if (Number.isSafeInteger(amount) && amount > 0 && amount <= 100000000) {
+            setSandboxBalance((current) => Math.round((current + amount) * 100) / 100);
+            soundEngine.playWin(false, 'aztec');
+          }
+        }}
         onClose={() => setDemoHubOpen(false)}
       />
 
