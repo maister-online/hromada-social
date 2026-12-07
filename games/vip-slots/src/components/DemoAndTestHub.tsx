@@ -823,7 +823,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <div className="rounded-lg bg-black/40 p-2.5">
                           <div className="font-sans text-stone-400">Алмазна кімната (Супер)</div>
                           <div className="text-sm font-bold text-cyan-300">
-                            {simReport.aztecGold.diamondСуперTriggers.toLocaleString('uk-UA')} (
+                            {simReport.aztecGold.diamondSuperTriggers.toLocaleString('uk-UA')} (
                             {simReport.aztecGold.diamondFromPyramidPercent.toFixed(1)}% від пірамід)
                           </div>
                         </div>
