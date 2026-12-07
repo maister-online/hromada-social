@@ -87,6 +87,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-black sm:text-2xl">{displayName || 'Гравець'}</h2>
             {user.email && <div className="mt-1 break-all text-xs text-white/60">{user.email}</div>}
+            <div className="mt-1 select-all break-all text-[10px] text-white/35">ID акаунта: {user.uid}</div>
             <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
               <div className="mb-2 text-[10px] font-black tracking-wider text-white/55">СПОСОБИ ВХОДУ ТА ЗАХИСТ ПРОГРЕСУ</div>
               <div className="flex flex-wrap gap-2 text-[10px]">
