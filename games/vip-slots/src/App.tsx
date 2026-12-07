@@ -176,6 +176,7 @@ export default function App() {
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
 
   const [audio, setAudio] = useState<AudioSettings>(() => soundEngine.getSettings());
+  const [hostAudioActive, setHostAudioActive] = useState<boolean>(() => !isHostEmbedded);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [inBonus, setInBonus] = useState<boolean>(false);
   const [isBusySpinning, setIsBusySpinning] = useState<boolean>(false);
@@ -340,8 +341,38 @@ export default function App() {
   }, [isHostEmbedded]);
 
   useEffect(() => {
+    if (!hostAudioActive || (typeof document !== 'undefined' && document.hidden)) {
+      soundEngine.stopMusic();
+      return;
+    }
     soundEngine.syncMusicForScreen(sandboxSession ? sandboxSession.gameId : screen, inBonus);
-  }, [screen, sandboxSession, inBonus]);
+  }, [screen, sandboxSession, inBonus, hostAudioActive]);
+
+  useEffect(() => {
+    if (!isHostEmbedded) return;
+    const onHostMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      if (event.data?.type === 'GAME_HOST_AUDIO_STATE') {
+        setHostAudioActive(event.data.active === true);
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) soundEngine.stopMusic();
+      else if (hostAudioActive) soundEngine.syncMusicForScreen(sandboxSession ? sandboxSession.gameId : screen, inBonus);
+    };
+    const stopOnLeave = () => soundEngine.stopMusic();
+    window.addEventListener('message', onHostMessage);
+    window.addEventListener('pagehide', stopOnLeave);
+    window.addEventListener('beforeunload', stopOnLeave);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('message', onHostMessage);
+      window.removeEventListener('pagehide', stopOnLeave);
+      window.removeEventListener('beforeunload', stopOnLeave);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      soundEngine.stopMusic();
+    };
+  }, [isHostEmbedded, hostAudioActive, screen, sandboxSession, inBonus]);
 
   useEffect(() => {
     if (!activeJackpotWin) return;
