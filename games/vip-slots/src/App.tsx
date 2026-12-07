@@ -95,7 +95,7 @@ function sanitizeAztecState(state: AztecSavedState): AztecSavedState {
     ...state,
     stops: validStops,
     lineBetIdx: Number.isFinite(state.lineBetIdx) ? Math.max(0, Math.min(4, state.lineBetIdx)) : 2,
-    activeLines: Number.isFinite(state.activeLines) ? Math.max(1, Math.min(50, state.activeLines)) : 50,
+    activeLines: typeof state.activeLines === 'number' && [1, 3, 5, 10, 15, 20, 21].includes(state.activeLines) ? state.activeLines : DEFAULT_AZTEC_STATE.activeLines,
     lastWin: Number.isFinite(state.lastWin) ? Math.max(0, state.lastWin) : 0,
     riskableWin: Number.isFinite(state.riskableWin) ? Math.max(0, state.riskableWin) : 0,
     freeSpinsLeft: Number.isFinite(state.freeSpinsLeft) ? Math.max(0, state.freeSpinsLeft) : 0,
