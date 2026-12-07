@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-07T06:35:22.197Z",
+  "simulationDurationSec": 5.27,
+  "games": [
+    {
+      "gameId": "aztec_gold",
+      "title": "Aztec Gold (50 ліній)",
+      "spinsSimulated": 1000000,
+      "totalStaked": 50000000,
+      "totalReturned": 47983015,
+      "rtpPercent": 95.97,
+      "baseRtpPercent": 67.59,
+      "bonusRtpPercent": 28.37,
+      "hitFrequencyPercent": 59.74,
+      "bonusFrequencyPercent": 0.82,
+      "bonusOneInSpins": 123,
+      "maxWinMultiplier": 235,
+      "stdDeviation": 4.86,
+      "volatilityLabel": "Середня",
+      "winDistribution": {
+        "zero": 40.26,
+        "under1x": 40.49,
+        "from1xTo5x": 16.46,
+        "from5xTo20x": 2.33,
+        "from20xTo100x": 0.4,
+        "over100x": 0.07
+      }
+    },
+    {
+      "gameId": "crazy_monkey",
+      "title": "Crazy Monkey (9 ліній, двостороння)",
+      "spinsSimulated": 1000000,
+      "totalStaked": 45000000,
+      "totalReturned": 42559405,
+      "rtpPercent": 94.58,
+      "baseRtpPercent": 82.03,
+      "bonusRtpPercent": 12.55,
+      "hitFrequencyPercent": 56.22,
+      "bonusFrequencyPercent": 0.71,
+      "bonusOneInSpins": 142,
+      "maxWinMultiplier": 124,
+      "stdDeviation": 3.39,
+      "volatilityLabel": "Низька",
+      "winDistribution": {
+        "zero": 43.78,
+        "under1x": 29.34,
+        "from1xTo5x": 23.65,
+        "from5xTo20x": 2.95,
+        "from20xTo100x": 0.24,
+        "over100x": 0.03
+      }
+    }
+  ]
+}
