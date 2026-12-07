@@ -22,6 +22,28 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
 
   if (adminUid !== ADMIN_UID) return null;
 
+  const selectMyAccount = async () => {
+    if (busy) return;
+    setBusy(true); setError(''); setMessage(''); setTarget(null);
+    try {
+      const playerDoc = await getDoc(doc(db, 'players', adminUid));
+      if (!playerDoc.exists()) throw new Error('Твій профіль гравця не знайдено в хмарі.');
+      const profile = playerDoc.data();
+      const saveSnap = await getDoc(doc(db, 'players', adminUid, 'saves', 'main'));
+      if (!saveSnap.exists() || !saveSnap.data().state) {
+        throw new Error('У твоєму акаунті ще немає хмарного збереження. Спочатку зайди в гру та створи збереження.');
+      }
+      const saveState = saveSnap.data().state as { credits?: number };
+      setTarget({
+        uid: adminUid,
+        name: typeof profile.displayName === 'string' ? profile.displayName : 'Мій акаунт',
+        credits: Number.isFinite(saveState.credits) ? Number(saveState.credits) : 0,
+      });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Не вдалося завантажити твій акаунт.');
+    } finally { setBusy(false); }
+  };
+
   const findPlayer = async (event: React.FormEvent) => {
     event.preventDefault();
     const term = searchText.trim();
@@ -98,6 +120,10 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
         </header>
         <div className="space-y-4 overflow-y-auto p-4">
           <p className="text-xs leading-relaxed text-white/55">Пошук за точним ігровим ніком або UID. Зміна балансу виконується в хмарному збереженні та захищена правилами Firebase.</p>
+          <button type="button" onClick={selectMyAccount} disabled={busy}
+            className="w-full rounded-xl border border-amber-300/40 bg-amber-950/35 px-3 py-3 text-xs font-black text-amber-100 disabled:opacity-50">
+            {busy ? 'ЗАВАНТАЖЕННЯ…' : 'ОБРАТИ МІЙ АКАУНТ'}
+          </button>
           <form onSubmit={findPlayer} className="space-y-2">
             <label className="block text-xs font-bold text-white/70">Гравець</label>
             <div className="flex gap-2">
