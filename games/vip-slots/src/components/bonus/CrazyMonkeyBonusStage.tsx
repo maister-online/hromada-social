@@ -993,17 +993,11 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
           ctx.restore();
         }
         ctx.restore();
-      } else {
-        drawArticulatedMonkey(ctx, {
-          x: monkeyCanvasX,
-          y: monkeyCanvasY,
-          scale: monkeyScale,
-          time: t,
-          mood: scene.monkeyMood,
-          hasHelmet: scene.helmetIntact,
-          facingDir: sim.facingDir,
-        });
-      }
+      } 
+      // Never replace the game mascot with a procedural Canvas drawing.
+      // The bonus scene uses the repository's dedicated transparent mascot artwork;
+      // the animation is applied to that sprite above. If the asset is still loading,
+      // leave this frame clear rather than showing a different, mismatched character.
 
       // 4. Falling Item Physics (gravity acceleration + angular spin + canopy shadow)
       if (scene.fallingItem && scene.fallingItem.dropped) {
