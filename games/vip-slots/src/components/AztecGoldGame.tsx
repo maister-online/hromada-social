@@ -491,7 +491,7 @@ if (evalResult.freeSpinsAwarded > 0) {
     [onCreditWin, onJackpotRoll, onUpdateState]
   );
 
-  // Step active lines via LINE - / LINE +
+  // Step active lines via LINE - / ЛІНІЇ +
   const stepLines = useCallback(
     (delta: number) => {
       if (isSpinning || bonusStage.type !== 'none' || riskScene?.active || savedState.freeSpinsLeft > 0) return;
@@ -953,7 +953,7 @@ if (evalResult.freeSpinsAwarded > 0) {
           <div className="relative z-10 mt-1.5 space-y-1.5">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 rounded border border-blue-400/35 bg-[#091233]/90 px-3 py-1">
               <span className="text-xs sm:text-sm font-extrabold text-cyan-300 tracking-wide">
-                JACKPOT =
+                ДЖЕКПОТ =
               </span>
               <div className="flex items-center gap-0.5 sm:gap-1">
                 {[0, 1, 2, 3, 4].map((i) => (
@@ -963,7 +963,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                 ))}
               </div>
               <span className="text-xs sm:text-sm font-extrabold text-cyan-300 font-mono-num">
-                MAX: {maxJackpotWin.toLocaleString('uk-UA')} · {activeLines} LINES
+                МАКС.: {maxJackpotWin.toLocaleString('uk-UA')} · {activeLines} ЛІНІЙ
               </span>
             </div>
 </div>
@@ -974,14 +974,14 @@ if (evalResult.freeSpinsAwarded > 0) {
               <div className="rounded border-2 border-stone-500 bg-black px-1.5 py-1 font-mono-num text-xs sm:text-lg font-extrabold text-red-500 shadow-[inset_0_0_10px_rgba(239,68,68,0.25)]">
                 {lineBet}
               </div>
-              <div className="mt-0.5 text-[9px] sm:text-[11px] font-extrabold text-cyan-300">BET</div>
+              <div className="mt-0.5 text-[9px] sm:text-[11px] font-extrabold text-cyan-300">СТАВКА</div>
             </div>
 
             <div className="text-center">
               <div className="rounded border-2 border-stone-500 bg-black px-1.5 py-1 font-mono-num text-xs sm:text-lg font-extrabold text-red-500 shadow-[inset_0_0_10px_rgba(239,68,68,0.25)]">
                 {activeLines}
               </div>
-              <div className="mt-0.5 text-[9px] sm:text-[11px] font-extrabold text-cyan-300">LINES</div>
+              <div className="mt-0.5 text-[9px] sm:text-[11px] font-extrabold text-cyan-300">ЛІНІЇ</div>
             </div>
 
             <div className="text-center">
@@ -1008,7 +1008,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                   isSandboxMode ? 'text-white' : 'text-cyan-300'
                 }`}
               >
-                {isSandboxMode ? 'WINNER PAID (ДЕМО)' : 'WINNER PAID'}
+                {isSandboxMode ? 'ВИПЛАЧЕНО (ДЕМО)' : 'ВИПЛАЧЕНО'}
               </div>
             </div>
 
@@ -1016,7 +1016,7 @@ if (evalResult.freeSpinsAwarded > 0) {
               <div className="rounded border-2 border-stone-500 bg-black px-1.5 py-1 font-mono-num text-xs sm:text-lg font-extrabold text-red-500 shadow-[inset_0_0_10px_rgba(239,68,68,0.25)] truncate">
                 {balance.toLocaleString('uk-UA', { maximumFractionDigits: 2 })}
               </div>
-              <div className="mt-0.5 text-[9px] sm:text-[11px] font-extrabold text-cyan-300">CREDIT</div>
+              <div className="mt-0.5 text-[9px] sm:text-[11px] font-extrabold text-cyan-300">КРЕДИТИ</div>
             </div>
           </div>
         </div>
@@ -1044,7 +1044,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                     : 'border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 text-stone-900'
                 }`}
               >
-                {autoplay ? 'STOP AUTO' : 'AUTO PLAY'}
+                {autoplay ? 'ЗУПИНИТИ' : 'АВТОГРА'}
               </button>
 
               <button
@@ -1055,7 +1055,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                 }}
                 className="min-h-[44px] rounded-lg border-2 border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 px-2.5 text-[11px] font-extrabold text-stone-900 shadow cursor-pointer"
               >
-                PAYTABLE
+                ТАБЛИЦЯ ВИГРАШІВ
               </button>
 
               <button
@@ -1066,11 +1066,11 @@ if (evalResult.freeSpinsAwarded > 0) {
                 }}
                 className="min-h-[44px] rounded-lg border-2 border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 px-2.5 text-[11px] font-extrabold text-stone-900 shadow cursor-pointer"
               >
-                HELP
+                ДОВІДКА
               </button>
             </div>
 
-            {/* Center: BET, LINE controls, MAX BET and fixed START button */}
+            {/* Center: BET, LINE controls, МАКС. СТАВКА and fixed START button */}
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
@@ -1085,7 +1085,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                 title="Змінити ставку на лінію (Стрілки ↑ / ↓)"
                 className="min-h-[44px] rounded-lg border-2 border-yellow-200 bg-gradient-to-b from-yellow-300 to-amber-500 px-3 text-xs font-extrabold text-stone-950 shadow active:translate-y-0.5 disabled:opacity-45 cursor-pointer"
               >
-                BET ({lineBet})
+                СТАВКА ({lineBet})
               </button>
 
               <button
@@ -1095,12 +1095,12 @@ if (evalResult.freeSpinsAwarded > 0) {
                 title="Зменшити кількість активних ліній (←)"
                 className="min-h-[44px] rounded-lg border-2 border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 px-2.5 text-[11px] font-extrabold text-stone-900 shadow active:translate-y-0.5 disabled:opacity-45 cursor-pointer"
               >
-                LINE −
+                ЛІНІЇ −
               </button>
 
               <div className="flex min-w-[58px] flex-col items-center justify-center rounded-lg border-2 border-red-500/80 bg-black px-2 shadow-[inset_0_0_12px_rgba(239,68,68,0.22)]">
                 <span className="font-mono-num text-lg font-black leading-none text-red-400">{activeLines}</span>
-                <span className="text-[8px] font-extrabold tracking-wider text-amber-200">LINES</span>
+                <span className="text-[8px] font-extrabold tracking-wider text-amber-200">ЛІНІЙ</span>
               </div>
 
               <button
@@ -1113,11 +1113,11 @@ if (evalResult.freeSpinsAwarded > 0) {
                 title="Збільшити кількість активних ліній (→)"
                 className="min-h-[44px] rounded-lg border-2 border-yellow-200 bg-gradient-to-b from-yellow-200 to-amber-400 px-2.5 text-[11px] font-extrabold text-stone-950 shadow active:translate-y-0.5 disabled:opacity-45 cursor-pointer"
               >
-                LINE +
+                ЛІНІЇ +
               </button>
 
               <div className="flex items-center gap-0.5 rounded-lg border border-amber-400/25 bg-black/55 px-1 py-1">
-                <span className="px-1 text-[8px] font-black tracking-wide text-amber-200">LINES</span>
+                <span className="px-1 text-[8px] font-black tracking-wide text-amber-200">ЛІНІЙ</span>
                 {AZTEC_LINE_PRESETS.map((lineCount) => (
                   <button
                     key={lineCount}
@@ -1126,7 +1126,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                     onClick={() => {
                       soundEngine.playUiClick();
                       onUpdateState({ ...savedState, activeLines: lineCount });
-                      setMatrixMessage(`LINES SET TO ${lineCount}`);
+                      setMatrixMessage(`ОБРАНО ЛІНІЙ: ${lineCount}`);
                     }}
                     aria-pressed={activeLines === lineCount}
                     title={`Активувати ${lineCount} ліній`}
@@ -1147,11 +1147,11 @@ if (evalResult.freeSpinsAwarded > 0) {
                     lineBetIdx: AZTEC_LINE_BET_OPTIONS.length - 1,
                     activeLines: 21,
                   });
-                  setMatrixMessage('MAX BET · 21 LINES');
+                  setMatrixMessage('МАКС. СТАВКА · 21 ЛІНІЯ');
                 }}
                 className="min-h-[44px] rounded-lg border-2 border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 px-2.5 text-[11px] font-extrabold text-stone-900 shadow active:translate-y-0.5 disabled:opacity-45 cursor-pointer"
               >
-                MAX BET
+                МАКС. СТАВКА
               </button>
 
               <button
@@ -1169,7 +1169,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                     : 'border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-600 text-stone-950'
                 }`}
               >
-                {isSpinning ? 'SKIP' : 'START'}
+                {isSpinning ? 'ЗУПИНИТИ' : 'СТАРТ'}
               </button>
 
 
@@ -1186,7 +1186,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                 className="min-h-[54px] min-w-[88px] rounded-xl border-[3px] border-amber-200 bg-gradient-to-b from-red-500 via-red-600 to-red-950 px-2.5 text-xs font-black tracking-widest text-white shadow-[0_5px_0_#571313,0_9px_18px_rgba(0,0,0,.55),inset_0_2px_4px_rgba(255,255,255,.4)] active:translate-y-1 active:shadow-[0_1px_0_#571313] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer transition disabled:opacity-25 disabled:cursor-not-allowed"
               >
                 <Flame className="h-3.5 w-3.5" />
-                <span>DOUBLE</span>
+                <span>ПОДВОЇТИ</span>
               </button>
               <button
                 type="button"
