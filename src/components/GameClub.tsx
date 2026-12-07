@@ -77,6 +77,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    name: playerName,
    avatarId: playerAvatar || 'maksym',
    balance: credits,
+   jackpotPool,
   }, window.location.origin);
  };
  useEffect(() => {
@@ -102,7 +103,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
 
  const sendExternalGameInit = () => {
   externalGameFrameRef.current?.contentWindow?.postMessage({
-   type:'GAME_HOST_INIT', playerId:userId, name:playerName, avatarId:playerAvatar || 'maksym', balance:credits, jackpotPool
+   type:'GAME_HOST_INIT', playerId:userId, name:playerName, avatarId:playerAvatar || 'maksym', balance:credits, jackpotPool, jackpotPool
   }, window.location.origin);
  };
  useEffect(() => {
@@ -155,6 +156,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    <div className="text-right"><div className="text-[9px] font-black tracking-widest text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div><div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div></div>
   </div>
   <iframe ref={externalGameFrameRef} onLoad={sendExternalGameInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/vip-slots/index.html?game=${game==='aztec'?'aztec_gold':'crazy_monkey'}`} title={game==='aztec'?'Aztec Gold — Піраміди':'Crazy Monkey — Мавпи'} allow="fullscreen; autoplay" allowFullScreen />
+  {jackpotOverlay}
  </main>;
  if(game==='durak') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
   <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
@@ -162,6 +164,8 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span><span className="block truncate text-[9px] text-emerald-200/80">Ігрові гроші з «Дикого Полісся» спільні з усіма іграми</span></div>
   </div>
   <iframe ref={durakFrameRef} onLoad={sendDurakHostInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/durak/index.html`} title="Підкидний дурень — преміум карткова гра" allow="fullscreen; autoplay; gamepad" allowFullScreen />
+  <div className="absolute right-3 top-[calc(58px+env(safe-area-inset-top))] z-30 rounded-lg border border-amber-300/40 bg-black/80 px-3 py-2 text-xs font-black text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div>
+  {jackpotOverlay}
  </main>;
  return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
  {game!=='lobby'&&<header className="gameclub-header"><button className="club-back" onClick={()=>reset('lobby')}><ArrowLeft size={18}/><span>Зал клубу</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>}
