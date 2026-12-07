@@ -135,10 +135,10 @@ export function saveJackpotState(state: JackpotState): void {
 
 /**
  * Прозорий розрахунок коефіцієнта шансу залежно від ставки:
- * Пропорційне масштабування (stake / 50) гарантує однаковий ~2.00% Jackpot RTP на будь-якій ставці (від 9 до 500 крд).
+ * Пропорційне масштабування ставки від 1 до 500 ₴; без завищення шансу на мінімальній ставці.
  */
 export function getJackpotStakeFactor(totalBet: number): number {
-  const normalized = Math.max(0.18, Math.min(10, totalBet / 50));
+  const normalized = Math.max(0.02, Math.min(10, totalBet / 50));
   return normalized;
 }
 
@@ -147,7 +147,7 @@ export function getTierTriggerProbability(tier: JackpotTier, totalBet: number): 
 }
 
 /**
- * Додає 1.05% від ставки до одного спільного накопичувального Jackpot пулу,
+ * Додає 1.05% від ставки у грі до спільного Jackpot пулу,
  * перевіряє виграш через криптографічний RNG, та у разі спрацювання скидає виграний пул на стартовий seed.
  */
 export function contributeAndEvaluateJackpot(
