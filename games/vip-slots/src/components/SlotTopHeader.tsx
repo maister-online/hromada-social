@@ -5,6 +5,7 @@ import {
   Maximize2,
   Minimize2,
   History,
+  Beaker,
 } from 'lucide-react';
 import type { AudioSettings, GameId } from '../types/slot';
 import { soundEngine } from '../audio/soundEngine';
@@ -39,6 +40,21 @@ export const SlotTopHeader: React.FC<SlotTopHeaderProps> = ({
   return (
     <header className="relative z-30 flex items-center justify-end gap-2 sm:gap-4 border-b border-white/10 bg-black/60 backdrop-blur-md px-3 sm:px-6 py-2">
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {onOpenDemoHub && (
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playUiClick();
+              onOpenDemoHub();
+            }}
+            aria-label="Відкрити тестову зону"
+            title="Ізольована тестова зона — без впливу на основний баланс"
+            className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-2.5 sm:px-3 py-1.5 text-emerald-200 hover:border-emerald-300 hover:bg-emerald-500/20 transition"
+          >
+            <Beaker className="h-4 w-4 shrink-0" />
+            <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap">Тест-зона</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => {
