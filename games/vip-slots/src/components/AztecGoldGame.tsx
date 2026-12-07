@@ -672,13 +672,13 @@ if (evalResult.freeSpinsAwarded > 0) {
       await onCreditWin(
         bonusStage.roundId,
         winAmount,
-        `Aztec Gold · ${picked.labelUk} (×${picked.multiplier})`,
+        `Aztec Gold · Найкраща піраміда (×${bestMultiplier})`,
         `credit-bonus-${bonusStage.roundId}`
       );
       onUpdateState((prev) => ({ ...prev, lastWin: winAmount, riskableWin: 0, riskRoundId: null }));
       setBigWinOverlay({
         amount: winAmount,
-        mult: picked.multiplier,
+        mult: bestMultiplier,
         title: 'СКАРБ ПІРАМІДИ!',
       });
     }
