@@ -22,7 +22,7 @@ try {
   }
 } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 
-const adapter = String.raw\`import type { WalletBalance, WalletTransaction } from '../types/slot';
+const adapter = String.raw`import type { WalletBalance, WalletTransaction } from '../types/slot';
 import type { GameWalletAdapter, DebitStakeParams, CreditWinParams, RefundOnErrorParams } from './GameWalletAdapter';
 const id = (p:string) => p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 export class ParentWalletAdapter implements GameWalletAdapter {
@@ -53,7 +53,7 @@ export class ParentWalletAdapter implements GameWalletAdapter {
     this.history.unshift(tx);this.done.set(p.idempotencyKey,tx);this.send(p.amount);return tx;
   }
   async getHistory(limit=50):Promise<WalletTransaction[]> { return this.history.slice(0,limit); }
-}\`;
+}`;
 fs.mkdirSync(path.join(target,'src/wallet'),{recursive:true});
 fs.writeFileSync(path.join(target,'src/wallet/ParentWalletAdapter.ts'),adapter);
 
