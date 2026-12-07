@@ -41,7 +41,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add games/vip-slots
-          git rm dyke-polissia-vip-slots.zip
+          git rm -f --ignore-unmatch dyke-polissia-vip-slots.zip
           if ! git diff --cached --quiet; then
             git commit -m "Store unpacked VIP slot sources and remove archive"
             git push origin HEAD:main
