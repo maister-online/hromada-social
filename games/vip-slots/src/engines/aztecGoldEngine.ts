@@ -371,7 +371,7 @@ export function generatePyramidOptions(rng: RngProvider = defaultRng): PyramidOp
  * Генерує рядок із 5 кам'яних блоків для Алмазної Кімнати (5 рівнів знизу вгору).
  * Один випадковий блок у кожному ряду приховує змію; вона завершує бонус,
  * але вже знайдені скарби залишаються у виграші. На верхньому рівні
- * серед блоків зі скарбами може з'явитися Золотий Дракон (×85).
+ * серед блоків зі скарбами може з'явитися Золотий Дракон (×390).
  */
 export function generateDiamondRow(
   levelIndex: number,
@@ -400,7 +400,7 @@ export function generateDiamondRow(
     if (levelIndex === 4 && roll < 0.28) {
       return {
         type: 'dragon',
-        multiplier: 85,
+        multiplier: 390,
         labelUk: 'Золотий Дракон',
       };
     }
