@@ -120,6 +120,10 @@ const PyramidCanvasGraphic: React.FC<{
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    // Reuse the game's high-resolution stone artwork as a subtle material texture.
+    const stoneTexture = new Image();
+    stoneTexture.src = `${import.meta.env.BASE_URL}src/assets/images/aztec_stone_block_1796623199490.jpg`;
+
     let animId = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = 190;
@@ -192,6 +196,32 @@ const PyramidCanvasGraphic: React.FC<{
         ctx.lineTo(cx, yBottom - stepH);
         ctx.closePath();
         ctx.fill();
+
+        // Photographic stone grain over both lit and shadowed faces.
+        // Keep it subtle so the selected tier's material color remains readable.
+        if (stoneTexture.complete && stoneTexture.naturalWidth > 0) {
+          const stonePattern = ctx.createPattern(stoneTexture, 'repeat');
+          if (stonePattern) {
+            ctx.save();
+            ctx.globalAlpha = tier === 'diamond' ? 0.12 : 0.19;
+            ctx.fillStyle = stonePattern;
+            ctx.beginPath();
+            ctx.moveTo(cx - halfW, yBottom);
+            ctx.lineTo(cx, yBottom);
+            ctx.lineTo(cx, yBottom - stepH);
+            ctx.lineTo(cx - halfW + topInset, yBottom - stepH);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx, yBottom);
+            ctx.lineTo(cx + halfW, yBottom);
+            ctx.lineTo(cx + halfW - topInset, yBottom - stepH);
+            ctx.lineTo(cx, yBottom - stepH);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
 
         // Top ledge highlight
         ctx.strokeStyle = palette.trim;
@@ -313,7 +343,14 @@ const PyramidCanvasGraphic: React.FC<{
     };
 
     animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
+    stoneTexture.onload = () => {
+      if (reduced) render(performance.now());
+      else animId = requestAnimationFrame(render);
+    };
+    return () => {
+      cancelAnimationFrame(animId);
+      stoneTexture.onload = null;
+    };
   }, [tier, hovered, reduced]);
 
   return (
