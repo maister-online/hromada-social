@@ -312,7 +312,7 @@ export class RoomManager {
         if (!playerId) return;
         session.playerId = playerId;
         session.name = sanitizeText(msg.name, 24) || 'Гравець';
-        session.avatarId = sanitizeText(msg.avatarId, 32) || 'maksym';
+        session.avatarId = sanitizeText(msg.avatarId, 2048) || 'maksym';
         if (!this.playerBalances.has(playerId)) {
           const hostBalance = Number(msg.initialBalance);
           const startingBalance = Number.isFinite(hostBalance)
@@ -348,7 +348,7 @@ export class RoomManager {
       case 'UPDATE_PROFILE': {
         if (!session.playerId) return;
         const name = sanitizeText(msg.name, 24) || session.name;
-        const avatarId = sanitizeText(msg.avatarId, 32) || session.avatarId;
+        const avatarId = sanitizeText(msg.avatarId, 2048) || session.avatarId;
         session.name = name;
         session.avatarId = avatarId;
 
@@ -382,7 +382,7 @@ export class RoomManager {
       case 'CREATE_ROOM': {
         const playerId = sanitizeText(msg.playerId, 64);
         const name = sanitizeText(msg.name, 24) || 'Гравець';
-        const avatarId = sanitizeText(msg.avatarId, 32) || 'maksym';
+        const avatarId = sanitizeText(msg.avatarId, 2048) || 'maksym';
         const maxPlayers = msg.maxPlayers;
 
         if (!playerId) {
@@ -506,7 +506,7 @@ export class RoomManager {
       case 'JOIN_ROOM': {
         const playerId = sanitizeText(msg.playerId, 64);
         const name = sanitizeText(msg.name, 24) || 'Гравець';
-        const avatarId = sanitizeText(msg.avatarId, 32) || 'olena';
+        const avatarId = sanitizeText(msg.avatarId, 2048) || 'olena';
         const room = this.rooms.get(msg.roomId);
 
         if (!room) {
