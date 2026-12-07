@@ -103,10 +103,19 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  }, [credits,userId,playerName,playerAvatar,jackpotPool]);
 
  const sendExternalGameInit = () => {
-  externalGameFrameRef.current?.contentWindow?.postMessage({
+  const frame = externalGameFrameRef.current?.contentWindow;
+  if (!frame) return;
+  frame.postMessage({ type:'GAME_HOST_AUDIO_STATE', active:true }, window.location.origin);
+  frame.postMessage({
    type:'GAME_HOST_INIT', playerId:userId, name:playerName, avatarId:playerAvatar || 'maksym', balance:credits
   }, window.location.origin);
  };
+ useEffect(() => () => {
+  // Stop the slot soundtrack before the club iframe is removed.
+  externalGameFrameRef.current?.contentWindow?.postMessage(
+   { type:'GAME_HOST_AUDIO_STATE', active:false }, window.location.origin
+  );
+ }, []);
  useEffect(() => {
   const receiveGameMessage = (event:MessageEvent) => {
    if(event.origin!==window.location.origin || event.source!==externalGameFrameRef.current?.contentWindow) return;
