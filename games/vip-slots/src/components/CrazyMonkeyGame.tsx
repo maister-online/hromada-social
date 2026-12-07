@@ -286,6 +286,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
         riskRoundId: null,
       });
       setSpinId((id) => id + 1);
+      soundEngine.playStartButton();
       soundEngine.playSpinStart('monkey');
     } catch (err) {
       setAutoplay(false);
@@ -598,6 +599,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
   const handleOpenRisk = useCallback(async () => {
     if (savedState.riskableWin <= 0 || !savedState.riskRoundId || isSpinning || bonusScene?.active) return;
     setAutoplay(false);
+    soundEngine.playDoubleButton();
     soundEngine.playCardFlip();
     const hand = await requestRiskHand();
     setRiskScene({
@@ -1059,7 +1061,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                     type="button"
                     onClick={handleOpenRisk}
                     title="Ризик-гра на подвоєння (Клавіша R)"
-                    className="min-h-[44px] rounded-lg border-2 border-amber-300 bg-gradient-to-b from-orange-500 to-red-600 px-3 text-xs font-black text-white shadow-lg animate-pulse inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[58px] min-w-[116px] rounded-xl border-[3px] border-amber-200 bg-gradient-to-b from-red-500 via-red-600 to-red-900 px-4 text-sm font-black tracking-widest text-white shadow-[0_5px_0_#571313,0_9px_18px_rgba(0,0,0,.55),inset_0_2px_4px_rgba(255,255,255,.4)] active:translate-y-1 active:shadow-[0_1px_0_#571313] inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Flame className="h-3.5 w-3.5" />
                     <span>RISK ×2</span>
@@ -1084,7 +1086,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 }
                 onClick={handleSpinOrSkip}
                 title="Старт або миттєва зупинка (Пробіл)"
-                className={`min-h-[46px] min-w-[112px] rounded-lg border-2 px-4 text-xs sm:text-sm font-black shadow-lg active:translate-y-0.5 disabled:opacity-45 cursor-pointer ${
+                className={`min-h-[66px] min-w-[176px] rounded-xl border-[3px] px-7 text-base sm:text-lg font-black tracking-[0.18em] shadow-[0_6px_0_#76500b,0_10px_22px_rgba(0,0,0,.55),inset_0_3px_6px_rgba(255,255,255,.45)] active:translate-y-1 active:shadow-[0_1px_0_#76500b] disabled:opacity-45 cursor-pointer ${
                   isSpinning
                     ? 'border-rose-200 bg-gradient-to-b from-rose-400 to-red-600 text-white'
                     : 'border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-600 text-stone-950'
