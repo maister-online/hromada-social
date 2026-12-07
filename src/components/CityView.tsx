@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CityChat } from '../online/CityChat';
 import { GameClub } from './GameClub';
-import { Coins, Gem, MapPin, X, ArrowUpRight, Hospital, Shield, TrainFront, Utensils, Trees, Gamepad2, ShoppingBasket, Store, ArrowLeftRight, Hammer, Coffee, Warehouse } from 'lucide-react';
+import { Coins, Gem, MapPin, X, ArrowUpRight } from 'lucide-react';
 
 type PlaceId =
   | 'market' | 'shop' | 'trade' | 'amber' | 'cafe' | 'warehouse'
@@ -16,25 +16,24 @@ type CityPlace = {
   x: number;
   y: number;
   size: number;
-  Icon: React.ElementType;
 };
 
 const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
   encodeURIComponent('Зроби_мега_різкість_9392a4f5_2K.jpg');
 const DEFAULT_PLACES: CityPlace[] = [
-  { id: 'market', title: 'Центральний ринок', subtitle: 'Торгівля та продукти', description: 'Міський ринок Рокитного — місце зустрічі місцевих торговців і мандрівників.', services: ['Риба, гриби та ягоди', 'Їжа й припаси', 'Бурштин і знайдені речі'], x: 45.19, y: 59.05, size: 0.8, Icon: ShoppingBasket },
-  { id: 'shop', title: 'Універсальний магазин', subtitle: 'Спорядження та товари', description: 'Магазин повсякденних товарів і спорядження для подорожей Поліссям.', services: ['Продукти й одяг', 'Рибальські снасті', 'Інструменти'], x: 88.89, y: 43.91, size: 0.75, Icon: Store },
-  { id: 'trade', title: 'Обмінник і ломбард', subtitle: 'Валюта та цінні речі', description: 'Тут можна буде обмінювати ігрові валюти, оцінювати та продавати знайдені цінності.', services: ['Обмін гривень і золотих монет', 'Оцінка бурштину', 'Застава й викуп речей'], x: 91.11, y: 53.73, size: 0.6, Icon: ArrowLeftRight },
-  { id: 'amber', title: 'Бурштинова майстерня', subtitle: 'Обробка та оцінка', description: 'Майстерня поліських бурштинарів для роботи зі знайденим бурштином.', services: ['Сортування', 'Обробка бурштину', 'Оцінка знахідок'], x: 94.63, y: 23.96, size: 1, Icon: Hammer },
-  { id: 'cafe', title: 'Кафе', subtitle: 'Їжа, відпочинок і чутки', description: 'Місце, де можна перепочити, поїсти та почути новини від місцевих.', services: ['Їжа та напої', 'Відпочинок', 'Новини й зустрічі'], x: 16.57, y: 57.64, size: 1, Icon: Coffee },
-  { id: 'warehouse', title: 'Старий склад', subtitle: 'Схованки та таємні угоди', description: 'Покинутий склад на околиці міста. Тут можуть ховатися тайники та секретні персонажі.', services: ['Пошук схованок', 'Таємні угоди', 'Секретні маршрути'], x: 84.54, y: 34.59, size: 1.05, Icon: Warehouse },
-  { id: 'hospital', title: 'Міська лікарня', subtitle: 'Медицина та відновлення', description: 'Міська лікарня Рокитного. Тут персонаж зможе отримати медичну допомогу та відновити сили.', services: ['Медична допомога', 'Лікування персонажа', 'Відновлення здоров’я'], x: 61.57, y: 87.12, size: 1, Icon: Hospital },
-  { id: 'police', title: 'Поліцейський відділок', subtitle: 'Порядок і звернення', description: 'Відділок поліції міста. Тут можна буде повідомити про подію та отримати службові завдання.', services: ['Звернення до поліції', 'Повідомлення про події', 'Службові завдання'], x: 39.35, y: 81.55, size: 0.75, Icon: Shield },
-  { id: 'railway', title: 'Залізничний вокзал', subtitle: 'Подорожі та транспорт', description: 'Міський залізничний вокзал — пункт відправлення до інших населених пунктів і локацій гри.', services: ['Залізничні подорожі', 'Вибір напрямку', 'Розклад рейсів'], x: 68.98, y: 54.74, size: 0.8, Icon: TrainFront },
-  { id: 'restaurant', title: 'Ресторан', subtitle: 'Страви та замовлення', description: 'Міський ресторан, де персонаж зможе замовляти страви, харчуватися та відпочивати.', services: ['Меню страв', 'Замовлення їжі', 'Відновлення енергії'], x: 65.09, y: 66.32, size: 1, Icon: Utensils },
-  { id: 'park', title: 'Міський парк', subtitle: 'Відпочинок і дозвілля', description: 'Зелена зона відпочинку в центрі Рокитного. Місце для прогулянок, зустрічей та міських подій.', services: ['Прогулянки', 'Зустрічі персонажів', 'Міські події та завдання'], x: 80.09, y: 75.14, size: 0.75, Icon: Trees },
-  { id: 'gameclub', title: 'Ігровий клуб', subtitle: 'Онлайн-мініігри', description: 'Ігровий клуб із розважальними автоматами та онлайн-мінііграми. Для участі використовуються лише віртуальні ігрові гроші.', services: ['Онлайн-мініігри', 'Ігрові автомати', 'Віртуальні ігрові гроші'], x: 30.56, y: 44.66, size: 0.9, Icon: Gamepad2 },
+  { id: 'market', title: 'Центральний ринок', subtitle: 'Торгівля та продукти', description: 'Міський ринок Рокитного — місце зустрічі місцевих торговців і мандрівників.', services: ['Риба, гриби та ягоди', 'Їжа й припаси', 'Бурштин і знайдені речі'], x: 45.19, y: 59.05, size: 0.8 },
+  { id: 'shop', title: 'Універсальний магазин', subtitle: 'Спорядження та товари', description: 'Магазин повсякденних товарів і спорядження для подорожей Поліссям.', services: ['Продукти й одяг', 'Рибальські снасті', 'Інструменти'], x: 88.89, y: 43.91, size: 0.75 },
+  { id: 'trade', title: 'Обмінник і ломбард', subtitle: 'Валюта та цінні речі', description: 'Тут можна буде обмінювати ігрові валюти, оцінювати та продавати знайдені цінності.', services: ['Обмін гривень і золотих монет', 'Оцінка бурштину', 'Застава й викуп речей'], x: 91.11, y: 53.73, size: 0.6 },
+  { id: 'amber', title: 'Бурштинова майстерня', subtitle: 'Обробка та оцінка', description: 'Майстерня поліських бурштинарів для роботи зі знайденим бурштином.', services: ['Сортування', 'Обробка бурштину', 'Оцінка знахідок'], x: 94.63, y: 23.96, size: 1 },
+  { id: 'cafe', title: 'Кафе', subtitle: 'Їжа, відпочинок і чутки', description: 'Місце, де можна перепочити, поїсти та почути новини від місцевих.', services: ['Їжа та напої', 'Відпочинок', 'Новини й зустрічі'], x: 16.57, y: 57.64, size: 1 },
+  { id: 'warehouse', title: 'Старий склад', subtitle: 'Схованки та таємні угоди', description: 'Покинутий склад на околиці міста. Тут можуть ховатися тайники та секретні персонажі.', services: ['Пошук схованок', 'Таємні угоди', 'Секретні маршрути'], x: 84.54, y: 34.59, size: 1.05 },
+  { id: 'hospital', title: 'Міська лікарня', subtitle: 'Медицина та відновлення', description: 'Міська лікарня Рокитного. Тут персонаж зможе отримати медичну допомогу та відновити сили.', services: ['Медична допомога', 'Лікування персонажа', 'Відновлення здоров’я'], x: 61.57, y: 87.12, size: 1 },
+  { id: 'police', title: 'Поліцейський відділок', subtitle: 'Порядок і звернення', description: 'Відділок поліції міста. Тут можна буде повідомити про подію та отримати службові завдання.', services: ['Звернення до поліції', 'Повідомлення про події', 'Службові завдання'], x: 39.35, y: 81.55, size: 0.75 },
+  { id: 'railway', title: 'Залізничний вокзал', subtitle: 'Подорожі та транспорт', description: 'Міський залізничний вокзал — пункт відправлення до інших населених пунктів і локацій гри.', services: ['Залізничні подорожі', 'Вибір напрямку', 'Розклад рейсів'], x: 68.98, y: 54.74, size: 0.8 },
+  { id: 'restaurant', title: 'Ресторан', subtitle: 'Страви та замовлення', description: 'Міський ресторан, де персонаж зможе замовляти страви, харчуватися та відпочивати.', services: ['Меню страв', 'Замовлення їжі', 'Відновлення енергії'], x: 65.09, y: 66.32, size: 1 },
+  { id: 'park', title: 'Міський парк', subtitle: 'Відпочинок і дозвілля', description: 'Зелена зона відпочинку в центрі Рокитного. Місце для прогулянок, зустрічей та міських подій.', services: ['Прогулянки', 'Зустрічі персонажів', 'Міські події та завдання'], x: 80.09, y: 75.14, size: 0.75 },
+  { id: 'gameclub', title: 'Ігровий клуб', subtitle: 'Онлайн-мініігри', description: 'Ігровий клуб із розважальними автоматами та онлайн-мінііграми. Для участі використовуються лише віртуальні ігрові гроші.', services: ['Онлайн-мініігри', 'Ігрові автомати', 'Віртуальні ігрові гроші'], x: 30.56, y: 44.66, size: 0.9 },
 ];
 
 interface CityViewProps {
@@ -116,7 +115,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
       </header>
 
       <section ref={mapRef} className={`absolute inset-0 z-10 ${editorOpen ? 'touch-none' : ''}`} aria-label="Заклади міста Рокитне">
-        {places.map(({ id, title, Icon, x, y, size }) => (
+        {places.map(({ id, title, x, y, size }) => (
           <button
             key={id}
             type="button"
@@ -158,7 +157,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="location-window-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/30 bg-[#382a1c] text-amber-100"><activePlace.Icon className="h-6 w-6" /></div>
               <div>
                 <p className="text-[9px] font-bold tracking-[.2em] text-amber-300">ЗАКЛАД РОКИТНОГО</p>
                 <h2 className="text-lg font-black leading-tight">{activePlace.title}</h2>
