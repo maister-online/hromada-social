@@ -115,8 +115,8 @@ export const VIP_ДЖЕКПОТ_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[
   {
     key: 'jp_single',
     labelUk: 'Єдиний спільний ДЖЕКПОТ (старт 32 500 грн · внесок 1.05%)',
-    theoreticalPercent: '0.062323%',
-    theoreticalOdds: '1 / 1 605 при ставці 50 грн',
+    theoreticalPercent: '0.02%',
+    theoreticalOdds: '1 / 5 000 при ставці 50 грн',
     notesUk: 'Один накопичувальний пул для обох автоматів. Усі ставки поповнюють один банк; після виграшу банк повертається до стартового фонду.',
   },
 ];
