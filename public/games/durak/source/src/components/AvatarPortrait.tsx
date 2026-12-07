@@ -62,9 +62,7 @@ export function AvatarPortrait({
   const portraitUrl = isPhotoUrl ? avatarId : character.portraitUrl;
 
   return (
-    <div
-      className={`relative shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-emerald-900 to-stone-900 ${sizeClass} ${ringClass}`}
-    >
+    <div className={`relative shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-emerald-900 to-stone-900 ${sizeClass} ${ringClass}`}>
       {!imgError ? (
         <img
           src={portraitUrl}
