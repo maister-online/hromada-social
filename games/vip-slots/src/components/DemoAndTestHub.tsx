@@ -6,6 +6,7 @@ import {
   Flame,
   Gem,
   Play,
+  Plus,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -39,6 +40,7 @@ interface DemoAndTestHubProps {
   realBalance: number;
   onLaunchSandbox: (action: SandboxLaunchAction) => void;
   onResetSandboxBalance: () => void;
+  onAddSandboxBalance: (amount: number) => void;
   onClose: () => void;
 }
 
@@ -80,12 +82,14 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
   realBalance,
   onLaunchSandbox,
   onResetSandboxBalance,
+  onAddSandboxBalance,
   onClose,
 }) => {
   const [tab, setTab] = useState<HubTab>('demo');
   const [simSpins, setSimSpins] = useState<number>(25_000);
   const [cmLineBet, setCmLineBet] = useState<number>(5); // 5 * 9 = 45 (helmet active)
   const [azLineBet, setAzLineBet] = useState<number>(1); // 1 * 50 = 50
+  const [creditAmount, setCreditAmount] = useState<string>('50000');
   const [simLoading, setSimLoading] = useState<boolean>(false);
   const [simReport, setSimReport] = useState<FullMonteCarloReport | null>(null);
   const [simError, setSimError] = useState<string | null>(null);
@@ -198,19 +202,40 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
           </div>
 
           <div className="flex items-center gap-3 text-xs">
-            <span className="text-stone-400">
-              Тестовий баланс пісочниці:{' '}
-              <strong className="font-mono-num text-emerald-300">
-                {sandboxBalance.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} грн
-              </strong>
-            </span>
-            <button
-              type="button"
-              onClick={onResetSandboxBalance}
-              className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-stone-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
-            >
-              Скинути до 10 000
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-stone-400">
+                Тестовий баланс:{' '}
+                <strong className="font-mono-num text-emerald-300">
+                  {sandboxBalance.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} грн
+                </strong>
+              </span>
+              <input
+                type="number"
+                min="1"
+                max="100000000"
+                step="1"
+                inputMode="numeric"
+                aria-label="Сума тестових гривень для зарахування"
+                value={creditAmount}
+                onChange={(event) => setCreditAmount(event.target.value)}
+                className="w-28 rounded-md border border-emerald-400/30 bg-black/50 px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-emerald-300"
+              />
+              <button
+                type="button"
+                disabled={!Number.isSafeInteger(Number(creditAmount)) || Number(creditAmount) <= 0 || Number(creditAmount) > 100000000}
+                onClick={() => onAddSandboxBalance(Number(creditAmount))}
+                className="inline-flex items-center gap-1 rounded-md border border-emerald-300/40 bg-emerald-500/20 px-3 py-1.5 text-[11px] font-black text-emerald-100 hover:bg-emerald-500/35 disabled:opacity-40"
+              >
+                <Plus className="h-3.5 w-3.5" /> ДОДАТИ
+              </button>
+              <button
+                type="button"
+                onClick={onResetSandboxBalance}
+                className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-medium text-stone-300 hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
+              >
+                Скинути до 10 000
+              </button>
+            </div>
           </div>
         </div>
 
