@@ -34,7 +34,7 @@ jobs:
       - name: Build standalone Monkey Super Game
         run: |
           cd games/vip-slots/public/monkey-super-game
-          npm install --no-audit --no-fund
+          npm install --legacy-peer-deps --no-audit --no-fund
           npm run build
       - name: Commit extracted game assets and production build
         run: |
