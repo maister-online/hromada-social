@@ -3,7 +3,7 @@ import { collection, doc, getDoc, getDocs, limit, query, runTransaction, where, 
 import { Search, ShieldCheck, X, Coins } from 'lucide-react';
 import { db } from './firebase';
 
-const ADMIN_UID = 'hopzl7sDg6RIIXXZw8hXIoyxbX93';
+const ADMIN_UID = 'OEa7oSbZ4YPWrrmES88xc8qQoPZ2';
 
 type PlayerTarget = { uid: string; name: string; credits: number };
 
