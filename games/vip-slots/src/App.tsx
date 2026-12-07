@@ -784,9 +784,9 @@ export default function App() {
                 ТЕСТОВИЙ РЕЖИМ (ПІСОЧНИЦЯ)
               </span>
               <span className="text-stone-300">
-                Реальний баланс ({balance.toLocaleString('uk-UA')} крд) захищено · Тестові кредити:{' '}
+                Основний баланс ({balance.toLocaleString('uk-UA')} грн) захищено · Тестовий баланс:{' '}
                 <strong className="font-mono-num text-amber-300">
-                  {sandboxBalance.toLocaleString('uk-UA')} крд
+                  {sandboxBalance.toLocaleString('uk-UA')} грн
                 </strong>
               </span>
             </div>
