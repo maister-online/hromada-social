@@ -244,8 +244,8 @@ export default function App() {
   }, [monkeyState]);
 
   useEffect(() => {
-    saveJackpotState(jackpotState);
-  }, [jackpotState]);
+    if (!isHostEmbedded) saveJackpotState(jackpotState);
+  }, [jackpotState, isHostEmbedded]);
 
   const syncWalletState = useCallback(async () => {
     const [bal, hist] = await Promise.all([
@@ -266,10 +266,43 @@ export default function App() {
     const receive = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
       const d = event.data;
-      if (!d || (d.type !== 'GAME_HOST_INIT' && d.type !== 'GAME_HOST_BALANCE') || !Number.isFinite(d.balance)) return;
-      walletAdapter.setHostBalance(d.balance);
-      setCurrencyLabel('₴ ГРИВНІ');
-      void syncWalletState();
+      if (!d || typeof d.type !== 'string') return;
+
+      if (d.type === 'GAME_JACKPOT_STATE' && Number.isFinite(d.jackpotPool)) {
+        setJackpotState((current) => ({
+          ...current,
+          pools: { ...current.pools, grand: Number(d.jackpotPool) },
+        }));
+        return;
+      }
+
+      if (d.type === 'GAME_JACKPOT_RESULT' && d.winEvent && Number.isFinite(d.balance)) {
+        walletAdapter.setHostBalance(d.balance);
+        const eventWin = d.winEvent as JackpotWinEvent;
+        setJackpotState((current) => ({
+          ...current,
+          pools: { ...current.pools, grand: Number(d.jackpotPool) || current.pools.grand },
+          lastWin: eventWin,
+        }));
+        setHighlightedJackpotTier(eventWin.tier);
+        setActiveJackpotWin(eventWin);
+        soundEngine.playJackpotWin(eventWin.tier);
+        setCurrencyLabel('₴ ГРИВНІ');
+        void syncWalletState();
+        return;
+      }
+
+      if ((d.type === 'GAME_HOST_INIT' || d.type === 'GAME_HOST_BALANCE') && Number.isFinite(d.balance)) {
+        walletAdapter.setHostBalance(d.balance);
+        if (Number.isFinite(d.jackpotPool)) {
+          setJackpotState((current) => ({
+            ...current,
+            pools: { ...current.pools, grand: Number(d.jackpotPool) },
+          }));
+        }
+        setCurrencyLabel('₴ ГРИВНІ');
+        void syncWalletState();
+      }
     };
     window.addEventListener('message',receive);
     window.parent.postMessage({type:'GAME_READY'},window.location.origin);
@@ -402,6 +435,9 @@ export default function App() {
 
   const handleJackpotRoll = useCallback(
     async (roundId: string, totalBet: number): Promise<void> => {
+      // In the integrated game club, the parent host sends every paid stake to the
+      // shared server jackpot. Do not run a second, browser-local jackpot roll here.
+      if (isHostEmbedded) return;
       const gameId: GameId = screen === 'crazy_monkey' ? 'crazy_monkey' : 'aztec_gold';
       const { nextState, winEvent } = await evaluateJackpotWithServer(jackpotState, {
         gameId,
@@ -426,7 +462,7 @@ export default function App() {
         setActiveJackpotWin(winEvent);
       }
     },
-    [screen, jackpotState, walletAdapter, syncWalletState]
+    [screen, jackpotState, walletAdapter, syncWalletState, isHostEmbedded]
   );
 
   const handleTopUpDemo = useCallback(async () => {
