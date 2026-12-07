@@ -1055,45 +1055,45 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 BET ({lineBet})
               </button>
 
-              {savedState.riskableWin > 0 && !busyMachine && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleOpenRisk}
-                    title="Ризик-гра на подвоєння (Клавіша R)"
-                    className="min-h-[58px] min-w-[116px] rounded-xl border-[3px] border-amber-200 bg-gradient-to-b from-red-500 via-red-600 to-red-900 px-4 text-sm font-black tracking-widest text-white shadow-[0_5px_0_#571313,0_9px_18px_rgba(0,0,0,.55),inset_0_2px_4px_rgba(255,255,255,.4)] active:translate-y-1 active:shadow-[0_1px_0_#571313] inline-flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Flame className="h-3.5 w-3.5" />
-                    <span>RISK ×2</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleTakeWin}
-                    className="min-h-[44px] rounded-lg border-2 border-emerald-200 bg-gradient-to-b from-emerald-400 to-emerald-600 px-2.5 text-[11px] font-black text-stone-950 shadow cursor-pointer"
-                  >
-                    TAKE WIN
-                  </button>
-                </>
-              )}
-
-              <button
-                type="button"
-                disabled={
-                  Boolean(bonusScene?.active) ||
-                  Boolean(riskScene?.active) ||
-                  (!isSpinning && balance < totalBet)
-                }
-                onClick={handleSpinOrSkip}
-                title="Старт або миттєва зупинка (Пробіл)"
-                className={`min-h-[66px] min-w-[176px] rounded-xl border-[3px] px-7 text-base sm:text-lg font-black tracking-[0.18em] shadow-[0_6px_0_#76500b,0_10px_22px_rgba(0,0,0,.55),inset_0_3px_6px_rgba(255,255,255,.45)] active:translate-y-1 active:shadow-[0_1px_0_#76500b] disabled:opacity-45 cursor-pointer ${
-                  isSpinning
-                    ? 'border-rose-200 bg-gradient-to-b from-rose-400 to-red-600 text-white'
-                    : 'border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-600 text-stone-950'
-                }`}
-              >
-                {isSpinning ? 'SKIP' : 'START'}
-              </button>
+              <div className="flex flex-none items-center justify-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={savedState.riskableWin <= 0 || busyMachine}
+                  onClick={handleOpenRisk}
+                  title="Ризик-гра на подвоєння (Клавіша R)"
+                  aria-label="Ризик подвоєння виграшу"
+                  className={`min-h-[54px] min-w-[88px] rounded-xl border-[3px] border-amber-200 bg-gradient-to-b from-red-500 via-red-600 to-red-900 px-2.5 text-xs font-black tracking-widest text-white shadow-[0_5px_0_#571313,0_9px_18px_rgba(0,0,0,.55),inset_0_2px_4px_rgba(255,255,255,.4)] active:translate-y-1 active:shadow-[0_1px_0_#571313] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed`}
+                >
+                  <Flame className="h-3.5 w-3.5" />
+                  <span>RISK ×2</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={savedState.riskableWin <= 0 || busyMachine}
+                  onClick={handleTakeWin}
+                  title="Забрати поточний виграш"
+                  className="min-h-[54px] min-w-[88px] rounded-xl border-2 border-emerald-200 bg-gradient-to-b from-emerald-300 to-emerald-600 px-2 text-[10px] font-black text-stone-950 shadow-[0_4px_0_#14532d,0_7px_14px_rgba(0,0,0,.4)] active:translate-y-1 disabled:opacity-25 disabled:cursor-not-allowed"
+                >
+                  TAKE WIN
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    Boolean(bonusScene?.active) ||
+                    Boolean(riskScene?.active) ||
+                    (!isSpinning && balance < totalBet)
+                  }
+                  onClick={handleSpinOrSkip}
+                  title="Старт або миттєва зупинка (Пробіл)"
+                  className={`min-h-[66px] min-w-[176px] rounded-xl border-[3px] px-7 text-base sm:text-lg font-black tracking-[0.18em] shadow-[0_6px_0_#76500b,0_10px_22px_rgba(0,0,0,.55),inset_0_3px_6px_rgba(255,255,255,.45)] active:translate-y-1 active:shadow-[0_1px_0_#76500b] disabled:opacity-45 cursor-pointer ${
+                    isSpinning
+                      ? 'border-rose-200 bg-gradient-to-b from-rose-400 to-red-600 text-white'
+                      : 'border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-600 text-stone-950'
+                  }`}
+                >
+                  {isSpinning ? 'SKIP' : 'START'}
+                </button>
+              </div>
 
               <button
                 type="button"
