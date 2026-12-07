@@ -329,7 +329,7 @@ export interface DiamondCellOutcome {
 }
 
 /**
- * Classic Aztec Gold Pyramid Bonus: six pyramid tiers and three selections.
+ * Classic Aztec Gold Pyramid Bonus: 51 hidden pyramids, three selections, and six prize tiers.
  * Finding the Diamond Pyramid unlocks the Diamond Chamber.
  */
 export function generatePyramidOptions(rng: RngProvider = defaultRng): PyramidOption[] {
