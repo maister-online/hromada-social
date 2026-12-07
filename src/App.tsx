@@ -499,15 +499,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (screen === 'BUNKER' && !showBunkerMap) {
+    if (!gameClubOpen && screen === 'BUNKER' && !showBunkerMap) {
       audioEngine.init();
       audioEngine.setMusicEnabled(true);
       audioEngine.startBackgroundMusic();
       return;
     }
-    // Музика бункера вимикається на водоймі та під час відкритої карти.
+    // Музика бункера не переходить у клуб, місто чи на іншу локацію.
     audioEngine.setMusicEnabled(false);
-  }, [screen, showBunkerMap]);
+  }, [screen, showBunkerMap, gameClubOpen]);
 
   useEffect(() => {
     const onClubOpen = () => setGameClubOpen(true);
@@ -557,6 +557,7 @@ export default function App() {
     // Єдиний трек Сновидовичів продовжує звучати під час переходів
     // між основною локацією та її зонами (екран карти/зон не перезапускає аудіо).
     const isSnovydovychiArea =
+      !gameClubOpen &&
       gameState.currentLocationId === 'snovydovychi' &&
       screen !== 'TITLE' && screen !== 'HOME' && screen !== 'CITY' && screen !== 'BUNKER';
 
@@ -607,7 +608,7 @@ export default function App() {
       window.removeEventListener('touchstart', tryStart);
       window.removeEventListener('keydown', tryStart);
     };
-  }, [screen, gameState.currentLocationId, muted]);
+  }, [screen, gameState.currentLocationId, muted, gameClubOpen]);
 
   useEffect(() => () => {
     mapMusicRef.current?.pause();
