@@ -50,18 +50,40 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
     if (!term || busy) return;
     setBusy(true); setError(''); setMessage(''); setTarget(null);
     try {
-      const matches = await getDocs(query(
-        collection(db, 'players'),
-        where('displayName', '==', term),
-        limit(3),
-      ));
-      if (matches.size > 1) {
-        throw new Error('Знайдено кілька гравців із таким ніком. Введи UID потрібного акаунта.');
-      }
-      let playerDoc: DocumentSnapshot | null = matches.docs[0] ?? null;
-      if (!playerDoc) {
-        const byUid = await getDoc(doc(db, 'players', term));
-        if (byUid.exists()) playerDoc = byUid;
+      let playerDoc: DocumentSnapshot | null = null;
+
+      // UID lookup is exact and avoids scanning the player directory.
+      const byUid = await getDoc(doc(db, 'players', term));
+      if (byUid.exists()) {
+        playerDoc = byUid;
+      } else {
+        // Try an exact nickname match first.
+        const exactMatches = await getDocs(query(
+          collection(db, 'players'),
+          where('displayName', '==', term),
+          limit(3),
+        ));
+        if (exactMatches.size > 1) {
+          throw new Error('Знайдено кілька гравців із таким ніком. Введи UID потрібного акаунта.');
+        }
+        playerDoc = exactMatches.docs[0] ?? null;
+
+        // Firestore string equality is case-sensitive. If exact search fails,
+        // fall back to a case-insensitive partial nickname match.
+        if (!playerDoc) {
+          const allPlayers = await getDocs(collection(db, 'players'));
+          const normalizedTerm = term.toLocaleLowerCase('uk-UA');
+          const nicknameMatches = allPlayers.docs.filter((candidate) => {
+            const nickname = candidate.data().displayName;
+            return typeof nickname === 'string'
+              && nickname.trim().toLocaleLowerCase('uk-UA').includes(normalizedTerm);
+          });
+
+          if (nicknameMatches.length > 1) {
+            throw new Error('Знайдено кілька схожих імен. Введи точний нік або UID гравця.');
+          }
+          playerDoc = nicknameMatches[0] ?? null;
+        }
       }
       if (!playerDoc) throw new Error('Гравця не знайдено. Перевір нік або UID.');
       const profile = playerDoc.data();
