@@ -5,7 +5,7 @@ service cloud.firestore {
       return request.auth != null;
     }
     function isAdmin() {
-      return signedIn() && request.auth.uid == 'hopzl7sDg6RIIXXZw8hXIoyxbX93';
+      return signedIn() && request.auth.uid == 'OEa7oSbZ4YPWrrmES88xc8qQoPZ2';
     }
 
     // Shared map: public read, admin-only edits.
