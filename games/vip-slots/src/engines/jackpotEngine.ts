@@ -15,7 +15,7 @@ export interface JackpotTierConfig {
   borderClass: string;
 }
 
-export const JACKPOT_TIER_ORDER: readonly JackpotTier[] = ['mini', 'minor', 'major', 'grand'];
+export const JACKPOT_TIER_ORDER: readonly JackpotTier[] = ['grand'];
 
 export const JACKPOT_CONFIG: Record<JackpotTier, JackpotTierConfig> = {
   mini: {
@@ -53,11 +53,11 @@ export const JACKPOT_CONFIG: Record<JackpotTier, JackpotTierConfig> = {
   },
   grand: {
     tier: 'grand',
-    labelUk: 'GRAND VIP',
-    shortLabel: 'GRAND',
-    seedAmount: 25000,
-    contributionShare: 0.0015, // 0.15%
-    baseChanceAt50Bet: 0.000004, // 1 in 250,000 at 50 bet -> Seed EV 0.20% + Contrib 0.15% = 0.35%
+    labelUk: 'ЄДИНИЙ JACKPOT',
+    shortLabel: 'JACKPOT',
+    seedAmount: 32500,
+    contributionShare: 0.0105, // Єдиний спільний внесок 1.05% від ставки
+    baseChanceAt50Bet: 0.00062323, // Сумарна ймовірність колишніх рівнів: близько 1/1605 при ставці 50
     accentGradient: 'from-yellow-300 via-amber-400 to-orange-500',
     badgeTextClass: 'text-amber-300',
     borderClass: 'border-amber-400/70',
@@ -87,9 +87,9 @@ export const JACKPOT_STORAGE_KEY = 'dp_vip_slots_jackpots_v1';
 export function createInitialJackpotState(): JackpotState {
   return {
     pools: {
-      mini: JACKPOT_CONFIG.mini.seedAmount,
-      minor: JACKPOT_CONFIG.minor.seedAmount,
-      major: JACKPOT_CONFIG.major.seedAmount,
+      mini: 0,
+      minor: 0,
+      major: 0,
       grand: JACKPOT_CONFIG.grand.seedAmount,
     },
     lastWin: null,
@@ -104,11 +104,16 @@ export function loadJackpotState(): JackpotState {
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<JackpotState>;
     if (!parsed.pools) return fallback;
+    const legacyTotal =
+      (Number(parsed.pools.mini) || 0) +
+      (Number(parsed.pools.minor) || 0) +
+      (Number(parsed.pools.major) || 0) +
+      (Number(parsed.pools.grand) || 0);
     const pools: JackpotPools = {
-      mini: Math.max(JACKPOT_CONFIG.mini.seedAmount, Number(parsed.pools.mini) || JACKPOT_CONFIG.mini.seedAmount),
-      minor: Math.max(JACKPOT_CONFIG.minor.seedAmount, Number(parsed.pools.minor) || JACKPOT_CONFIG.minor.seedAmount),
-      major: Math.max(JACKPOT_CONFIG.major.seedAmount, Number(parsed.pools.major) || JACKPOT_CONFIG.major.seedAmount),
-      grand: Math.max(JACKPOT_CONFIG.grand.seedAmount, Number(parsed.pools.grand) || JACKPOT_CONFIG.grand.seedAmount),
+      mini: 0,
+      minor: 0,
+      major: 0,
+      grand: Math.max(JACKPOT_CONFIG.grand.seedAmount, legacyTotal),
     };
     return {
       pools,
@@ -142,7 +147,7 @@ export function getTierTriggerProbability(tier: JackpotTier, totalBet: number): 
 }
 
 /**
- * Додає 1.05% від ставки до 4 накопичувальних пулів (разом із резервним seed дає ~2.00% Jackpot RTP),
+ * Додає 1.05% від ставки до одного спільного накопичувального Jackpot пулу,
  * перевіряє виграш через криптографічний RNG, та у разі спрацювання скидає виграний пул на стартовий seed.
  */
 export function contributeAndEvaluateJackpot(
@@ -160,9 +165,9 @@ export function contributeAndEvaluateJackpot(
 
   // 1. Accumulate contribution into each tier
   const nextPools: JackpotPools = {
-    mini: Math.round((current.pools.mini + stake * JACKPOT_CONFIG.mini.contributionShare) * 100) / 100,
-    minor: Math.round((current.pools.minor + stake * JACKPOT_CONFIG.minor.contributionShare) * 100) / 100,
-    major: Math.round((current.pools.major + stake * JACKPOT_CONFIG.major.contributionShare) * 100) / 100,
+    mini: 0,
+    minor: 0,
+    major: 0,
     grand: Math.round((current.pools.grand + stake * JACKPOT_CONFIG.grand.contributionShare) * 100) / 100,
   };
 
@@ -175,7 +180,7 @@ export function contributeAndEvaluateJackpot(
   if (!wonTier) {
     const roll = rng.next();
     let cumulative = 0;
-    const checkOrder: JackpotTier[] = ['grand', 'major', 'minor', 'mini'];
+    const checkOrder: JackpotTier[] = ['grand'];
     for (const tier of checkOrder) {
       cumulative += getTierTriggerProbability(tier, stake);
       if (roll < cumulative) {
