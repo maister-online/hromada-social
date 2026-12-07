@@ -390,6 +390,7 @@ export default function App() {
   const [showRiverIntro, setShowRiverIntro] = useState(false);
   const [showBunkerIntro, setShowBunkerIntro] = useState(false);
   const [showCityPromo, setShowCityPromo] = useState(false);
+  const [gameClubOpen, setGameClubOpen] = useState(false);
   const [cityPromoFadingOut, setCityPromoFadingOut] = useState(false);
   const [cityPromoNeedsStart, setCityPromoNeedsStart] = useState(false);
   const cityPromoVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -509,10 +510,22 @@ export default function App() {
   }, [screen, showBunkerMap]);
 
   useEffect(() => {
+    const onClubOpen = () => setGameClubOpen(true);
+    const onClubClose = () => setGameClubOpen(false);
+    window.addEventListener('hromada:gameclub-open', onClubOpen);
+    window.addEventListener('hromada:gameclub-close', onClubClose);
+    return () => {
+      window.removeEventListener('hromada:gameclub-open', onClubOpen);
+      window.removeEventListener('hromada:gameclub-close', onClubClose);
+    };
+  }, []);
+
+  useEffect(() => {
     // Одна й та сама музика безперервно звучить на карті, у проморолику міста та в самому місті.
     // Перехід між цими екранами не повинен перезапускати або зупиняти аудіо.
     const shouldPlayMapTrack =
       !muted &&
+      !gameClubOpen &&
       gameState.currentLocationId !== 'snovydovychi' &&
       (screen === 'MAP' || screen === 'CITY' || showCityPromo || (screen === 'BUNKER' && showBunkerMap));
 
@@ -538,7 +551,7 @@ export default function App() {
       audio.pause();
       audio.currentTime = 0;
     }
-  }, [screen, showBunkerMap, showCityPromo, muted, gameState.currentLocationId]);
+  }, [screen, showBunkerMap, showCityPromo, muted, gameClubOpen, gameState.currentLocationId]);
 
   useEffect(() => {
     // Єдиний трек Сновидовичів продовжує звучати під час переходів
