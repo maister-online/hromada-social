@@ -11,8 +11,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type { джекпотTier } from '../engines/jackpotEngine';
-import { JACKPOT_CONFIG, JACKPOT_TIER_ORDER } from '../engines/jackpotEngine';
+import type { JackpotTier } from '../engines/jackpotEngine';
+import { ДЖЕКПОТ_CONFIG as JACKPOT_CONFIG, ДЖЕКПОТ_TIER_ORDER as JACKPOT_TIER_ORDER } from '../engines/jackpotEngine';
 import type { FullMonteCarloReport } from '../engines/monteCarloRunner';
 import {
   AZTEC_GOLD_PROBABILITY_SPEC,
@@ -31,7 +31,7 @@ export type SandboxLaunchAction =
   | { kind: 'az_pyramids' }
   | { kind: 'az_diamond_chamber' }
   | { kind: 'az_drum' }
-  | { kind: 'jackpot_tier'; tier: джекпотTier };
+  | { kind: 'jackpot_tier'; tier: JackpotTier };
 
 interface DemoAndTestHubProps {
   open: boolean;
@@ -46,7 +46,7 @@ type HubTab = 'demo' | 'audit' | 'simulator';
 
 const AUDIT_SUMMARY_ROWS = [
   {
-    game: 'Шалена мавпа (Мавпи)',
+    game: 'Шалена мавпа',
     hasBonus: 'Так (5 мотузок + каска)',
     worksFull: 'Так (1/3/5/7/9 ліній, кліки + клавіші)',
     hasСуперBonus: 'Так (2 кам’яні таблички «?»)',
@@ -55,16 +55,16 @@ const AUDIT_SUMMARY_ROWS = [
     jackpotStatus: 'Так (один спільний джекпот)',
   },
   {
-    game: 'Піраміди (Піраміди)',
+    game: 'Піраміди',
     hasBonus: 'Так (6 східчастих пірамід + барабан)',
     worksFull: 'Так (до 3 спроб, перехід по Алмазній)',
     hasСуперBonus: 'Так (Алмазна кімната 5×5 + Шаман + Дракон)',
     playerChoices: 'Так (піраміди + блоки на 5 рівнях)',
     animationsAudio: 'Так (шаманський ряд, дракон, кобра, звук)',
-    jackpotStatus: 'Так (4 рівні Головний джекпот)',
+    jackpotStatus: 'Так (спільний джекпот)',
   },
   {
-    game: 'Єдиний Головний джекпот (Спільний)',
+    game: 'Спільний джекпот',
     hasBonus: 'Так (один спільний джекпот)',
     worksFull: 'Так (накопичення, розіграш, скидання)',
     hasСуперBonus: 'Надбудова клубу «Дике Полісся»',
@@ -193,7 +193,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5" />
-              <span>Тестовий симулятор (Monte Carlo)</span>
+              <span>Тестовий симулятор</span>
             </button>
           </div>
 
@@ -226,7 +226,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
               <section className="space-y-3 border-b border-white/10 pb-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-bold text-emerald-300">
-                    1. Шалена мавпа (Мавпи) — Інтерактивні бонусні сцени
+                    1. Шалена мавпа — інтерактивні бонусні сцени
                   </h3>
                   <span className="text-xs text-stone-400">
                     Реальні анімації мавпи · Звук · Клавіші 1 / 3 / 5 / 7 / 9 або клік
@@ -253,7 +253,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
-                      Відкрити слот →
+                      Відкрити автомат →
                     </span>
                   </button>
                   <button
@@ -275,7 +275,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
-                      Запустити в браузері →
+                      Запустити →
                     </span>
                   </button>
 
@@ -298,7 +298,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
-                      Запустити в браузері →
+                      Запустити →
                     </span>
                   </button>
 
@@ -321,7 +321,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
-                      Запустити в браузері →
+                      Запустити →
                     </span>
                   </button>
                 </div>
@@ -331,7 +331,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
               <section className="space-y-3 border-b border-white/10 pb-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-bold text-amber-300">
-                    2. Піраміди (Піраміди) — Усі бонусні етапи
+                    2. Піраміди — усі бонусні етапи
                   </h3>
                   <span className="text-xs text-stone-400">
                     6 ступінчастих пірамід · Алмазна кімната 5×5 · Бонусний барабан фріспінів
@@ -354,11 +354,11 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <span>Демо автомата (Спіни)</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-300 leading-relaxed">
-                        Повна гра Піраміди у пісочниці з білим табло WINNER PAID (10 000 тестових грн).
+                        Повна гра «Піраміди» у пісочниці з табло «ВИПЛАЧЕНО» (10 000 тестових грн).
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
-                      Відкрити слот →
+                      Відкрити автомат →
                     </span>
                   </button>
                   <button
@@ -380,7 +380,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
-                      Запустити в браузері →
+                      Запустити →
                     </span>
                   </button>
 
@@ -403,7 +403,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-cyan-300">
-                      Запустити в браузері →
+                      Запустити →
                     </span>
                   </button>
 
@@ -419,14 +419,14 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                     <div>
                       <div className="flex items-center gap-2 font-semibold text-sm text-stone-100">
                         <Sparkles className="h-4 w-4 text-amber-300 shrink-0" />
-                        <span>Scatter Барабан множників</span>
+                        <span>Барабан множників</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">
                         Анімований бонусний барабан, який визначає множник (×2..×5) перед запуском серії фріспінів (в пісочниці).
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
-                      Запустити в браузері →
+                      Запустити →
                     </span>
                   </button>
                 </div>
