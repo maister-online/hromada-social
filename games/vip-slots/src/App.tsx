@@ -6,14 +6,11 @@ import {
   contributeAndEvaluateJackpot,
   createInitialJackpotState,
   JACKPOT_CONFIG,
-  loadJackpotState,
-  saveJackpotState,
   type JackpotState,
   type JackpotTier,
   type JackpotWinEvent,
 } from './engines/jackpotEngine';
 import {
-  evaluateJackpotWithServer,
   requestAztecDiamondRows,
   requestAztecDrumMultiplier,
   requestAztecPyramids,
@@ -192,7 +189,7 @@ export default function App() {
   );
 
   // 4-Tier VIP Jackpot persistent state
-  const [jackpotState, setJackpotState] = useState<JackpotState>(() => loadJackpotState());
+  const [jackpotState, setJackpotState] = useState<JackpotState>(() => createInitialJackpotState());
   const [activeJackpotWin, setActiveJackpotWin] = useState<JackpotWinEvent | null>(null);
   const [highlightedJackpotTier, setHighlightedJackpotTier] = useState<JackpotTier | null>(null);
 
@@ -244,8 +241,18 @@ export default function App() {
   }, [monkeyState]);
 
   useEffect(() => {
-    if (!isHostEmbedded) saveJackpotState(jackpotState);
-  }, [jackpotState, isHostEmbedded]);
+    if (isHostEmbedded) return;
+    let cancelled = false;
+    fetch('https://hromada-durak-server.onrender.com/api/jackpot/state', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (!cancelled && data && Number.isFinite(data.pool)) {
+          setJackpotState((current) => ({ ...current, pools: { ...current.pools, grand: Number(data.pool) } }));
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [isHostEmbedded]);
 
   const syncWalletState = useCallback(async () => {
     const [bal, hist] = await Promise.all([
@@ -441,13 +448,24 @@ export default function App() {
         window.parent.postMessage({ type: 'GAME_JACKPOT_ROLL', roundId, totalBet, gameId }, window.location.origin);
         return;
       }
-      const { nextState, winEvent } = await evaluateJackpotWithServer(jackpotState, {
-        gameId,
-        roundId,
-        totalBet,
-      });
-      setJackpotState(nextState);
-      saveJackpotState(nextState);
+      let response: Response;
+      try {
+        response = await fetch('https://hromada-durak-server.onrender.com/api/jackpot/roll', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stake: totalBet, gameId, roundId, playerId: 'standalone-slot' }),
+        });
+      } catch {
+        return;
+      }
+      if (!response.ok) return;
+      const jackpotResult = await response.json();
+      const winEvent = jackpotResult.winEvent as JackpotWinEvent | null;
+      setJackpotState((current) => ({
+        ...current,
+        pools: { ...current.pools, grand: Number(jackpotResult.pool) || current.pools.grand },
+        lastWin: winEvent ?? current.lastWin,
+      }));
 
       if (winEvent) {
         const cfg = JACKPOT_CONFIG[winEvent.tier];
