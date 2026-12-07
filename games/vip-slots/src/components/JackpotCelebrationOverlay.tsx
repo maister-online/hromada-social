@@ -254,8 +254,7 @@ export const JackpotCelebrationOverlay: React.FC<JackpotCelebrationOverlayProps>
         </div>
 
         <p className="text-xs text-stone-300 leading-relaxed">
-          Після виплати пул рівня <strong className={cfg.badgeTextClass}>{cfg.shortLabel}</strong>{' '}
-          автоматично перезапущено зі стартового фонду{' '}
+          Після виплати спільний пул автоматично перезапущено зі стартового фонду 
           <span className="font-mono-num text-stone-100 font-bold">{winEvent.newPoolSeed} крд</span>.
         </p>
 
