@@ -22,6 +22,29 @@ try {
   }
 } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 
+// The ZIP stores image URLs as /src/assets/... . On GitHub Pages this absolute
+// path escapes the project/game base and produces broken icons. Rewrite every
+// source reference to Vite's configured BASE_URL before building.
+const walk = (dir) => fs.readdirSync(dir,{withFileTypes:true}).flatMap((entry) => {
+  const full = path.join(dir,entry.name);
+  return entry.isDirectory() ? walk(full) : [full];
+});
+let rewrittenAssetRefs = 0;
+for (const file of walk(path.join(target,'src')).filter((p) => /\\.(tsx?|jsx?|css)$/.test(p))) {
+  let code = fs.readFileSync(file,'utf8');
+  code = code.replace(/src="\\/src\\/assets\\/([^"]+)"/g, (_m,asset) => {
+    rewrittenAssetRefs++;
+    return 'src={`{import.meta.env.BASE_URL}src/assets/' + asset + '`}';
+  });
+  code = code.replace(/(['"])\\/src\\/assets\\/([^'"]+)\\1/g, (_m,_quote,asset) => {
+    rewrittenAssetRefs++;
+    return '`{import.meta.env.BASE_URL}src/assets/' + asset + '`';
+  });
+  fs.writeFileSync(file,code);
+}
+if (rewrittenAssetRefs === 0) throw new Error('No /src/assets image references were rewritten.');
+console.log('Rewrote ' + rewrittenAssetRefs + ' game image URLs to the GitHub Pages base path.');
+
 const adapter = String.raw`import type { WalletBalance, WalletTransaction } from '../types/slot';
 import type { GameWalletAdapter, DebitStakeParams, CreditWinParams, RefundOnErrorParams } from './GameWalletAdapter';
 const id = (p:string) => p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
