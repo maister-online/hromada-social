@@ -386,7 +386,6 @@ export function generateDiamondRow(
 
   // У кожному з п'яти рядів одна змія серед п'яти кам'яних блоків.
   const snakeSet = new Set(indices.slice(0, 1));
-  const safeIndices = indices.slice(1);
   const levelScale = 1 + levelIndex * 0.45;
 
   return Array.from({ length: 5 }, (_, idx) => {
