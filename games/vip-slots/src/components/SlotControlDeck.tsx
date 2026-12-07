@@ -178,13 +178,13 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  soundEngine.playUiClick();
+                  soundEngine.playDoubleButton();
                   onOpenRisk();
                 }}
                 className="flex-1 lg:flex-none min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/50 bg-gradient-to-r from-rose-600 to-orange-600 px-4 text-xs sm:text-sm font-extrabold text-white shadow-lg hover:brightness-110 transition whitespace-nowrap"
               >
                 <Flame className="h-4 w-4" />
-                <span>РИЗИК ×2</span>
+                <span>ПОДВОЇТИ ×2</span>
               </button>
               {onCollectWin && (
                 <button
@@ -204,8 +204,11 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
           <button
             type="button"
             disabled={isSpinning || (freeSpinsLeft === 0 && balance < totalBet)}
-            onClick={onSpin}
-            className={`vip-shimmer-btn flex-1 lg:flex-none min-h-[52px] min-w-[156px] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-b ${spinGradient} px-7 text-base font-extrabold tracking-wide active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed transition`}
+            onClick={() => {
+              soundEngine.playStartButton();
+              onSpin();
+            }}
+            className={`cabinet-start-btn vip-shimmer-btn flex-1 lg:flex-none min-h-[66px] min-w-[190px] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b ${spinGradient} px-8 text-lg font-black tracking-[0.12em] active:translate-y-1 disabled:opacity-45 disabled:cursor-not-allowed transition`}
           >
             <Play className="h-5 w-5 fill-current" />
             <span>
@@ -213,7 +216,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
                 ? 'ОБЕРТАННЯ...'
                 : freeSpinsLeft > 0
                 ? `ФРІСПІН (${freeSpinsLeft})`
-                : 'SPIN'}
+                : 'START'}
             </span>
           </button>
         </div>

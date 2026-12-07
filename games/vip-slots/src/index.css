@@ -146,3 +146,32 @@
     animation: none !important;
   }
 }
+
+/* Physical arcade cabinet action button: inset rim, enamel face and tactile press. */
+.cabinet-start-btn {
+  position: relative;
+  isolation: isolate;
+  border: 3px solid rgba(255, 238, 177, 0.88);
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,.62),
+    inset 0 -5px 0 rgba(55, 30, 5, .42),
+    0 5px 0 #49300e,
+    0 9px 18px rgba(0,0,0,.58),
+    0 0 24px rgba(245,158,11,.32);
+  text-shadow: 0 1px 1px rgba(255,255,255,.35), 0 2px 2px rgba(0,0,0,.48);
+}
+.cabinet-start-btn::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 7px;
+  pointer-events: none;
+}
+.cabinet-start-btn:active:not(:disabled) {
+  box-shadow:
+    inset 0 3px 8px rgba(0,0,0,.38),
+    0 1px 0 #49300e,
+    0 3px 8px rgba(0,0,0,.5);
+  filter: brightness(1.08);
+}

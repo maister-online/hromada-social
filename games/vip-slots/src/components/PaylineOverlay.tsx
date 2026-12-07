@@ -5,6 +5,8 @@ interface PaylineOverlayProps {
   lineWins: LineWin[];
   paylines: readonly number[][];
   accentColor?: string;
+  activeLines?: number;
+  showActiveLines?: boolean;
 }
 
 const LINE_PALETTE = [
@@ -21,8 +23,10 @@ export const PaylineOverlay: React.FC<PaylineOverlayProps> = ({
   lineWins,
   paylines,
   accentColor,
+  activeLines = 0,
+  showActiveLines = false,
 }) => {
-  if (lineWins.length === 0) return null;
+  if (lineWins.length === 0 && (!showActiveLines || activeLines <= 0)) return null;
 
   // Map reel [0..4] -> x in [10, 30, 50, 70, 90] (percentage of viewBox 100x60)
   // Map row [0..2] -> y in [10, 30, 50]
@@ -36,6 +40,23 @@ export const PaylineOverlay: React.FC<PaylineOverlayProps> = ({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 h-full w-full"
     >
+      {showActiveLines && paylines.slice(0, activeLines).map((path, idx) => {
+        const points = path.map((row, r) => String(reelX(r)) + ',' + String(rowY(row))).join(' ');
+        const activePalette = ['#fbbf24', '#38bdf8', '#34d399'];
+        return (
+          <polyline
+            key={'active-' + idx}
+            points={points}
+            fill="none"
+            stroke={activePalette[idx % activePalette.length]}
+            strokeWidth={activeLines <= 3 ? 1.05 : 0.48}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity={activeLines <= 3 ? 0.48 : 0.16}
+            strokeDasharray={activeLines <= 3 ? '2 1.5' : '1.2 2'}
+          />
+        );
+      })}
       {lineWins.slice(0, 8).map((win, idx) => {
         const path = paylines[win.lineIndex];
         if (!path) return null;

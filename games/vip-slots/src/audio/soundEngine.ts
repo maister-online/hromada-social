@@ -252,8 +252,27 @@ class VipSoundEngine {
     }
   }
 
+  // Mechanical cabinet button: short plastic travel, switch click and metal panel resonance.
   playUiClick(): void {
-    this.tone(680, 0.06, 'triangle', 0.18);
+    this.noiseBurst(0.018, 2600, 0.12, 0, 0, 2.8);
+    this.tone(920, 0.035, 'square', 0.10, 'sfx', 0, 520);
+    this.tone(185, 0.075, 'triangle', 0.13, 'sfx', 0.008, 105);
+    this.tone(1480, 0.045, 'sine', 0.045, 'sfx', 0.012, 980);
+  }
+
+  playStartButton(): void {
+    // Heavy arcade switch followed by the cabinet's low motor relay.
+    this.noiseBurst(0.035, 1800, 0.20, 0, 0, 2.4);
+    this.tone(118, 0.22, 'sawtooth', 0.24, 'sfx', 0.015, 52);
+    this.tone(740, 0.085, 'square', 0.13, 'sfx', 0.02, 390);
+    this.tone(196, 0.18, 'triangle', 0.16, 'sfx', 0.08, 92);
+  }
+
+  playDoubleButton(): void {
+    this.noiseBurst(0.025, 2300, 0.16, 0, 0, 2.6);
+    [392, 523.25, 659.25].forEach((f, i) =>
+      this.tone(f, 0.16, 'triangle', 0.17, 'sfx', 0.025 + i * 0.055, f * 1.18)
+    );
   }
 
   playCardHover(): void {
@@ -262,11 +281,15 @@ class VipSoundEngine {
 
   playSpinStart(theme: 'aztec' | 'monkey'): void {
     if (theme === 'aztec') {
-      this.tone(140, 0.18, 'triangle', 0.32, 'sfx', 0, 80);
-      this.noiseBurst(0.12, 420, 0.2);
+      this.noiseBurst(0.10, 520, 0.22, 0, 0, 1.2);
+      this.tone(92, 0.34, 'sawtooth', 0.30, 'sfx', 0, 38);
+      this.tone(185, 0.20, 'triangle', 0.20, 'sfx', 0.035, 72);
+      this.tone(740, 0.10, 'square', 0.07, 'sfx', 0.025, 420);
     } else {
-      this.tone(280, 0.14, 'sine', 0.24, 'sfx', 0, 480);
-      this.tone(360, 0.1, 'triangle', 0.16, 'sfx', 0.05);
+      this.noiseBurst(0.045, 1500, 0.14, 0, 0, 2.0);
+      this.tone(146, 0.25, 'triangle', 0.25, 'sfx', 0, 66);
+      this.tone(294, 0.16, 'sawtooth', 0.12, 'sfx', 0.025, 540);
+      this.tone(440, 0.12, 'triangle', 0.10, 'sfx', 0.07, 720);
     }
   }
 
