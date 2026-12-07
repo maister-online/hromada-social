@@ -34,17 +34,22 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
   }, window.location.origin);
  };
  useEffect(() => {
-  const receiveDurakBalance = (event: MessageEvent) => {
+  const receiveDurakMessage = (event: MessageEvent) => {
    if (event.origin !== window.location.origin || event.source !== durakFrameRef.current?.contentWindow) return;
    const data = event.data;
-   if (!data || data.type !== 'DURAK_BALANCE_DELTA' || !Number.isFinite(data.delta)) return;
-   const delta = Math.trunc(data.delta);
-   if (delta !== 0) onChangeCredits(delta);
+   if (!data || typeof data.type !== 'string') return;
+   if (data.type === 'DURAK_READY') {
+    sendDurakHostInit();
+    return;
+   }
+   if (data.type === 'DURAK_BALANCE_DELTA' && Number.isFinite(data.delta)) {
+    const delta = Math.trunc(data.delta);
+    if (delta !== 0) onChangeCredits(delta);
+   }
   };
-  window.addEventListener('message', receiveDurakBalance);
-  return () => window.removeEventListener('message', receiveDurakBalance);
- }, [onChangeCredits]);
- useEffect(() => { sendDurakHostInit(); }, [credits,userId,playerName,playerAvatar]);
+  window.addEventListener('message', receiveDurakMessage);
+  return () => window.removeEventListener('message', receiveDurakMessage);
+ }, [onChangeCredits,credits,userId,playerName,playerAvatar]);
 
  const sfx=(kind:'spin'|'win'|'lose'|'card'|'click')=>{if(!soundOn)return;try{const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const now=ctx.currentTime;const notes=kind==='win'?[660,880,1100]:kind==='lose'?[220,165]:kind==='card'?[520,680]:kind==='click'?[440]:[180,240,320,420,520];notes.forEach((hz,i)=>{const o=ctx.createOscillator();const gain=ctx.createGain();o.type=kind==='spin'?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*(kind==='spin'? 0.075:.11));gain.gain.setValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11));gain.gain.exponentialRampToValueAtTime(kind==='win'?.09:.045,now+i*(kind==='spin'? 0.075:.11)+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11)+.12);o.connect(gain);gain.connect(ctx.destination);o.start(now+i*(kind==='spin'? 0.075:.11));o.stop(now+i*(kind==='spin'? 0.075:.11)+.13);});window.setTimeout(()=>void ctx.close(),1200);}catch{}};
  const reset=(g:Game)=>{sfx('click');setGame(g);setMessage('Обери ставку та починай гру');setPlayer([]);setDealer([]);setRevealed(false);setWin(0);};
