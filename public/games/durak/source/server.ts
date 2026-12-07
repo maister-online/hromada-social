@@ -51,6 +51,11 @@ async function startServer() {
       return;
     }
 
+    if (gameId !== 'aztec_gold' && gameId !== 'crazy_monkey') {
+      res.status(400).json({ error: 'Джекпот доступний лише в автоматах Піраміди та Мавпи.' });
+      return;
+    }
+
     const idempotencyKey = playerId + ':' + roundId;
     const previous = jackpotRounds.get(idempotencyKey);
     if (previous) {
