@@ -802,7 +802,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
 
               <div className="flex items-center justify-between rounded-xl border-[3px] border-amber-500 bg-black/90 px-2.5 sm:px-4 py-1.5 shadow-md">
                 <span className="text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-300">
-                  LINE PLAY
+                  АКТИВНІ ЛІНІЇ
                 </span>
                 <span className="font-mono-num text-sm sm:text-xl font-extrabold text-white">
                   {activeLines}
@@ -811,7 +811,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
 
               <div className="flex items-center justify-between rounded-xl border-[3px] border-amber-500 bg-black/90 px-2.5 sm:px-4 py-1.5 shadow-md">
                 <span className="text-[10px] sm:text-xs font-extrabold tracking-wide text-amber-300">
-                  CREDIT
+                  БАЛАНС
                 </span>
                 <span className="font-mono-num text-sm sm:text-xl font-extrabold text-white">
                   {balance.toLocaleString('uk-UA', { maximumFractionDigits: 2 })}
@@ -828,14 +828,14 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
               </div>
             </div>
 
-            {/* BET PER LINE + CRAZY MONKEY TITLE */}
+            {/* СТАВКА ЗА ЛІНІЮ + ШАЛЕНА МАВПА TITLE */}
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-1.5">
                 <span className="rounded bg-emerald-950/90 border border-amber-500/60 px-2 py-0.5 font-mono-num text-xs font-bold text-lime-300">
                   {lineBet}
                 </span>
                 <span className="hidden sm:inline text-[11px] font-extrabold tracking-wider text-amber-200 drop-shadow">
-                  BET PER LINE
+                  СТАВКА ЗА ЛІНІЮ
                 </span>
               </div>
 
@@ -843,12 +843,12 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 className="font-display text-lg sm:text-3xl font-extrabold tracking-wider text-yellow-300 drop-shadow-[0_3px_0_#92400e]"
                 style={{ WebkitTextStroke: '0.5px #78350f' }}
               >
-                CRAZY MONKEY
+                ШАЛЕНА МАВПА
               </h1>
 
               <div className="flex items-center gap-1.5">
                 <span className="hidden sm:inline text-[11px] font-extrabold tracking-wider text-amber-200 drop-shadow">
-                  BET PER LINE
+                  СТАВКА ЗА ЛІНІЮ
                 </span>
                 <span className="rounded bg-emerald-950/90 border border-amber-500/60 px-2 py-0.5 font-mono-num text-xs font-bold text-lime-300">
                   {lineBet}
