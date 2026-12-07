@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // This app is served from a nested GitHub Pages path inside the slot game.
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
