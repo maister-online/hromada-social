@@ -17,6 +17,10 @@ export interface JackpotTierConfig {
 
 export const ДЖЕКПОТ_TIER_ORDER: readonly JackpotTier[] = ['grand'];
 
+
+// Stable internal aliases used by the game modules.
+export const JACKPOT_TIER_ORDER = ДЖЕКПОТ_TIER_ORDER;
+
 export const ДЖЕКПОТ_CONFIG: Record<JackpotTier, JackpotTierConfig> = {
   mini: {
     tier: 'mini',
@@ -63,6 +67,8 @@ export const ДЖЕКПОТ_CONFIG: Record<JackpotTier, JackpotTierConfig> = {
     borderClass: 'border-amber-400/70',
   },
 };
+
+export const JACKPOT_CONFIG = ДЖЕКПОТ_CONFIG;
 
 export type JackpotPools = Record<JackpotTier, number>;
 
