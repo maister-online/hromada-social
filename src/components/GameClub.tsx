@@ -54,6 +54,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    const data = await response.json();
    if (Number.isFinite(data.pool)) setJackpotPool(Number(data.pool));
    if (data.winEvent && Number.isFinite(data.winEvent.amount)) {
+    if (data.duplicate) return;
     const event = data.winEvent;
     onChangeCredits(Number(event.amount));
     setJackpotWin({id:String(event.id),amount:Number(event.amount),gameId:String(event.gameId),timestamp:Number(event.timestamp)||Date.now()});
