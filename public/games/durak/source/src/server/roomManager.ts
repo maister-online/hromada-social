@@ -313,6 +313,13 @@ export class RoomManager {
         session.playerId = playerId;
         session.name = sanitizeText(msg.name, 24) || 'Гравець';
         session.avatarId = sanitizeText(msg.avatarId, 32) || 'maksym';
+        if (!this.playerBalances.has(playerId)) {
+          const hostBalance = Number(msg.initialBalance);
+          const startingBalance = Number.isFinite(hostBalance)
+            ? Math.max(0, Math.min(1_000_000_000, Math.floor(hostBalance)))
+            : INITIAL_PLAYER_BALANCE;
+          this.playerBalances.set(playerId, startingBalance);
+        }
         const balance = this.getBalance(playerId);
         this.send(ws, { type: 'WELCOME', playerId, balance });
         this.send(ws, { type: 'ROOMS_LIST', rooms: this.listRoomSummaries() });
