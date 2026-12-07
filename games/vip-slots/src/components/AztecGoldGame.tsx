@@ -1123,6 +1123,24 @@ if (evalResult.freeSpinsAwarded > 0) {
                 MAX BET
               </button>
 
+              <button
+                type="button"
+                disabled={
+                  bonusStage.type !== 'none' ||
+                  Boolean(riskScene?.active) ||
+                  (!isSpinning && savedState.freeSpinsLeft === 0 && balance < totalBet)
+                }
+                onClick={handleSpinOrSkip}
+                title="Старт або швидка зупинка барабанів (Пробіл)"
+                className={`flex-none min-h-[66px] min-w-[180px] rounded-xl border-[3px] px-7 text-base sm:text-lg font-black tracking-[0.18em] shadow-[0_6px_0_#76500b,0_10px_22px_rgba(0,0,0,.55),inset_0_3px_6px_rgba(255,255,255,.45)] active:translate-y-1 active:shadow-[0_1px_0_#76500b] disabled:opacity-45 cursor-pointer ${
+                  isSpinning
+                    ? 'border-rose-200 bg-gradient-to-b from-rose-400 to-red-600 text-white'
+                    : 'border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-600 text-stone-950'
+                }`}
+              >
+                {isSpinning ? 'SKIP' : 'START'}
+              </button>
+
 
             </div>
 
@@ -1148,23 +1166,7 @@ if (evalResult.freeSpinsAwarded > 0) {
               >
                 TAKE WIN
               </button>
-              <button
-                type="button"
-                disabled={
-                  bonusStage.type !== 'none' ||
-                  Boolean(riskScene?.active) ||
-                  (!isSpinning && savedState.freeSpinsLeft === 0 && balance < totalBet)
-                }
-                onClick={handleSpinOrSkip}
-                title="Старт або швидка зупинка барабанів (Пробіл)"
-                className={`flex-none min-h-[66px] min-w-[180px] rounded-xl border-[3px] px-7 text-base sm:text-lg font-black tracking-[0.18em] shadow-[0_6px_0_#76500b,0_10px_22px_rgba(0,0,0,.55),inset_0_3px_6px_rgba(255,255,255,.45)] active:translate-y-1 active:shadow-[0_1px_0_#76500b] disabled:opacity-45 cursor-pointer ${
-                  isSpinning
-                    ? 'border-rose-200 bg-gradient-to-b from-rose-400 to-red-600 text-white'
-                    : 'border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-400 to-amber-600 text-stone-950'
-                }`}
-              >
-                {isSpinning ? 'SKIP' : 'START'}
-              </button>
+
               {savedState.freeSpinsLeft > 0 && !isSpinning && (
                 <span className="ml-1 min-w-[58px] text-center text-[10px] font-black leading-tight text-emerald-300">
                   FREE SPINS<br />{savedState.freeSpinsLeft}
