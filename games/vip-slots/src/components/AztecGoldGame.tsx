@@ -214,7 +214,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
     remainingFreeSpinsBeforeAward: number;
   } | null>(null);
 
-  const activeLines = savedState.activeLines ?? 50;
+  const activeLines = savedState.activeLines ?? 21;
   const lineBet = AZTEC_LINE_BET_OPTIONS[savedState.lineBetIdx] ?? 1;
   const totalBet = Math.round(lineBet * activeLines * 100) / 100;
 
@@ -1106,6 +1106,27 @@ if (evalResult.freeSpinsAwarded > 0) {
                 LINE +
               </button>
 
+              <div className="flex items-center gap-0.5 rounded-lg border border-amber-400/25 bg-black/55 px-1 py-1">
+                <span className="px-1 text-[8px] font-black tracking-wide text-amber-200">LINES</span>
+                {AZTEC_LINE_PRESETS.map((lineCount) => (
+                  <button
+                    key={lineCount}
+                    type="button"
+                    disabled={!canAdjustBetOrLines}
+                    onClick={() => {
+                      soundEngine.playUiClick();
+                      onUpdateState({ ...savedState, activeLines: lineCount });
+                      setMatrixMessage(`LINES SET TO ${lineCount}`);
+                    }}
+                    aria-pressed={activeLines === lineCount}
+                    title={`Активувати ${lineCount} ліній`}
+                    className={`min-h-[34px] min-w-[27px] rounded-md px-1 text-[10px] font-black transition disabled:opacity-40 ${activeLines === lineCount ? 'border border-yellow-200 bg-yellow-300 text-stone-950 shadow-[0_0_10px_rgba(250,204,21,.35)]' : 'border border-white/15 bg-stone-800 text-stone-200 hover:bg-stone-700'}`}
+                  >
+                    {lineCount}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
                 disabled={!canAdjustBetOrLines}
@@ -1177,7 +1198,7 @@ if (evalResult.freeSpinsAwarded > 0) {
         </div>
       </div>
 
-      {/* DEDICATED REMASTERED AZTEC GOLD BONUS STAGES (DRUM / 6 PYRAMIDS / 5x5 DIAMOND CHAMBER) */}
+      {/* DEDICATED REMASTERED AZTEC GOLD BONUS STAGES (DRUM / 51 PYRAMIDS / 5x5 DIAMOND CHAMBER) */}
       {bonusStage.type !== 'none' && (
         <AztecGoldBonusStage
           bonusStage={bonusStage}
