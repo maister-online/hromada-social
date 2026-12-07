@@ -3397,3 +3397,9 @@ html, body, #root {
  .club-hotspot-seka{right:3%!important;top:48%!important}
  .club-hotspot-slots{left:28%!important;top:79%!important;width:44%!important;height:17%!important}
 }
+
+
+/* Card-game entrance emblems: render glyphs as artwork, never as broken image URLs. */
+.club-tile-art.tile-card-symbol{display:grid;place-items:center;height:clamp(112px,22vw,190px);font-family:Georgia,'Times New Roman',serif;font-size:clamp(64px,12vw,112px);line-height:1;color:#fff1cb;text-shadow:0 4px 12px #000,0 0 24px #d8b46b88;background:radial-gradient(ellipse at 50% 35%,#315b45 0%,#10271d 58%,#07100c 100%);}
+.club-tile-art.tile-card-durak{font-size:clamp(54px,10vw,92px);color:#f7dfae;background:radial-gradient(ellipse at 50% 35%,#75452e 0%,#321d17 60%,#100c0a 100%);}
+.club-tile-art.tile-card-blackjack{font-family:var(--font-display);font-size:clamp(48px,9vw,82px);font-weight:900;letter-spacing:-.08em;color:#f8e2ad;background:radial-gradient(ellipse at 50% 35%,#315a46 0%,#123426 60%,#07100c 100%);}
