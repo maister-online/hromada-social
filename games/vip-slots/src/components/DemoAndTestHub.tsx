@@ -11,7 +11,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type { JackpotTier } from '../engines/jackpotEngine';
+import type { джекпотTier } from '../engines/jackpotEngine';
 import { JACKPOT_CONFIG, JACKPOT_TIER_ORDER } from '../engines/jackpotEngine';
 import type { FullMonteCarloReport } from '../engines/monteCarloRunner';
 import {
@@ -31,7 +31,7 @@ export type SandboxLaunchAction =
   | { kind: 'az_pyramids' }
   | { kind: 'az_diamond_chamber' }
   | { kind: 'az_drum' }
-  | { kind: 'jackpot_tier'; tier: JackpotTier };
+  | { kind: 'jackpot_tier'; tier: джекпотTier };
 
 interface DemoAndTestHubProps {
   open: boolean;
@@ -46,28 +46,28 @@ type HubTab = 'demo' | 'audit' | 'simulator';
 
 const AUDIT_SUMMARY_ROWS = [
   {
-    game: 'Crazy Monkey (Мавпи)',
+    game: 'Шалена мавпа (Мавпи)',
     hasBonus: 'Так (5 мотузок + каска)',
-    worksFull: 'Так (1/3/5/7/9 LINE, кліки + клавіші)',
-    hasSuperBonus: 'Так (2 кам’яні таблички «?»)',
+    worksFull: 'Так (1/3/5/7/9 ліній, кліки + клавіші)',
+    hasСуперBonus: 'Так (2 кам’яні таблички «?»)',
     playerChoices: 'Так (мотузки + ліва/права табличка)',
     animationsAudio: 'Так (стрибок, падіння, каска, звук)',
-    jackpotStatus: 'Так (один спільний Jackpot)',
+    jackpotStatus: 'Так (один спільний джекпот)',
   },
   {
-    game: 'Aztec Gold (Піраміди)',
+    game: 'Піраміди (Піраміди)',
     hasBonus: 'Так (6 східчастих пірамід + барабан)',
     worksFull: 'Так (до 3 спроб, перехід по Алмазній)',
-    hasSuperBonus: 'Так (Алмазна Кімната 5×5 + Шаман + Дракон)',
+    hasСуперBonus: 'Так (Алмазна кімната 5×5 + Шаман + Дракон)',
     playerChoices: 'Так (піраміди + блоки на 5 рівнях)',
     animationsAudio: 'Так (шаманський ряд, дракон, кобра, звук)',
-    jackpotStatus: 'Так (4 рівні VIP Jackpot)',
+    jackpotStatus: 'Так (4 рівні Головний джекпот)',
   },
   {
-    game: 'Єдиний VIP Jackpot (Спільний)',
-    hasBonus: 'Так (один спільний Jackpot)',
+    game: 'Єдиний Головний джекпот (Спільний)',
+    hasBonus: 'Так (один спільний джекпот)',
     worksFull: 'Так (накопичення, розіграш, скидання)',
-    hasSuperBonus: 'Надбудова клубу «Дике Полісся»',
+    hasСуперBonus: 'Надбудова клубу «Дике Полісся»',
     playerChoices: 'Пасивний розіграш після платного спіну',
     animationsAudio: 'Так (дощ монет, фанфари, лічильники)',
     jackpotStatus: 'Так (один пул активний)',
@@ -132,7 +132,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
               Демонстрація бонусів та перевірка ймовірностей
             </h2>
             <p className="mt-0.5 text-xs text-stone-400">
-              Ізольована пісочниця: основний баланс ({realBalance.toLocaleString('uk-UA')} крд) та реальний гаманець не змінюються
+              Ізольована пісочниця: основний баланс ({realBalance.toLocaleString('uk-UA')} грн) та реальний гаманець не змінюються
             </p>
           </div>
           <button
@@ -201,7 +201,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
             <span className="text-stone-400">
               Тестовий баланс пісочниці:{' '}
               <strong className="font-mono-num text-emerald-300">
-                {sandboxBalance.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} крд
+                {sandboxBalance.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} грн
               </strong>
             </span>
             <button
@@ -219,14 +219,14 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
           {tab === 'demo' && (
             <div className="space-y-6">
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/25 p-4 text-xs sm:text-sm text-emerald-100 leading-relaxed">
-                Усі наведені нижче кнопки запускають <strong>справжні ігрові сцени</strong> автоматів Crazy Monkey, Aztec Gold та VIP Jackpot у тестовій пісочниці. Ви можете особисто тягнути мотузки, перевіряти каску, відкривати таблички «?», обирати піраміди, підніматися Алмазною Кімнаткою та переглядати єдиний спільний джекпот — без списання реального балансу і без запису в гаманець.
+                Усі наведені нижче кнопки запускають <strong>справжні ігрові сцени</strong> автоматів Шалена мавпа, Піраміди та Головний джекпот у тестовій пісочниці. Ви можете особисто тягнути мотузки, перевіряти каску, відкривати таблички «?», обирати піраміди, підніматися Алмазною Кімнаткою та переглядати єдиний спільний джекпот — без списання реального балансу і без запису в гаманець.
               </div>
 
-              {/* 1. Crazy Monkey Demo Section */}
+              {/* 1. Шалена мавпа Demo Section */}
               <section className="space-y-3 border-b border-white/10 pb-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-bold text-emerald-300">
-                    1. Crazy Monkey (Мавпи) — Інтерактивні бонусні сцени
+                    1. Шалена мавпа (Мавпи) — Інтерактивні бонусні сцени
                   </h3>
                   <span className="text-xs text-stone-400">
                     Реальні анімації мавпи · Звук · Клавіші 1 / 3 / 5 / 7 / 9 або клік
@@ -249,7 +249,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <span>Демо автомата (Спіни)</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-300 leading-relaxed">
-                        Повна гра Crazy Monkey у пісочниці з білим табло виграшу (10 000 тестових крд).
+                        Повна гра Шалена мавпа у пісочниці з білим табло виграшу (10 000 тестових грн).
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
@@ -271,7 +271,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <span>5 Мотузок (З каскою · Ставка 45)</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">
-                        Повноекранна сцена з 5 мотузками. Каска поглинає перший кокос/цеглу/ковадло. При проходженні всіх 5 — перехід у Super Bonus.
+                        Повноекранна сцена з 5 мотузками. Каска поглинає перший кокос/цеглу/ковадло. При проходженні всіх 5 — перехід у Супербонус.
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
@@ -314,10 +314,10 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                     <div>
                       <div className="flex items-center gap-2 font-semibold text-sm text-amber-300">
                         <Sparkles className="h-4 w-4 text-amber-300 shrink-0" />
-                        <span>Super Bonus (Дві таблички «?»)</span>
+                        <span>Супербонус (Дві таблички «?»)</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">
-                        Миттєвий вхід у 2-й етап із базовим призом ×12: оберіть ліву (3 LINE) або праву (5 LINE) кам’яну табличку зі Скарбом або Черепом.
+                        Миттєвий вхід у 2-й етап із базовим призом ×12: оберіть ліву (3 ліній) або праву (5 ліній) кам’яну табличку зі Скарбом або Черепом.
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
@@ -327,14 +327,14 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                 </div>
               </section>
 
-              {/* 2. Aztec Gold Demo Section */}
+              {/* 2. Піраміди Demo Section */}
               <section className="space-y-3 border-b border-white/10 pb-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-bold text-amber-300">
-                    2. Aztec Gold (Піраміди) — Усі бонусні етапи
+                    2. Піраміди (Піраміди) — Усі бонусні етапи
                   </h3>
                   <span className="text-xs text-stone-400">
-                    6 ступінчастих пірамід · Алмазна Кімната 5×5 · Бонусний барабан фріспінів
+                    6 ступінчастих пірамід · Алмазна кімната 5×5 · Бонусний барабан фріспінів
                   </span>
                 </div>
 
@@ -354,7 +354,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <span>Демо автомата (Спіни)</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-300 leading-relaxed">
-                        Повна гра Aztec Gold у пісочниці з білим табло WINNER PAID (10 000 тестових крд).
+                        Повна гра Піраміди у пісочниці з білим табло WINNER PAID (10 000 тестових грн).
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
@@ -396,7 +396,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                     <div>
                       <div className="flex items-center gap-2 font-semibold text-sm text-cyan-200">
                         <Gem className="h-4 w-4 text-cyan-300 shrink-0" />
-                        <span>Етап 2: Super Bonus «Алмазна Кімната»</span>
+                        <span>Етап 2: Супербонус «Алмазна кімната»</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">
                         Справжня сітка 5×5 кам’яних блоків знизу вгору: Шаман Ацтеків (відкриває весь ряд), Золотий Дракон (×85 на 5-му рівні) та Кобра.
@@ -432,11 +432,11 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                 </div>
               </section>
 
-              {/* 3. Єдиний спільний Jackpot */}
+              {/* 3. Єдиний спільний джекпот */}
               <section className="space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-bold text-amber-300">
-                    3. Єдиний спільний VIP Jackpot
+                    3. Єдиний спільний Головний джекпот
                   </h3>
                   <span className="text-xs text-stone-400">
                     Повноекранний виграш · Анімація монет · Фанфари · Без запису в гаманець
@@ -461,7 +461,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                             {cfg.labelUk}
                           </div>
                           <div className="mt-1 font-mono-num text-base font-bold text-stone-100">
-                            {cfg.seedAmount.toLocaleString('uk-UA')} крд
+                            {cfg.seedAmount.toLocaleString('uk-UA')} грн
                           </div>
                         </div>
                         <span className="mt-3 text-xs font-semibold text-amber-300">
@@ -489,10 +489,10 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <th className="p-3">Автомат / Модуль</th>
                         <th className="p-3">Бонусна гра</th>
                         <th className="p-3">Повна робота</th>
-                        <th className="p-3">Super Bonus</th>
+                        <th className="p-3">Супербонус</th>
                         <th className="p-3">Вибори гравця</th>
                         <th className="p-3">Анімації та звук</th>
-                        <th className="p-3">Jackpot</th>
+                        <th className="p-3">джекпот</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/10 text-stone-200">
@@ -501,7 +501,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                           <td className="p-3 font-semibold text-amber-200">{row.game}</td>
                           <td className="p-3">{row.hasBonus}</td>
                           <td className="p-3">{row.worksFull}</td>
-                          <td className="p-3">{row.hasSuperBonus}</td>
+                          <td className="p-3">{row.hasСуперBonus}</td>
                           <td className="p-3">{row.playerChoices}</td>
                           <td className="p-3">{row.animationsAudio}</td>
                           <td className="p-3">{row.jackpotStatus}</td>
@@ -515,7 +515,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
               {/* Exact Mathematical Probability Tables */}
               <div className="space-y-4">
                 <h3 className="font-display text-base sm:text-lg font-bold text-emerald-300">
-                  Встановлені математичні ймовірності — Crazy Monkey
+                  Встановлені математичні ймовірності — Шалена мавпа
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-white/10">
                   <table className="w-full text-left text-xs">
@@ -547,7 +547,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
 
               <div className="space-y-4">
                 <h3 className="font-display text-base sm:text-lg font-bold text-amber-300">
-                  Встановлені математичні ймовірності — Aztec Gold (Піраміди)
+                  Встановлені математичні ймовірності — Піраміди (Піраміди)
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-white/10">
                   <table className="w-full text-left text-xs">
@@ -579,14 +579,14 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
 
               <div className="space-y-4">
                 <h3 className="font-display text-base sm:text-lg font-bold text-cyan-300">
-                  Встановлені математичні ймовірності — один VIP Jackpot
+                  Встановлені математичні ймовірності — один Головний джекпот
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-white/10">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-white/[0.04] text-stone-400 border-b border-white/10">
                       <tr>
                         <th className="p-2.5">Рівень</th>
-                        <th className="p-2.5 font-mono-num">Шанс за спін (50 крд)</th>
+                        <th className="p-2.5 font-mono-num">Шанс за спін (50 грн)</th>
                         <th className="p-2.5 font-mono-num">Середня частота</th>
                         <th className="p-2.5">Узгодженість з RTP</th>
                       </tr>
@@ -620,7 +620,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       Масова статистична перевірка (Серверний CSPRNG / Monte Carlo)
                     </h3>
                     <p className="text-xs text-stone-400 mt-0.5">
-                      Перевіряє реальну частоту бонусів, Super Bonus, середні виграші та джекпоти без будь-яких змін гаманця.
+                      Перевіряє реальну частоту бонусів, Супербонус, середні виграші та джекпоти без будь-яких змін гаманця.
                     </p>
                   </div>
 
@@ -655,30 +655,30 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="text-stone-400 font-medium">Ставка Crazy Monkey (9 ліній)</span>
+                    <span className="text-stone-400 font-medium">Ставка Шалена мавпа (9 ліній)</span>
                     <select
                       value={cmLineBet}
                       onChange={(e) => setCmLineBet(Number(e.target.value))}
                       className="w-full min-h-[40px] rounded-lg border border-white/15 bg-black/60 px-3 text-stone-100 font-mono-num"
                     >
-                      <option value={1}>9 крд (без каски)</option>
-                      <option value={2}>18 крд (без каски)</option>
-                      <option value={5}>45 крд (каска активна)</option>
-                      <option value={20}>180 крд (каска активна)</option>
+                      <option value={1}>9 грн (без каски)</option>
+                      <option value={2}>18 грн (без каски)</option>
+                      <option value={5}>45 грн (каска активна)</option>
+                      <option value={20}>180 грн (каска активна)</option>
                     </select>
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="text-stone-400 font-medium">Ставка Aztec Gold (21 лінія)</span>
+                    <span className="text-stone-400 font-medium">Ставка Піраміди (21 лінія)</span>
                     <select
                       value={azLineBet}
                       onChange={(e) => setAzLineBet(Number(e.target.value))}
                       className="w-full min-h-[40px] rounded-lg border border-white/15 bg-black/60 px-3 text-stone-100 font-mono-num"
                     >
-                      <option value={0.2}>10 крд</option>
-                      <option value={1}>50 крд</option>
-                      <option value={5}>250 крд</option>
-                      <option value={10}>500 крд</option>
+                      <option value={0.2}>10 грн</option>
+                      <option value={1}>50 грн</option>
+                      <option value={5}>250 грн</option>
+                      <option value={10}>500 грн</option>
                     </select>
                   </label>
                 </div>
@@ -697,8 +697,8 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       Джерело ГВЧ:{' '}
                       <strong className="text-emerald-300">
                         {simReport.rngSource === 'server-csprng-seeded-batch'
-                          ? 'Серверний node:crypto CSPRNG'
-                          : 'Браузерний PRNG'}
+                          ? 'Серверний захищений серверний генератор'
+                          : 'генератор браузера'}
                       </strong>{' '}
                       · Час виконання: <strong className="font-mono-num">{simReport.durationMs} мс</strong>
                     </span>
@@ -706,11 +706,11 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    {/* Crazy Monkey Report Card */}
+                    {/* Шалена мавпа Report Card */}
                     <div className="rounded-2xl border border-emerald-500/30 bg-white/[0.02] p-4 space-y-3">
                       <div className="flex items-center justify-between border-b border-white/10 pb-2">
                         <h4 className="font-display text-base font-bold text-emerald-300">
-                          Crazy Monkey · Результати тесту
+                          Шалена мавпа · Результати тесту
                         </h4>
                         <span className="font-mono-num text-xs text-stone-400">
                           Ставка {simReport.crazyMonkey.totalBetPerSpin} ({simReport.crazyMonkey.helmetActive ? 'з каскою' : 'без каски'})
@@ -731,14 +731,14 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                           </div>
                         </div>
                         <div className="rounded-lg bg-black/40 p-2.5">
-                          <div className="font-sans text-stone-400">Запусків 5 мотузок</div>
+                          <div className="font-sans text-stone-400">Запусків бонусу з 5 мотузками</div>
                           <div className="text-sm font-bold text-stone-100">
                             {simReport.crazyMonkey.bonusTriggers.toLocaleString('uk-UA')} (
                             {simReport.crazyMonkey.bonusTriggerPercent.toFixed(3)}%)
                           </div>
                         </div>
                         <div className="rounded-lg bg-black/40 p-2.5">
-                          <div className="font-sans text-stone-400">Входів у Super Bonus</div>
+                          <div className="font-sans text-stone-400">Входів у Супербонус</div>
                           <div className="text-sm font-bold text-amber-300">
                             {simReport.crazyMonkey.superBonusTriggers.toLocaleString('uk-UA')} (
                             {simReport.crazyMonkey.superBonusFromBonusesPercent.toFixed(1)}% від бонусів)
@@ -747,7 +747,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <div className="rounded-lg bg-black/40 p-2.5">
                           <div className="font-sans text-stone-400">Середній виграш бонусу</div>
                           <div className="text-sm font-bold text-amber-200">
-                            {simReport.crazyMonkey.avgBonusWinCredits.toLocaleString('uk-UA')} крд (×
+                            {simReport.crazyMonkey.avgBonusWinCredits.toLocaleString('uk-UA')} грн (×
                             {simReport.crazyMonkey.avgBonusWinMult})
                           </div>
                         </div>
@@ -764,11 +764,11 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                       </div>
                     </div>
 
-                    {/* Aztec Gold Report Card */}
+                    {/* Піраміди Report Card */}
                     <div className="rounded-2xl border border-amber-500/30 bg-white/[0.02] p-4 space-y-3">
                       <div className="flex items-center justify-between border-b border-white/10 pb-2">
                         <h4 className="font-display text-base font-bold text-amber-300">
-                          Aztec Gold · Результати тесту
+                          Піраміди · Результати тесту
                         </h4>
                         <span className="font-mono-num text-xs text-stone-400">
                           Ставка {simReport.aztecGold.totalBetPerSpin} (21 лінія)
@@ -796,16 +796,16 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                           </div>
                         </div>
                         <div className="rounded-lg bg-black/40 p-2.5">
-                          <div className="font-sans text-stone-400">Алмазна Кімната (Super)</div>
+                          <div className="font-sans text-stone-400">Алмазна кімната (Супер)</div>
                           <div className="text-sm font-bold text-cyan-300">
-                            {simReport.aztecGold.diamondSuperTriggers.toLocaleString('uk-UA')} (
+                            {simReport.aztecGold.diamondСуперTriggers.toLocaleString('uk-UA')} (
                             {simReport.aztecGold.diamondFromPyramidPercent.toFixed(1)}% від пірамід)
                           </div>
                         </div>
                         <div className="rounded-lg bg-black/40 p-2.5">
                           <div className="font-sans text-stone-400">Середній виграш пірамід</div>
                           <div className="text-sm font-bold text-amber-200">
-                            {simReport.aztecGold.avgPyramidBonusWinCredits.toLocaleString('uk-UA')} крд (×
+                            {simReport.aztecGold.avgPyramidBonusWinCredits.toLocaleString('uk-UA')} грн (×
                             {simReport.aztecGold.avgPyramidBonusMult})
                           </div>
                         </div>
