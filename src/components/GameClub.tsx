@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import gameClubPhoto from '../../Gaming_club_with_card_games_f1fd2929_2K.jpg';
 import monkeyGameCard from '../../games/vip-slots/src/assets/images/crazy_monkey_card_1796620079205.jpg';
 
+const pokerGameCard = 'https://www.pakutaso.com/shared/img/thumb/CARD0I9A0255_TP_V.jpg';
+const durakGameCard = 'https://upload.wikimedia.org/wikipedia/commons/e/ed/Russian_card_game_Durak.jpg';
+const blackjackGameCard = 'https://old.admin.cseventservice.com/media/img/products/l/2267-blackjacktisch-1438206277.png';
+
 // Golden Sun pyramid artwork for the Pyramids game tile.
 const aztecGameCard = 'https://images.prismic.io/fanduel-canada-casino/ZDljNDUxOTItNmM5MS00ZjhhLWI1YjYtNDQ4ZDY0NGYyNTUx_4b7a0ce1-7e3a-474a-9359-0fcc3e9ee827_eldoradothelostcity_bg.jpg?auto=format%2Ccompress';
 import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
@@ -85,9 +89,9 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const value=(h:Card[])=>h.reduce((s,c)=>s+(c.rank==='A'?11:c.value>10?10:c.value),0);
  const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);setWin(0);return true;};
  const games=[
-  {id:'poker' as Game,name:'Покер',desc:'Картковий стіл та комбінації',icon:'♠',tag:'POKER'},
-  {id:'durak' as Game,name:'Дурень',desc:'Підкидний · колода 36 карт',icon:'🂠',tag:'36 КАРТ'},
-  {id:'blackjack' as Game,name:'Блекджек',desc:'21 проти дилера',icon:'🂡',tag:'21'},
+  {id:'poker' as Game,name:'Покер',desc:'Картковий стіл та комбінації',icon:pokerGameCard,tag:'POKER'},
+  {id:'durak' as Game,name:'Дурень',desc:'Підкидний · колода 36 карт',icon:durakGameCard,tag:'36 КАРТ'},
+  {id:'blackjack' as Game,name:'Блекджек',desc:'21 проти дилера',icon:blackjackGameCard,tag:'21'},
   {id:'aztec' as Game,name:'Aztec Gold — Піраміди',desc:'Класичний слот · 5 барабанів · бонус пірамід',icon:aztecGameCard,tag:'AZTEC GOLD'},
   {id:'monkey' as Game,name:'Crazy Monkey — Мавпи',desc:'Класичний слот · мавпячий бонус · супергра',icon:monkeyGameCard,tag:'CRAZY MONKEY'}
 ];
@@ -125,7 +129,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  <section aria-label="Окремі ігри клубу">
   <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>
   <div className="club-game-grid">{games.map(g=><button key={g.id} type="button" className={'club-game-tile '+(g.id==='aztec'?'tile-seka':g.id==='monkey'?'tile-roulette':g.id==='blackjack'?'tile-blackjack':g.id==='poker'?'tile-poker':'')} aria-label={'Відкрити '+g.name} title={g.name} onClick={()=>start(g.id)}>
-   {g.id==='aztec'||g.id==='monkey'?<span className="club-tile-art"><img src={g.icon} alt="" /></span>:<span className={`club-tile-art tile-card-symbol tile-card-${g.id}`} aria-hidden="true">{g.id==='poker'?'♠':g.id==='durak'?'🂠':'21'}</span>}<span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
+   <span className="club-tile-art"><img src={g.icon} alt="" loading="eager" /></span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
   </button>)}</div>
  </section>
  </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
