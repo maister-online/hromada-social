@@ -467,7 +467,7 @@ export default function App() {
         lastWin: winEvent ?? current.lastWin,
       }));
 
-      if (winEvent) {
+      if (winEvent && !jackpotResult.duplicate) {
         const cfg = JACKPOT_CONFIG[winEvent.tier];
         soundEngine.playJackpotWin(winEvent.tier);
         setHighlightedJackpotTier(winEvent.tier);
