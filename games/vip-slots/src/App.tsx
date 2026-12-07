@@ -120,7 +120,7 @@ function sanitizeMonkeyState(state: MonkeySavedState): MonkeySavedState {
     ...DEFAULT_MONKEY_STATE,
     ...state,
     stops: validStops,
-    lineBetIdx: Number.isFinite(state.lineBetIdx) ? Math.max(0, Math.min(4, state.lineBetIdx)) : 2,
+    lineBetIdx: Number.isFinite(state.lineBetIdx) ? Math.max(0, Math.min(5, state.lineBetIdx)) : 0,
     activeLines: [1, 3, 5, 7, 9].includes(state.activeLines) ? state.activeLines : 9,
     lastWin: Number.isFinite(state.lastWin) ? Math.max(0, state.lastWin) : 0,
     riskableWin: Number.isFinite(state.riskableWin) ? Math.max(0, state.riskableWin) : 0,
