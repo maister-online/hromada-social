@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gameClubPhoto from '../../Gaming_club_with_card_games_f1fd2929_2K.jpg';
+import aztecGameCard from '../../games/vip-slots/src/assets/images/aztec_gold_card_1796620079728.jpg';
+import monkeyGameCard from '../../games/vip-slots/src/assets/images/crazy_monkey_card_1796620079205.jpg';
 import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 
 type Game = 'lobby'|'blackjack'|'poker'|'aztec'|'monkey'|'durak';
@@ -80,7 +82,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const card=(c:Card,i:number)=><div key={i} className={'club-playing-card '+(['♥','♦'].includes(c.suit)?'is-red':'')}><b>{c.rank}</b><span>{c.suit}</span><small>{c.suit}</small></div>;
  const value=(h:Card[])=>h.reduce((s,c)=>s+(c.rank==='A'?11:c.value>10?10:c.value),0);
  const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);setWin(0);return true;};
- const games=[{id:'aztec' as Game,name:'Aztec Gold — Піраміди',desc:'Класичний слот · 5 барабанів · бонус пірамід',icon:'🔺',tag:'AZTEC GOLD'},{id:'monkey' as Game,name:'Crazy Monkey — Мавпи',desc:'Класичний слот · мавпячий бонус · супергра',icon:'🐒',tag:'CRAZY MONKEY'}];
+ const games=[{id:'aztec' as Game,name:'Aztec Gold — Піраміди',desc:'Класичний слот · 5 барабанів · бонус пірамід',icon:aztecGameCard,tag:'AZTEC GOLD'},{id:'monkey' as Game,name:'Crazy Monkey — Мавпи',desc:'Класичний слот · мавпячий бонус · супергра',icon:monkeyGameCard,tag:'CRAZY MONKEY'}];
  const paylines:number[][]=[
   [0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],
   [0,1,0,1,0],[2,1,2,1,2],[0,0,1,0,0],[2,2,1,2,2],
@@ -115,7 +117,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  <section aria-label="Окремі ігри клубу">
   <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>
   <div className="club-game-grid">{games.map(g=><button key={g.id} type="button" className={'club-game-tile '+(g.id==='aztec'?'tile-seka':g.id==='monkey'?'tile-roulette':g.id==='blackjack'?'tile-blackjack':g.id==='poker'?'tile-poker':'')} aria-label={'Відкрити '+g.name} title={g.name} onClick={()=>start(g.id)}>
-   <span className="club-tile-art">{g.icon}</span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
+   <span className="club-tile-art"><img src={g.icon} alt="" /></span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
   </button>)}</div>
  </section>
  </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
