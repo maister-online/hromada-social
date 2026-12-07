@@ -63,7 +63,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    }
   } catch { /* a server wake-up or network error must not undo the already settled game round */ }
  };
- useEffect(()=>{void refreshJackpot();},[]);
+ useEffect(()=>{void refreshJackpot();const timer=window.setInterval(()=>void refreshJackpot(),5000);return ()=>window.clearInterval(timer);},[]);
  useEffect(()=>{
   if(!jackpotWin)return;
   const timer=window.setTimeout(()=>setJackpotWin(null),7000);
