@@ -178,11 +178,11 @@ export function runMonteCarloVerification(
   const azLineBet =
     config.aztecLineBet && config.aztecLineBet > 0
       ? config.aztecLineBet
-      : AZTEC_LINE_BET_OPTIONS[2]; // 1
+      : AZTEC_LINE_BET_OPTIONS[0]; // 1 ₴
   const azLines =
     config.aztecLines && config.aztecLines >= 1 && config.aztecLines <= AZTEC_LINES_COUNT
       ? config.aztecLines
-      : AZTEC_LINES_COUNT; // 50
+      : AZTEC_LINES_COUNT; // 21
   const azTotalBet = Math.round(azLineBet * azLines * 100) / 100;
 
   let azBaseWins = 0;
