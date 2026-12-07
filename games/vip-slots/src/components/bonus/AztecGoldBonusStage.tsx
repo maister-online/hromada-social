@@ -307,7 +307,7 @@ const PyramidCanvasGraphic: React.FC<{
       }
 
       ctx.restore();
-      if (!reduced && (hovered || tier === 'diamond' || tier === 'gold' || tier === 'hidden')) {
+      if (!reduced && (hovered || tier === 'diamond' || tier === 'gold')) {
         animId = requestAnimationFrame(render);
       }
     };
@@ -319,7 +319,7 @@ const PyramidCanvasGraphic: React.FC<{
   return (
     <canvas
       ref={canvasRef}
-      style={{ width: 190, height: 112 }}
+      style={{ width: 112, height: 66 }}
       className="mx-auto block drop-shadow-[0_8px_14px_rgba(0,0,0,0.7)]"
     />
   );
@@ -716,10 +716,10 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                   </div>
                 )}
                 <h2 className="font-display text-xl sm:text-3xl font-extrabold vip-gold-text">
-                  БОНУС «ЗОЛОТА ПІРАМІДА» (6 ПІРАМІД)
+                  БОНУС «ЗОЛОТА ПІРАМІДА» (51 ПІРАМІДА)
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-200 mt-1">
-                  Оберіть піраміду на подвір’ї храму (до 3 спроб).{' '}
+                  Оберіть до трьох із 51 піраміди на подвір’ї храму.{' '}
                   <strong className="text-cyan-300">Алмазна піраміда</strong> миттєво відкриває Супербонус!
                 </p>
               </div>
@@ -742,7 +742,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
               </div>
             </div>
 
-            <div className="my-5 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div className="my-5 grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-1.5 sm:gap-2">
               {bonusStage.options.map((opt, idx) => {
                 const isRevealed = bonusStage.revealedIds.includes(opt.id);
                 const palette = PYRAMID_PALETTE_STYLE[opt.tier];
@@ -756,7 +756,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                     onMouseEnter={() => setHoveredPyramid(idx)}
                     onMouseLeave={() => setHoveredPyramid(null)}
                     onClick={() => onPickPyramid(opt.id)}
-                    className={`group flex flex-col items-center justify-between rounded-2xl border-2 p-3 text-center transition-all min-h-[192px] backdrop-blur-sm ${
+                    className={`group flex flex-col items-center justify-between rounded-xl border-2 p-1.5 sm:p-2 text-center transition-all min-h-[126px] backdrop-blur-sm ${
                       isRevealed
                         ? `${palette.border} ${palette.bg} shadow-2xl scale-[1.01]`
                         : 'border-amber-500/55 bg-black/70 hover:border-yellow-300 hover:-translate-y-1.5 hover:shadow-[0_0_28px_rgba(250,204,21,0.35)] cursor-pointer'
