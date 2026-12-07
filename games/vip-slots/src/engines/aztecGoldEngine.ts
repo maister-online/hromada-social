@@ -329,52 +329,38 @@ export interface DiamondCellOutcome {
 }
 
 /**
- * Aztec Gold classic Pyramid Bonus: a field of 51 concealed pyramids.
- * The player gets up to three picks. One unique Diamond Pyramid opens
- * the 5x5 Diamond Chamber; the other 50 pyramids award tiered prizes.
+ * Classic Aztec Gold Pyramid Bonus: six pyramid tiers and three selections.
+ * Finding the Diamond Pyramid unlocks the Diamond Chamber.
  */
 export function generatePyramidOptions(rng: RngProvider = defaultRng): PyramidOption[] {
-  const prizeTiers: Array<{
-    tier: Exclude<PyramidTier, 'diamond'>;
+  const templates: Array<{
+    tier: PyramidTier;
     labelUk: string;
     pool: number[];
+    unlocksDiamondChamber: boolean;
   }> = [
-    { tier: 'wood', labelUk: 'Дерев’яна піраміда', pool: [4, 5, 7] },
-    { tier: 'stone', labelUk: 'Кам’яна піраміда', pool: [6, 8, 10] },
-    { tier: 'bronze', labelUk: 'Бронзова піраміда', pool: [9, 12, 14] },
-    { tier: 'silver', labelUk: 'Срібна піраміда', pool: [12, 16, 20] },
-    { tier: 'gold', labelUk: 'Золота піраміда', pool: [18, 22, 26] },
+    { tier: 'wood', labelUk: 'Дерев’яна піраміда', pool: [4, 5, 7], unlocksDiamondChamber: false },
+    { tier: 'stone', labelUk: 'Кам’яна піраміда', pool: [6, 8, 10], unlocksDiamondChamber: false },
+    { tier: 'bronze', labelUk: 'Бронзова піраміда', pool: [9, 12, 14], unlocksDiamondChamber: false },
+    { tier: 'silver', labelUk: 'Срібна піраміда', pool: [12, 16, 20], unlocksDiamondChamber: false },
+    { tier: 'gold', labelUk: 'Золота піраміда', pool: [18, 22, 26], unlocksDiamondChamber: false },
+    { tier: 'diamond', labelUk: 'Алмазна піраміда', pool: [30], unlocksDiamondChamber: true },
   ];
 
-  const options: PyramidOption[] = [];
-  for (const tier of prizeTiers) {
-    for (let n = 0; n < 10; n++) {
-      options.push({
-        id: options.length,
-        tier: tier.tier,
-        labelUk: tier.labelUk,
-        multiplier: tier.pool[rng.nextInt(tier.pool.length)],
-        unlocksDiamondChamber: false,
-      });
-    }
-  }
-
-  options.push({
-    id: options.length,
-    tier: 'diamond',
-    labelUk: 'Алмазна піраміда',
-    multiplier: 30,
-    unlocksDiamondChamber: true,
-  });
-
-  // Shuffle all 51 concealed pyramids so the Diamond Pyramid has no fixed position.
-  for (let i = options.length - 1; i > 0; i--) {
+  const shuffled = [...templates];
+  for (let i = shuffled.length - 1; i > 0; i--) {
     const j = rng.nextInt(i + 1);
-    [options[i], options[j]] = [options[j], options[i]];
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return options.map((option, id) => ({ ...option, id }));
-}
 
+  return shuffled.map((t, idx) => ({
+    id: idx,
+    tier: t.tier,
+    labelUk: t.labelUk,
+    multiplier: t.pool[rng.nextInt(t.pool.length)],
+    unlocksDiamondChamber: t.unlocksDiamondChamber,
+  }));
+}
 /**
  * Генерує рядок із 5 кам'яних блоків для Алмазної Кімнати (5 рівнів знизу вгору).
  * Один випадковий блок у кожному ряду приховує змію; вона завершує бонус,
