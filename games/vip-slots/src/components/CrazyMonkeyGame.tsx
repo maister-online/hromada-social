@@ -487,7 +487,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 ? 'Усі 5 мотузок пройдено! Відкривається СУПЕРБОНУС!'
                 : `Ням-ням! Банани принесли +×${result.multiplier} (${(
                     result.multiplier * prev.totalBet
-                  ).toLocaleString('uk-UA')} крд)!`,
+                  ).toLocaleString('uk-UA')} грн)!`,
             };
           }
 
@@ -1192,7 +1192,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
             <h2 className="font-display mt-2 text-2xl font-extrabold text-amber-300">
               Ставка на кону:{' '}
               <span className="font-mono-num">
-                {riskScene.currentAmount.toLocaleString('uk-UA')} крд
+                {riskScene.currentAmount.toLocaleString('uk-UA')} грн
               </span>
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-stone-300">
@@ -1246,7 +1246,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
             {riskScene.outcome === 'won' && (
               <div className="space-y-3">
                 <div className="text-base font-bold text-emerald-300">
-                  Перемога! Виграш подвоєно до {riskScene.currentAmount.toLocaleString('uk-UA')} крд!
+                  Перемога! Виграш подвоєно до {riskScene.currentAmount.toLocaleString('uk-UA')} грн!
                 </div>
                 <div className="flex items-center justify-center gap-3">
                   <button
@@ -1310,7 +1310,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 onClick={() => setRiskScene(null)}
                 className="min-h-[42px] rounded-xl border border-white/15 bg-white/5 px-6 text-xs font-semibold text-stone-300"
               >
-                Відмовитися та забрати {riskScene.currentAmount.toLocaleString('uk-UA')} крд
+                Відмовитися та забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
               </button>
             )}
           </div>
