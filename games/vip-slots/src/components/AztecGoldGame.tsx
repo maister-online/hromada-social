@@ -1198,7 +1198,7 @@ if (evalResult.freeSpinsAwarded > 0) {
         </div>
       </div>
 
-      {/* DEDICATED REMASTERED AZTEC GOLD BONUS STAGES (DRUM / 51 PYRAMIDS / 5x5 DIAMOND CHAMBER) */}
+      {/* DEDICATED AZTEC GOLD BONUS STAGES (DRUM / PYRAMID LADDER / 5x5 DIAMOND CHAMBER) */}
       {bonusStage.type !== 'none' && (
         <AztecGoldBonusStage
           bonusStage={bonusStage}
