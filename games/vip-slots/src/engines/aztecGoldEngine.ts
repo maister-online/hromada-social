@@ -344,9 +344,10 @@ export function generatePyramidOptions(rng: RngProvider = defaultRng): PyramidOp
     { tier: 'diamond', labelUk: 'Алмазна піраміда', multiplier: 51 },
   ];
 
-  // The reference implementation assigns probability proportional to 1 / multiplier.
+  // Three independent attempts. Outcomes are weighted inversely by prize multiplier,
+  // matching the published MegaJack reference implementation.
   const weightTotal = tiers.reduce((sum, tier) => sum + 1 / tier.multiplier, 0);
-  return tiers.map((_, id) => {
+  return Array.from({ length: 3 }, (_, id) => {
     let roll = rng.next() * weightTotal;
     let selected = tiers[tiers.length - 1];
     for (const tier of tiers) {
