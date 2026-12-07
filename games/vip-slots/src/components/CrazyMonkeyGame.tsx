@@ -364,6 +364,13 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
       const { evalResult, roundId, totalBet: roundStake } = pending;
       pendingEvalRef.current = null;
 
+      // Every paid Monkey spin contributes to and checks the jackpot exactly once.
+      try {
+        await onJackpotRoll(roundId, roundStake);
+      } catch {
+        setErrorBanner('Не вдалося обробити джекпот. Основний результат спіну збережено.');
+      }
+
       if (evalResult.totalWin > 0) {
         await onCreditWin(
           roundId,
