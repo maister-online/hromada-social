@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import type { AudioSettings, GameId, ScreenView, WalletTransaction } from './types/slot';
+import type { AudioSettings, GameId, WalletTransaction } from './types/slot';
 import { DemoWalletAdapter, type GameWalletAdapter } from './wallet/GameWalletAdapter';
 import { ParentWalletAdapter } from './wallet/ParentWalletAdapter';
 import {
@@ -21,14 +21,12 @@ import {
   requestMonkeySuperTablets,
 } from './engines/serverRngClient';
 import { soundEngine } from './audio/soundEngine';
-import { LobbyScreen } from './components/LobbyScreen';
 import { SlotTopHeader } from './components/SlotTopHeader';
 import { AztecGoldGame, type AztecSavedState } from './components/AztecGoldGame';
 import { CrazyMonkeyGame, type MonkeySavedState } from './components/CrazyMonkeyGame';
 import { HelpAndMathModal, HistoryModal, PaytableModal } from './components/SlotModals';
 import { DemoAndTestHub, type SandboxLaunchAction } from './components/DemoAndTestHub';
 
-const SCREEN_STORAGE_KEY = 'dp_vip_slots_screen_v1';
 const AZTEC_STATE_STORAGE_KEY = 'dp_vip_slots_aztec_v2';
 const MONKEY_STATE_STORAGE_KEY = 'dp_vip_slots_monkey_v2';
 
@@ -174,15 +172,7 @@ export default function App() {
   const isHostEmbedded = window.parent !== window && (requestedHostGame === 'aztec_gold' || requestedHostGame === 'crazy_monkey');
   const walletAdapter: GameWalletAdapter = useMemo(() => isHostEmbedded ? new ParentWalletAdapter() : new DemoWalletAdapter(10000), [isHostEmbedded]);
 
-  const [screen, setScreen] = useState<ScreenView>(() => {
-    if (isHostEmbedded) return requestedHostGame === 'crazy_monkey' ? 'crazy_monkey' : 'aztec_gold';
-    if (typeof window === 'undefined' || !window.localStorage) return 'lobby';
-    const saved = window.localStorage.getItem(SCREEN_STORAGE_KEY);
-    if (saved === 'aztec_gold' || saved === 'crazy_monkey' || saved === 'lobby') {
-      return saved;
-    }
-    return 'lobby';
-  });
+  const [screen, setScreen] = useState<GameId>(() => requestedHostGame === 'crazy_monkey' ? 'crazy_monkey' : 'aztec_gold');
 
   const [balance, setBalance] = useState<number>(isHostEmbedded ? 0 : 10000);
   const [currencyLabel, setCurrencyLabel] = useState<string>(isHostEmbedded ? 'ІГРОВІ ГРОШІ' : 'КРД (ДЕМО)');
@@ -236,14 +226,6 @@ export default function App() {
     tab: 'rules',
   });
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(SCREEN_STORAGE_KEY, screen);
-    } catch {
-      // ignore
-    }
-  }, [screen]);
 
   useEffect(() => {
     try {
@@ -711,12 +693,12 @@ export default function App() {
     setSandboxSession(null);setInBonus(false);setIsBusySpinning(false);
     setAztecState(DEFAULT_AZTEC_STATE);setMonkeyState(DEFAULT_MONKEY_STATE);
     if(isHostEmbedded) window.parent.postMessage({type:'GAME_EXIT'},window.location.origin);
-    else setScreen('lobby');
+    else setScreen('aztec_gold');
   },[isHostEmbedded]);
   const handleBackToLobby = useCallback(() => {
     setInBonus(false);
     if(isHostEmbedded) window.parent.postMessage({type:'GAME_EXIT'},window.location.origin);
-    else setScreen('lobby');
+    else setScreen('aztec_gold');
   },[isHostEmbedded]);
 
   return (
@@ -796,23 +778,6 @@ export default function App() {
             />
           )}
         </div>
-      ) : screen === 'lobby' ? (
-        <LobbyScreen
-          balance={balance}
-          currencyLabel={currencyLabel}
-          audio={audio}
-          isFullscreen={isFullscreen}
-          jackpotPools={jackpotState.pools}
-          onSelectGame={(gameId) => {
-            setInBonus(false);
-            setScreen(gameId);
-          }}
-          onAudioChange={handleAudioChange}
-          onToggleFullscreen={handleToggleFullscreen}
-          onOpenHistory={() => setHistoryOpen(true)}
-          onOpenMathModal={(tab) => setHelpModal({ open: true, tab })}
-          onOpenDemoHub={() => setDemoHubOpen(true)}
-        />
       ) : (
         <div className="min-h-screen w-full flex flex-col">
           <SlotTopHeader
@@ -822,14 +787,6 @@ export default function App() {
             audio={audio}
             isFullscreen={isFullscreen}
             disabledNavigation={isBusySpinning}
-            onBackToLobby={() => {
-              setInBonus(false);
-              setScreen('lobby');
-            }}
-            onSwitchGame={(target) => {
-              setInBonus(false);
-              setScreen(target);
-            }}
             onAudioChange={handleAudioChange}
             onToggleFullscreen={handleToggleFullscreen}
             onOpenHistory={() => setHistoryOpen(true)}
@@ -853,10 +810,7 @@ export default function App() {
               }
               onOpenHelp={() => setHelpModal({ open: true, tab: 'rules' })}
               onOpenHistory={() => setHistoryOpen(true)}
-              onBackToLobby={() => {
-                setInBonus(false);
-                setScreen('lobby');
-              }}
+              onBackToLobby={handleBackToLobby}
               onBonusModeChange={setInBonus}
               onSpinningChange={setIsBusySpinning}
             />
@@ -877,10 +831,7 @@ export default function App() {
               }
               onOpenHelp={() => setHelpModal({ open: true, tab: 'rules' })}
               onOpenHistory={() => setHistoryOpen(true)}
-              onBackToLobby={() => {
-                setInBonus(false);
-                setScreen('lobby');
-              }}
+              onBackToLobby={handleBackToLobby}
               onBonusModeChange={setInBonus}
               onSpinningChange={setIsBusySpinning}
             />
