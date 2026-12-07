@@ -228,15 +228,15 @@ export const JackpotCelebrationOverlay: React.FC<JackpotCelebrationOverlayProps>
 
         <div className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-extrabold tracking-widest text-amber-200">
           <Sparkles className="h-3.5 w-3.5" />
-          <span>ВЛАСНИЙ VIP JACKPOT «ДИКОГО ПОЛІССЯ»</span>
+          <span>ГОЛОВНИЙ ДЖЕКПОТ «ДИКОГО ПОЛІССЯ»</span>
         </div>
 
         <h2 className={`font-display mt-3 text-3xl sm:text-4xl font-black ${theme.titleClass}`}>
           {cfg.labelUk}!
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-stone-300">
-          Зірвано у слоті <strong>{gameTitle}</strong> при ставці{' '}
-          <span className="font-mono-num text-amber-200">{winEvent.stake} крд</span>
+          Виграш в автоматі <strong>{gameTitle}</strong> при ставці{' '}
+          <span className="font-mono-num text-amber-200">{winEvent.stake} грн</span>
         </p>
 
         <div className="my-5 rounded-2xl border border-amber-400/45 bg-black/80 py-4 px-4 shadow-inner">
@@ -249,13 +249,13 @@ export const JackpotCelebrationOverlay: React.FC<JackpotCelebrationOverlayProps>
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}{' '}
-            крд
+            грн
           </div>
         </div>
 
         <p className="text-xs text-stone-300 leading-relaxed">
           Після виплати спільний пул автоматично перезапущено зі стартового фонду 
-          <span className="font-mono-num text-stone-100 font-bold">{winEvent.newPoolSeed} крд</span>.
+          <span className="font-mono-num text-stone-100 font-bold">{winEvent.newPoolSeed} грн</span>.
         </p>
 
         <button
