@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gameClubPhoto from '../../Gaming_club_with_card_games_f1fd2929_2K.jpg';
-import aztecGameCard from '../../games/vip-slots/src/assets/images/aztec_gold_card_1796620079728.jpg';
 import monkeyGameCard from '../../games/vip-slots/src/assets/images/crazy_monkey_card_1796620079205.jpg';
+
+// New Aztec Gold artwork selected from an online image source.
+const aztecGameCard = 'https://pictures.ua.tribuna.com/image/3ff6b801-bfcd-4032-9b71-2941bd9a90a3';
 import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 
 type Game = 'lobby'|'blackjack'|'poker'|'aztec'|'monkey'|'durak';
