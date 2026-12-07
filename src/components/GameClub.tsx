@@ -65,7 +65,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    if(data.type==='GAME_READY'){sendExternalGameInit();return;}
    if(data.type==='GAME_EXIT'){reset('lobby');return;}
    if(data.type==='GAME_BALANCE_DELTA' && Number.isFinite(data.delta)){
-    const delta=Math.trunc(data.delta);
+    const delta=Math.round(Number(data.delta)*100)/100;
     if(delta!==0) onChangeCredits(delta);
    }
   };
