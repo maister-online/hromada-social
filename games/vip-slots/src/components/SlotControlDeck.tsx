@@ -150,7 +150,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
             }}
             className="min-h-[44px] rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 transition whitespace-nowrap"
           >
-            MAX СТАВКА
+            МАКС. СТАВКА
           </button>
 
           <button
@@ -216,7 +216,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
                 ? 'ОБЕРТАННЯ...'
                 : freeSpinsLeft > 0
                 ? `ФРІСПІН (${freeSpinsLeft})`
-                : 'START'}
+                : 'СТАРТ'}
             </span>
           </button>
         </div>
@@ -232,7 +232,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
             className="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-stone-200 hover:bg-white/10 transition whitespace-nowrap"
           >
             <BookOpen className="h-3.5 w-3.5 text-amber-300" />
-            <span>PAYTABLE</span>
+            <span>ТАБЛИЦЯ ВИГРАШІВ</span>
           </button>
           <button
             type="button"
@@ -243,7 +243,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
             className="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-stone-200 hover:bg-white/10 transition whitespace-nowrap"
           >
             <HelpCircle className="h-3.5 w-3.5 text-amber-300" />
-            <span>HELP</span>
+            <span>ДОВІДКА</span>
           </button>
           <button
             type="button"
@@ -254,7 +254,7 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
             className="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-stone-200 hover:bg-white/10 transition whitespace-nowrap"
           >
             <History className="h-3.5 w-3.5 text-amber-300" />
-            <span>HISTORY</span>
+            <span>ІСТОРІЯ</span>
           </button>
         </div>
       </div>
