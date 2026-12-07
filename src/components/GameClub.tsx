@@ -133,7 +133,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const start=(g:Game)=>reset(g);
  const card=(c:Card,i:number)=><div key={i} className={'club-playing-card '+(['♥','♦'].includes(c.suit)?'is-red':'')}><b>{c.rank}</b><span>{c.suit}</span><small>{c.suit}</small></div>;
  const value=(h:Card[])=>h.reduce((s,c)=>s+(c.rank==='A'?11:c.value>10?10:c.value),0);
- const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);void processJackpotStake(bet,game);setWin(0);return true;};
+ const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);setWin(0);return true;};
  const games=[
   {id:'poker' as Game,name:'Покер',desc:'Картковий стіл та комбінації',icon:pokerGameCard,tag:'POKER'},
   {id:'durak' as Game,name:'Дурень',desc:'Підкидний · колода 36 карт',icon:durakGameCard,tag:'36 КАРТ'},
@@ -170,13 +170,12 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
   </div>
   <iframe ref={durakFrameRef} onLoad={sendDurakHostInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/durak/index.html`} title="Підкидний дурень — преміум карткова гра" allow="fullscreen; autoplay; gamepad" allowFullScreen />
   
-  {jackpotOverlay}
  </main>;
  return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
  {game!=='lobby'&&<header className="gameclub-header"><button className="club-back" onClick={()=>reset('lobby')}><ArrowLeft size={18}/><span>Зал клубу</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>}
  <div className="gameclub-content">{game==='lobby'?<>
  <section aria-label="Окремі ігри клубу">
-  <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2><small className="mt-2 inline-block rounded-full border border-amber-300/40 bg-black/50 px-3 py-1 font-black text-amber-300">СПІЛЬНИЙ JACKPOT · ₴ {fmt(jackpotPool)}</small></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>
+  <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>
   <div className="club-game-grid">{games.map(g=><button key={g.id} type="button" className={'club-game-tile '+(g.id==='aztec'?'tile-seka':g.id==='monkey'?'tile-roulette':g.id==='blackjack'?'tile-blackjack':g.id==='poker'?'tile-poker':'')} aria-label={'Відкрити '+g.name} title={g.name} onClick={()=>start(g.id)}>
    <span className="club-tile-art"><img src={g.icon} alt="" loading="eager" /></span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
   </button>)}</div>
