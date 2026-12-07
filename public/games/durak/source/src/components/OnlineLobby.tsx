@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Play,
   Plus,
-  PlusCircle,
   RefreshCw,
   Send,
   ShieldCheck,
@@ -69,7 +68,6 @@ interface OnlineLobbyProps {
   onDeleteRoom: (roomId?: string) => void;
   onPlaceBet: () => void;
   onCancelBet: () => void;
-  onClaimBonus: () => void;
   onStartGame: () => void;
   onSendChat: (text: string) => void;
   onSendLobbyChat: (text: string) => void;
@@ -107,7 +105,6 @@ export function OnlineLobby({
   onDeleteRoom,
   onPlaceBet,
   onCancelBet,
-  onClaimBonus,
   onStartGame,
   onSendChat,
   onSendLobbyChat,
@@ -283,19 +280,6 @@ export function OnlineLobby({
                 <span className="font-mono-num text-sm font-bold text-amber-200">
                   {formatChips(balance)}
                 </span>
-                {balance < 1000 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundFx.playClick();
-                      onClaimBonus();
-                    }}
-                    className="ml-1 inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/30"
-                  >
-                    <PlusCircle className="h-3.5 w-3.5" />
-                    <span>+2 000</span>
-                  </button>
-                )}
               </div>
 
               <div className="flex items-center gap-2 text-xs text-stone-400">
@@ -367,7 +351,7 @@ export function OnlineLobby({
                     <div className="font-mono-num mt-0.5 text-lg font-extrabold text-white">
                       {currentRoom.stakeAmount === 0
                         ? 'Без ставки (0)'
-                        : `${formatChips(currentRoom.stakeAmount)} фішок`}
+                        : `${formatChips(currentRoom.stakeAmount)} ігрових грошей`}
                     </div>
                   </div>
                   <div>
@@ -386,7 +370,7 @@ export function OnlineLobby({
                     <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
                     <span>
                       Ставка не згорає: якщо ви скасуєте ставку, вийдете до старту або власник
-                      видалить стіл — усі фішки автоматично повернуться на ваш баланс.
+                      видалить стіл — усі ігрові гроші автоматично повернуться на ваш баланс.
                     </span>
                   </div>
                 </div>
@@ -486,7 +470,7 @@ export function OnlineLobby({
                     </p>
                     {mySeat && !mySeat.betPlaced && !canAffordMyBet && (
                       <p className="text-xs font-medium text-rose-300">
-                        Недостатньо фішок для ставки ({formatChips(currentRoom.stakeAmount)}).
+                        Недостатньо ігрових грошей для ставки ({formatChips(currentRoom.stakeAmount)}).
                         Оберіть інший стіл або поповніть баланс, якщо менше 1 000.
                       </p>
                     )}
@@ -757,23 +741,10 @@ export function OnlineLobby({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex h-11 items-center gap-2 rounded-xl border border-amber-400/35 bg-black/45 px-3.5 text-sm">
               <Wallet className="h-4 w-4 text-amber-300" />
-              <span className="hidden text-xs text-stone-400 sm:inline">Фішки:</span>
+              <span className="hidden text-xs text-stone-400 sm:inline">Ігрові гроші:</span>
               <span className="font-mono-num font-bold text-amber-200">
                 {formatChips(balance)}
               </span>
-              {balance < 1000 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundFx.playClick();
-                    onClaimBonus();
-                  }}
-                  className="ml-1 inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  <span>+2 000</span>
-                </button>
-              )}
             </div>
 
             <button
@@ -983,7 +954,7 @@ export function OnlineLobby({
                                   Ставка:{' '}
                                   {room.stakeAmount === 0
                                     ? '0 (без ставок)'
-                                    : `${formatChips(room.stakeAmount)} фішок`}
+                                    : `${formatChips(room.stakeAmount)} ігрових грошей`}
                                 </div>
                               </div>
                             </div>
@@ -999,7 +970,7 @@ export function OnlineLobby({
                             <p className="text-xs font-medium text-emerald-300">{statusLabel}</p>
                             {!hasEnoughChips && canJoin && (
                               <span className="text-[11px] font-medium text-rose-300">
-                                Потрібно {formatChips(room.stakeAmount)} фішок
+                                Потрібно {formatChips(room.stakeAmount)} ігрових грошей
                               </span>
                             )}
                           </div>
@@ -1368,12 +1339,12 @@ export function OnlineLobby({
                   <span className="text-stone-400">
                     Макс. банк ({maxPlayers} гр.):{' '}
                     <strong className="font-mono-num text-emerald-300">
-                      {formatChips(stakeAmount * maxPlayers)} фішок
+                      {formatChips(stakeAmount * maxPlayers)} ігрових грошей
                     </strong>
                   </span>
                   {stakeAmount > balance && (
                     <span className="font-semibold text-rose-300">
-                      Недостатньо фішок ({formatChips(balance)})
+                      Недостатньо ігрових грошей ({formatChips(balance)})
                     </span>
                   )}
                 </div>
