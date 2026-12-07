@@ -196,10 +196,18 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
         }
 
         switch (msg.type) {
-          case 'WELCOME':
+          case 'WELCOME': {
+            // The host game is the persistent wallet. Reconcile any newer server-side
+            // Durak balance back into the host save after reconnects/page reloads.
+            const hostBalance = Math.max(0, Math.floor(Number(initialBalance) || 0));
+            const delta = msg.balance - hostBalance;
             balanceRef.current = msg.balance;
             setBalance(msg.balance);
+            if (delta !== 0 && window.parent !== window) {
+              window.parent.postMessage({ type: 'DURAK_BALANCE_DELTA', delta }, window.location.origin);
+            }
             break;
+          }
           case 'BALANCE_UPDATED': {
             const previous = balanceRef.current;
             balanceRef.current = msg.balance;
