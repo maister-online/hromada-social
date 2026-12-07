@@ -1257,6 +1257,8 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
   };
 
   return (
+
+<style>{`@keyframes tabletFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes tabletReveal{0%{transform:perspective(700px) rotateY(90deg) scale(.86);filter:brightness(1.8)}65%{transform:perspective(700px) rotateY(-8deg) scale(1.04)}100%{transform:perspective(700px) rotateY(0) scale(1);filter:brightness(1)}}@keyframes monkeyRopeIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}`}</style>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 overflow-y-auto"
       role="dialog"
@@ -1366,7 +1368,7 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
 
         {/* ==================== STAGE 2: AUTHENTIC IGROSOFT SUPER BONUS (?) TABLETS ==================== */}
         {bonusScene.stage === 'super_tablets' && bonusScene.tablets && (
-          <div className="relative z-10 overflow-hidden py-7 sm:py-9 px-4 sm:px-8 flex flex-col items-center justify-center gap-6 bg-[#071f0e]">
+          <div className="relative z-10 overflow-hidden py-6 sm:py-8 px-4 sm:px-8 flex flex-col items-center justify-center gap-5 bg-[#071f0e]">
             <img
               src={`${import.meta.env.BASE_URL}src/assets/images/jungle_monkey_bg_1796620079826.jpg`}
               alt=""
@@ -1380,103 +1382,88 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
             />
 
             <div className="relative z-10 rounded-xl border border-amber-400/55 bg-black/80 px-5 py-2.5 text-center text-xs sm:text-sm text-amber-100 shadow-lg">
-              Накопичено на мотузках:{' '}
+              ЗБЕРЕЖЕНИЙ ВИГРАШ З МОТУЗОК:{' '}
               <strong className="font-mono-num text-emerald-300">
                 ×{bonusScene.stage1Mult} ({(bonusScene.stage1Mult * bonusScene.totalBet).toLocaleString('uk-UA')} крд)
               </strong>{' '}
               — цей виграш гарантовано збережено!
             </div>
 
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 w-full max-w-3xl">
-              {([0, 1] as const).map((tabletIdx) => {
-                const tablet = bonusScene.tablets!.tablets[tabletIdx];
-                const anyPicked = bonusScene.pickedTabletIdx !== null;
-                const isPicked = bonusScene.pickedTabletIdx === tabletIdx;
-                const isTreasure = tablet.outcome === 'treasure';
-                const artSrc = !anyPicked
-                  ? `${import.meta.env.BASE_URL}src/assets/images/symbols/cm_mystery_tablet.jpg`
-                  : isTreasure
-                  ? `${import.meta.env.BASE_URL}src/assets/images/cm_treasure_diamond_chest_1796626843602.jpg`
-                  : `${import.meta.env.BASE_URL}src/assets/images/cm_skull_curse_clean_1796626843020.jpg`;
-                const keyLabel = tabletIdx === 0 ? '3 LINE' : '5 LINE';
-
-                return (
-                  <React.Fragment key={tabletIdx}>
-                    {tabletIdx === 1 && (
-                      <div className="shrink-0 flex flex-col items-center gap-2 py-2">
-                        <div className="relative flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-full border-2 border-amber-400/60 bg-black/65 p-2 shadow-[0_0_32px_rgba(250,204,21,0.35)]">
-                          <img
-                            src={`${import.meta.env.BASE_URL}src/assets/images/symbols/cm_mascot.png`}
-                            alt="Crazy Monkey"
-                            referrerPolicy="no-referrer"
-                            draggable={false}
-                            className={`h-full w-auto object-contain transition-transform duration-500 ${
-                              bonusScene.monkeyMood === 'happy'
-                                ? 'scale-110 -translate-y-1.5'
-                                : bonusScene.monkeyMood === 'bonked'
-                                ? 'rotate-6 scale-95 grayscale-[30%]'
-                                : ''
-                            }`}
-                          />
-                        </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-400/60 px-3 py-0.5 text-[11px] font-black tracking-widest text-amber-200">
-                          <Sparkles className="h-3 w-3" />
-                          СУПЕРБОНУС
-                        </span>
-                      </div>
-                    )}
-
+            <div className="relative z-10 grid w-full max-w-4xl grid-cols-1 sm:grid-cols-[minmax(0,1fr)_220px] items-center gap-5 sm:gap-8">
+              <div className="relative flex min-h-[300px] sm:min-h-[390px] items-end justify-center overflow-hidden rounded-2xl border border-amber-400/25 bg-gradient-to-b from-emerald-950/35 to-black/35 px-4 pt-5">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-amber-950/45 to-transparent" />
+                <img
+                  src={`${import.meta.env.BASE_URL}src/assets/images/symbols/cm_mascot.png`}
+                  alt="Crazy Monkey"
+                  referrerPolicy="no-referrer"
+                  draggable={false}
+                  className={`relative z-10 h-[260px] sm:h-[340px] w-auto max-w-full object-contain origin-bottom animate-[monkeyRopeIdle_1.15s_ease-in-out_infinite] ${
+                    bonusScene.monkeyMood === 'happy' ? 'scale-110 -translate-y-3' :
+                    bonusScene.monkeyMood === 'bonked' ? 'rotate-6 grayscale-[25%]' : ''
+                  }`}
+                />
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-amber-300/40 bg-black/75 px-4 py-1 text-[10px] font-black tracking-[0.22em] text-amber-200">
+                  CRAZY MONKEY · SUPER BONUS
+                </div>
+              </div>
+              <div className="flex flex-col gap-4 sm:gap-5">
+                {([0, 1] as const).map((tabletIdx) => {
+                  const tablet = bonusScene.tablets!.tablets[tabletIdx];
+                  const anyPicked = bonusScene.pickedTabletIdx !== null;
+                  const isPicked = bonusScene.pickedTabletIdx === tabletIdx;
+                  const isTreasure = tablet.outcome === 'treasure';
+                  const artSrc = anyPicked
+                    ? isTreasure
+                      ? `${import.meta.env.BASE_URL}src/assets/images/cm_treasure_diamond_chest_1796626843602.jpg`
+                      : `${import.meta.env.BASE_URL}src/assets/images/cm_skull_curse_clean_1796626843020.jpg`
+                    : `${import.meta.env.BASE_URL}src/assets/images/symbols/cm_mystery_tablet.jpg`;
+                  const keyLabel = tabletIdx === 0 ? '3 LINE · ЛІВА' : '7 LINE · ПРАВА';
+                  return (
                     <button
+                      key={tabletIdx}
                       type="button"
                       disabled={anyPicked}
                       onClick={() => onPickSuperTablet(tabletIdx)}
-                      className={`group relative flex-1 w-full sm:w-auto flex flex-col items-center rounded-2xl border-2 p-4 sm:p-5 transition-all duration-500 min-h-[270px] justify-between overflow-hidden ${
+                      aria-label={`Відкрити ${tabletIdx === 0 ? 'ліву' : 'праву'} табличку`}
+                      className={`group relative flex min-h-[150px] sm:min-h-[178px] w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition-all duration-500 [perspective:900px] ${
                         anyPicked
                           ? isTreasure
-                            ? 'border-amber-300 bg-gradient-to-b from-amber-500/30 to-black/85 shadow-[0_0_50px_rgba(251,191,36,0.55)]'
-                            : 'border-rose-500/75 bg-gradient-to-b from-rose-950/75 to-black/90'
-                          : 'border-amber-400/80 bg-black/80 hover:-translate-y-2 hover:border-yellow-200 hover:shadow-[0_0_38px_rgba(251,191,36,0.48)] cursor-pointer'
-                      } ${isPicked ? 'ring-4 ring-yellow-300 scale-[1.04]' : anyPicked ? 'opacity-80 scale-[0.97]' : ''}`}
+                            ? 'border-amber-300 bg-gradient-to-r from-amber-500/35 to-black/90 shadow-[0_0_34px_rgba(251,191,36,0.4)]'
+                            : 'border-rose-500/80 bg-gradient-to-r from-rose-950/80 to-black/90'
+                          : 'border-amber-400/80 bg-gradient-to-r from-amber-950/90 to-black/90 hover:-translate-x-1 hover:border-yellow-200 hover:shadow-[0_0_30px_rgba(251,191,36,0.4)] cursor-pointer animate-[tabletFloat_2.4s_ease-in-out_infinite]'
+                      } ${isPicked ? 'ring-4 ring-yellow-300 scale-[1.03]' : anyPicked ? 'opacity-90' : ''}`}
+                      style={{ animationDelay: `${tabletIdx * 260}ms` }}
                     >
-                      <div className="relative h-40 w-40 sm:h-44 sm:w-44 overflow-hidden rounded-xl border-2 border-amber-400/60 bg-black shadow-2xl">
+                      <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-lg border-2 border-amber-300/70 bg-black shadow-xl">
                         <img
+                          key={anyPicked ? `opened-${tabletIdx}` : `closed-${tabletIdx}`}
                           src={artSrc}
-                          alt={anyPicked ? (isTreasure ? 'Скарб' : 'Череп') : 'Таємна табличка ?'}
+                          alt={anyPicked ? (isTreasure ? 'Скарб' : 'Череп') : 'Закрита кам’яна табличка'}
                           referrerPolicy="no-referrer"
                           draggable={false}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className={`h-full w-full object-cover ${anyPicked ? 'animate-[tabletReveal_650ms_cubic-bezier(.2,.8,.2,1)_both]' : 'transition-transform duration-500 group-hover:scale-110'}`}
                         />
-                        {anyPicked && isPicked && (
-                          <div
-                            className={`pointer-events-none absolute inset-0 ${
-                              isTreasure
-                                ? 'bg-radial from-amber-300/25 via-transparent to-transparent'
-                                : 'bg-radial from-rose-500/25 via-transparent to-transparent'
-                            }`}
-                          />
-                        )}
+                        {!anyPicked && <span className="absolute inset-0 grid place-items-center bg-black/15 text-5xl font-black text-amber-100 drop-shadow-[0_3px_8px_#000]">?</span>}
+                        {anyPicked && isPicked && <span className="absolute inset-0 border-4 border-yellow-300/80 shadow-[inset_0_0_28px_rgba(250,204,21,.65)]" />}
                       </div>
-
-                      <div className="mt-3 text-center">
-                        <div className="font-display text-base sm:text-lg font-extrabold text-amber-200">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-black tracking-[0.18em] text-amber-300">{keyLabel}</div>
+                        <div className="mt-1 font-display text-sm sm:text-base font-extrabold leading-tight text-amber-100">
                           {anyPicked
-                            ? isTreasure
-                              ? `СКАРБ ДЖУНГЛІВ +×${tablet.multiplier}!`
-                              : 'Череп (×0)'
-                            : tabletIdx === 0
-                            ? 'Ліва табличка «?»'
-                            : 'Права табличка «?»'}
+                            ? isTreasure ? `СКАРБ +×${tablet.multiplier}` : 'ЧЕРЕП · ×0'
+                            : 'ВІДКРИТИ ТАБЛИЧКУ'}
                         </div>
-                        {!anyPicked && (
-                          <span className="mt-2 inline-block rounded-lg border-2 border-amber-300 bg-gradient-to-b from-stone-100 to-stone-300 px-3.5 py-1 text-xs font-black text-stone-950 shadow group-hover:from-yellow-300 group-hover:to-amber-400">
-                            {keyLabel}
-                          </span>
-                        )}
+                        <div className="mt-2 text-[10px] text-stone-300">
+                          {anyPicked
+                            ? isTreasure ? `Додано ${(tablet.multiplier * bonusScene.totalBet).toLocaleString('uk-UA')} крд` : 'Суперприз не знайдено'
+                            : 'Натисніть, щоб перевернути'}
+                        </div>
                       </div>
+                      <span className="text-2xl text-amber-300">{anyPicked ? (isTreasure ? '★' : '×') : '›'}</span>
                     </button>
-                  </React.Fragment>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
