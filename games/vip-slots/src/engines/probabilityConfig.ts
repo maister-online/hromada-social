@@ -120,3 +120,5 @@ export const VIP_ДЖЕКПОТ_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[
     notesUk: 'Один накопичувальний пул для обох автоматів. Усі ставки поповнюють один банк; після виграшу банк повертається до стартового фонду.',
   },
 ];
+
+export const VIP_JACKPOT_PROBABILITY_SPEC = VIP_ДЖЕКПОТ_PROBABILITY_SPEC;
