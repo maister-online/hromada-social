@@ -82,7 +82,7 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing, searching
 
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    void fetch(MODEL_URL, { cache: 'no-cache' })
+    void fetch(MODEL_URL)
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}: ${MODEL_URL}`);
         return response.arrayBuffer();
