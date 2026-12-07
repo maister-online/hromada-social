@@ -15,7 +15,9 @@ export function AvatarPortrait({
   ringClass = 'ring-1 ring-white/20',
 }: AvatarPortraitProps) {
   const [imgError, setImgError] = useState(false);
-  const character = getCharacterById(avatarId);
+  const isPhotoUrl = /^https?:\/\//i.test(avatarId);
+  const character = getCharacterById(isPhotoUrl ? 'maksym' : avatarId);
+  const portraitUrl = isPhotoUrl ? avatarId : character.portraitUrl;
   const initial = (name || character.name).trim().charAt(0).toUpperCase() || 'Г';
 
   return (
@@ -24,7 +26,7 @@ export function AvatarPortrait({
     >
       {!imgError ? (
         <img
-          src={character.portraitUrl}
+          src={portraitUrl}
           alt={name || character.name}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
