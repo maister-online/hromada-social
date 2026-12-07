@@ -6,7 +6,13 @@ const root = process.cwd();
 const archive = path.join(root, 'dyke-polissia-vip-slots.zip');
 const temp = path.join(root, '.tmp-vip-slots');
 const target = path.join(root, 'games/vip-slots');
-if (!fs.existsSync(archive)) throw new Error('Missing original VIP slots ZIP in repository root.');
+if (!fs.existsSync(archive)) {
+  if (fs.existsSync(path.join(target,'src/App.tsx'))) {
+    console.log('Using committed, already-patched VIP slot sources; no ZIP archive needed.');
+    process.exit(0);
+  }
+  throw new Error('Missing VIP slot source: expected the original ZIP or games/vip-slots/src/App.tsx.');
+}
 fs.rmSync(temp, {recursive:true,force:true});
 fs.rmSync(target, {recursive:true,force:true});
 fs.mkdirSync(temp,{recursive:true});
