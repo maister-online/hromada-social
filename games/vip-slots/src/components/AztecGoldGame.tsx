@@ -1060,7 +1060,7 @@ if (evalResult.freeSpinsAwarded > 0) {
               </button>
             </div>
 
-            {/* Center: BET, LINE -, LINE +, MAX BET, TURBO */}
+            {/* Center: BET, LINE controls, MAX BET and fixed START button */}
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
@@ -1123,24 +1123,10 @@ if (evalResult.freeSpinsAwarded > 0) {
                 MAX BET
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playUiClick();
-                  onUpdateState({ ...savedState, isFastSpin: !savedState.isFastSpin });
-                }}
-                className={`min-h-[44px] rounded-lg border-2 px-2.5 text-[11px] font-extrabold shadow inline-flex items-center gap-1 cursor-pointer ${
-                  savedState.isFastSpin
-                    ? 'border-yellow-200 bg-yellow-400 text-stone-950'
-                    : 'border-stone-400 bg-gradient-to-b from-stone-200 to-stone-400 text-stone-900'
-                }`}
-              >
-                <Zap className="h-3.5 w-3.5" />
-                <span>TURBO</span>
-              </button>
+
             </div>
 
-            {/* Fixed action cluster: START never moves; risk and collect stay beside it */}
+            {/* Risk and collect controls remain in their own fixed position */}
             <div className="flex flex-none items-center justify-center gap-1.5 w-full lg:w-auto">
               <button
                 type="button"
