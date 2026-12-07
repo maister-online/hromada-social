@@ -368,10 +368,9 @@ export function generatePyramidOptions(rng: RngProvider = defaultRng): PyramidOp
 
 /**
  * Генерує рядок із 5 кам'яних блоків для Алмазної Кімнати (5 рівнів знизу вгору).
- * Всі спеціальні позиції (Кобра, Шаман, Дракон) розміщуються через неупереджений Fisher–Yates.
- * - Рівні 1–2: 1 Кобра (20% ризик), рівні 3–5: 2 різні Кобри (40% ризик).
- * - Шаман Ацтеків (shaman): відкриває та присуджує УСІ скарби в поточному рядку!
- * - Золотий Дракон (dragon, на 5-му рівні): максимальний скарб храму (×85).
+ * Один випадковий блок у кожному ряду приховує змію; вона завершує бонус,
+ * але вже знайдені скарби залишаються у виграші. На верхньому рівні
+ * серед блоків зі скарбами може з'явитися Золотий Дракон (×85).
  */
 export function generateDiamondRow(
   levelIndex: number,
@@ -385,30 +384,19 @@ export function generateDiamondRow(
     indices[j] = tmp;
   }
 
-  const cobraCount = levelIndex >= 2 ? 2 : 1;
-  const cobraSet = new Set(indices.slice(0, cobraCount));
-  const safeIndices = indices.slice(cobraCount);
+  // У кожному з п'яти рядів одна змія серед п'яти кам'яних блоків.
+  const snakeSet = new Set(indices.slice(0, 1));
+  const safeIndices = indices.slice(1);
   const levelScale = 1 + levelIndex * 0.45;
 
-  // Неупереджений вибір випадкової безпечної клітинки під Шамана (еквівалентно ~15% на кожному безпечному блоці)
-  const shamanSlot = rng.next() < 0.15 * safeIndices.length ? safeIndices[0] : -1;
-
   return Array.from({ length: 5 }, (_, idx) => {
-    if (cobraSet.has(idx)) {
-      return { type: 'cobra', multiplier: 0, labelUk: 'Кобра (Стоп)' };
-    }
-
-    if (idx === shamanSlot) {
-      return {
-        type: 'shaman',
-        multiplier: Math.round(12 * levelScale),
-        labelUk: 'Шаман (Весь рядок!)',
-      };
+    if (snakeSet.has(idx)) {
+      return { type: 'cobra', multiplier: 0, labelUk: 'Змія (Стоп)' };
     }
 
     const roll = rng.next();
 
-    // Золотий Дракон на верхньому 5-му рівні (28% на безпечній клітинці без Шамана)
+    // Золотий Дракон може з'явитися лише на верхньому, п'ятому рівні.
     if (levelIndex === 4 && roll < 0.28) {
       return {
         type: 'dragon',
@@ -452,7 +440,7 @@ export function evaluateDiamondCellSelection(
   const outcome = row[pickedIdx];
   if (!outcome) {
     return {
-      outcome: { type: 'cobra', multiplier: 0, labelUk: 'Кобра (Стоп)' },
+      outcome: { type: 'cobra', multiplier: 0, labelUk: 'Змія (Стоп)' },
       awardedMultiplier: 0,
       revealedIndices: [pickedIdx],
       isCobra: true,
