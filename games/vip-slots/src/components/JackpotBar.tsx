@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Crown, HelpCircle, Sparkles } from 'lucide-react';
 import {
-  JACKPOT_CONFIG,
-  JACKPOT_TIER_ORDER,
+  ДЖЕКПОТ_CONFIG,
+  ДЖЕКПОТ_TIER_ORDER,
   type JackpotPools,
   type JackpotTier,
 } from '../engines/jackpotEngine';
@@ -67,7 +67,7 @@ export const JackpotBar: React.FC<JackpotBarProps> = ({
       <div className="flex items-center justify-between gap-2 mb-1">
         <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-extrabold tracking-wider text-amber-300">
           <Crown className="h-3.5 w-3.5 text-amber-300 shrink-0" />
-          <span>ЄДИНИЙ JACKPOT «ДИКОГО ПОЛІССЯ»</span>
+          <span>ЄДИНИЙ ДЖЕКПОТ «ДИКОГО ПОЛІССЯ»</span>
         </div>
         {onOpenRules && (
           <button
@@ -76,14 +76,14 @@ export const JackpotBar: React.FC<JackpotBarProps> = ({
             className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-stone-300 hover:bg-white/10 hover:text-amber-200 transition cursor-pointer"
           >
             <HelpCircle className="h-3 w-3" />
-            <span className="hidden sm:inline">Правила та шанси</span>
+            <span className="hidden sm:inline">Правила та ймовірності</span>
           </button>
         )}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
-        {JACKPOT_TIER_ORDER.map((tier) => {
-          const cfg = JACKPOT_CONFIG[tier];
+        {ДЖЕКПОТ_TIER_ORDER.map((tier) => {
+          const cfg = ДЖЕКПОТ_CONFIG[tier];
           const val = animated[tier];
           const isHighlighted = highlightedTier === tier;
           return (
