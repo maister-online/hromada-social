@@ -45,6 +45,46 @@ for (const file of walk(path.join(target,'src')).filter((p) => /\.(tsx?|jsx?|css
 if (rewrittenAssetRefs === 0) throw new Error('No /src/assets image references were rewritten.');
 console.log('Rewrote ' + rewrittenAssetRefs + ' game image URLs to the GitHub Pages base path.');
 
+// Restore the classic Aztec Gold 21-line layout and remove the unrelated
+// random four-tier VIP jackpot. Classic Aztec jackpot is the five-dragon line;
+// Crazy Monkey has its two-stage rope/tablet bonus and no progressive jackpot.
+const editSource = (relative, transform) => {
+  const file = path.join(target,relative);
+  const before = fs.readFileSync(file,'utf8');
+  const after = transform(before);
+  if (after === before) throw new Error('Expected classic-game patch did not apply: ' + relative);
+  fs.writeFileSync(file,after);
+};
+editSource('src/engines/aztecGoldEngine.ts',(s) => s
+  .replace('50 ігрових ліній','21 ігрова лінія')
+  .replace(/  \[0, 2, 2, 2, 0\], \/\/ 22[\s\S]*?  \[1, 0, 2, 1, 0\], \/\/ 50\n/,'')
+  .replace('AZTEC_LINE_PRESETS = [1, 5, 10, 15, 20, 21, 30, 40, 50]','AZTEC_LINE_PRESETS = [1, 5, 10, 15, 20, 21]')
+  .replace('AZTEC_LINES_COUNT = 50','AZTEC_LINES_COUNT = 21'));
+editSource('src/App.tsx',(s) => s.replaceAll('activeLines: 50','activeLines: 21'));
+editSource('src/components/AztecGoldGame.tsx',(s) => s
+  .replace('savedState.activeLines ?? 50','savedState.activeLines ?? 21')
+  .replace('activeLines: 50','activeLines: 21')
+  .replace('MAX BET · 50 LINES · BET 500','MAX BET · 21 LINES')
+  .replace(/import \{ JackpotBar \} from '\.\/JackpotBar';\r?\n/,'')
+  .replace(/\s*<JackpotBar[\s\S]*?\/>\s*/,'\n')
+  .replace(/      if \(!wasFreeSpin\) \{\s*await onJackpotRoll\(roundId, roundStake\);\s*\}\s*/,'')
+  .replace('if (mult >= 12 && !evalResult.bonusTriggered && evalResult.freeSpinsAwarded === 0) {\n          setBigWinOverlay({ amount: evalResult.totalWin, mult });',
+    "const dragonJackpot = evalResult.lineWins.some((lineWin) => lineWin.symbolId === 'dragon' && lineWin.count === 5);\n        if ((mult >= 12 || dragonJackpot) && !evalResult.bonusTriggered && evalResult.freeSpinsAwarded === 0) {\n          setBigWinOverlay({ amount: evalResult.totalWin, mult, title: dragonJackpot ? 'JACKPOT!' : undefined });"));
+editSource('src/components/CrazyMonkeyGame.tsx',(s) => s
+  .replace(/import \{ JackpotBar \} from '\.\/JackpotBar';\r?\n/,'')
+  .replace(/\s*<JackpotBar[\s\S]*?\/>\s*/,'\n')
+  .replace(/      \/\/ Contribute 2% of wager & evaluate 4-tier VIP Jackpot\s*\n      await onJackpotRoll\(roundId, roundStake\);\s*\n/,''));
+editSource('src/components/LobbyScreen.tsx',(s) => s
+  .replace(/import \{ JackpotBar \} from '\.\/JackpotBar';\r?\n/,'')
+  .replace(/\s*\{\/\* Live 4-Tier VIP Jackpot Ticker \*\/\}\s*<div className="mb-6">\s*<JackpotBar[\s\S]*?<\/div>\s*/,'\n'));
+editSource('src/App.tsx',(s) => s
+  .replace(/import \{ JackpotCelebrationOverlay \} from '\.\/components\/JackpotCelebrationOverlay';\r?\n/,'')
+  .replace(/\s*<JackpotCelebrationOverlay[\s\S]*?\/>\s*<JackpotCelebrationOverlay[\s\S]*?\/>\s*/,'\n'));
+editSource('src/components/SlotModals.tsx',(s) => s.replaceAll('1–50 ліній','1–21 лінія').replaceAll('1–50','1–21'));
+editSource('src/components/DemoAndTestHub.tsx',(s) => s.replaceAll('50 ліній','21 лінія').replaceAll('(50 ліній)','(21 лінія)'));
+editSource('metadata.json',(s) => s.replaceAll('Aztec Gold (50 ліній)','Aztec Gold (21 лінія)'));
+console.log('Applied classic Aztec 21-line rules, five-dragon JACKPOT trigger, and Crazy Monkey original bonus-only jackpot rules.');
+
 const adapter = String.raw`import type { WalletBalance, WalletTransaction } from '../types/slot';
 import type { GameWalletAdapter, DebitStakeParams, CreditWinParams, RefundOnErrorParams } from './GameWalletAdapter';
 const id = (p:string) => p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
