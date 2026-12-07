@@ -173,7 +173,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
         await onCreditWin(bonusScene.roundId, totalWin, `Monkey Super Game · Бонусний виграш (×${multiplier})`, `credit-monkey-super-game-${bonusScene.roundId}`);
       }
       onUpdateState((prev) => ({ ...prev, lastWin: totalWin, riskableWin: 0, riskRoundId: null, bonusScene: null }));
-      if (totalWin > 0 && multiplier >= 15) setBigWinOverlay({ amount: totalWin, mult: multiplier, title: 'MONKEY SUPER WIN!' });
+      if (totalWin > 0 && multiplier >= 15) setBigWinOverlay({ amount: totalWin, mult: multiplier, title: 'СУПЕРВИГРА «ШАЛЕНА МАВПА»!' });
       setBonusScene(null);
     };
     window.addEventListener('message', onSuperGameMessage);
@@ -537,7 +537,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
                 monkeyMood: 'happy',
                 tablets: inner.tablets,
                 pickedTabletIdx: null,
-                statusText: 'СУПЕРБОНУС! Оберіть ліву (3 LINE) або праву (7 LINE) табличку «?»',
+                statusText: 'СУПЕРБОНУС! Оберіть ліву (3 лінії) або праву (7 ліній) табличку «?»',
               };
             }
             return { ...inner, monkeyMood: 'idle' };
@@ -1037,7 +1037,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
               </button>
             </div>
 
-            {/* Center: Authentic 1 LINE, 3 LINE, 5 LINE, 7 LINE, 9 LINE buttons */}
+            {/* Center: Authentic 1 LINE, 3 лінії, 5 LINE, 7 ліній, 9 LINE buttons */}
             <div className="flex items-center gap-1">
               {MONKEY_LINE_PRESETS.map((linesNum) => {
                 const selected = activeLines === linesNum;
