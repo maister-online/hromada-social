@@ -92,7 +92,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    }
    if (data.type === 'DURAK_BALANCE_DELTA' && Number.isFinite(data.delta)) {
     const delta = Math.trunc(data.delta);
-    if (delta !== 0) { onChangeCredits(delta); if (delta < 0) void processJackpotStake(-delta,'durak',durakFrameRef.current?.contentWindow,data.roundId,false); }
+    if (delta !== 0) onChangeCredits(delta);
    }
   };
   window.addEventListener('message', receiveDurakMessage);
@@ -104,7 +104,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
 
  const sendExternalGameInit = () => {
   externalGameFrameRef.current?.contentWindow?.postMessage({
-   type:'GAME_HOST_INIT', playerId:userId, name:playerName, avatarId:playerAvatar || 'maksym', balance:credits, jackpotPool
+   type:'GAME_HOST_INIT', playerId:userId, name:playerName, avatarId:playerAvatar || 'maksym', balance:credits
   }, window.location.origin);
  };
  useEffect(() => {
@@ -169,7 +169,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span><span className="block truncate text-[9px] text-emerald-200/80">Ігрові гроші з «Дикого Полісся» спільні з усіма іграми</span></div>
   </div>
   <iframe ref={durakFrameRef} onLoad={sendDurakHostInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/durak/index.html`} title="Підкидний дурень — преміум карткова гра" allow="fullscreen; autoplay; gamepad" allowFullScreen />
-  <div className="absolute right-3 top-[calc(58px+env(safe-area-inset-top))] z-30 rounded-lg border border-amber-300/40 bg-black/80 px-3 py-2 text-xs font-black text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div>
+  
   {jackpotOverlay}
  </main>;
  return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
@@ -181,7 +181,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    <span className="club-tile-art"><img src={g.icon} alt="" loading="eager" /></span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
   </button>)}</div>
  </section>
- </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1><small className="mt-1 inline-block font-black tracking-wider text-amber-300">СПІЛЬНИЙ JACKPOT · ₴ {fmt(jackpotPool)}</small></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
+ </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
  <div className={'club-felt felt-'+game}>
  {game==='blackjack'&&<><div className="club-hand-label">ДИЛЕР {revealed&&dealer.length?'· '+value(dealer):''}</div><div className="club-cards">{dealer.map((c,i)=>revealed||i===0?card(c,i):<div className="club-card-back" key={i}>♛</div>)}</div><div className="club-hand-label player-label">ТВОЇ КАРТИ · {value(player)}</div><div className="club-cards">{player.map(card)}</div></>}
  {game==='poker'&&<><div className="club-hand-label">ТВОЯ РУКА</div><div className="club-cards poker-cards">{player.map(card)}</div>{revealed&&<><div className="club-hand-label">ДИЛЕР</div><div className="club-cards poker-cards">{dealer.map(card)}</div></>}</>}
