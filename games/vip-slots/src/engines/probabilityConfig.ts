@@ -113,31 +113,10 @@ export const AZTEC_GOLD_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
 
 export const VIP_JACKPOT_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
   {
-    key: 'jp_mini',
-    labelUk: 'MINI VIP (старт 250 крд · внесок 0.35%)',
-    theoreticalPercent: '0.0500%',
-    theoreticalOdds: '1 / 2 000 при ставці 50 крд',
-    notesUk: 'Математичний внесок у загальний RTP: ~0.60%.',
-  },
-  {
-    key: 'jp_minor',
-    labelUk: 'MINOR VIP (старт 1 250 крд · внесок 0.30%)',
-    theoreticalPercent: '0.0100%',
-    theoreticalOdds: '1 / 10 000 при ставці 50 крд',
-    notesUk: 'Математичний внесок у загальний RTP: ~0.55%.',
-  },
-  {
-    key: 'jp_major',
-    labelUk: 'MAJOR VIP (старт 6 500 крд · внесок 0.25%)',
-    theoreticalPercent: '0.00192%',
-    theoreticalOdds: '1 / 52 000 при ставці 50 крд',
-    notesUk: 'Математичний внесок у загальний RTP: ~0.50%.',
-  },
-  {
-    key: 'jp_grand',
-    labelUk: 'GRAND VIP (старт 25 000 крд · внесок 0.15%)',
-    theoreticalPercent: '0.00040%',
-    theoreticalOdds: '1 / 250 000 при ставці 50 крд',
-    notesUk: 'Математичний внесок у загальний RTP: ~0.35%. Сумарний Jackpot RTP ≈ 2.00%.',
+    key: 'jp_single',
+    labelUk: 'Єдиний спільний JACKPOT (старт 32 500 крд · внесок 1.05%)',
+    theoreticalPercent: '0.062323%',
+    theoreticalOdds: '1 / 1 605 при ставці 50 крд',
+    notesUk: 'Один накопичувальний пул для обох автоматів. Усі ставки поповнюють один банк; після виграшу банк повертається до стартового фонду.',
   },
 ];
