@@ -282,7 +282,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
       debitTxId = await onDebitStake(
         roundId,
         totalBet,
-        `Crazy Monkey · Ставка ${totalBet} (${activeLines} лін. ×2)`
+        `Шалена мавпа · Ставка ${totalBet} (${activeLines} лін. ×2)`
       );
 
       const { evaluation: raw } = await requestSpinEvaluation({
@@ -375,7 +375,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
         await onCreditWin(
           roundId,
           evalResult.totalWin,
-          `Crazy Monkey · Виграш (${evalResult.lineWins.length} лін.)`,
+          `Шалена мавпа · Виграш (${evalResult.lineWins.length} лін.)`,
           `credit-spin-${roundId}`
         );
         const mult = evalResult.totalWin / Math.max(1, roundStake);
@@ -598,7 +598,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
       await onCreditWin(
         roundId,
         totalBonusWin,
-        `Crazy Monkey · Бонус джунглів (×${mult})`,
+        `Шалена мавпа · Бонус джунглів (×${mult})`,
         `credit-bonus-${roundId}`
       );
       onUpdateState((prev) => ({
@@ -657,7 +657,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
 
     if (picked.rank > dealer.rank) {
       setRiskScene({ ...riskScene, revealedIdx: idx, busy: true });
-      await onCreditWin(riskScene.roundId, riskScene.currentAmount, `Crazy Monkey · Ризик-гра (×2)`);
+      await onCreditWin(riskScene.roundId, riskScene.currentAmount, `Шалена мавпа · Ризик-гра (×2)`);
       soundEngine.playWin(false, 'monkey');
       const doubled = Math.round(riskScene.currentAmount * 2 * 100) / 100;
       onUpdateState({ ...savedState, lastWin: doubled, riskableWin: doubled });
@@ -672,7 +672,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
       setRiskScene({ ...riskScene, revealedIdx: idx, outcome: 'push', busy: false });
     } else {
       setRiskScene({ ...riskScene, revealedIdx: idx, busy: true });
-      await onDebitStake(riskScene.roundId, riskScene.currentAmount, `Crazy Monkey · Програш у ризик-грі`);
+      await onDebitStake(riskScene.roundId, riskScene.currentAmount, `Шалена мавпа · Програш у ризик-грі`);
       soundEngine.playMonkeyObstacle(false);
       onUpdateState({ ...savedState, lastWin: 0, riskableWin: 0, riskRoundId: null });
       setRiskScene({
@@ -968,7 +968,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
               )}
               <img
                 src={`${import.meta.env.BASE_URL}src/assets/images/symbols/cm_mascot.png`}
-                alt="Crazy Monkey"
+                alt="Шалена мавпа"
                 referrerPolicy="no-referrer"
                 draggable={false}
                 className="h-16 md:h-20 w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]"
@@ -1174,7 +1174,7 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
         <iframe
           id="monkey-super-game-frame"
           key={bonusScene.roundId}
-          title="Monkey Super Game"
+          title="Супергра Шаленої мавпи"
           className="fixed inset-0 z-[70] h-full w-full border-0 bg-black"
           allow="autoplay; fullscreen"
           src={`${import.meta.env.BASE_URL}monkey-super-game/dist/index.html?embedded=1&lineBet=${encodeURIComponent(lineBet)}&activeLines=${encodeURIComponent(activeLines)}&totalBet=${encodeURIComponent(bonusScene.totalBet)}&balance=${encodeURIComponent(balance)}&sessionId=${encodeURIComponent(bonusScene.roundId)}`}
