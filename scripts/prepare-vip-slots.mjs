@@ -158,7 +158,31 @@ app=app.replace(sync,sync+`
     window.addEventListener('message',receive);
     window.parent.postMessage({type:'GAME_READY'},window.location.origin);
     return () => window.removeEventListener('message',receive);
-  },[isHostEmbedded,walletAdapter,syncWalletState]);`);
+  },[isHostEmbedded,walletAdapter,syncWalletState]);
+
+  // In the embedded game, every visible Back/Exit control must leave the
+  // slot iframe and return to the host's Game Club, never to the slot picker.
+  useEffect(() => {
+    if (!isHostEmbedded) return;
+    const leaveToGameClub = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest('button, a, [role="button"]');
+      if (!control) return;
+      const label = [
+        control.textContent || '',
+        control.getAttribute('aria-label') || '',
+        control.getAttribute('title') || '',
+      ].join(' ').replace(/\\s+/g, ' ').trim().toLowerCase();
+      if (!/(^|\\b)(back|назад|повернутися|вийти|exit|back to lobby)(\\b|$)/i.test(label)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ type: 'GAME_EXIT' }, window.location.origin);
+    };
+    document.addEventListener('click', leaveToGameClub, true);
+    return () => document.removeEventListener('click', leaveToGameClub, true);
+  }, [isHostEmbedded]);`);
 const recover=`  const handleHardRecover = useCallback(() => {
     setSandboxSession(null);
     setInBonus(false);
