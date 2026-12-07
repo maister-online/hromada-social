@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gameClubPhoto from '../../Gaming_club_with_card_games_f1fd2929_2K.jpg';
 import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 
@@ -10,7 +10,7 @@ const deck = ():Card[] => suits.flatMap(s=>['2','3','4','5','6','7','8','9','10'
 const shuffle = <T,>(a:T[]):T[] => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
 const fmt = (n:number) => Math.floor(n).toLocaleString('uk-UA');
 
-export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:(delta:number)=>void}> = ({onClose,credits,onChangeCredits}) => {
+export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:(delta:number)=>void;userId:string;playerName:string;playerAvatar:string}> = ({onClose,credits,onChangeCredits,userId,playerName,playerAvatar}) => {
  const [game,setGame]=useState<Game>('lobby');
 
  const [bet,setBet]=useState(25);
@@ -23,6 +23,28 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const [win,setWin]=useState(0);
  const [soundOn,setSoundOn]=useState(true);
  const [spinning,setSpinning]=useState(false);
+ const durakFrameRef = useRef<HTMLIFrameElement | null>(null);
+ const sendDurakHostInit = () => {
+  durakFrameRef.current?.contentWindow?.postMessage({
+   type: 'DURAK_HOST_INIT',
+   playerId: userId,
+   name: playerName,
+   avatarId: playerAvatar || 'maksym',
+   balance: credits,
+  }, window.location.origin);
+ };
+ useEffect(() => {
+  const receiveDurakBalance = (event: MessageEvent) => {
+   if (event.origin !== window.location.origin || event.source !== durakFrameRef.current?.contentWindow) return;
+   const data = event.data;
+   if (!data || data.type !== 'DURAK_BALANCE_DELTA' || !Number.isFinite(data.delta)) return;
+   const delta = Math.trunc(data.delta);
+   if (delta !== 0) onChangeCredits(delta);
+  };
+  window.addEventListener('message', receiveDurakBalance);
+  return () => window.removeEventListener('message', receiveDurakBalance);
+ }, [onChangeCredits]);
+ useEffect(() => { sendDurakHostInit(); }, [credits,userId,playerName,playerAvatar]);
 
  const sfx=(kind:'spin'|'win'|'lose'|'card'|'click')=>{if(!soundOn)return;try{const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const now=ctx.currentTime;const notes=kind==='win'?[660,880,1100]:kind==='lose'?[220,165]:kind==='card'?[520,680]:kind==='click'?[440]:[180,240,320,420,520];notes.forEach((hz,i)=>{const o=ctx.createOscillator();const gain=ctx.createGain();o.type=kind==='spin'?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*(kind==='spin'? 0.075:.11));gain.gain.setValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11));gain.gain.exponentialRampToValueAtTime(kind==='win'?.09:.045,now+i*(kind==='spin'? 0.075:.11)+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11)+.12);o.connect(gain);gain.connect(ctx.destination);o.start(now+i*(kind==='spin'? 0.075:.11));o.stop(now+i*(kind==='spin'? 0.075:.11)+.13);});window.setTimeout(()=>void ctx.close(),1200);}catch{}};
  const reset=(g:Game)=>{sfx('click');setGame(g);setMessage('Обери ставку та починай гру');setPlayer([]);setDealer([]);setRevealed(false);setWin(0);};
@@ -66,9 +88,9 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  if(game==='durak') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
   <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
    <button type="button" onClick={()=>reset('lobby')} className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold text-amber-100 hover:bg-white/10"><ArrowLeft size={16}/><span>Ігровий клуб</span></button>
-   <span className="truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span>
+   <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span><span className="block truncate text-[9px] text-emerald-200/80">Ігрові гроші з «Дикого Полісся» спільні з усіма іграми</span></div>
   </div>
-  <iframe className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/durak/index.html`} title="Підкидний дурень — преміум карткова гра" allow="fullscreen; autoplay; gamepad" allowFullScreen />
+  <iframe ref={durakFrameRef} onLoad={sendDurakHostInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/durak/index.html`} title="Підкидний дурень — преміум карткова гра" allow="fullscreen; autoplay; gamepad" allowFullScreen />
  </main>;
  return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
  {game!=='lobby'&&<header className="gameclub-header"><button className="club-back" onClick={()=>reset('lobby')}><ArrowLeft size={18}/><span>Зал клубу</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>}
