@@ -819,6 +819,15 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
               </div>
             </div>
 
+            {/* CURRENT BET DIAL — prominent machine-style stake meter */}
+            <div className="flex justify-center py-1">
+              <div className="relative flex h-[76px] w-[76px] flex-col items-center justify-center rounded-full border-[5px] border-amber-300 bg-[radial-gradient(circle_at_35%_25%,#5b4a20,#17130a_65%,#050505)] shadow-[0_0_0_3px_#3b2b0c,0_0_18px_rgba(251,191,36,.55),inset_0_2px_8px_rgba(255,255,255,.2)]">
+                <span className="text-[8px] font-black tracking-[.18em] text-amber-200">СТАВКА</span>
+                <span className="font-mono-num text-xl font-black leading-tight text-white">₴{totalBet}</span>
+                <span className="text-[7px] font-bold tracking-wider text-amber-300/90">{activeLines} ЛІН. × {lineBet}</span>
+              </div>
+            </div>
+
             {/* BET PER LINE + CRAZY MONKEY TITLE */}
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-1.5">
