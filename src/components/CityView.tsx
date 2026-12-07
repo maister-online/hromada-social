@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CityChat } from '../online/CityChat';
 import { GameClub } from './GameClub';
 import { Coins, Gem, MapPin, X, ArrowUpRight, Hospital, Shield, TrainFront, Utensils, Trees, Gamepad2, ShoppingBasket, Store, ArrowLeftRight, Hammer, Coffee, Warehouse } from 'lucide-react';
@@ -56,6 +56,13 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [draggingId, setDraggingId] = useState<PlaceId | null>(null);
   const mapRef = useRef<HTMLElement | null>(null);
   const activePlace = places.find((place) => place.id === activeId);
+
+  useEffect(() => {
+    if (activeId === 'gameclub') {
+      window.dispatchEvent(new Event('hromada:gameclub-open'));
+      return () => window.dispatchEvent(new Event('hromada:gameclub-close'));
+    }
+  }, [activeId]);
 
   const movePlace = (id: PlaceId, event: React.PointerEvent<HTMLButtonElement>) => {
     if (!editorOpen || id === 'trade' || !mapRef.current) return;
