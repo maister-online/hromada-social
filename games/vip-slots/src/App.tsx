@@ -175,7 +175,7 @@ export default function App() {
   const [screen, setScreen] = useState<GameId>(() => requestedHostGame === 'crazy_monkey' ? 'crazy_monkey' : 'aztec_gold');
 
   const [balance, setBalance] = useState<number>(isHostEmbedded ? 0 : 10000);
-  const [currencyLabel, setCurrencyLabel] = useState<string>(isHostEmbedded ? 'ІГРОВІ ГРОШІ' : 'КРД (ДЕМО)');
+  const [currencyLabel, setCurrencyLabel] = useState<string>(isHostEmbedded ? '₴ ГРИВНІ' : '₴ ДЕМО');
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
 
   const [audio, setAudio] = useState<AudioSettings>(() => soundEngine.getSettings());
@@ -268,7 +268,7 @@ export default function App() {
       const d = event.data;
       if (!d || (d.type !== 'GAME_HOST_INIT' && d.type !== 'GAME_HOST_BALANCE') || !Number.isFinite(d.balance)) return;
       walletAdapter.setHostBalance(d.balance);
-      setCurrencyLabel('ІГРОВІ ГРОШІ');
+      setCurrencyLabel('₴ ГРИВНІ');
       void syncWalletState();
     };
     window.addEventListener('message',receive);
