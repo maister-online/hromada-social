@@ -271,7 +271,6 @@ export default function App() {
             onDeleteRoom={online.deleteRoom}
             onPlaceBet={online.placeBet}
             onCancelBet={online.cancelBet}
-            onClaimBonus={online.claimBonus}
             onStartGame={online.startGame}
             onSendChat={online.sendChat}
             onSendLobbyChat={online.sendLobbyChat}
