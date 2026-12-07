@@ -178,13 +178,13 @@ export const SlotControlDeck: React.FC<SlotControlDeckProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  soundEngine.playUiClick();
+                  soundEngine.playDoubleButton();
                   onOpenRisk();
                 }}
                 className="flex-1 lg:flex-none min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/50 bg-gradient-to-r from-rose-600 to-orange-600 px-4 text-xs sm:text-sm font-extrabold text-white shadow-lg hover:brightness-110 transition whitespace-nowrap"
               >
                 <Flame className="h-4 w-4" />
-                <span>РИЗИК ×2</span>
+                <span>ПОДВОЇТИ ×2</span>
               </button>
               {onCollectWin && (
                 <button
