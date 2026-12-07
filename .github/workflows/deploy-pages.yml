@@ -35,6 +35,12 @@ jobs:
         run: |
           npm install --no-package-lock --no-audit --no-fund
           npm run build -- --base=/hromada-social/games/durak/ --outDir=..
+      - name: Extract original VIP slot games and connect shared wallet
+        run: node scripts/prepare-vip-slots.mjs
+      - name: TypeScript check VIP slot games
+        run: npx tsc --noEmit -p games/vip-slots/tsconfig.json
+      - name: Build original Aztec Gold and Crazy Monkey games
+        run: npx vite build --config games/vip-slots/vite.config.ts
       - name: Build main game
         run: npm run build
       - name: Upload Pages artifact
