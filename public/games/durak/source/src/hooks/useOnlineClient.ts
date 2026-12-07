@@ -312,7 +312,7 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
         wsRef.current = null;
       }
     };
-  }, [active]);
+  }, [active, profile.playerId, initialBalance]);
 
   useEffect(() => {
     if (!active) return;
