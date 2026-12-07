@@ -108,7 +108,7 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
   initialBalanceRef.current = initialBalance;
 
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
-  const [balance, setBalance] = useState<number>(10_000);
+  const [balance, setBalance] = useState<number>(0);
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [currentRoom, setCurrentRoom] = useState<RoomSummary | null>(null);
   const [chat, setChat] = useState<ChatMessage[]>([]);
@@ -402,13 +402,7 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
   const cancelBet = useCallback(() => {
     if (!currentRoom) return;
     sendMessage({ type: 'CANCEL_BET', roomId: currentRoom.roomId });
-  }, [sendMessage, currentRoom]);
-
-  const claimBonus = useCallback(() => {
-    sendMessage({ type: 'CLAIM_BONUS' });
-  }, [sendMessage]);
-
-  const toggleReady = useCallback(() => {
+  }, [sendMessage, currentRoom]);const toggleReady = useCallback(() => {
     if (!currentRoom) return;
     sendMessage({ type: 'TOGGLE_READY', roomId: currentRoom.roomId });
   }, [sendMessage, currentRoom]);
@@ -465,7 +459,6 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile, initial
     deleteRoom,
     placeBet,
     cancelBet,
-    claimBonus,
     toggleReady,
     startGame,
     restartGame,
