@@ -59,7 +59,9 @@ editSource('src/engines/aztecGoldEngine.ts',(s) => s
   .replace('50 ігрових ліній','21 ігрова лінія')
   .replace(/  \[0, 2, 2, 2, 0\], \/\/ 22[\s\S]*?  \[1, 0, 2, 1, 0\], \/\/ 50\n/,'')
   .replace('AZTEC_LINE_PRESETS = [1, 5, 10, 15, 20, 21, 30, 40, 50]','AZTEC_LINE_PRESETS = [1, 5, 10, 15, 20, 21]')
-  .replace('AZTEC_LINES_COUNT = 50','AZTEC_LINES_COUNT = 21'));
+  .replace('AZTEC_LINES_COUNT = 50','AZTEC_LINES_COUNT = 21')
+  .replace("if (sym === 'bonus') bonusPositions.push([r, row]);", "if (sym === 'bonus' && r >= 2) bonusPositions.push([r, row]);")
+  .replace('const bonusTriggered = bonusPositions.length >= 3;', 'const bonusTriggered = [2, 3, 4].every((reel) => bonusPositions.some(([bonusReel]) => bonusReel === reel));'));
 editSource('src/App.tsx',(s) => s.replaceAll('activeLines: 50','activeLines: 21'));
 editSource('src/components/AztecGoldGame.tsx',(s) => s
   .replace('savedState.activeLines ?? 50','savedState.activeLines ?? 21')
