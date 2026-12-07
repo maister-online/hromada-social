@@ -112,15 +112,15 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
             <div className="mt-1 break-all text-[10px] text-white/35">UID: {target.uid}</div>
             <div className="mt-3 flex items-center justify-between"><span className="text-xs text-white/55">Поточний баланс</span><b className="text-lg text-amber-200">₴ {target.credits.toLocaleString('uk-UA')}</b></div>
           </div>}
-          {target && <div className="space-y-2">
+          <div className="space-y-2">
             <label className="block text-xs font-bold text-white/70">Скільки додати (1–100 000)</label>
             <input type="number" min="1" max="100000" step="1" value={amount} onChange={(event) => setAmount(event.target.value)}
               className="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-3 text-sm outline-none focus:border-amber-300" />
-            <button type="button" onClick={grantCredits} disabled={busy}
+            <button type="button" onClick={grantCredits} disabled={busy || !target}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-700 px-4 py-3 text-sm font-black disabled:opacity-50">
               <Coins className="h-4 w-4" />{busy ? 'ОБРОБКА…' : 'НАРАХУВАТИ КРЕДИТИ'}
             </button>
-          </div>}
+          </div>
           {error && <p role="alert" className="rounded-lg border border-rose-400/25 bg-rose-950/30 p-3 text-xs text-rose-200">{error}</p>}
           {message && <p role="status" className="rounded-lg border border-emerald-400/25 bg-emerald-950/30 p-3 text-xs leading-relaxed text-emerald-200">{message}<span className="mt-1 block text-emerald-100/70">Щоб оновити баланс у грі, перезавантаж гру на пристрої гравця.</span></p>}
         </div>
