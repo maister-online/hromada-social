@@ -329,43 +329,41 @@ export interface DiamondCellOutcome {
 }
 
 /**
- * Classic Aztec Gold Pyramid Bonus: 51 hidden pyramids, three selections, and six prize tiers.
- * Finding the Diamond Pyramid unlocks the Diamond Chamber.
+ * MegaJack Aztec Gold pyramid bonus model.
+ * Three attempts; six pyramid outcomes use inverse-multiplier weighting.
+ * Multipliers are applied to the complete spin stake (lineBet × activeLines).
+ * Reference model: slotopol/server, aztecgold/aztecpyramid.go.
  */
 export function generatePyramidOptions(rng: RngProvider = defaultRng): PyramidOption[] {
-  // The original Pyramid Bonus presents 51 selectable pyramids and allows
-  // three picks. The fixed tiers are multipliers of the full round stake,
-  // not the per-line bet: at 1 credit × 5 lines, Bronze pays 80 and Silver 200.
-  const tiers: Array<{
-    tier: PyramidTier;
-    labelUk: string;
-    multiplier: number;
-    count: number;
-    unlocksDiamondChamber?: boolean;
-  }> = [
-    { tier: 'wood', labelUk: 'Дерев’яна піраміда', multiplier: 4, count: 10 },
-    { tier: 'stone', labelUk: 'Кам’яна піраміда', multiplier: 8, count: 10 },
-    { tier: 'bronze', labelUk: 'Бронзова піраміда', multiplier: 16, count: 10 },
-    { tier: 'silver', labelUk: 'Срібна піраміда', multiplier: 40, count: 10 },
-    { tier: 'gold', labelUk: 'Золота піраміда', multiplier: 80, count: 10 },
-    { tier: 'diamond', labelUk: 'Алмазна піраміда', multiplier: 0, count: 1, unlocksDiamondChamber: true },
+  const tiers: Array<{ tier: PyramidTier; labelUk: string; multiplier: number }> = [
+    { tier: 'wood', labelUk: 'Дерев’яна піраміда', multiplier: 10 },
+    { tier: 'stone', labelUk: 'Кам’яна піраміда', multiplier: 12 },
+    { tier: 'bronze', labelUk: 'Бронзова піраміда', multiplier: 15 },
+    { tier: 'silver', labelUk: 'Срібна піраміда', multiplier: 20 },
+    { tier: 'gold', labelUk: 'Золота піраміда', multiplier: 25 },
+    { tier: 'diamond', labelUk: 'Алмазна піраміда', multiplier: 51 },
   ];
 
-  const options = tiers.flatMap((tier) =>
-    Array.from({ length: tier.count }, () => ({
-      tier: tier.tier,
-      labelUk: tier.labelUk,
-      multiplier: tier.multiplier,
-      unlocksDiamondChamber: Boolean(tier.unlocksDiamondChamber),
-    }))
-  );
-
-  for (let i = options.length - 1; i > 0; i--) {
-    const j = rng.nextInt(i + 1);
-    [options[i], options[j]] = [options[j], options[i]];
-  }
-
-  return options.map((option, id) => ({ ...option, id }));
+  // The reference implementation assigns probability proportional to 1 / multiplier.
+  const weightTotal = tiers.reduce((sum, tier) => sum + 1 / tier.multiplier, 0);
+  return tiers.map((_, id) => {
+    let roll = rng.next() * weightTotal;
+    let selected = tiers[tiers.length - 1];
+    for (const tier of tiers) {
+      roll -= 1 / tier.multiplier;
+      if (roll <= 0) {
+        selected = tier;
+        break;
+      }
+    }
+    return {
+      id,
+      tier: selected.tier,
+      labelUk: selected.labelUk,
+      multiplier: selected.multiplier,
+      unlocksDiamondChamber: selected.tier === 'diamond',
+    };
+  });
 }
 /**
  * Генерує рядок із 5 кам'яних блоків для Алмазної Кімнати (5 рівнів знизу вгору).
