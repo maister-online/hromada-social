@@ -2179,6 +2179,9 @@ export default function App() {
 
       {screen === 'CITY' && (
         <CityView
+          userId={user.uid}
+          playerName={displayName || user.displayName || 'Гравець'}
+          playerAvatar={user.photoURL || ''}
           credits={gameState.credits}
           goldCoins={gameState.goldCoins ?? 0}
           amberShards={gameState.amberShards ?? 0}
