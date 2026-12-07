@@ -181,6 +181,7 @@ export interface OnlinePlayerSummary {
 
 export type ClientWsMessage =
   | { type: 'HELLO'; playerId: string; name: string; avatarId: string; initialBalance?: number }
+  | { type: 'SYNC_BALANCE'; balance: number }
   | { type: 'UPDATE_PROFILE'; name: string; avatarId: string }
   | { type: 'CLAIM_BONUS' }
   | { type: 'LIST_ROOMS' }
