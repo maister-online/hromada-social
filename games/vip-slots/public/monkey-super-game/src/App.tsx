@@ -18,10 +18,12 @@ const LINE_BET_OPTIONS = [1, 2, 5, 10, 25];
 const ACTIVE_LINES_OPTIONS = [1, 3, 5, 9];
 
 export default function App() {
-  const [lineBet, setLineBet] = useState<number>(5);
-  const [activeLines, setActiveLines] = useState<number>(9);
-  const [balance, setBalance] = useState<number>(10000);
-  const [sessionId, setSessionId] = useState<string>(() => makeSessionId());
+  const params = new URLSearchParams(window.location.search);
+  const embedded = params.get('embedded') === '1';
+  const [lineBet, setLineBet] = useState<number>(() => Number(params.get('lineBet')) || 5);
+  const [activeLines, setActiveLines] = useState<number>(() => Number(params.get('activeLines')) || 9);
+  const [balance, setBalance] = useState<number>(() => Number(params.get('balance')) || 0);
+  const [sessionId, setSessionId] = useState<string>(() => params.get('sessionId') || makeSessionId());
   const [lastSettled, setLastSettled] = useState<SuperGameResult | null>(null);
 
   const hostSettledIdsRef = useRef<Set<string>>(new Set());
@@ -50,13 +52,17 @@ export default function App() {
     }
     hostSettledIdsRef.current.add(result.sessionId);
 
-    setBalance((prev) => prev + result.totalWin);
+    if (embedded && window.parent !== window) {
+      window.parent.postMessage({ type: 'MONKEY_SUPER_GAME_COMPLETE', result }, window.location.origin);
+    } else {
+      setBalance((prev) => prev + result.totalWin);
+    }
     setLastSettled(result);
   }, []);
 
   return (
     <div className="flex flex-col w-full h-screen min-h-screen bg-stone-950 text-stone-100 overflow-hidden">
-      <nav
+      {!embedded && <nav
         aria-label="Параметри ставки автомата"
         className="relative z-50 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-stone-950 border-b border-stone-800 text-xs"
       >
@@ -119,7 +125,7 @@ export default function App() {
             )}
           </div>
         </div>
-      </nav>
+      </nav>}
 
       <div className="flex-1 min-h-0 w-full">
         <MonkeySuperGame
