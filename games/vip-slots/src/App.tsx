@@ -198,7 +198,7 @@ export default function App() {
 
   // ==================== ISOLATED SANDBOX & PROBABILITY TEST LAB STATE ====================
   // Strictly isolated in-memory: NEVER reads/writes DemoWalletAdapter or real localStorage balance/jackpots!
-  const [demoHubOpen, setDemoHubOpen] = useState<boolean>(false);
+  const [demoHubOpen, setDemoHubOpen] = useState<boolean>(() => new URLSearchParams(window.location.search).get('showcase') === '1' && !isHostEmbedded);
   const [sandboxBalance, setSandboxBalance] = useState<number>(10000);
   const [sandboxJackpotState, setSandboxJackpotState] = useState<JackpotState>(() =>
     createInitialJackpotState()
