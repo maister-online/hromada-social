@@ -822,10 +822,10 @@ if (evalResult.freeSpinsAwarded > 0) {
               </div>
               <div className="leading-tight">
                 <div className="text-[10px] sm:text-sm font-black tracking-wide text-cyan-300 drop-shadow">
-                  SCATTER
+                  СКАТЕР
                 </div>
                 <div className="text-[10px] sm:text-sm font-black tracking-wide text-cyan-300 drop-shadow">
-                  BONUS ×2–×5
+                  БОНУС ×2–×5
                 </div>
               </div>
             </div>
@@ -833,7 +833,7 @@ if (evalResult.freeSpinsAwarded > 0) {
             <div className="flex flex-col items-center">
               <div className="w-full max-w-xs rounded-t-xl border-2 border-amber-400 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 px-3 py-0.5 text-center shadow">
                 <h1 className="font-display text-sm sm:text-xl font-black tracking-wider text-stone-900 drop-shadow-sm">
-                  AZTEC GOLD
+                  ПІРАМІДИ
                 </h1>
               </div>
               <div
@@ -1208,7 +1208,7 @@ if (evalResult.freeSpinsAwarded > 0) {
         </div>
       </div>
 
-      {/* DEDICATED AZTEC GOLD BONUS STAGES (DRUM / PYRAMID LADDER / 5x5 DIAMOND CHAMBER) */}
+      {/* DEDICATED ПІРАМІДИ BONUS STAGES (DRUM / PYRAMID LADDER / 5x5 DIAMOND CHAMBER) */}
       {bonusStage.type !== 'none' && (
         <AztecGoldBonusStage
           bonusStage={bonusStage}
