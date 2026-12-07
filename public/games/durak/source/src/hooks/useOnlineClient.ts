@@ -96,13 +96,14 @@ function saveRoomSession(session: StoredRoomSession | null): void {
 
 export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
 
-export function useOnlineClient(active: boolean, profile: PlayerProfile) {
+export function useOnlineClient(active: boolean, profile: PlayerProfile, initialBalance = 0) {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const reconnectAttemptRef = useRef(0);
   const profileRef = useRef(profile);
   profileRef.current = profile;
+  const balanceRef = useRef<number | null>(null);
 
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
   const [balance, setBalance] = useState<number>(10_000);
@@ -167,6 +168,7 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile) {
             playerId: p.playerId,
             name: p.name,
             avatarId: p.avatarId,
+            initialBalance,
           } satisfies ClientWsMessage)
         );
 
@@ -195,11 +197,19 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile) {
 
         switch (msg.type) {
           case 'WELCOME':
+            balanceRef.current = msg.balance;
             setBalance(msg.balance);
             break;
-          case 'BALANCE_UPDATED':
+          case 'BALANCE_UPDATED': {
+            const previous = balanceRef.current;
+            balanceRef.current = msg.balance;
             setBalance(msg.balance);
+            const delta = previous === null ? 0 : msg.balance - previous;
+            if (delta !== 0 && window.parent !== window) {
+              window.parent.postMessage({ type: 'DURAK_BALANCE_DELTA', delta }, window.location.origin);
+            }
             break;
+          }
           case 'ONLINE_PRESENCE':
             setOnlineCount(msg.onlineCount);
             setOnlinePlayers(msg.players);
@@ -211,6 +221,7 @@ export function useOnlineClient(active: boolean, profile: PlayerProfile) {
             setCurrentRoom(msg.room);
             setChat(msg.chat);
             setGameView(msg.gameView);
+            balanceRef.current = msg.balance;
             setBalance(msg.balance);
             setErrorMessage(null);
             saveRoomSession({
