@@ -317,7 +317,7 @@ export const DemoAndTestHub: React.FC<DemoAndTestHubProps> = ({
                         <span>Super Bonus (Дві таблички «?»)</span>
                       </div>
                       <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">
-                        Миттєвий вхід у 2-й етап із базовим призом ×12: оберіть ліву (3 LINE) або праву (7 LINE) кам’яну табличку зі Скарбом або Черепом.
+                        Миттєвий вхід у 2-й етап із базовим призом ×12: оберіть ліву (3 LINE) або праву (5 LINE) кам’яну табличку зі Скарбом або Черепом.
                       </p>
                     </div>
                     <span className="mt-3 text-xs font-semibold text-amber-300">
