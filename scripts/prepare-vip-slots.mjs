@@ -82,7 +82,6 @@ editSource('src/App.tsx',(s) => s
   .replace(/\s*<JackpotCelebrationOverlay[\s\S]*?\/>\s*<JackpotCelebrationOverlay[\s\S]*?\/>\s*/,'\n'));
 editSource('src/components/SlotModals.tsx',(s) => s.replaceAll('1–50 ліній','1–21 лінія').replaceAll('1–50','1–21'));
 editSource('src/components/DemoAndTestHub.tsx',(s) => s.replaceAll('50 ліній','21 лінія').replaceAll('(50 ліній)','(21 лінія)'));
-editSource('metadata.json',(s) => s.replaceAll('Aztec Gold (50 ліній)','Aztec Gold (21 лінія)'));
 console.log('Applied classic Aztec 21-line rules, five-dragon JACKPOT trigger, and Crazy Monkey original bonus-only jackpot rules.');
 
 const adapter = String.raw`import type { WalletBalance, WalletTransaction } from '../types/slot';
