@@ -208,10 +208,10 @@ export const HelpAndMathModal: React.FC<{
         <div className="space-y-4 text-sm text-stone-300 leading-relaxed">
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
             <h3 className="font-display text-base font-bold text-amber-300">
-              Додатковий VIP Jackpot «Дикого Полісся»
+              Головний джекпот «Дикого Полісся»
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-stone-200">
-              Єдиний накопичувальний джекпот (<strong>ЄДИНИЙ СПІЛЬНИЙ ДЖЕКПОТ</strong>) є власною VIP-надбудовою клубу «Дике Полісся» поверх класичних правил автоматів Піраміди і Шалена мавпа 2005–2007 років.
+              Для обох автоматів діє один спільний накопичувальний банк. Частина кожної платної ставки додається до джекпоту. Після виграшу банк повертається до початкового фонду.
             </p>
           </div>
 
@@ -221,41 +221,23 @@ export const HelpAndMathModal: React.FC<{
                 <tr className="border-b border-white/15 text-stone-400 font-sans">
                   <th className="py-2 pr-3">Рівень</th>
                   <th className="py-2 pr-3">Стартовий фонд</th>
-                  <th className="py-2 pr-3">Відрахування зі ставки</th>
-                  <th className="py-2">Базовий шанс (при ставці 50)</th>
+                  <th className="py-2 pr-3">Внесок зі ставки</th>
+                  <th className="py-2">Шанс виграшу</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
                 <tr>
-                  <td className="py-2 pr-3 font-bold text-emerald-300">MINI VIP</td>
-                  <td className="py-2 pr-3">250 крд</td>
-                  <td className="py-2 pr-3">0.35%</td>
-                  <td className="py-2">0.050% (~1 / 2 000)</td>
-                </tr>
-                <tr>
-                  <td className="py-2 pr-3 font-bold text-cyan-300">MINOR VIP</td>
-                  <td className="py-2 pr-3">1 250 крд</td>
-                  <td className="py-2 pr-3">0.30%</td>
-                  <td className="py-2">0.010% (~1 / 10 000)</td>
-                </tr>
-                <tr>
-                  <td className="py-2 pr-3 font-bold text-fuchsia-300">MAJOR VIP</td>
-                  <td className="py-2 pr-3">6 500 крд</td>
-                  <td className="py-2 pr-3">0.25%</td>
-                  <td className="py-2">0.00192% (~1 / 52 000)</td>
-                </tr>
-                <tr>
-                  <td className="py-2 pr-3 font-bold text-amber-300">GRAND VIP</td>
-                  <td className="py-2 pr-3">25 000 крд</td>
-                  <td className="py-2 pr-3">0.15%</td>
-                  <td className="py-2">0.00040% (~1 / 250 000)</td>
+                  <td className="py-2 pr-3 font-bold text-amber-300">ГОЛОВНИЙ</td>
+                  <td className="py-2 pr-3">32 500 грн</td>
+                  <td className="py-2 pr-3">1,05%</td>
+                  <td className="py-2">Буде налаштовано окремо</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <p className="text-xs text-stone-400">
-            Загалом 1.05% від кожної платної ставки поповнює 4 фонди (разом із резервним стартовим фондом це дає ~2.00% Jackpot RTP). Шанс розіграшу масштабується пропорційно ставці (від ×0.18 до ×10.0), щоб очікуване повернення залишалось однаковим на будь-якій ставці. Після виграшу відповідний пул миттєво скидається до свого стартового фонду.
+            Наразі активний один спільний банк. Точну ймовірність виграшу узгодимо окремо з математикою гри; показник у цій таблиці поки не є остаточним.
           </p>
         </div>
       )}
