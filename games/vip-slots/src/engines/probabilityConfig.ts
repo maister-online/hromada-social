@@ -1,9 +1,9 @@
 /**
- * Централізована математична специфікація ймовірностей для «Дике Полісся — VIP Slots».
+ * Централізована математична специфікація ймовірностей для «Дике Полісся — VIP-слоти».
  * Всі бонусні та базові механіки працюють на незалежному CSPRNG (node:crypto / Web Crypto)
  * без прихованої підкрутки від балансу, попередніх програшів або розміру ставки
- * (окрім явно задокументованих правил: каска Crazy Monkey від 45 крд та пропорційний
- * внесок/шанс у накопичувальному VIP Jackpot).
+ * (окрім явно задокументованих правил: каска Шалена мавпа від 45 крд та пропорційний
+ * внесок/шанс у накопичувальному спільний джекпот).
  */
 
 export interface ProbabilitySpecEntry {
@@ -38,21 +38,21 @@ export const CRAZY_MONKEY_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
   },
   {
     key: 'cm_super_no_helmet',
-    labelUk: 'Проходження всіх 5 мотузок → Super Bonus (без каски, ставка < 45)',
+    labelUk: 'Проходження всіх 5 мотузок → Супербонус (без каски, ставка < 45)',
     theoreticalPercent: '7.78%',
     theoreticalOdds: '1 / 12.9 бонусів (0.6⁵)',
     notesUk: 'Усі 5 мотузок мають бути з бананами.',
   },
   {
     key: 'cm_super_with_helmet',
-    labelUk: 'Проходження всіх 5 мотузок → Super Bonus (з каскою, ставка ≥ 45)',
+    labelUk: 'Проходження всіх 5 мотузок → Супербонус (з каскою, ставка ≥ 45)',
     theoreticalPercent: '33.70%',
     theoreticalOdds: '1 / 3.0 бонусів',
     notesUk: 'Допускається до 1 перешкоди завдяки захисній касці.',
   },
   {
     key: 'cm_super_treasure',
-    labelUk: 'Super Bonus «?» табличка: Скарб (×35 / ×50 / ×75 / ×100)',
+    labelUk: 'Супербонус «?» табличка: Скарб (×35 / ×50 / ×75 / ×100)',
     theoreticalPercent: '50.00%',
     theoreticalOdds: '1 / 2 таблички (12.5% на кожен приз)',
     notesUk: 'Череп (50.00%) завершує Супербонус (×0), зберігаючи весь виграш із мотузок.',
@@ -62,7 +62,7 @@ export const CRAZY_MONKEY_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
 export const AZTEC_GOLD_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
   {
     key: 'az_pyramid_trigger',
-    labelUk: 'Випадіння 3+ Золотих Пірамід (запуск Pyramid Bonus)',
+    labelUk: 'Випадіння 3+ Золотих Пірамід (запуск бонус пірамід)',
     theoreticalPercent: '0.506%',
     theoreticalOdds: '1 / 198 спінів',
     notesUk: 'Незалежні стрічки по 52 позиції (2/52 на б.1,3,5 та 1/52 на б.2,4).',
@@ -79,13 +79,13 @@ export const AZTEC_GOLD_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
     labelUk: 'Перший вибір піраміди (кожен із 6 рівнів)',
     theoreticalPercent: '16.67%',
     theoreticalOdds: '1 / 6 рівноймовірно',
-    notesUk: 'Дерев’яна, Кам’яна, Бронзова, Срібна, Золота, Алмазна перемішуються Fisher–Yates.',
+    notesUk: 'Дерев’яна, Кам’яна, Бронзова, Срібна, Золота, Алмазна перемішуються алгоритмом Фішера — Єйтса.',
   },
   {
     key: 'az_diamond_unlock',
-    labelUk: 'Перехід у Super Bonus «Алмазна Кімната» (за 3 спроби)',
+    labelUk: 'Перехід у Супербонус «Алмазна Кімната» (за 3 спроби)',
     theoreticalPercent: '50.00%',
-    theoreticalOdds: '3 / 6 спроб у Pyramid Bonus',
+    theoreticalOdds: '3 / 6 спроб у бонус пірамід',
     notesUk: 'Відкриття Алмазної піраміди на будь-якій із 3 спроб відкриває 5×5 Алмазну Кімнату.',
   },
   {
@@ -111,10 +111,10 @@ export const AZTEC_GOLD_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
   },
 ];
 
-export const VIP_JACKPOT_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
+export const VIP_ДЖЕКПОТ_PROBABILITY_SPEC: readonly ProbabilitySpecEntry[] = [
   {
     key: 'jp_single',
-    labelUk: 'Єдиний спільний JACKPOT (старт 32 500 крд · внесок 1.05%)',
+    labelUk: 'Єдиний спільний ДЖЕКПОТ (старт 32 500 крд · внесок 1.05%)',
     theoreticalPercent: '0.062323%',
     theoreticalOdds: '1 / 1 605 при ставці 50 крд',
     notesUk: 'Один накопичувальний пул для обох автоматів. Усі ставки поповнюють один банк; після виграшу банк повертається до стартового фонду.',
