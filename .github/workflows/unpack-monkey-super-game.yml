@@ -31,7 +31,12 @@ jobs:
           fi
           echo "Unpacked files:"
           find games/vip-slots/public/monkey-super-game -type f -printf '%P (%s bytes)\n' | head -200
-      - name: Commit extracted game assets
+      - name: Build standalone Monkey Super Game
+        run: |
+          cd games/vip-slots/public/monkey-super-game
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Commit extracted game assets and production build
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
