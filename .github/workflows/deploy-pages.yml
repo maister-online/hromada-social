@@ -1,7 +1,5 @@
 name: Deploy Polissia Fishing to GitHub Pages
 
-# Build every proposed change; publish only commits merged into main.
-# A fresh push deployment also refreshes Pages after repository visibility changes.
 on:
   push:
     branches: [main]
@@ -24,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install main game dependencies
         run: npm install
       - name: Dependency security audit
         run: npm audit --audit-level=high
@@ -35,12 +33,17 @@ jobs:
         run: |
           npm install --no-package-lock --no-audit --no-fund
           npm run build -- --base=/hromada-social/games/durak/ --outDir=..
-      - name: Extract original VIP slot games and connect shared wallet
+      - name: Extract original VIP slot games from integrated ZIP
         run: node scripts/prepare-vip-slots.mjs
+      - name: Install VIP slot game dependencies
+        working-directory: games/vip-slots
+        run: npm install --no-package-lock --no-audit --no-fund
       - name: TypeScript check VIP slot games
-        run: npx tsc --noEmit -p games/vip-slots/tsconfig.json
+        working-directory: games/vip-slots
+        run: npm run lint
       - name: Build original Aztec Gold and Crazy Monkey games
-        run: npx vite build --config games/vip-slots/vite.config.ts
+        working-directory: games/vip-slots
+        run: npm run build
       - name: Build main game
         run: npm run build
       - name: Upload Pages artifact
