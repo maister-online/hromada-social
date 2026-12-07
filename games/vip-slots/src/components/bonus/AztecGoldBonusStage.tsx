@@ -683,7 +683,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
     );
   }
 
-  /* -------------------- STAGE 1: 6 STEPPED PYRAMIDS COURTYARD -------------------- */
+  /* -------------------- STAGE 1: 51 STEPPED PYRAMIDS COURTYARD -------------------- */
   if (bonusStage.type === 'pyramid') {
     const showPlainSummary = bonusStage.finished && !bonusStage.unlockedDiamond;
 
