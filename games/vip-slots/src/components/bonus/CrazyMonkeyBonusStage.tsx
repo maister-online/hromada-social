@@ -829,7 +829,7 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
 
         if (!isPulled) {
           const swayPhase = t * 2.1 + idx * 1.15;
-          const swayAmp = prefersReducedMotion ? 0 : isActiveHere ? 3 : isHovered ? 8 : 6;
+          const swayAmp = prefersReducedMotion ? 0 : isActiveHere ? 15 : isHovered ? 9 : 6;
           const ropeLen = ropeLenBase + sim.ropeStretch[idx];
           const endX = rx + Math.sin(swayPhase) * swayAmp;
           const endY = ropeAnchorY + ropeLen;
@@ -970,15 +970,19 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
       if (mascotImage?.complete && mascotImage.naturalWidth > 0) {
         // Use the exact same mascot artwork as the Super Bonus screen.
         // Small motion is applied to the whole sprite so the character remains visually consistent.
+        const isPullingRope = scene.monkeyMood === 'moving' && scene.activeRopeIdx !== null;
+        const pullCycle = isPullingRope && !prefersReducedMotion ? Math.sin(t * 18) : 0;
         const mascotBob =
           scene.monkeyMood === 'happy' ? Math.abs(Math.sin(t * 12)) * 5 :
           scene.monkeyMood === 'jumping' ? -Math.abs(Math.sin(t * 14)) * 8 :
+          isPullingRope ? Math.abs(pullCycle) * 5 :
           Math.sin(t * 4.5) * 1.8;
         ctx.save();
-        ctx.translate(monkeyCanvasX, monkeyCanvasY + mascotBob);
-        ctx.rotate(scene.monkeyMood === 'bonked' ? 0.08 : 0);
-        const mascotWidth = 132 * monkeyScale;
-        const mascotHeight = 145 * monkeyScale;
+        ctx.translate(monkeyCanvasX + (isPullingRope ? pullCycle * 3 : 0), monkeyCanvasY + mascotBob);
+        ctx.rotate(scene.monkeyMood === 'bonked' ? 0.08 : isPullingRope ? pullCycle * 0.055 : 0);
+        ctx.scale(isPullingRope ? 1 + Math.abs(pullCycle) * 0.018 : 1, isPullingRope ? 1 - Math.abs(pullCycle) * 0.012 : 1);
+        const mascotWidth = 142 * monkeyScale;
+        const mascotHeight = 154 * monkeyScale;
         ctx.drawImage(
           mascotImage,
           -mascotWidth / 2,
@@ -991,6 +995,15 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
           ctx.translate(0, -mascotHeight * 0.88);
           drawHardHat(ctx, 23 * monkeyScale);
           ctx.restore();
+        }
+        // A tug produces a visible body recoil while the selected vine snaps and swings.
+        if (isPullingRope) {
+          const tugGlow = 0.12 + Math.abs(pullCycle) * 0.2;
+          ctx.strokeStyle = `rgba(255,214,102,${tugGlow})`;
+          ctx.lineWidth = 4 * monkeyScale;
+          ctx.beginPath();
+          ctx.arc(0, -mascotHeight * 0.72, 42 * monkeyScale, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.stroke();
         }
         ctx.restore();
       } 
