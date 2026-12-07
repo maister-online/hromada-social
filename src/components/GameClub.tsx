@@ -115,7 +115,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    if(data.type==='GAME_EXIT'){reset('lobby');return;}
    if(data.type==='GAME_BALANCE_DELTA' && Number.isFinite(data.delta)){
     const delta=Math.round(Number(data.delta)*100)/100;
-    if(delta!==0) { onChangeCredits(delta); if(delta<0) void processJackpotStake(-delta,game==='aztec'?'aztec_gold':'crazy_monkey',externalGameFrameRef.current?.contentWindow,data.roundId); }
+    if(delta!==0) { onChangeCredits(delta); if(delta<0) void processJackpotStake(-delta,typeof data.gameId==='string'?data.gameId:(game==='aztec'?'aztec_gold':'crazy_monkey'),externalGameFrameRef.current?.contentWindow,data.roundId); }
    }
   };
   window.addEventListener('message',receiveGameMessage);
