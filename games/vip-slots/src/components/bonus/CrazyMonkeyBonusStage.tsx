@@ -217,9 +217,10 @@ function drawArticulatedMonkey(
     mood: MonkeyBonusSceneState['monkeyMood'];
     hasHelmet: boolean;
     facingDir: number;
+    isPulling?: boolean;
   }
 ): void {
-  const { x, y, scale, time, mood, hasHelmet, facingDir } = opts;
+  const { x, y, scale, time, mood, hasHelmet, facingDir, isPulling = false } = opts;
 
   const isWalking = mood === 'moving';
   const isJumping = mood === 'jumping';
@@ -230,7 +231,7 @@ function drawArticulatedMonkey(
   const walkCycle = isWalking ? Math.sin(time * 22) : 0;
   const breathe = Math.sin(time * 4.5) * 2.2;
   const happyJump = isHappy ? Math.abs(Math.sin(time * 12)) * 12 : 0;
-  const bodyTilt = isBonked ? 0.14 : isWalking ? walkCycle * 0.08 * facingDir : 0;
+  const bodyTilt = isBonked ? 0.14 : isPulling ? -0.12 + Math.sin(time * 18) * 0.055 : isWalking ? walkCycle * 0.08 * facingDir : 0;
 
   ctx.save();
   ctx.translate(x, y - happyJump);
@@ -311,8 +312,8 @@ function drawArticulatedMonkey(
 
   // Articulated arms
   const raiseUp = isJumping || isHappy;
-  const armAngleL = raiseUp ? -2.35 + Math.sin(time * 14) * 0.2 : isShielded ? -1.4 : 0.45 + walkCycle * 0.4;
-  const armAngleR = raiseUp ? -0.8 - Math.sin(time * 14) * 0.2 : isShielded ? -1.75 : -0.45 - walkCycle * 0.4;
+  const armAngleL = raiseUp ? -2.35 + Math.sin(time * 14) * 0.2 : isPulling ? -2.15 + Math.sin(time * 18) * 0.08 : isShielded ? -1.4 : 0.45 + walkCycle * 0.4;
+  const armAngleR = raiseUp ? -0.8 - Math.sin(time * 14) * 0.2 : isPulling ? -0.95 - Math.sin(time * 18) * 0.08 : isShielded ? -1.75 : -0.45 - walkCycle * 0.4;
 
   for (const [sx, ang] of [
     [-21, armAngleL],
@@ -961,98 +962,24 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
         }
       }
 
-      // 3. Draw Crazy Monkey (articulated rig + hard hat)
+      // 3. Draw the monkey as a fully articulated standing character.
+      // Do not draw the old hanging mascot sprite: feet stay planted while both arms grip and tug the rope.
       const monkeyCanvasX = w * sim.monkeyX;
       const monkeyCanvasY = monkeyFloorY + sim.monkeyYOffset;
       const monkeyScale = Math.max(0.72, Math.min(1.18, h / 340));
-
-      const mascotImage = imagesRef.current.mascot;
-      if (mascotImage?.complete && mascotImage.naturalWidth > 0) {
-        // Use the exact same mascot artwork as the Super Bonus screen.
-        // Small motion is applied to the whole sprite so the character remains visually consistent.
-        const isPullingRope = scene.activeRopeIdx !== null && (scene.monkeyMood === 'moving' || scene.monkeyMood === 'jumping');
-        const pullCycle = isPullingRope && !prefersReducedMotion ? Math.sin(t * 18) : 0;
-        const mascotBob =
-          scene.monkeyMood === 'happy' ? Math.abs(Math.sin(t * 12)) * 5 :
-          scene.monkeyMood === 'jumping' ? -Math.abs(Math.sin(t * 14)) * 8 :
-          isPullingRope ? Math.abs(pullCycle) * 5 :
-          Math.sin(t * 4.5) * 1.8;
-        ctx.save();
-        ctx.translate(monkeyCanvasX + (isPullingRope ? pullCycle * 3 : 0), monkeyCanvasY + mascotBob);
-        ctx.rotate(scene.monkeyMood === 'bonked' ? 0.08 : isPullingRope ? pullCycle * 0.055 : 0);
-        ctx.scale(isPullingRope ? 1 + Math.abs(pullCycle) * 0.018 : 1, isPullingRope ? 1 - Math.abs(pullCycle) * 0.012 : 1);
-        const mascotWidth = 142 * monkeyScale;
-        const mascotHeight = 154 * monkeyScale;
-        ctx.drawImage(
-          mascotImage,
-          -mascotWidth / 2,
-          -mascotHeight,
-          mascotWidth,
-          mascotHeight
-        );
-        if (scene.helmetIntact) {
-          ctx.save();
-          ctx.translate(0, -mascotHeight * 0.88);
-          drawHardHat(ctx, 23 * monkeyScale);
-          ctx.restore();
-        }
-        // A tug produces a visible body recoil while the selected vine snaps and swings.
-        if (isPullingRope) {
-          // Two articulated forearms reach up and grip the selected vine.
-          // The feet remain planted on monkeyFloorY while the torso leans back
-          // and the hands pull down in a visible, rhythmic tug.
-          const tug = Math.sin(t * 18);
-          const shoulderY = -mascotHeight * 0.62;
-          const handY = -mascotHeight * (0.91 + Math.max(0, tug) * 0.025);
-          const handSpread = 12 + Math.abs(tug) * 2;
-          ctx.save();
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          for (const side of [-1, 1]) {
-            ctx.strokeStyle = '#4b1f0b';
-            ctx.lineWidth = 13 * monkeyScale;
-            ctx.beginPath();
-            ctx.moveTo(side * 30 * monkeyScale, shoulderY);
-            ctx.quadraticCurveTo(
-              side * 35 * monkeyScale,
-              shoulderY - 13 * monkeyScale,
-              side * handSpread * monkeyScale,
-              handY
-            );
-            ctx.stroke();
-            ctx.strokeStyle = '#a9571c';
-            ctx.lineWidth = 8 * monkeyScale;
-            ctx.beginPath();
-            ctx.moveTo(side * 30 * monkeyScale, shoulderY);
-            ctx.quadraticCurveTo(
-              side * 35 * monkeyScale,
-              shoulderY - 13 * monkeyScale,
-              side * handSpread * monkeyScale,
-              handY
-            );
-            ctx.stroke();
-            ctx.fillStyle = '#e8ad72';
-            ctx.strokeStyle = '#4b1f0b';
-            ctx.lineWidth = 2 * monkeyScale;
-            ctx.beginPath();
-            ctx.ellipse(side * handSpread * monkeyScale, handY, 7 * monkeyScale, 9 * monkeyScale, side * -0.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-          }
-          // Bright contact glint makes the grip point readable against the vine.
-          ctx.strokeStyle = `rgba(255,214,102,${0.18 + Math.abs(tug) * 0.25})`;
-          ctx.lineWidth = 4 * monkeyScale;
-          ctx.beginPath();
-          ctx.arc(0, -mascotHeight * 0.72, 42 * monkeyScale, Math.PI * 1.08, Math.PI * 1.92);
-          ctx.stroke();
-          ctx.restore();
-        }
-        ctx.restore();
-      } 
-      // Never replace the game mascot with a procedural Canvas drawing.
-      // The bonus scene uses the repository's dedicated transparent mascot artwork;
-      // the animation is applied to that sprite above. If the asset is still loading,
-      // leave this frame clear rather than showing a different, mismatched character.
+      const isPullingRope =
+        scene.activeRopeIdx !== null &&
+        (scene.monkeyMood === 'moving' || scene.monkeyMood === 'jumping');
+      drawArticulatedMonkey(ctx, {
+        x: monkeyCanvasX,
+        y: monkeyCanvasY,
+        scale: monkeyScale,
+        time: t,
+        mood: scene.monkeyMood,
+        hasHelmet: scene.helmetIntact,
+        facingDir: 1,
+        isPulling: isPullingRope,
+      });
 
       // 4. Falling Item Physics (gravity acceleration + angular spin + canopy shadow)
       if (scene.fallingItem && scene.fallingItem.dropped) {
