@@ -198,7 +198,7 @@ export const JackpotCelebrationOverlay: React.FC<JackpotCelebrationOverlayProps>
 
   const cfg = JACKPOT_CONFIG[winEvent.tier];
   const theme = TIER_VISUAL_THEME[winEvent.tier];
-  const gameTitle = winEvent.gameId === 'aztec_gold' ? 'Aztec Gold' : 'Crazy Monkey';
+  const gameTitle = winEvent.gameId === 'aztec_gold' ? 'Піраміди' : 'Шалена мавпа';
 
   return (
     <div
