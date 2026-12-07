@@ -476,7 +476,7 @@ export default function App() {
           roundId: winEvent.roundId,
           amount: winEvent.amount,
           idempotencyKey: `credit-jackpot-${winEvent.id}`,
-          description: `VIP Jackpot · ${cfg.labelUk} (${winEvent.gameId === 'aztec_gold' ? 'Aztec Gold' : 'Crazy Monkey'})`,
+          description: `VIP Jackpot · ${cfg.labelUk} (${winEvent.gameId === 'aztec_gold' ? 'Піраміди' : 'Шалена мавпа'})`,
         });
         await syncWalletState();
         setActiveJackpotWin(winEvent);
