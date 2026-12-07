@@ -5,7 +5,7 @@ import {
   SuperGameModuleProps,
   SuperGameResult,
   calculateCreditWin,
-} from '@/src/shared/superGameContract';
+} from '../../shared/superGameContract';
 import {
   HELMET_BET_THRESHOLD,
   RopeSlotState,
