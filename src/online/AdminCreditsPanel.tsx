@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { collection, doc, getDoc, getDocs, limit, query, runTransaction, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, query, runTransaction, where, type DocumentSnapshot } from 'firebase/firestore';
 import { Search, ShieldCheck, X, Coins } from 'lucide-react';
 import { db } from './firebase';
 
@@ -36,7 +36,7 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
       if (matches.size > 1) {
         throw new Error('Знайдено кілька гравців із таким ніком. Введи UID потрібного акаунта.');
       }
-      let playerDoc = matches.docs[0] ?? null;
+      let playerDoc: DocumentSnapshot | null = matches.docs[0] ?? null;
       if (!playerDoc) {
         const byUid = await getDoc(doc(db, 'players', term));
         if (byUid.exists()) playerDoc = byUid;
