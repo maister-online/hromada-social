@@ -1,0 +1,44 @@
+name: Unpack Monkey Super Game
+on:
+  push:
+    paths:
+      - "monkey-super-game.zip"
+      - ".github/workflows/unpack-monkey-super-game.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack uploaded game assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s monkey-super-game.zip
+          rm -rf /tmp/monkey-super-game
+          mkdir -p /tmp/monkey-super-game
+          unzip -q monkey-super-game.zip -d /tmp/monkey-super-game
+          mkdir -p games/vip-slots/public/monkey-super-game
+          mapfile -t roots < <(find /tmp/monkey-super-game -mindepth 1 -maxdepth 1 -type d)
+          if [ "${#roots[@]}" -eq 1 ] && [ "$(find /tmp/monkey-super-game -mindepth 1 -maxdepth 1 ! -type d | wc -l)" -eq 0 ]; then
+            cp -a "${roots[0]}"/. games/vip-slots/public/monkey-super-game/
+          else
+            cp -a /tmp/monkey-super-game/. games/vip-slots/public/monkey-super-game/
+          fi
+          echo "Unpacked files:"
+          find games/vip-slots/public/monkey-super-game -type f -printf '%P (%s bytes)\n' | head -200
+      - name: Commit extracted game assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games/vip-slots/public/monkey-super-game
+          if git diff --cached --quiet; then
+            echo "No extracted changes"
+          else
+            git commit -m "Unpack new Monkey Super Game assets"
+            git push
+          fi
