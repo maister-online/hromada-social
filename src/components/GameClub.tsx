@@ -41,9 +41,9 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    if (Number.isFinite(data.pool)) setJackpotPool(Number(data.pool));
   } catch { /* the card games remain playable while the shared service wakes */ }
  };
- const processJackpotStake = async (stake:number, gameId:string, target?:Window|null) => {
+ const processJackpotStake = async (stake:number, gameId:string, target?:Window|null, suppliedRoundId?:string) => {
   if (!Number.isFinite(stake) || stake <= 0) return;
-  const roundId = globalThis.crypto?.randomUUID?.() || `round-${Date.now()}-${Math.random()}`;
+  const roundId = suppliedRoundId || globalThis.crypto?.randomUUID?.() || `round-${Date.now()}-${Math.random()}`;
   try {
    const response = await fetch(jackpotApi + '/roll', {
     method:'POST',
@@ -90,7 +90,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    }
    if (data.type === 'DURAK_BALANCE_DELTA' && Number.isFinite(data.delta)) {
     const delta = Math.trunc(data.delta);
-    if (delta !== 0) { onChangeCredits(delta); if (delta < 0) void processJackpotStake(-delta,'durak',durakFrameRef.current?.contentWindow); }
+    if (delta !== 0) { onChangeCredits(delta); if (delta < 0) void processJackpotStake(-delta,'durak',durakFrameRef.current?.contentWindow,data.roundId); }
    }
   };
   window.addEventListener('message', receiveDurakMessage);
@@ -102,7 +102,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
 
  const sendExternalGameInit = () => {
   externalGameFrameRef.current?.contentWindow?.postMessage({
-   type:'GAME_HOST_INIT', playerId:userId, name:playerName, avatarId:playerAvatar || 'maksym', balance:credits
+   type:'GAME_HOST_INIT', playerId:userId, name:playerName, avatarId:playerAvatar || 'maksym', balance:credits, jackpotPool
   }, window.location.origin);
  };
  useEffect(() => {
@@ -114,7 +114,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    if(data.type==='GAME_EXIT'){reset('lobby');return;}
    if(data.type==='GAME_BALANCE_DELTA' && Number.isFinite(data.delta)){
     const delta=Math.round(Number(data.delta)*100)/100;
-    if(delta!==0) { onChangeCredits(delta); if(delta<0) void processJackpotStake(-delta,game==='aztec'?'aztec_gold':'crazy_monkey',externalGameFrameRef.current?.contentWindow); }
+    if(delta!==0) { onChangeCredits(delta); if(delta<0) void processJackpotStake(-delta,game==='aztec'?'aztec_gold':'crazy_monkey',externalGameFrameRef.current?.contentWindow,data.roundId); }
    }
   };
   window.addEventListener('message',receiveGameMessage);
