@@ -419,7 +419,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
           })`,
           `credit-spin-${roundId}`
         );
-        const mult = evalResult.totalWin / Math.max(0.2, roundStake);
+        const mult = evalResult.totalWin / Math.max(1, roundStake);
         soundEngine.playWin(mult >= 12, 'aztec');
         setMatrixMessage(`WIN ${evalResult.totalWin.toLocaleString('uk-UA')} (${evalResult.lineWins.length} LINES)`);
         const canRiskNow =
