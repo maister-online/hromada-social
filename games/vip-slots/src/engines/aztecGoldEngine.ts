@@ -380,31 +380,36 @@ export function generateDiamondRow(
   const indices = [0, 1, 2, 3, 4];
   for (let i = indices.length - 1; i > 0; i--) {
     const j = rng.nextInt(i + 1);
-    const tmp = indices[i];
-    indices[i] = indices[j];
-    indices[j] = tmp;
+    [indices[i], indices[j]] = [indices[j], indices[i]];
   }
 
-  // У кожному з п'яти рядів одна змія серед п'яти кам'яних блоків.
-  const snakeSet = new Set(indices.slice(0, 1));
+  // One cobra is hidden in every row. The Shaman can reveal the whole row;
+  // the 390x Golden Dragon is a single possible prize on the top row only.
+  const snakeIndex = indices[0];
+  const safeIndices = indices.slice(1);
+  const dragonIndex =
+    levelIndex === 4 && rng.next() < 0.12
+      ? safeIndices[rng.nextInt(safeIndices.length)]
+      : -1;
+  const shamanCandidates = safeIndices.filter((idx) => idx !== dragonIndex);
+  const shamanIndex =
+    rng.next() < 0.1 && shamanCandidates.length > 0
+      ? shamanCandidates[rng.nextInt(shamanCandidates.length)]
+      : -1;
   const levelScale = 1 + levelIndex * 0.45;
 
   return Array.from({ length: 5 }, (_, idx) => {
-    if (snakeSet.has(idx)) {
+    if (idx === snakeIndex) {
       return { type: 'cobra', multiplier: 0, labelUk: 'Змія (Стоп)' };
+    }
+    if (idx === dragonIndex) {
+      return { type: 'dragon', multiplier: 390, labelUk: 'Золотий Дракон' };
+    }
+    if (idx === shamanIndex) {
+      return { type: 'shaman', multiplier: 0, labelUk: 'Шаман Ацтеків' };
     }
 
     const roll = rng.next();
-
-    // Золотий Дракон може з'явитися лише на верхньому, п'ятому рівні.
-    if (levelIndex === 4 && roll < 0.28) {
-      return {
-        type: 'dragon',
-        multiplier: 390,
-        labelUk: 'Золотий Дракон',
-      };
-    }
-
     if (roll < 0.34) {
       return {
         type: 'crown',
