@@ -55,7 +55,7 @@ async function startServer() {
     const previous = jackpotRounds.get(idempotencyKey);
     if (previous) {
       res.setHeader('Cache-Control', 'no-store');
-      res.json(previous);
+      res.json({ ...previous, duplicate: true });
       return;
     }
 
