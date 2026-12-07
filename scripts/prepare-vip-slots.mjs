@@ -42,7 +42,7 @@ for (const file of walk(path.join(target,'src')).filter((p) => /\.(tsx?|jsx?|css
   });
   fs.writeFileSync(file,code);
 }
-if (rewrittenAssetRefs === 0) throw new Error('No /src/assets image references were rewritten.');
+if (rewrittenAssetRefs < 40) throw new Error('Expected at least 40 game image references; found ' + rewrittenAssetRefs + '.');
 console.log('Rewrote ' + rewrittenAssetRefs + ' game image URLs to the GitHub Pages base path.');
 
 // Restore the classic Aztec Gold 21-line layout and remove the unrelated
