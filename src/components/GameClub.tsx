@@ -125,7 +125,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  <section aria-label="Окремі ігри клубу">
   <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>
   <div className="club-game-grid">{games.map(g=><button key={g.id} type="button" className={'club-game-tile '+(g.id==='aztec'?'tile-seka':g.id==='monkey'?'tile-roulette':g.id==='blackjack'?'tile-blackjack':g.id==='poker'?'tile-poker':'')} aria-label={'Відкрити '+g.name} title={g.name} onClick={()=>start(g.id)}>
-   <span className="club-tile-art"><img src={g.icon} alt="" /></span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
+   {g.id==='aztec'||g.id==='monkey'?<span className="club-tile-art"><img src={g.icon} alt="" /></span>:<span className={`club-tile-art tile-card-symbol tile-card-${g.id}`} aria-hidden="true">{g.id==='poker'?'♠':g.id==='durak'?'🂠':'21'}</span>}<span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
   </button>)}</div>
  </section>
  </>:<section className="club-table-view"><div className="club-table-heading"><div><small>ROYAL POLISSIA · TABLE {games.findIndex(g=>g.id===game)+1}</small><h1>{title}</h1></div><div className="club-bet-controls"><label>СТАВКА</label><div>{[10,25,50,100].map(n=><button key={n} className={bet===n?'selected':''} onClick={()=>setBet(n)}>{n}</button>)}</div></div></div>
