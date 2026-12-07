@@ -28,8 +28,48 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const [revealed,setRevealed]=useState(false);
  const [win,setWin]=useState(0);
  const [soundOn,setSoundOn]=useState(true);
+ const [jackpotPool,setJackpotPool]=useState(32500);
+ const [jackpotWin,setJackpotWin]=useState<{id:string;amount:number;gameId:string;timestamp:number}|null>(null);
  const durakFrameRef = useRef<HTMLIFrameElement | null>(null);
  const externalGameFrameRef = useRef<HTMLIFrameElement | null>(null);
+ const jackpotApi = 'https://hromada-durak-server.onrender.com/api/jackpot';
+ const refreshJackpot = async () => {
+  try {
+   const response = await fetch(jackpotApi + '/state', { cache: 'no-store' });
+   if (!response.ok) return;
+   const data = await response.json();
+   if (Number.isFinite(data.pool)) setJackpotPool(Number(data.pool));
+  } catch { /* the card games remain playable while the shared service wakes */ }
+ };
+ const processJackpotStake = async (stake:number, gameId:string, target?:Window|null) => {
+  if (!Number.isFinite(stake) || stake <= 0) return;
+  const roundId = globalThis.crypto?.randomUUID?.() || `round-${Date.now()}-${Math.random()}`;
+  try {
+   const response = await fetch(jackpotApi + '/roll', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({stake,gameId,roundId,playerId:userId})
+   });
+   if (!response.ok) return;
+   const data = await response.json();
+   if (Number.isFinite(data.pool)) setJackpotPool(Number(data.pool));
+   if (data.winEvent && Number.isFinite(data.winEvent.amount)) {
+    const event = data.winEvent;
+    onChangeCredits(Number(event.amount));
+    setJackpotWin({id:String(event.id),amount:Number(event.amount),gameId:String(event.gameId),timestamp:Number(event.timestamp)||Date.now()});
+    target?.postMessage({type:'GAME_JACKPOT_RESULT',winEvent:event,balance:Math.max(0,credits-stake+Number(event.amount)),jackpotPool:Number(data.pool)},window.location.origin);
+   } else {
+    target?.postMessage({type:'GAME_JACKPOT_STATE',jackpotPool:Number(data.pool)},window.location.origin);
+   }
+  } catch { /* a server wake-up or network error must not undo the already settled game round */ }
+ };
+ useEffect(()=>{void refreshJackpot();},[]);
+ useEffect(()=>{
+  if(!jackpotWin)return;
+  const timer=window.setTimeout(()=>setJackpotWin(null),7000);
+  return ()=>window.clearTimeout(timer);
+ },[jackpotWin]);
+ const jackpotOverlay = jackpotWin ? <div className="fixed inset-0 z-[500] flex items-center justify-center bg-black/85 px-4 backdrop-blur-md" role="status" aria-live="assertive"><div className="w-full max-w-lg rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-[#573506] via-[#211505] to-black p-8 text-center shadow-[0_0_80px_rgba(251,191,36,.8)]"><div className="animate-bounce text-6xl">🏆</div><div className="mt-3 animate-pulse text-5xl font-black tracking-widest text-amber-300">JACKPOT!</div><div className="mt-4 text-4xl font-black text-white">₴ {fmt(jackpotWin.amount)}</div><div className="mt-3 font-extrabold tracking-widest text-emerald-300">ВИГРАШ ЗАРАХОВАНО НА БАЛАНС</div><div className="mt-5 text-xs text-amber-100/70">СПІЛЬНИЙ JACKPOT · ROYAL POLISSIA</div><button className="mt-6 rounded-xl border border-amber-200/40 bg-amber-300 px-6 py-3 font-black text-black" onClick={()=>setJackpotWin(null)}>ПРОДОВЖИТИ</button></div></div> : null;
  const sendDurakHostInit = () => {
   durakFrameRef.current?.contentWindow?.postMessage({
    type: 'DURAK_HOST_INIT',
@@ -50,12 +90,12 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    }
    if (data.type === 'DURAK_BALANCE_DELTA' && Number.isFinite(data.delta)) {
     const delta = Math.trunc(data.delta);
-    if (delta !== 0) onChangeCredits(delta);
+    if (delta !== 0) { onChangeCredits(delta); if (delta < 0) void processJackpotStake(-delta,'durak',durakFrameRef.current?.contentWindow); }
    }
   };
   window.addEventListener('message', receiveDurakMessage);
   return () => window.removeEventListener('message', receiveDurakMessage);
- }, [onChangeCredits,credits,userId,playerName,playerAvatar]);
+ }, [onChangeCredits,credits,userId,playerName,playerAvatar,jackpotPool,game]);
  useEffect(() => {
   sendDurakHostInit();
  }, [credits,userId,playerName,playerAvatar]);
@@ -74,12 +114,12 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
    if(data.type==='GAME_EXIT'){reset('lobby');return;}
    if(data.type==='GAME_BALANCE_DELTA' && Number.isFinite(data.delta)){
     const delta=Math.round(Number(data.delta)*100)/100;
-    if(delta!==0) onChangeCredits(delta);
+    if(delta!==0) { onChangeCredits(delta); if(delta<0) void processJackpotStake(-delta,game==='aztec'?'aztec_gold':'crazy_monkey',externalGameFrameRef.current?.contentWindow); }
    }
   };
   window.addEventListener('message',receiveGameMessage);
   return ()=>window.removeEventListener('message',receiveGameMessage);
- },[onChangeCredits,credits,userId,playerName,playerAvatar]);
+ },[onChangeCredits,credits,userId,playerName,playerAvatar,jackpotPool,game]);
  useEffect(()=>{sendExternalGameInit();},[credits,userId,playerName,playerAvatar]);
  const sfx=(kind:'spin'|'win'|'lose'|'card'|'click')=>{if(!soundOn)return;try{const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const now=ctx.currentTime;const notes=kind==='win'?[660,880,1100]:kind==='lose'?[220,165]:kind==='card'?[520,680]:kind==='click'?[440]:[180,240,320,420,520];notes.forEach((hz,i)=>{const o=ctx.createOscillator();const gain=ctx.createGain();o.type=kind==='spin'?'triangle':'sine';o.frequency.setValueAtTime(hz,now+i*(kind==='spin'? 0.075:.11));gain.gain.setValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11));gain.gain.exponentialRampToValueAtTime(kind==='win'?.09:.045,now+i*(kind==='spin'? 0.075:.11)+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+i*(kind==='spin'? 0.075:.11)+.12);o.connect(gain);gain.connect(ctx.destination);o.start(now+i*(kind==='spin'? 0.075:.11));o.stop(now+i*(kind==='spin'? 0.075:.11)+.13);});window.setTimeout(()=>void ctx.close(),1200);}catch{}};
  const reset=(g:Game)=>{sfx('click');setGame(g);setMessage('Обери ставку та починай гру');setPlayer([]);setDealer([]);setRevealed(false);setWin(0);};
@@ -87,7 +127,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const start=(g:Game)=>reset(g);
  const card=(c:Card,i:number)=><div key={i} className={'club-playing-card '+(['♥','♦'].includes(c.suit)?'is-red':'')}><b>{c.rank}</b><span>{c.suit}</span><small>{c.suit}</small></div>;
  const value=(h:Card[])=>h.reduce((s,c)=>s+(c.rank==='A'?11:c.value>10?10:c.value),0);
- const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);setWin(0);return true;};
+ const charge=()=>{if(credits<bet)return false;onChangeCredits(-bet);void processJackpotStake(bet,game);setWin(0);return true;};
  const games=[
   {id:'poker' as Game,name:'Покер',desc:'Картковий стіл та комбінації',icon:pokerGameCard,tag:'POKER'},
   {id:'durak' as Game,name:'Дурень',desc:'Підкидний · колода 36 карт',icon:durakGameCard,tag:'36 КАРТ'},
@@ -112,7 +152,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
   <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
    <button type="button" onClick={()=>reset('lobby')} className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold text-amber-100"><ArrowLeft size={16}/><span>Ігровий клуб</span></button>
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">{game==='aztec'?'AZTEC GOLD · ПІРАМІДИ':'CRAZY MONKEY · МАВПИ'}</span><span className="block truncate text-[9px] text-emerald-200/80">Спільний ігровий баланс «Дикого Полісся»</span></div>
-   <div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div>
+   <div className="text-right"><div className="text-[9px] font-black tracking-widest text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div><div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div></div>
   </div>
   <iframe ref={externalGameFrameRef} onLoad={sendExternalGameInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/vip-slots/index.html?game=${game==='aztec'?'aztec_gold':'crazy_monkey'}`} title={game==='aztec'?'Aztec Gold — Піраміди':'Crazy Monkey — Мавпи'} allow="fullscreen; autoplay" allowFullScreen />
  </main>;
@@ -127,7 +167,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  {game!=='lobby'&&<header className="gameclub-header"><button className="club-back" onClick={()=>reset('lobby')}><ArrowLeft size={18}/><span>Зал клубу</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>}
  <div className="gameclub-content">{game==='lobby'?<>
  <section aria-label="Окремі ігри клубу">
-  <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>
+  <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2><small className="mt-2 inline-block rounded-full border border-amber-300/40 bg-black/50 px-3 py-1 font-black text-amber-300">СПІЛЬНИЙ JACKPOT · ₴ {fmt(jackpotPool)}</small></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>
   <div className="club-game-grid">{games.map(g=><button key={g.id} type="button" className={'club-game-tile '+(g.id==='aztec'?'tile-seka':g.id==='monkey'?'tile-roulette':g.id==='blackjack'?'tile-blackjack':g.id==='poker'?'tile-poker':'')} aria-label={'Відкрити '+g.name} title={g.name} onClick={()=>start(g.id)}>
    <span className="club-tile-art"><img src={g.icon} alt="" loading="eager" /></span><span className="club-tile-tag">{g.tag}</span><b>{g.name}</b><small>{g.desc}</small><span className="club-tile-enter">ВІДКРИТИ ГРУ →</span>
   </button>)}</div>
@@ -144,6 +184,6 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  {game==='poker'&&player.length===0&&<button className="club-play" disabled={credits<bet} onClick={dealPoker}>РОЗДАТИ · {bet}</button>}
  {game==='poker'&&player.length>0&&!revealed&&<button className="club-play" onClick={finishPoker}>ВІДКРИТИ РАУНД</button>}
  {revealed&&<button className="club-secondary" onClick={()=>reset(game)}>ЩЕ РАУНД</button>}
- </div>{credits<bet&&<div className="club-low-balance">Недостатньо ігрових гривень для цієї ставки.</div>}</section>}</div>
+ </div>{credits<bet&&<div className="club-low-balance">Недостатньо ігрових гривень для цієї ставки.</div>}</section>}</div>{jackpotOverlay}
  {game!=='lobby'&&<footer className="gameclub-footer"><span>♛ ROYAL POLISSIA</span><span>ВІРТУАЛЬНА ГРА · БЕЗ РЕАЛЬНИХ ГРОШЕЙ</span></footer>}</main>;
 };
