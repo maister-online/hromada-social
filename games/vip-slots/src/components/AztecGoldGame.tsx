@@ -900,9 +900,12 @@ if (evalResult.freeSpinsAwarded > 0) {
                   />
                 ))}
 
-                {showWinDetails && evaluation && (
-                  <PaylineOverlay lineWins={evaluation.lineWins} paylines={AZTEC_PAYLINES} />
-                )}
+                <PaylineOverlay
+                  lineWins={showWinDetails && evaluation ? evaluation.lineWins : []}
+                  paylines={AZTEC_PAYLINES}
+                  activeLines={activeLines}
+                  showActiveLines={!isSpinning && bonusStage.type === 'none'}
+                />
               </div>
             </div>
 
@@ -1079,6 +1082,11 @@ if (evalResult.freeSpinsAwarded > 0) {
               >
                 LINE −
               </button>
+
+              <div className="flex min-w-[58px] flex-col items-center justify-center rounded-lg border-2 border-red-500/80 bg-black px-2 shadow-[inset_0_0_12px_rgba(239,68,68,0.22)]">
+                <span className="font-mono-num text-lg font-black leading-none text-red-400">{activeLines}</span>
+                <span className="text-[8px] font-extrabold tracking-wider text-amber-200">LINES</span>
+              </div>
 
               <button
                 type="button"
