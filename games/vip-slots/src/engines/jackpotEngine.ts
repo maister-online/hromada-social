@@ -61,7 +61,7 @@ export const ДЖЕКПОТ_CONFIG: Record<JackpotTier, JackpotTierConfig> = {
     shortLabel: 'ДЖЕКПОТ',
     seedAmount: 32500,
     contributionShare: 0.0105, // Єдиний спільний внесок 1.05% від ставки
-    baseChanceAt50Bet: 0.0000067, // Єдиний великий пул: приблизно 1/149 254 при ставці 50
+    baseChanceAt50Bet: 0.0002, // Підвищений шанс: 1/5 000 при ставці 50
     accentGradient: 'from-yellow-300 via-amber-400 to-orange-500',
     badgeTextClass: 'text-amber-300',
     borderClass: 'border-amber-400/70',
