@@ -29,6 +29,9 @@ export default function App() {
   const [hostInitialBalance, setHostInitialBalance] = useState<number | null>(null);
 
   useEffect(() => {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'DURAK_READY' }, window.location.origin);
+    }
     const receiveHostAccount = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
       const data = event.data;
