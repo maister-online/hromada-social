@@ -37,7 +37,7 @@ jobs:
         run: node scripts/prepare-vip-slots.mjs
       - name: Install VIP slot game dependencies
         working-directory: games/vip-slots
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
       - name: TypeScript check VIP slot games
         working-directory: games/vip-slots
         run: npm run lint
