@@ -96,6 +96,9 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
   return {
     ...cloud,
     ...local,
+    // An administrator-issued credit grant is authoritative in the cloud save.
+    // Keep it when recovering an older local snapshot after the revision changes.
+    credits: cloud.credits ?? local.credits,
     keepnet: mergeFishByUid(local.keepnet ?? [], cloud.keepnet ?? []),
     homeStoredFish: mergeFishByUid(local.homeStoredFish ?? [], cloud.homeStoredFish ?? []),
     homeTrophyFish: mergeFishByUid(local.homeTrophyFish ?? [], cloud.homeTrophyFish ?? []),
