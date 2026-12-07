@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Flame, Sparkles, Zap } from 'lucide-react';
 import {
-  AZTEC_ЛІНІЯ_BET_OPTIONS,
-  AZTEC_ЛІНІЯ_PRESETS,
-  AZTEC_PAYЛІНІЯS,
+  AZTEC_LINE_BET_OPTIONS,
+  AZTEC_LINE_PRESETS,
+  AZTEC_PAYLINES,
   AZTEC_REEL_STRIPS,
   evaluateAztecSpin,
   evaluateDiamondCellSelection,
@@ -215,7 +215,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
   } | null>(null);
 
   const activeLines = savedState.activeLines ?? 21;
-  const lineBet = AZTEC_ЛІНІЯ_BET_OPTIONS[savedState.lineBetIdx] ?? 1;
+  const lineBet = AZTEC_LINE_BET_OPTIONS[savedState.lineBetIdx] ?? 1;
   const totalBet = Math.round(lineBet * activeLines * 100) / 100;
 
   useEffect(() => {
@@ -496,10 +496,10 @@ if (evalResult.freeSpinsAwarded > 0) {
     (delta: number) => {
       if (isSpinning || bonusStage.type !== 'none' || riskScene?.active || savedState.freeSpinsLeft > 0) return;
       soundEngine.playUiClick();
-      const curIdx = AZTEC_ЛІНІЯ_PRESETS.indexOf(activeLines as (typeof AZTEC_ЛІНІЯ_PRESETS)[number]);
-      const safeIdx = curIdx === -1 ? AZTEC_ЛІНІЯ_PRESETS.length - 1 : curIdx;
-      const nextIdx = Math.max(0, Math.min(AZTEC_ЛІНІЯ_PRESETS.length - 1, safeIdx + delta));
-      const nextLines = AZTEC_ЛІНІЯ_PRESETS[nextIdx];
+      const curIdx = AZTEC_LINE_PRESETS.indexOf(activeLines as (typeof AZTEC_LINE_PRESETS)[number]);
+      const safeIdx = curIdx === -1 ? AZTEC_LINE_PRESETS.length - 1 : curIdx;
+      const nextIdx = Math.max(0, Math.min(AZTEC_LINE_PRESETS.length - 1, safeIdx + delta));
+      const nextLines = AZTEC_LINE_PRESETS[nextIdx];
       setMatrixMessage(`ОБРАНО ЛІНІЙ: ${nextLines}`);
       onUpdateState({ ...savedState, activeLines: nextLines });
     },
@@ -605,7 +605,7 @@ if (evalResult.freeSpinsAwarded > 0) {
           soundEngine.playUiClick();
           onUpdateState({
             ...savedState,
-            lineBetIdx: Math.min(AZTEC_ЛІНІЯ_BET_OPTIONS.length - 1, savedState.lineBetIdx + 1),
+            lineBetIdx: Math.min(AZTEC_LINE_BET_OPTIONS.length - 1, savedState.lineBetIdx + 1),
           });
         }
       } else if (e.code === 'ArrowDown') {
@@ -917,7 +917,7 @@ if (evalResult.freeSpinsAwarded > 0) {
 
                 <PaylineOverlay
                   lineWins={showWinDetails && evaluation ? evaluation.lineWins : []}
-                  paylines={AZTEC_PAYЛІНІЯS}
+                  paylines={AZTEC_PAYLINES}
                   activeLines={activeLines}
                   showActiveLines={!isSpinning && bonusStage.type === 'none'}
                 />
@@ -1079,7 +1079,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                   soundEngine.playUiClick();
                   onUpdateState({
                     ...savedState,
-                    lineBetIdx: (savedState.lineBetIdx + 1) % AZTEC_ЛІНІЯ_BET_OPTIONS.length,
+                    lineBetIdx: (savedState.lineBetIdx + 1) % AZTEC_LINE_BET_OPTIONS.length,
                   });
                 }}
                 title="Змінити ставку на лінію (Стрілки ↑ / ↓)"
@@ -1090,7 +1090,7 @@ if (evalResult.freeSpinsAwarded > 0) {
 
               <button
                 type="button"
-                disabled={!canAdjustBetOrLines || activeLines <= AZTEC_ЛІНІЯ_PRESETS[0]}
+                disabled={!canAdjustBetOrLines || activeLines <= AZTEC_LINE_PRESETS[0]}
                 onClick={() => stepLines(-1)}
                 title="Зменшити кількість активних ліній (←)"
                 className="min-h-[44px] rounded-lg border-2 border-stone-400 bg-gradient-to-b from-stone-100 to-stone-300 px-2.5 text-[11px] font-extrabold text-stone-900 shadow active:translate-y-0.5 disabled:opacity-45 cursor-pointer"
@@ -1107,7 +1107,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                 type="button"
                 disabled={
                   !canAdjustBetOrLines ||
-                  activeLines >= AZTEC_ЛІНІЯ_PRESETS[AZTEC_ЛІНІЯ_PRESETS.length - 1]
+                  activeLines >= AZTEC_LINE_PRESETS[AZTEC_LINE_PRESETS.length - 1]
                 }
                 onClick={() => stepLines(1)}
                 title="Збільшити кількість активних ліній (→)"
@@ -1118,7 +1118,7 @@ if (evalResult.freeSpinsAwarded > 0) {
 
               <div className="flex items-center gap-0.5 rounded-lg border border-amber-400/25 bg-black/55 px-1 py-1">
                 <span className="px-1 text-[8px] font-black tracking-wide text-amber-200">ЛІНІЙ</span>
-                {AZTEC_ЛІНІЯ_PRESETS.map((lineCount) => (
+                {AZTEC_LINE_PRESETS.map((lineCount) => (
                   <button
                     key={lineCount}
                     type="button"
@@ -1144,7 +1144,7 @@ if (evalResult.freeSpinsAwarded > 0) {
                   soundEngine.playUiClick();
                   onUpdateState({
                     ...savedState,
-                    lineBetIdx: AZTEC_ЛІНІЯ_BET_OPTIONS.length - 1,
+                    lineBetIdx: AZTEC_LINE_BET_OPTIONS.length - 1,
                     activeLines: 21,
                   });
                   setMatrixMessage('МАКС. СТАВКА · 21 ЛІНІЯ');
