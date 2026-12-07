@@ -3,7 +3,7 @@ import gameClubPhoto from '../../Gaming_club_with_card_games_f1fd2929_2K.jpg';
 import monkeyGameCard from '../../games/vip-slots/src/assets/images/crazy_monkey_card_1796620079205.jpg';
 
 const pokerGameCard = 'https://www.pakutaso.com/shared/img/thumb/CARD0I9A0255_TP_V.jpg';
-const durakGameCard = 'https://upload.wikimedia.org/wikipedia/commons/e/ed/Russian_card_game_Durak.jpg';
+const durakGameCard = 'https://www.flashplayer.ru/img/tagscreen/karty-durak-2.jpg';
 const blackjackGameCard = 'https://old.admin.cseventservice.com/media/img/products/l/2267-blackjacktisch-1438206277.png';
 
 // Golden Sun pyramid artwork for the Pyramids game tile.
