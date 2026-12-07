@@ -30,15 +30,15 @@ const walk = (dir) => fs.readdirSync(dir,{withFileTypes:true}).flatMap((entry) =
   return entry.isDirectory() ? walk(full) : [full];
 });
 let rewrittenAssetRefs = 0;
-for (const file of walk(path.join(target,'src')).filter((p) => /\\.(tsx?|jsx?|css)$/.test(p))) {
+for (const file of walk(path.join(target,'src')).filter((p) => /\.(tsx?|jsx?|css)$/.test(p))) {
   let code = fs.readFileSync(file,'utf8');
-  code = code.replace(/src="\\/src\\/assets\\/([^"]+)"/g, (_m,asset) => {
+  code = code.replace(/src="\/src\/assets\/([^"]+)"/g, (_m,asset) => {
     rewrittenAssetRefs++;
-    return 'src={`{import.meta.env.BASE_URL}src/assets/' + asset + '`}';
+    return 'src={\`\${import.meta.env.BASE_URL}src/assets/' + asset + '\`}';
   });
-  code = code.replace(/(['"])\\/src\\/assets\\/([^'"]+)\\1/g, (_m,_quote,asset) => {
+  code = code.replace(/(['"])\/src\/assets\/([^'"]+)\1/g, (_m,_quote,asset) => {
     rewrittenAssetRefs++;
-    return '`{import.meta.env.BASE_URL}src/assets/' + asset + '`';
+    return '\`\${import.meta.env.BASE_URL}src/assets/' + asset + '\`';
   });
   fs.writeFileSync(file,code);
 }
