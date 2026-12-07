@@ -1398,7 +1398,7 @@ export const CrazyMonkeyBonusStage: React.FC<CrazyMonkeyBonusStageProps> = ({
                   : isTreasure
                   ? `${import.meta.env.BASE_URL}src/assets/images/cm_treasure_diamond_chest_1796626843602.jpg`
                   : `${import.meta.env.BASE_URL}src/assets/images/cm_skull_curse_clean_1796626843020.jpg`;
-                const keyLabel = tabletIdx === 0 ? '3 LINE' : '7 LINE';
+                const keyLabel = tabletIdx === 0 ? '3 LINE' : '5 LINE';
 
                 return (
                   <React.Fragment key={tabletIdx}>
