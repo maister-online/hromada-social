@@ -83,7 +83,9 @@ export async function requestAztecPyramids(): Promise<PyramidOption[]> {
   );
   // The classic bonus has three attempts, not a 51-tile selection board.
   // Ignore legacy server payloads with a different shape and use the weighted local model.
-  return res?.pyramids?.length === 3 ? res.pyramids : generatePyramidOptions();
+  return res?.pyramids?.length === 3
+    ? res.pyramids.map((option, id) => ({ ...option, id }))
+    : generatePyramidOptions();
 }
 
 export async function requestAztecDiamondRows(): Promise<DiamondCellOutcome[][]> {
