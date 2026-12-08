@@ -6,7 +6,6 @@ import {
 import { MessageCircle, Send, X, Trophy } from 'lucide-react';
 import { db } from './firebase';
 import { useOnlineGame } from './OnlineGame';
-import { FairytaleFrameOverlay } from '../components/FairytaleUI';
 
 type ChatMessage = {
   id: string;
@@ -137,7 +136,7 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   };
 
   const renderMessages = () => (
-    <div ref={listRef} className="relative z-10 flex-1 space-y-2 overflow-y-auto px-3 py-3">
+    <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
       {loadingMessages && <p className="py-8 text-center text-xs text-amber-100/70">Завантаження повідомлень…</p>}
       {!loadingMessages && !error && messages.length === 0 && <p className="py-8 text-center text-xs text-white/70">Поки що повідомлень немає. Напиши першим!</p>}
       {messages.filter((message) => {
@@ -181,8 +180,8 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
 
   const composer = (
     <>
-      {error && <p role="alert" className="relative z-10 px-3 pb-2 text-xs font-semibold text-rose-200">{error}</p>}
-      <form onSubmit={send} className="relative z-10 flex gap-2 border-t border-amber-200/15 p-2">
+      {error && <p role="alert" className="px-3 pb-2 text-[10px] text-rose-300">{error}</p>}
+      <form onSubmit={send} className="flex gap-2 border-t border-amber-200/15 p-2">
         <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={500} placeholder="Написати повідомлення…" className="min-w-0 flex-1 rounded-xl border border-amber-200/20 bg-[#e8ddb9] px-3 py-3 text-xs text-[#293421] outline-none focus:border-emerald-400" />
         <button disabled={sending || !draft.trim()} type="submit" aria-label="Надіслати" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-200/40 bg-[#526b35] text-white disabled:opacity-40"><Send className="h-4 w-4" /></button>
       </form>
@@ -190,9 +189,8 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   );
 
   if (embedded) return (
-    <section className="city-chat-window relative flex h-[min(52dvh,460px)] min-h-[280px] w-full flex-col overflow-hidden rounded-xl border border-amber-200/20 bg-[#17271b]">
-        <FairytaleFrameOverlay />
-      <header className="relative z-10 flex items-center gap-2 border-b border-white/10 px-3 py-3">
+    <section className="city-chat-window flex h-[min(52dvh,460px)] min-h-[280px] w-full flex-col overflow-hidden rounded-xl border border-amber-200/20 bg-[#17271b]">
+      <header className="flex items-center gap-2 border-b border-white/10 px-3 py-3">
         <MessageCircle className="h-4 w-4 text-amber-200" />
         <div><div className="text-sm font-black text-white">Загальний чат Полісся</div><div className="text-[10px] text-emerald-200/80">Спілкування всіх мандрівників · 20 хвилин</div></div>
       </header>
@@ -205,9 +203,8 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
 
   return <div className={hidden ? 'hidden' : 'fixed bottom-[calc(112px+env(safe-area-inset-bottom))] right-3 z-[145]'}>
     {!open && !externalTrigger ? <button type="button" onClick={() => setOpen(true)} aria-label="Відкрити чат" title="Чат" className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-amber-200/70 bg-[#263b27]/95 text-amber-100 shadow-[0_6px_28px_rgba(0,0,0,.75)] backdrop-blur"><MessageCircle className="h-6 w-6" /></button> : open ?
-      <section className="city-chat-window relative mb-2 flex h-[min(64dvh,560px)] w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-200/30 bg-[#17271b]/95 shadow-[0_12px_50px_rgba(0,0,0,.75)] backdrop-blur-xl">
-        <FairytaleFrameOverlay />
-        <header className="relative z-10 flex items-center justify-between border-b border-white/10 bg-black/20 px-3 py-3">
+      <section className="city-chat-window mb-2 flex h-[min(64dvh,560px)] w-[min(360px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-200/30 bg-[#17271b]/95 shadow-[0_12px_50px_rgba(0,0,0,.75)] backdrop-blur-xl">
+        <header className="flex items-center justify-between border-b border-white/10 bg-black/20 px-3 py-3">
           <div><div className="text-sm font-black text-white">Загальний чат Полісся</div><div className="text-[10px] text-emerald-200/80">Фото профілю · повідомлення живуть 20 хв</div></div>
           <button type="button" onClick={() => setOpen(false)} aria-label="Закрити чат" className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5"><X className="h-4 w-4" /></button>
         </header>
