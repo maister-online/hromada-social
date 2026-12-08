@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CityChat } from '../online/CityChat';
 import { GameClub } from './GameClub';
+import { FairytaleFrameOverlay } from './FairytaleUI';
 import { Coins, Gem, MapPin, X, ArrowUpRight } from 'lucide-react';
 
 type PlaceId =
@@ -153,7 +154,8 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
       {activePlace?.id === 'gameclub' ? (
         <GameClub userId={userId} playerName={playerName} playerAvatar={playerAvatar} credits={credits} onChangeCredits={onChangeCredits} onClose={() => setActiveId(null)} />
       ) : activePlace && (
-        <section className="rpg-window city-detail-window absolute inset-x-0 bottom-0 z-40 mx-auto max-h-[78dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-[#09120d]/95 p-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-18px_60px_rgba(0,0,0,.65)] backdrop-blur-xl sm:max-w-2xl sm:rounded-3xl sm:bottom-5">
+        <section className="wp-framed-window relative rpg-window city-detail-window absolute inset-x-0 bottom-0 z-40 mx-auto max-h-[78dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-[#09120d]/95 p-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-18px_60px_rgba(0,0,0,.65)] backdrop-blur-xl sm:max-w-2xl sm:rounded-3xl sm:bottom-5">
+          <FairytaleFrameOverlay />
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
