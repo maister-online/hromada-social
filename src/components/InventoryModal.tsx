@@ -336,7 +336,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         <div className="flex-1 overflow-y-auto custom-scroll p-5 space-y-5">
           {tab === 'equipment' && (
             <section className="space-y-5">
-              <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/25 p-4">
+              <ParchmentCard variant="oak" deckled={false} className="rounded-xl p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-300">Поточний комплект</div>
@@ -388,8 +388,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     </div>
                   )}
                 </div>
-                <p className="mt-3 text-[10px] text-slate-400">Натисни «Змінити», щоб відкрити потрібну категорію та вибрати інший предмет із наявних.</p>
-              </div>
+                <p className="mt-3 text-[10px] text-[#5D4029]">Натисни «Змінити», щоб відкрити потрібну категорію та вибрати інший предмет із наявних.</p>
+              </ParchmentCard>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-white/10 bg-[#070d0a] p-4 space-y-3">
