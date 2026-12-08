@@ -16,6 +16,7 @@ interface AztecGoldBonusStageProps {
   onEnterDiamondChamber: () => void;
   onPickDiamondCell: (cellIdx: number) => void;
   onCloseFinishedBonus: () => void;
+  onCollectPyramidWin: () => void;
 }
 
 const PYRAMID_PALETTE_STYLE: Record<
@@ -526,6 +527,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
   onEnterDiamondChamber,
   onPickDiamondCell,
   onCloseFinishedBonus,
+  onCollectPyramidWin,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [hoveredPyramid, setHoveredPyramid] = useState<number | null>(null);
@@ -875,6 +877,16 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                 крд)
               </div>
 
+              {!bonusStage.finished && bonusStage.type === 'pyramid' && bonusStage.revealedIds.length > 0 && !bonusStage.unlockedDiamond && (
+                <button
+                  type="button"
+                  onClick={onCollectPyramidWin}
+                  className="min-h-[50px] rounded-xl border-2 border-emerald-300 bg-gradient-to-r from-emerald-300 to-green-500 px-5 text-sm font-black text-stone-950 shadow-[0_0_24px_rgba(16,185,129,0.35)] cursor-pointer hover:brightness-110 transition"
+                >
+                  ЗАБРАТИ ВИГРАШ · {(bonusStage.currentMultiplier * bonusStage.totalBet).toLocaleString('uk-UA', { maximumFractionDigits: 2 })} крд
+                </button>
+              )}
+
               {bonusStage.finished &&
                 (bonusStage.unlockedDiamond ? (
                   <button
@@ -888,10 +900,10 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                 ) : (
                   <button
                     type="button"
-                    onClick={onCloseFinishedBonus}
+                    onClick={onCollectPyramidWin}
                     className="vip-shimmer-btn min-h-[50px] rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 px-7 text-sm sm:text-base font-black text-stone-950 shadow-xl cursor-pointer hover:brightness-110 transition"
                   >
-                    Забрати скарб і повернутися
+                    Забрати скарб · {finalCredits.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} крд
                   </button>
                 ))}
             </div>
