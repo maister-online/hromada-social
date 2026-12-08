@@ -786,8 +786,6 @@ if (evalResult.freeSpinsAwarded > 0) {
 
     const nextAccum = bonusStage.accumulatedMultiplier + evalPick.awardedMultiplier;
     const reachedTop = lvl >= 4;
-    const alreadyCredited = Boolean(bonusStage.credited);
-
     const statusMsg = evalPick.isShaman
       ? `ШАМАН АЦТЕКІВ! Відкрито ВСІ скарби рівня ${lvl + 1} (+×${evalPick.awardedMultiplier})!`
       : evalPick.outcome.type === 'dragon'
