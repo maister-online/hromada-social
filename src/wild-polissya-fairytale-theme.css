@@ -816,3 +816,25 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .wp-bestiary-card .text-emerald-300 { color: #426334 !important; }
 #root .wp-bestiary-card .text-amber-300 { color: #81531d !important; }
 #root .wp-bestiary-card .text-cyan-300 { color: #27645c !important; }
+
+
+/* Transparent centers: the torn-map SVG is the actual window frame, not a background tile. */
+#root :is(.home-gallery-window,.egypt-profile-window,.admin-credits-window,.city-chat-window) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#root :is(.home-gallery-window,.egypt-profile-window,.admin-credits-window,.city-chat-window) > header {
+  background: linear-gradient(90deg,rgba(45,27,12,.42),rgba(45,27,12,.18),rgba(45,27,12,.42)) !important;
+  border-color: rgba(228,189,98,.52) !important;
+}
+#root .home-gallery-window .bg-\\[\\#09120e\\],
+#root .home-gallery-window .bg-\\[\\#0b1510\\],
+#root .egypt-profile-window .bg-\\[\\#09130e\\] {
+  background-color: rgba(24,14,7,.28) !important;
+}
+#root .admin-credits-window input,
+#root .admin-credits-window button,
+#root .city-chat-window button {
+  border-color: rgba(228,189,98,.48);
+}
