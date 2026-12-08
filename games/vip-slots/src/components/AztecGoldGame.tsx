@@ -676,24 +676,29 @@ if (evalResult.freeSpinsAwarded > 0) {
       currentMultiplier: selectedMultiplier,
       finished: done,
       unlockedDiamond: false,
-      credited: done,
+      credited: false,
     });
 
-    if (done && !bonusStage.credited) {
-      const winAmount = Math.round(selectedMultiplier * bonusStage.totalBet * 100) / 100;
-      await onCreditWin(
-        bonusStage.roundId,
-        winAmount,
-        `Піраміди · Піраміда (×${selectedMultiplier})`,
-        `credit-bonus-${bonusStage.roundId}`
-      );
-      onUpdateState((prev) => ({ ...prev, lastWin: winAmount, riskableWin: 0, riskRoundId: null }));
-      setBigWinOverlay({
-        amount: winAmount,
-        mult: selectedMultiplier,
-        title: 'СКАРБ ПІРАМІДИ!',
-      });
-    }
+  };
+
+  const handleCollectPyramidWin = async () => {
+    if (bonusStage.type !== 'pyramid' || bonusStage.unlockedDiamond || bonusStage.credited) return;
+    if (bonusStage.revealedIds.length === 0 || bonusStage.currentMultiplier <= 0) return;
+
+    const winAmount = Math.round(bonusStage.currentMultiplier * bonusStage.totalBet * 100) / 100;
+    const roundId = bonusStage.roundId;
+    const multiplier = bonusStage.currentMultiplier;
+
+    // Lock the collect action before awaiting the wallet to prevent double credit.
+    setBonusStage({ ...bonusStage, credited: true });
+    await onCreditWin(
+      roundId,
+      winAmount,
+      `Піраміди · Піраміда (×${multiplier})`,
+      `credit-bonus-${roundId}`
+    );
+    onUpdateState((prev) => ({ ...prev, lastWin: winAmount, riskableWin: 0, riskRoundId: null }));
+    setBonusStage({ type: 'none' });
   };
 
   const handleEnterDiamondChamber = async () => {
@@ -1219,6 +1224,7 @@ if (evalResult.freeSpinsAwarded > 0) {
           onEnterDiamondChamber={handleEnterDiamondChamber}
           onPickDiamondCell={handlePickDiamondCell}
           onCloseFinishedBonus={() => setBonusStage({ type: 'none' })}
+          onCollectPyramidWin={handleCollectPyramidWin}
         />
       )}
 
