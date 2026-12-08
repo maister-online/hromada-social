@@ -6,7 +6,7 @@ import { EXTRA_DETECTOR_LOOT_CATALOG } from '../game/catalogDetectorExtra';
 import { LootItemDef, FishSpeciesDef } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
-import { FairytaleFrameOverlay } from './FairytaleUI';
+import { FairytaleButton, FairytaleFrameOverlay } from './FairytaleUI';
 
 type MainTab = 'items' | 'fish';
 type ItemGroup = 'all' | 'scrap' | 'coins' | 'jewelry' | 'relics' | 'artifacts';
@@ -86,11 +86,11 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
 
         <div className="shrink-0 border-b border-white/10 bg-[#060d09] p-3">
           <div className="mb-3 grid grid-cols-2 gap-2">
-            <button onClick={() => { setMainTab('items'); setQuery(''); }} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${mainTab === 'items' ? 'gallery-tab-active border-amber-300/50 bg-amber-900/40 text-amber-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>Предмети металошукачем</button>
-            <button onClick={() => { setMainTab('fish'); setQuery(''); }} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${mainTab === 'fish' ? 'gallery-tab-active border-emerald-300/50 bg-emerald-900/40 text-emerald-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>Риби</button>
+            <FairytaleButton kind={mainTab === 'items' ? 'wood-primary' : 'transparent-gold'} variant="oak" onClick={() => { setMainTab('items'); setQuery(''); }} className="!min-h-[44px] !text-xs !whitespace-normal">Предмети металошукачем</FairytaleButton>
+            <FairytaleButton kind={mainTab === 'fish' ? 'wood-primary' : 'transparent-gold'} variant="oak" onClick={() => { setMainTab('fish'); setQuery(''); }} className="!min-h-[44px] !text-xs">Риби</FairytaleButton>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {subGroups.map((group) => <button key={group.id} onClick={() => setGroup(group.id)} className={`rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${selectedGroup === group.id ? 'border-emerald-300/50 bg-emerald-800/60 text-emerald-100' : 'border-white/10 bg-white/5 text-slate-300'}`}>{group.label}</button>)}
+            {subGroups.map((group) => <FairytaleButton key={group.id} kind={selectedGroup === group.id ? 'wood-primary' : 'transparent-gold'} variant="oak" onClick={() => setGroup(group.id)} className="!min-h-[34px] !px-2.5 !py-1.5 !text-[11px]">{group.label}</FairytaleButton>)}
           </div>
           <div className="relative mt-3">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/>
