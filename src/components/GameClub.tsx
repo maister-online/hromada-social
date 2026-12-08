@@ -9,6 +9,7 @@ const blackjackGameCard = 'https://old.admin.cseventservice.com/media/img/produc
 // Golden Sun pyramid artwork for the Pyramids game tile.
 const aztecGameCard = 'https://images.prismic.io/fanduel-canada-casino/ZDljNDUxOTItNmM5MS00ZjhhLWI1YjYtNDQ4ZDY0NGYyNTUx_4b7a0ce1-7e3a-474a-9359-0fcc3e9ee827_eldoradothelostcity_bg.jpg?auto=format%2Ccompress';
 import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
+import { FairytaleFrameOverlay } from './FairytaleUI';
 
 type Game = 'lobby'|'blackjack'|'poker'|'aztec'|'monkey'|'durak';
 type Card = { rank:string; suit:string; value:number };
@@ -70,7 +71,21 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
   const timer=window.setTimeout(()=>setJackpotWin(null),7000);
   return ()=>window.clearTimeout(timer);
  },[jackpotWin]);
- const jackpotOverlay = jackpotWin ? <div className="fixed inset-0 z-[500] flex items-center justify-center bg-black/85 px-4 backdrop-blur-md" role="status" aria-live="assertive"><div className="w-full max-w-lg rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-[#573506] via-[#211505] to-black p-8 text-center shadow-[0_0_80px_rgba(251,191,36,.8)]"><div className="animate-bounce text-6xl">🏆</div><div className="mt-3 animate-pulse text-5xl font-black tracking-widest text-amber-300">JACKPOT!</div><div className="mt-4 text-4xl font-black text-white">₴ {fmt(jackpotWin.amount)}</div><div className="mt-3 font-extrabold tracking-widest text-emerald-300">ВИГРАШ ЗАРАХОВАНО НА БАЛАНС</div><div className="mt-5 text-xs text-amber-100/70">СПІЛЬНИЙ JACKPOT · ROYAL POLISSIA</div><button className="mt-6 rounded-xl border border-amber-200/40 bg-amber-300 px-6 py-3 font-black text-black" onClick={()=>setJackpotWin(null)}>ПРОДОВЖИТИ</button></div></div> : null;
+ const jackpotOverlay = jackpotWin ? (
+  <div className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 px-4 backdrop-blur-md" role="status" aria-live="assertive">
+   <div className="jackpot-card wp-framed-window relative w-full max-w-lg p-8 text-center">
+    <FairytaleFrameOverlay />
+    <div className="relative z-30">
+     <div className="animate-bounce text-6xl">🏆</div>
+     <div className="mt-3 animate-pulse text-5xl font-black tracking-widest text-amber-300">JACKPOT!</div>
+     <div className="mt-4 text-4xl font-black text-white">₴ {fmt(jackpotWin.amount)}</div>
+     <div className="mt-3 font-extrabold tracking-widest text-emerald-300">ВИГРАШ ЗАРАХОВАНО НА БАЛАНС</div>
+     <div className="mt-5 text-xs text-amber-100/70">СПІЛЬНИЙ JACKPOT · ROYAL POLISSIA</div>
+     <button className="mt-6 rounded-xl border border-amber-200/40 bg-amber-300 px-6 py-3 font-black text-black" onClick={()=>setJackpotWin(null)}>ПРОДОВЖИТИ</button>
+    </div>
+   </div>
+  </div>
+ ) : null;
  const sendDurakHostInit = () => {
   durakFrameRef.current?.contentWindow?.postMessage({
    type: 'DURAK_HOST_INIT',
@@ -164,7 +179,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  const finishPoker=()=>{setRevealed(true);const p=rank(player),d=rank(dealer);pay(p>d?bet*3:p===d?bet:0,p>d?'Твоя комбінація сильніша! ×3':p===d?'Нічия — ставку повернуто':'Дилер зібрав сильнішу комбінацію');};
  const title=games.find(g=>g.id===game)?.name||'Ігровий клуб';
  if(game==='aztec'||game==='monkey') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
-  <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
+  <div className="royal-game-header absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
    <button type="button" onClick={()=>reset('lobby')} className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold text-amber-100"><ArrowLeft size={16}/><span>Ігровий клуб</span></button>
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">{game==='aztec'?'AZTEC GOLD · ПІРАМІДИ':'CRAZY MONKEY · МАВПИ'}</span><span className="block truncate text-[9px] text-emerald-200/80">Спільний ігровий баланс «Дикого Полісся»</span></div>
    <div className="text-right"><div className="text-[9px] font-black tracking-widest text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div><div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div></div>
@@ -173,7 +188,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
   {jackpotOverlay}
  </main>;
  if(game==='durak') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
-  <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
+  <div className="royal-game-header absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
    <button type="button" onClick={()=>reset('lobby')} className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold text-amber-100 hover:bg-white/10"><ArrowLeft size={16}/><span>Ігровий клуб</span></button>
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span><span className="block truncate text-[9px] text-emerald-200/80">Ігрові гроші з «Дикого Полісся» спільні з усіма іграми</span></div>
   </div>
