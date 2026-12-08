@@ -680,3 +680,24 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .inventory-modal-window :is(.text-slate-100,.text-slate-200,.text-gray-100),
 #root .panel-window :is(.text-slate-100,.text-slate-200,.text-gray-100),
 #root .rpg-window :is(.text-slate-100,.text-slate-200,.text-gray-100){color:#fff0d5!important}
+
+
+/* Magnet-zone editor controls only. SVG drawing layer, zone polygons and saved coordinates stay unchanged. */
+#root .magnet-search-editor-panel{
+  background:rgba(37,23,10,.78)!important;
+  border:1.5px solid rgba(232,194,125,.88)!important;
+  border-radius:12px!important;
+  color:#f6e8cc!important;
+  box-shadow:0 0 0 1px rgba(20,9,3,.88),inset 0 0 0 1px rgba(255,231,179,.16),0 12px 32px rgba(0,0,0,.58)!important;
+  backdrop-filter:blur(3px)!important;
+}
+#root .magnet-search-editor-panel button{
+  min-height:40px;
+  border-radius:8px!important;
+  border-color:rgba(226,186,113,.62)!important;
+  font-family:var(--wp-font-body)!important;
+}
+#root .magnet-search-editor-panel button[class*="bg-emerald"]{background:linear-gradient(180deg,#71884e,#3b512b)!important;color:#fff0d1!important}
+#root .magnet-search-editor-panel button[class*="bg-amber"]{background:linear-gradient(180deg,#d9b66f,#87552a)!important;color:#2b1909!important}
+#root .magnet-search-editor-panel button[class*="bg-rose"]{background:linear-gradient(180deg,#873d32,#4b201b)!important;color:#ffe9df!important}
+#root .magnet-search-editor-panel button[class*="bg-sky"]{background:linear-gradient(180deg,#526c79,#293e49)!important;color:#e7f5fb!important}
