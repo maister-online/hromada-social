@@ -347,3 +347,25 @@
   #root .panel-window > :first-child { padding-bottom: 12px !important; }
   #root .game-primary-dock { border-radius: 6px !important; }
 }
+
+
+/* Storybook typography throughout the interface, including title screens and HUD labels.
+   Numeric telemetry keeps its existing mono face for precise reading. */
+#root {
+  font-family: var(--fairy-body) !important;
+}
+#root h1, #root h2, #root h3, #root h4,
+#root .font-display,
+#root .game-title,
+#root .dialog-title {
+  font-family: var(--fairy-font) !important;
+  text-transform: none !important;
+  letter-spacing: .015em !important;
+}
+#root button,
+#root [role="button"] {
+  font-family: var(--fairy-font);
+}
+#root .font-mono-num {
+  font-variant-numeric: tabular-nums;
+}
