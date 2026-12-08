@@ -17,6 +17,7 @@ interface AztecGoldBonusStageProps {
   onPickDiamondCell: (cellIdx: number) => void;
   onCloseFinishedBonus: () => void;
   onCollectPyramidWin: () => void;
+  onCollectDiamondWin: () => void;
 }
 
 const PYRAMID_PALETTE_STYLE: Record<
@@ -528,6 +529,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
   onPickDiamondCell,
   onCloseFinishedBonus,
   onCollectPyramidWin,
+  onCollectDiamondWin,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [hoveredPyramid, setHoveredPyramid] = useState<number | null>(null);
@@ -1149,11 +1151,12 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
               </div>
               <button
                 type="button"
-                onClick={onCloseFinishedBonus}
-                className="vip-shimmer-btn min-h-[50px] rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 px-7 text-sm sm:text-base font-black text-stone-950 shadow-xl cursor-pointer hover:brightness-110 transition"
+                onClick={onCollectDiamondWin}
+                disabled={bonusStage.credited}
+                className="vip-shimmer-btn min-h-[50px] rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 px-7 text-sm sm:text-base font-black text-stone-950 shadow-xl cursor-pointer hover:brightness-110 transition disabled:cursor-wait disabled:opacity-70"
               >
-                Забрати скарб (+
-                {rollupWin.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} крд)
+                {bonusStage.credited ? 'ЗАРАХОВУЄТЬСЯ…' : 'ЗАБРАТИ СКАРБ (+'}
+                {rollupWin.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} крд)}
               </button>
             </div>
           )}
