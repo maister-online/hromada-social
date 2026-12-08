@@ -495,6 +495,19 @@ export const StorybookWindowShell: React.FC<StorybookWindowShellProps> = ({
   );
 };
 
+export const FairytaleFrameOverlay: React.FC<{ variant?: FrameStyleVariant }> = ({ variant = 'oak' }) => (
+  <StorybookWindowShell
+    title=""
+    variant={variant}
+    showHeader={false}
+    showBack={false}
+    showClose={false}
+    className="absolute inset-0 z-20 pointer-events-none"
+  >
+    {null}
+  </StorybookWindowShell>
+);
+
 /**
  * Pure Vector Royal Heraldic Wax & Gold Seal (zero raster images)
  */
