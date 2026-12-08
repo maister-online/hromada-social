@@ -132,9 +132,9 @@ const AuthScreen: React.FC<{ onNicknameReady: (name: string) => void }> = ({ onN
   };
 
   return (
-    <main className="fixed inset-0 z-[300] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-[#050a08] px-4 py-8 text-white">
+    <main className="auth-screen-shell fixed inset-0 z-[300] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-[#050a08] px-4 py-8 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(20,100,61,.35),transparent_55%),linear-gradient(140deg,#07130d,#050807_60%,#10180f)]" />
-      <section className="relative w-full max-w-md rounded-3xl border border-emerald-300/20 bg-[#09140e]/95 p-6 shadow-[0_25px_90px_rgba(0,0,0,.65)] backdrop-blur-xl">
+      <section className="auth-screen-card relative w-full max-w-md rounded-3xl border border-emerald-300/20 bg-[#09140e]/95 p-6 shadow-[0_25px_90px_rgba(0,0,0,.65)] backdrop-blur-xl">
         <div className="mb-6 text-center">
           <div className="text-[10px] font-bold tracking-[.35em] text-emerald-300">ОНЛАЙН-ГРА ПОЛІССЯ</div>
           <h1 className="mt-2 text-3xl font-black tracking-widest">ДИКЕ ПОЛІССЯ</h1>
@@ -197,8 +197,8 @@ const NicknameSetup: React.FC<{ onSave: (name: string) => Promise<void> }> = ({ 
     try { await onSave(clean); } catch (reason) { setError(friendlyAuthError(reason)); }
     finally { setBusy(false); }
   };
-  return <main className="fixed inset-0 z-[300] flex min-h-[100dvh] items-center justify-center bg-[#050a08] px-4 py-8 text-white">
-    <section className="w-full max-w-md rounded-3xl border border-emerald-300/20 bg-[#09140e]/95 p-6 shadow-2xl">
+  return <main className="auth-screen-shell fixed inset-0 z-[300] flex min-h-[100dvh] items-center justify-center bg-[#050a08] px-4 py-8 text-white">
+    <section className="auth-screen-card w-full max-w-md rounded-3xl border border-emerald-300/20 bg-[#09140e]/95 p-6 shadow-2xl">
       <div className="text-center text-[10px] font-bold tracking-[.3em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
       <h1 className="mt-3 text-center text-2xl font-black">Обери псевдонім</h1>
       <p className="mt-2 text-center text-sm text-white/60">Саме це ім’я бачитимуть інші гравці в чаті та грі. Електронна пошта їм не показується.</p>
@@ -367,7 +367,7 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
     [user, needsNickname, displayName, saveStatus, saveGame, loadGame, getCloudRevision, signOutGame]);
 
   // Three exclusive states: loading, authentication/profile setup, or the game.
-  if (!authResolved) return <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#050a08] text-sm font-bold text-emerald-200">Підключення до сервера гри…</div>;
+  if (!authResolved) return <div className="auth-loading-screen fixed inset-0 z-[400] flex items-center justify-center bg-[#050a08] text-sm font-bold text-emerald-200">Підключення до сервера гри…</div>;
   if (!user) return <AuthScreen onNicknameReady={(name) => {
     const current = auth.currentUser;
     if (current) setUser(current);
