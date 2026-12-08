@@ -5,6 +5,7 @@ import { CaughtFish, FoundLootEntry, SaveState, SavedTackleSet } from '../game/t
 import { BestiaryModal } from './BestiaryModal';
 import { HomeGalleryModal } from './HomeGalleryModal';
 import { FairytaleButton, FairytaleFrameOverlay } from './FairytaleUI';
+import { IconBackpack, IconFishingRod, IconOakLeaf, IconPouch, IconRelicCoin, IconScroll, IconTrophy } from './FairytaleIcons';
 
 interface Props {
   gameState: SaveState; savedTackleSets: SavedTackleSet[]; discovered: SaveState['discovered']; onBack: () => void; onOpenInventory: () => void;
@@ -32,13 +33,13 @@ export const HomeView: React.FC<Props> = (p) => {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{backgroundImage:"linear-gradient(rgba(4,10,7,.32), rgba(4,10,7,.48)), url('https://raw.githubusercontent.com/maister-online/hromada-social/main/1111_%D0%BD%D0%B0%D0%BF%D0%B8%D1%88%D0%B8_%D1%87%D1%96%D1%82%D0%BA%D1%96%D1%88%D0%B5_%D1%83_%D0%BA%D0%BD%D0%B8%D0%B7%D1%96_a9b756a9_2K.jpg')"}}/>
     <div className="absolute left-3 top-[max(12px,env(safe-area-inset-top))] z-30 flex items-center gap-2 rounded-lg bg-black/55 px-3 py-2 backdrop-blur"><House size={18} className="text-amber-200"/><span className="text-sm font-bold">Мій дім · День {p.gameState.day}</span><button onClick={p.onBack} className="ml-2 flex items-center gap-1 rounded bg-white/10 px-2 py-1 text-xs"><ArrowLeft size={14}/>Карта</button></div>
     <div className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] left-3 z-30 flex max-w-[calc(100vw-24px)] flex-wrap gap-2">
-      <FairytaleButton kind="wood-primary" variant="oak" onClick={p.onOpenInventory} icon={<Backpack size={16}/>} className="!min-h-10 !px-3 !py-2 !text-xs">Рюкзак</FairytaleButton>
-      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>setShowBestiary(true)} icon={<BookOpen size={16}/>} className="!min-h-10 !px-3 !py-2 !text-xs">Бестіарій</FairytaleButton>
-      <FairytaleButton kind="transparent-moss" variant="oak" onClick={()=>setShowGallery(true)} icon={<Images size={16}/>} className="!min-h-10 !px-3 !py-2 !text-xs">Галерея</FairytaleButton>
-      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('storage')} icon={<Box size={16}/>} className="!min-h-10 !px-3 !py-2 !text-xs">Сховище</FairytaleButton>
-      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('trophies')} icon={<Trophy size={16}/>} className="!min-h-10 !px-3 !py-2 !text-xs">Трофейна кімната</FairytaleButton>
-      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('gear')} icon={<Package size={16}/>} className="!min-h-10 !px-3 !py-2 !text-xs">Робочий стіл</FairytaleButton>
-      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('progress')} icon={<BarChart3 size={16}/>} className="!min-h-10 !px-3 !py-2 !text-xs">Особистий прогрес</FairytaleButton>
+      <FairytaleButton kind="wood-primary" variant="oak" onClick={p.onOpenInventory} icon={<IconBackpack className="h-4 w-4" />} className="!min-h-10 !px-3 !py-2 !text-xs">Рюкзак</FairytaleButton>
+      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>setShowBestiary(true)} icon={<IconScroll className="h-4 w-4" />} className="!min-h-10 !px-3 !py-2 !text-xs">Бестіарій</FairytaleButton>
+      <FairytaleButton kind="transparent-moss" variant="oak" onClick={()=>setShowGallery(true)} icon={<IconRelicCoin className="h-4 w-4" />} className="!min-h-10 !px-3 !py-2 !text-xs">Галерея</FairytaleButton>
+      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('storage')} icon={<IconPouch className="h-4 w-4" />} className="!min-h-10 !px-3 !py-2 !text-xs">Сховище</FairytaleButton>
+      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('trophies')} icon={<IconTrophy className="h-4 w-4" />} className="!min-h-10 !px-3 !py-2 !text-xs">Трофейна кімната</FairytaleButton>
+      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('gear')} icon={<IconFishingRod className="h-4 w-4" />} className="!min-h-10 !px-3 !py-2 !text-xs">Робочий стіл</FairytaleButton>
+      <FairytaleButton kind="transparent-gold" variant="oak" onClick={()=>toggle('progress')} icon={<IconOakLeaf className="h-4 w-4" />} className="!min-h-10 !px-3 !py-2 !text-xs">Особистий прогрес</FairytaleButton>
     </div>
     {opened === 'storage'&&<section className={panel} >
       <FairytaleFrameOverlay />
