@@ -52,6 +52,8 @@ export const MonkeySuperGame: React.FC<SuperGameModuleProps> = ({
   } | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
   const [settledResult, setSettledResult] = useState<SuperGameResult | null>(null);
+  const [resultCollected, setResultCollected] = useState(false);
+  const resultCollectedRef = useRef(false);
 
   const settledSessionsRef = useRef<Set<string>>(new Set());
   const timersRef = useRef<number[]>([]);
@@ -109,9 +111,8 @@ export const MonkeySuperGame: React.FC<SuperGameModuleProps> = ({
       };
 
       setSettledResult(result);
-      onComplete(result);
     },
-    [bet, onComplete]
+    [bet]
   );
 
   const handleSelectRope = (ropeIndex: number) => {
@@ -542,19 +543,24 @@ export const MonkeySuperGame: React.FC<SuperGameModuleProps> = ({
             </div>
 
             <p className="text-xs text-stone-300 mb-5">
-              Виграш зараховано до загального балансу основного автомата.
+              {resultCollected
+                ? 'Виграш підтверджено та передано основному автомату для зарахування.'
+                : 'Перевірте суму та натисніть кнопку нижче. До підтвердження виграш не зараховується.'}
             </p>
 
-            {onRequestNewSession && (
-              <button
-                type="button"
-                onClick={onRequestNewSession}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-lime-200 bg-gradient-to-b from-lime-500 to-emerald-700 text-stone-950 font-extrabold text-sm hover:brightness-110 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                ЗІГРАТИ ЩЕ РАЗ
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={resultCollected}
+              onClick={() => {
+                if (!settledResult || resultCollectedRef.current) return;
+                resultCollectedRef.current = true;
+                setResultCollected(true);
+                onComplete(settledResult);
+              }}
+              className="inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 rounded-xl border border-lime-200 bg-gradient-to-b from-lime-500 to-emerald-700 text-stone-950 font-extrabold text-sm hover:brightness-110 cursor-pointer disabled:cursor-default disabled:opacity-75"
+            >
+              {resultCollected ? 'ВИГРАШ ПІДТВЕРДЖЕНО' : 'ЗАБРАТИ ВИГРАШ'}
+            </button>
           </div>
         </div>
       )}
