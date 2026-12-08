@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageCircle, UserRound } from 'lucide-react';
+import { IconBackpack, IconOakLeaf, IconQuillChat } from './components/FairytaleIcons';
 import { BunkerView } from './components/BunkerView';
 import { DetectorBunkerView } from './components/DetectorBunkerView';
 import { FishingView } from './components/FishingView';
@@ -2348,17 +2348,17 @@ export default function App() {
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
             className="game-dock-button" aria-label="Відкрити чат" title="Чат">
-            <MessageCircle className="h-7 w-7" />
+            <IconQuillChat className="h-7 w-7" />
           </button>
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); openInventory(); }}
             className="game-dock-button" aria-label="Відкрити рюкзак" title="Рюкзак">
-            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-9 w-9 rounded-full object-contain" />
+            <IconBackpack className="h-8 w-8" />
           </button>
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); openProfile(); }}
             className="game-dock-button" aria-label="Мій акаунт" title="Мій акаунт">
-            {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <UserRound className="h-7 w-7" />}
+            {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <IconOakLeaf className="h-7 w-7" />}
           </button>
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
