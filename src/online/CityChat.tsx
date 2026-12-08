@@ -108,7 +108,7 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
     setError('');
     try {
       const safeName = (displayName || user.displayName || user.email?.split('@')[0] || 'Гравець')
-        .trim().replace(/\\s+/g, ' ').slice(0, 24) || 'Гравець';
+        .trim().replace(/\s+/g, ' ').slice(0, 24) || 'Гравець';
       const now = Timestamp.now();
       await addDoc(collection(db, 'cityChat'), {
         uid: user.uid,
