@@ -801,3 +801,18 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .panel-window :is(.parchment-surface,.parchment-surface-soft) {
   color: #1a0d05;
 }
+
+
+/* Typography tuning for the ZIP's light parchment cards used by live game screens. */
+#root .wp-quest-card :is(.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400) {
+  color: #35210f !important;
+}
+#root .wp-quest-card .text-emerald-400,
+#root .wp-quest-card .text-emerald-300 { color: #426334 !important; }
+#root .wp-quest-card .text-amber-300 { color: #81531d !important; }
+#root .wp-bestiary-card :is(.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-slate-500) {
+  color: #35210f !important;
+}
+#root .wp-bestiary-card .text-emerald-300 { color: #426334 !important; }
+#root .wp-bestiary-card .text-amber-300 { color: #81531d !important; }
+#root .wp-bestiary-card .text-cyan-300 { color: #27645c !important; }
