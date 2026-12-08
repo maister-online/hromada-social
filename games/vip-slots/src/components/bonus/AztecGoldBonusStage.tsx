@@ -15,7 +15,6 @@ interface AztecGoldBonusStageProps {
   onPickPyramid: (optId: number) => void;
   onEnterDiamondChamber: () => void;
   onPickDiamondCell: (cellIdx: number) => void;
-  onCloseFinishedBonus: () => void;
   onCollectPyramidWin: () => void;
   onCollectDiamondWin: () => void;
 }
@@ -527,7 +526,6 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
   onPickPyramid,
   onEnterDiamondChamber,
   onPickDiamondCell,
-  onCloseFinishedBonus,
   onCollectPyramidWin,
   onCollectDiamondWin,
 }) => {
