@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Volume2, VolumeX, ShieldCheck } from 'lucide-react';
 import woodPlaqueTex from '@/src/assets/images/monkey_bamboo_chute_hd_1796651892324.jpg';
 import {
   SuperGameModuleProps,
@@ -34,7 +34,6 @@ const IDLE_ACTION: ActiveActionState = {
 export const MonkeySuperGame: React.FC<SuperGameModuleProps> = ({
   bet,
   onComplete,
-  onRequestNewSession,
 }) => {
   const [ropes, setRopes] = useState<RopeSlotState[]>(() => createInitialRopes());
   const [hasHelmet, setHasHelmet] = useState<boolean>(
