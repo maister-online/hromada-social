@@ -778,3 +778,26 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   text-shadow:0 1px 3px rgba(0,0,0,.65)!important;
   backdrop-filter:none!important;
 }
+
+
+/* Original ZIP components: torn-map frame, paper cards, and scroll treatment. */
+#root .inventory-modal-window {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#root .inventory-modal-window > .relative.flex.flex-col {
+  min-height: inherit;
+}
+#root .fairy-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg,#fae094 0%,#9e6e28 100%) !important;
+  border: 1px solid #2d1508 !important;
+  border-radius: 999px !important;
+}
+#root .font-fairy-display,
+#root .panel-window .font-fairy-display {
+  font-family: var(--wp-font-display) !important;
+}
+#root .panel-window :is(.parchment-surface,.parchment-surface-soft) {
+  color: #1a0d05;
+}
