@@ -1,5 +1,5 @@
 import React from 'react';
-import { FairytaleFrameOverlay } from './FairytaleUI';
+import { FairytaleButton, FairytaleFrameOverlay } from './FairytaleUI';
 
 interface TitleScreenProps {
   menuVisible: boolean;
@@ -29,21 +29,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="wp-framed-window relative title-menu-panel flex w-full max-w-[310px] flex-col items-stretch gap-2 p-3 animate-[menuReveal_900ms_ease-out_both]">
           <FairytaleFrameOverlay />
           {hasSave && (
-            <button
-              type="button"
+            <FairytaleButton
+              kind="wood-primary"
+              variant="oak"
               onClick={onContinue}
-              className="btn-tactile btn-primary-forged min-h-[48px] w-full px-5 py-3 text-left font-bold text-sm cursor-pointer"
+              className="!min-h-[48px] !w-full !justify-start !px-5 !text-left !text-sm"
             >
               Завантажити
-            </button>
+            </FairytaleButton>
           )}
-          <button
-            type="button"
+          <FairytaleButton
+            kind="wood-primary"
+            variant="oak"
             onClick={onNewGame}
-            className="btn-tactile btn-primary-forged min-h-[52px] px-7 py-3 font-bold text-sm rounded-xl cursor-pointer"
+            className="!min-h-[52px] !w-full !px-7 !text-sm"
           >
             Нова гра
-          </button>
+          </FairytaleButton>
         </div>
       </main>
 
