@@ -738,3 +738,29 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .detector-game-screen .detector-instrument-screen{
   border:1px solid rgba(250,224,148,.62)!important;
 }
+
+
+/* Bunker HUD controls and status chips only; bunker photograph, character hotspots and positions are untouched. */
+#root .bunker-scene>header>div>div.pointer-events-auto:first-child{
+  background:transparent!important;
+  border:1px solid rgba(232,194,125,.82)!important;
+  border-radius:9px!important;
+  box-shadow:0 4px 18px rgba(0,0,0,.32)!important;
+  backdrop-filter:none!important;
+}
+#root .bunker-scene>header>div>div.pointer-events-auto:first-child :is(h1,p){font-family:var(--wp-font-display)!important;color:#ffe7b7!important;text-shadow:0 2px 4px rgba(0,0,0,.9)!important}
+#root .bunker-scene>header button{
+  background:transparent!important;
+  border:1px solid rgba(232,194,125,.78)!important;
+  color:#fff0d5!important;
+  border-radius:8px!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.34)!important;
+}
+#root .bunker-scene>header .mt-2>div{
+  background:transparent!important;
+  border:1px solid rgba(222,183,116,.62)!important;
+  border-radius:8px!important;
+  color:#f6e8cc!important;
+  backdrop-filter:none!important;
+}
+#root .bunker-scene>header .mt-2>div :is(span,b){text-shadow:0 1px 3px rgba(0,0,0,.82)!important}
