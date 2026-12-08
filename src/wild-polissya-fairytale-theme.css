@@ -1030,3 +1030,112 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   color:#ffe9bd!important;
   font-family:var(--wp-font-body)!important;
 }
+
+
+/* ===== Audit pass: map HUD, fishing dialogs and bunker controls ===== */
+/* Only interface chrome is styled here. Map art, scene photography, hit areas and game logic stay intact. */
+#root .map-hud-panel{
+  border:2px solid rgba(205,158,82,.92)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(65,41,19,.94),rgba(28,16,8,.96))!important;
+  color:#f6e5c4!important;
+  box-shadow:inset 0 0 0 1px rgba(255,229,175,.2),0 8px 24px rgba(0,0,0,.55)!important;
+}
+#root .map-hud-action{
+  border:1px solid rgba(222,185,116,.82)!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,rgba(104,73,38,.96),rgba(48,29,14,.98))!important;
+  color:#ffedc9!important;
+  font-family:var(--wp-font-body)!important;
+  font-weight:800!important;
+  box-shadow:inset 0 1px rgba(255,239,203,.18),0 3px 8px rgba(0,0,0,.35)!important;
+}
+#root .map-hud-action[class*="bg-sky"],
+#root .map-hud-action[class*="border-sky"],
+#root .map-hud-action[class*="bg-emerald"],
+#root .map-hud-action[class*="border-emerald"]{
+  border-color:rgba(222,185,116,.82)!important;
+  background:linear-gradient(180deg,rgba(104,73,38,.96),rgba(48,29,14,.98))!important;
+  color:#ffedc9!important;
+}
+#root .map-hud-panel :is(button,span,p){
+  font-family:var(--wp-font-body)!important;
+}
+#root .map-hud-panel button:focus-visible,
+#root .map-hud-action:focus-visible{
+  outline:2px solid var(--wp-gold-light)!important;
+  outline-offset:2px!important;
+}
+
+/* Fishing menus and utility dialogs: storybook frame, parchment controls, clear text. */
+#root .game-viewport .panel-window,
+#root .game-viewport .panel-field{
+  border-color:rgba(205,158,82,.82)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(57,35,16,.91),rgba(25,14,7,.94))!important;
+  color:#f5e7cb!important;
+  box-shadow:inset 0 0 0 1px rgba(255,229,175,.18),0 10px 30px rgba(0,0,0,.58)!important;
+}
+#root .game-viewport .panel-window :is(h1,h2,h3,h4){
+  color:#f8df9e!important;
+  font-family:var(--wp-font-display)!important;
+}
+#root .game-viewport .panel-window :is(p,label,span,small){
+  color:#efdfc1;
+}
+#root .game-viewport .panel-window button,
+#root .game-viewport button.btn-field,
+#root .game-viewport button.btn-primary-emerald,
+#root .game-viewport button.btn-primary-amber{
+  border:1px solid rgba(222,185,116,.82)!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,#735331,#3d2815)!important;
+  color:#fff0d0!important;
+  font-family:var(--wp-font-body)!important;
+  font-weight:800!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
+}
+#root .game-viewport .panel-window button[class*="bg-emerald"],
+#root .game-viewport button.btn-primary-emerald{
+  background:linear-gradient(180deg,#687f4c,#394e2b)!important;
+  border-color:#c1c88d!important;
+}
+#root .game-viewport .panel-window button[class*="bg-amber"],
+#root .game-viewport button.btn-primary-amber{
+  background:linear-gradient(180deg,#f1d18a,#b47a37)!important;
+  color:#2b1909!important;
+  text-shadow:none!important;
+}
+#root .game-viewport .panel-window :is(input,select,textarea){
+  border:1px solid rgba(220,180,109,.65)!important;
+  border-radius:8px!important;
+  background:rgba(19,10,4,.82)!important;
+  color:#fff0d0!important;
+}
+
+/* Bunker HUD and action controls; do not alter the 3D scene or its hotspots. */
+#root .bunker-scene > :is(div,header) .btn-tactile,
+#root .bunker-scene .bunker-hud button{
+  border:1px solid rgba(220,180,109,.78)!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,rgba(91,62,32,.94),rgba(36,22,10,.96))!important;
+  color:#f8e8c8!important;
+  font-family:var(--wp-font-body)!important;
+  box-shadow:inset 0 1px rgba(255,235,190,.16),0 3px 9px rgba(0,0,0,.35)!important;
+}
+#root .bunker-scene .panel-field{
+  border:1px solid rgba(205,158,82,.72)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(61,39,18,.84),rgba(25,15,7,.88))!important;
+  color:#f4e5c7!important;
+}
+#root .bunker-scene :is(.bunker-character-card,.bunker-dialogue-bubble){
+  border-color:rgba(205,158,82,.64)!important;
+}
+#root .bunker-scene :is(.bunker-character-card,.bunker-dialogue-bubble) h1,
+#root .bunker-scene :is(.bunker-character-card,.bunker-dialogue-bubble) h2,
+#root .bunker-scene :is(.bunker-character-card,.bunker-dialogue-bubble) h3{
+  font-family:var(--wp-font-display)!important;
+}
+
+/* Keep the actual metal-detector component and its housing entirely outside this theme pass. */
