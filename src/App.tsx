@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { IconBackpack, IconOakLeaf, IconQuillChat } from './components/FairytaleIcons';
+import { MessageCircle } from 'lucide-react';
+import { IconBackpack, IconOakLeaf } from './components/FairytaleIcons';
 import { BunkerView } from './components/BunkerView';
 import { DetectorBunkerView } from './components/DetectorBunkerView';
 import { FishingView } from './components/FishingView';
@@ -2348,7 +2349,7 @@ export default function App() {
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
             className="game-dock-button" aria-label="Відкрити чат" title="Чат">
-            <IconQuillChat className="h-7 w-7" />
+            <MessageCircle className="h-7 w-7" />
           </button>
           <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); openInventory(); }}
