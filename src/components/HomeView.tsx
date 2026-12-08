@@ -4,6 +4,7 @@ import { FISH_MAP, LOCATIONS, LOOT_MAP, RODS, REELS, LINES } from '../game/data'
 import { CaughtFish, FoundLootEntry, SaveState, SavedTackleSet } from '../game/types';
 import { BestiaryModal } from './BestiaryModal';
 import { HomeGalleryModal } from './HomeGalleryModal';
+import { FairytaleButton, FairytaleFrameOverlay } from './FairytaleUI';
 
 interface Props {
   gameState: SaveState; savedTackleSets: SavedTackleSet[]; discovered: SaveState['discovered']; onBack: () => void; onOpenInventory: () => void;
@@ -23,7 +24,7 @@ export const HomeView: React.FC<Props> = (p) => {
   const toggle=(key:'storage'|'trophies'|'gear'|'progress')=>setOpened(prev=>prev===key?null:key);
   const fishName=(f:CaughtFish)=>FISH_MAP[f.speciesId]?.name ?? 'Невідома риба';
   const lootName=(l:FoundLootEntry)=>LOOT_MAP[l.itemId]?.name ?? 'Знахідка';
-  const panel='absolute left-1/2 top-1/2 z-40 flex max-h-[calc(100dvh-150px)] w-[min(420px,calc(100vw-24px))] home-egypt-panel rpg-window -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-amber-200/50 bg-[#101a15]/[.98] text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,.85)] backdrop-blur-xl';
+  const panel='wp-framed-window absolute left-1/2 top-1/2 z-40 flex max-h-[calc(100dvh-150px)] w-[min(420px,calc(100vw-24px))] home-egypt-panel rpg-window -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-amber-200/50 bg-[#101a15]/[.98] text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,.85)] backdrop-blur-xl';
   const header=(key:'storage'|'trophies'|'gear'|'progress',title:string,icon:React.ReactNode)=><div className="rpg-window-header flex shrink-0 items-center justify-between border-b border-amber-200/25 bg-gradient-to-r from-[#594323] via-[#2a2116] to-[#17120c] px-3 py-3"><div className="flex items-center gap-2 text-sm font-bold text-amber-100">{icon}{title}</div><button onClick={()=>toggle(key)} aria-label="Закрити вікно" className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-200/35 bg-black/35 text-amber-100 hover:bg-amber-900/50"><X size={18}/></button></div>;
   const row=(name:string,detail:string,action:string,fn:()=>void)=><div className="flex items-center justify-between gap-2 border-b border-white/5 px-3 py-2 text-xs"><div className="min-w-0"><b className="block truncate">{name}</b><span className="text-slate-400">{detail}</span></div><button onClick={fn} className="shrink-0 rounded-md border border-emerald-300/30 px-2 py-1 text-emerald-200 hover:bg-emerald-900/40">{action}</button></div>;
   const loc=(id:string)=>LOCATIONS[id as keyof typeof LOCATIONS]?.name ?? id;
@@ -39,6 +40,7 @@ export const HomeView: React.FC<Props> = (p) => {
       <button onClick={()=>toggle('gear')} className="flex items-center gap-2 rounded-lg border border-amber-200/40 bg-black/65 px-3 py-2 text-xs font-bold shadow-lg"><Package size={16}/>Робочий стіл</button><button onClick={()=>toggle('progress')} className="flex items-center gap-2 rounded-lg border border-amber-200/40 bg-black/65 px-3 py-2 text-xs font-bold shadow-lg"><BarChart3 size={16}/>Особистий прогрес</button>
     </div>
     {opened === 'storage'&&<section className={panel} >
+      <FairytaleFrameOverlay />
       {header('storage','Сховище предметів',<Box size={16}/>)}
       <div className="flex gap-1 p-2">{(['fish','loot','currencies'] as const).map(t=><button key={t} onClick={()=>setTab(t)} className={`flex-1 rounded px-2 py-1.5 text-[11px] ${tab===t?'bg-emerald-700':'bg-white/5 text-slate-300'}`}>{t==='fish'?'Риба':t==='loot'?'Знахідки':'Ресурси'}</button>)}</div>
       <div className="max-h-[48vh] overflow-y-auto">
@@ -48,6 +50,7 @@ export const HomeView: React.FC<Props> = (p) => {
       </div>
     </section>}
     {opened === 'trophies'&&<section className={panel} >
+      <FairytaleFrameOverlay />
       {header('trophies','Кімната трофеїв',<Trophy size={16}/>)}
       <div className="max-h-[55vh] overflow-y-auto">
         <div className="border-b border-white/10 px-3 py-2 text-[11px] font-bold text-amber-200">Риба на стенді</div>
@@ -60,6 +63,7 @@ export const HomeView: React.FC<Props> = (p) => {
       </div>
     </section>}
     {opened === 'gear'&&<section className={panel} >
+      <FairytaleFrameOverlay />
       {header('gear','Робочий стіл',<Package size={16}/>)}
       <div className="max-h-[55vh] overflow-y-auto p-3 text-xs">
         <p className="mb-2 text-emerald-200">Наявне спорядження</p>
@@ -73,6 +77,7 @@ export const HomeView: React.FC<Props> = (p) => {
       </div>
     </section>}
     {opened === 'progress'&&<section className={panel} >
+      <FairytaleFrameOverlay />
       {header('progress','Особистий прогрес',<BarChart3 size={16}/>)}
       <div className="space-y-2 p-3 text-xs">
         <div className="flex items-center justify-between"><span className="text-slate-400">Рівень персонажа</span><b className="text-amber-200">{p.gameState.level}</b></div>
