@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, ScrollText, X } from 'lucide-react';
 import { CHARACTERS, QUESTS } from '../game/data';
-import { FairytaleButton, ParchmentCard, StorybookWindowShell } from './FairytaleUI';
+import { ParchmentCard, StorybookWindowShell } from './FairytaleUI';
 import { SaveState } from '../game/types';
 
 interface QuestsModalProps {
