@@ -321,3 +321,12 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-gallery-window,.city-chat-window,.admin-credits-window) :is(input,select,textarea){background-color:rgba(25,16,8,.78)!important;border-color:rgba(218,177,108,.48)!important;color:#fff0d5!important}
 #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-gallery-window,.city-chat-window,.admin-credits-window) :is(h1,h2,h3){font-family:var(--wp-font-display)!important;color:#f6dfae!important}
 @media(max-width:640px){#root .auth-screen-card{padding:18px!important;border-radius:12px!important}#root .admin-credits-window{max-height:calc(100dvh - 18px)!important}}
+
+
+/* Global navigation dock and video-promo controls; video content itself is preserved. */
+#root .game-primary-dock{padding:5px!important;border:1px solid rgba(225,185,113,.7)!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(76,50,25,.94),rgba(27,18,10,.96))!important;box-shadow:inset 0 0 0 1px rgba(255,230,180,.16),0 8px 24px rgba(0,0,0,.58)!important;backdrop-filter:blur(8px)}
+#root .game-dock-button{border:1px solid rgba(225,185,113,.35)!important;border-radius:10px!important;background:linear-gradient(145deg,rgba(120,84,43,.72),rgba(42,28,14,.82))!important;color:#ffebc7!important;box-shadow:inset 0 1px rgba(255,235,190,.12)!important}
+#root .game-dock-button:active{transform:scale(.96)}
+#root .city-promo-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px}
+#root :is(.city-promo-button,.city-promo-skip){min-height:44px;padding:10px 18px!important;border:1px solid rgba(237,198,128,.85)!important;border-radius:9px!important;background:linear-gradient(180deg,#d8b36d,#815329)!important;color:#241507!important;font-family:var(--wp-font-body)!important;font-weight:800!important;box-shadow:0 5px 18px rgba(0,0,0,.55)!important}
+#root .city-promo-skip{background:linear-gradient(180deg,rgba(80,56,31,.96),rgba(34,23,12,.97))!important;color:#ffedce!important}
