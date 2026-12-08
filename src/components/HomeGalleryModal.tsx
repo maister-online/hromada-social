@@ -74,8 +74,8 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020604]/48 p-2 sm:p-4" onClick={onClose}>
-      <section className="home-gallery-window rpg-window relative flex max-h-[94dvh]
-        <FairytaleFrameOverlay /> w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-200/25 bg-[#09120e] text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <section className="home-gallery-window rpg-window relative flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-200/25 bg-[#09120e] text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <FairytaleFrameOverlay />
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#3b3020] to-[#101a14] px-4 py-3 sm:px-5">
           <div>
             <h2 className="text-lg font-bold text-amber-100">Галерея знахідок і риб</h2>
