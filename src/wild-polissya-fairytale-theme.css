@@ -728,17 +728,6 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .magnet-search-editor-panel button[class*="bg-emerald"]{background:rgba(54,82,39,.72)!important;border:1px solid #c5cb91!important;color:#fff2d5!important}
 #root .magnet-search-editor-panel button[class*="bg-sky"]{background:rgba(41,68,82,.72)!important;border:1px solid #a9d4e5!important;color:#e7f5fb!important}
 
-/* Metal-detector device casing gets the same carved wood/brass frame; its live screen stays intact. */
-#root .detector-game-screen .detector-instrument{
-  border:2px solid rgba(250,224,148,.9)!important;
-  border-radius:10px!important;
-  background:linear-gradient(145deg,#704923,#38210f 58%,#180c05)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,239,203,.22),0 8px 24px rgba(0,0,0,.48)!important;
-}
-#root .detector-game-screen .detector-instrument-screen{
-  border:1px solid rgba(250,224,148,.62)!important;
-}
-
 
 /* Bunker HUD controls and status chips only; bunker photograph, character hotspots and positions are untouched. */
 #root .bunker-scene>header>div>div.pointer-events-auto:first-child{
@@ -857,4 +846,133 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .auth-screen-card > :not(svg):not(.absolute) {
   position: relative;
   z-index: 30;
+}
+
+
+/* Unified fairytale treatment for the city interface and navigation HUD. */
+#root .city-location-screen :is(.pointer-events-auto.inline-flex,.pointer-events-auto.flex.items-center.gap-1){
+  border:1px solid rgba(232,194,125,.72)!important;
+  background:linear-gradient(135deg,rgba(50,31,15,.76),rgba(24,14,7,.7))!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,226,170,.12)!important;
+  backdrop-filter:blur(2px)!important;
+}
+#root .city-location-screen .city-location-marker span{
+  border:1px solid rgba(244,211,145,.78)!important;
+  border-radius:5px!important;
+  background:linear-gradient(180deg,rgba(105,73,36,.88),rgba(43,27,13,.9))!important;
+  color:#fff0d0!important;
+  font-family:var(--wp-font-display)!important;
+  font-size:11px!important;
+  letter-spacing:.015em!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.85)!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.16)!important;
+}
+#root .city-location-screen > button,
+#root .city-location-screen button.rounded-full{
+  border-color:rgba(232,194,125,.72)!important;
+  background:rgba(47,29,14,.76)!important;
+  color:#ffedca!important;
+}
+#root .city-location-screen .city-detail-window{
+  background:rgba(34,21,11,.34)!important;
+}
+
+/* The world map itself remains unchanged; only its controls and labels receive the shared UI language. */
+#root .polissia-map-interface .map-hud-action,
+#root .polissia-map-interface .map-hud-panel{
+  border:1px solid rgba(232,194,125,.78)!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,rgba(63,40,19,.88),rgba(28,17,8,.9))!important;
+  color:#f8e8c8!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,224,165,.1)!important;
+  backdrop-filter:blur(2px)!important;
+}
+#root .polissia-map-interface .map-hud-panel :is(span,button){
+  font-family:var(--wp-font-body)!important;
+}
+#root .polissia-map-interface .map-hud-panel button[class*="bg-emerald"]{
+  background:linear-gradient(180deg,#71844d,#3b512e)!important;
+  border-color:#d2cf9a!important;
+  color:#fff2d6!important;
+}
+#root .polissia-map-interface .map-hud-panel button[class*="bg-sky"]{
+  background:linear-gradient(180deg,#687d83,#354d52)!important;
+  border-color:#c3d2c6!important;
+  color:#f1f2df!important;
+}
+
+/* Gaming-club lobby and card-table chrome; embedded game canvases/iframes are deliberately excluded. */
+#root .gameclub-screen{
+  font-family:var(--wp-font-body)!important;
+}
+#root .gameclub-screen .gameclub-content{
+  position:relative;
+  z-index:1;
+}
+#root .gameclub-screen .club-section-title h2,
+#root .gameclub-screen .club-table-heading h1{
+  font-family:var(--wp-font-display)!important;
+  color:#ffe5a8!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.8)!important;
+}
+#root .gameclub-screen .club-section-title small,
+#root .gameclub-screen .club-table-heading small,
+#root .gameclub-screen .club-section-title>span,
+#root .gameclub-screen .club-bet-controls label{
+  color:#d9bd8c!important;
+  letter-spacing:.12em!important;
+}
+#root .gameclub-screen .club-game-tile{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(224,187,119,.78)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(78,50,25,.9),rgba(26,15,8,.94))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,232,183,.14),0 8px 22px rgba(0,0,0,.45)!important;
+}
+#root .gameclub-screen .club-game-tile b{
+  font-family:var(--wp-font-display)!important;
+  color:#ffe7b7!important;
+}
+#root .gameclub-screen .club-game-tile small{
+  color:#d8c5a3!important;
+}
+#root .gameclub-screen :is(.club-back,.club-sound,.club-wallet,.club-play,.club-secondary,.club-bet-controls button){
+  border:1px solid rgba(232,194,125,.78)!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,rgba(79,52,26,.92),rgba(35,21,10,.94))!important;
+  color:#ffedca!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.13),0 3px 10px rgba(0,0,0,.35)!important;
+}
+#root .gameclub-screen :is(.club-play,.club-bet-controls button.selected){
+  background:linear-gradient(180deg,#f2d58f,#b77b39)!important;
+  color:#2b1909!important;
+  border-color:#ffe8b2!important;
+}
+#root .gameclub-screen .club-result{
+  border:1px solid rgba(224,187,119,.58)!important;
+  border-radius:9px!important;
+  background:linear-gradient(145deg,rgba(60,39,19,.82),rgba(25,15,8,.88))!important;
+  color:#f7e6c5!important;
+}
+#root .gameclub-screen .club-table-view{
+  border:1px solid rgba(224,187,119,.58)!important;
+  border-radius:12px!important;
+  background:rgba(31,19,10,.7)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,232,183,.1),0 12px 30px rgba(0,0,0,.38)!important;
+}
+#root .gameclub-screen .club-table-view :is(.club-hand-label,.club-low-balance){
+  color:#f1dcae!important;
+}
+#root .gameclub-screen .gameclub-header{
+  border-bottom:1px solid rgba(232,194,125,.62)!important;
+  background:linear-gradient(90deg,rgba(40,24,11,.95),rgba(69,44,21,.92),rgba(35,21,10,.95))!important;
+}
+#root .gameclub-screen .gameclub-footer{
+  color:#d7bd91!important;
+  border-top:1px solid rgba(232,194,125,.4)!important;
+}
+@media(max-width:640px){
+  #root .gameclub-screen .club-game-tile{border-radius:8px!important}
+  #root .city-location-screen .city-location-marker span{font-size:10px!important}
 }
