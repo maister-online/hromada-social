@@ -1225,7 +1225,6 @@ if (evalResult.freeSpinsAwarded > 0) {
           onPickPyramid={handlePickPyramid}
           onEnterDiamondChamber={handleEnterDiamondChamber}
           onPickDiamondCell={handlePickDiamondCell}
-          onCloseFinishedBonus={() => setBonusStage({ type: 'none' })}
           onCollectPyramidWin={handleCollectPyramidWin}
           onCollectDiamondWin={handleCollectDiamondWin}
         />
