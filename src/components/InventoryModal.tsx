@@ -26,6 +26,8 @@ import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
+import { FairytaleButton, ParchmentCard } from './FairytaleUI';
+import { IconBackpack, IconDetector, IconFish, IconFishingRod, IconRelicCoin, IconScroll } from './FairytaleIcons';
 
 export type InventoryTabId =
   | 'equipment'
@@ -274,31 +276,27 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         {/* Основні категорії рюкзака */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 px-3 sm:px-4 py-3 bg-[#060b09] border-b border-white/10 shrink-0">
           {([
-            { id: 'fishing', label: 'Рибалка', tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
-            { id: 'detector', label: 'Металопошук', tabs: ['gear'] },
-            { id: 'finds', label: 'Знахідки', tabs: ['finds', 'artifacts'] },
-            { id: 'catch', label: 'Улов', tabs: ['fish', 'wildlife'] },
-            { id: 'misc', label: 'Різне', tabs: ['misc'] },
-            { id: 'valuable', label: 'Цінні предмети', tabs: ['valuable'] },
+            { id: 'fishing', label: 'Рибалка', icon: <IconFishingRod className="w-4 h-4" />, tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
+            { id: 'detector', label: 'Металопошук', icon: <IconDetector className="w-4 h-4" />, tabs: ['gear'] },
+            { id: 'finds', label: 'Знахідки', icon: <IconRelicCoin className="w-4 h-4" />, tabs: ['finds', 'artifacts'] },
+            { id: 'catch', label: 'Улов', icon: <IconFish className="w-4 h-4" />, tabs: ['fish', 'wildlife'] },
+            { id: 'misc', label: 'Різне', icon: <IconBackpack className="w-4 h-4" />, tabs: ['misc'] },
+            { id: 'valuable', label: 'Цінні предмети', icon: <IconScroll className="w-4 h-4" />, tabs: ['valuable'] },
           ] as const).map((group) => {
             const active = (group.tabs as readonly string[]).includes(tab);
             const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
             return (
-              <button
+              <FairytaleButton
                 key={group.id}
-                type="button"
+                kind={active ? 'wood-primary' : 'transparent-gold'}
+                variant="oak"
                 onClick={() => setTab(group.tabs[0] as InventoryTabId)}
-                className={`min-h-[48px] rounded-xl border px-2 py-2 text-center text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                  active
-                    ? 'border-emerald-400/60 bg-emerald-950/70 text-emerald-100 shadow-inner'
-                    : 'border-white/10 bg-[#0a120e] text-slate-300 hover:border-white/25'
-                }`}
+                icon={group.icon}
+                className="min-h-[54px] !whitespace-normal !px-2 !py-2 !text-center !text-xs sm:!text-sm"
               >
                 <span className="block">{group.label}</span>
-                <span className={`mt-0.5 block text-[10px] font-mono-num ${active ? 'text-emerald-300' : 'text-slate-500'}`}>
-                  {total} предметів
-                </span>
-              </button>
+                <span className="mt-0.5 block text-[10px] font-mono-num opacity-80">{total} предметів</span>
+              </FairytaleButton>
             );
           })}
         </div>
@@ -320,19 +318,16 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             const active = tab === item.id;
             const cnt = countBadge(item.id);
             return (
-              <button
+              <FairytaleButton
                 key={item.id}
-                type="button"
+                kind={active ? 'wood-primary' : 'transparent-gold'}
+                variant="oak"
                 onClick={() => setTab(item.id)}
-                className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  active
-                    ? 'border-emerald-400/45 bg-emerald-400/15 text-emerald-200'
-                    : 'border-white/10 bg-black/20 text-slate-400 hover:text-slate-200'
-                }`}
+                className="!min-h-[38px] !px-3 !py-1.5 !text-[11px] shrink-0"
               >
                 <span>{item.label}</span>
                 {cnt !== null && <span className="font-mono-num opacity-75">({cnt})</span>}
-              </button>
+              </FairytaleButton>
             );
           })}
         </div>
