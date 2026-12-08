@@ -1153,8 +1153,9 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
                 disabled={bonusStage.credited}
                 className="vip-shimmer-btn min-h-[50px] rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 px-7 text-sm sm:text-base font-black text-stone-950 shadow-xl cursor-pointer hover:brightness-110 transition disabled:cursor-wait disabled:opacity-70"
               >
-                {bonusStage.credited ? 'ЗАРАХОВУЄТЬСЯ…' : 'ЗАБРАТИ СКАРБ (+'}
-                {rollupWin.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} крд)}
+                {bonusStage.credited
+                  ? 'ЗАРАХОВУЄТЬСЯ…'
+                  : `ЗАБРАТИ СКАРБ (+${rollupWin.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} крд)`}
               </button>
             </div>
           )}
