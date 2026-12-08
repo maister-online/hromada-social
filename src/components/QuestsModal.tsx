@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, ScrollText, X } from 'lucide-react';
 import { CHARACTERS, QUESTS } from '../game/data';
-import { StorybookWindowShell } from './FairytaleUI';
+import { FairytaleButton, ParchmentCard, StorybookWindowShell } from './FairytaleUI';
 import { SaveState } from '../game/types';
 
 interface QuestsModalProps {
@@ -55,15 +55,11 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
             const pct = Math.min(100, (prog / q.targetCount) * 100);
 
             return (
-              <div
+              <ParchmentCard
                 key={q.id}
-                className={`p-4 rounded-md border space-y-2.5 ${
-                  done
-                    ? 'bg-[#07100c] border-emerald-500/30 opacity-75'
-                    : ready
-                      ? 'bg-[#0e1c17] border-amber-400/55'
-                      : 'bg-[#070d0a] border-white/10'
-                }`}
+                variant="oak"
+                deckled={false}
+                className={`p-4 space-y-2.5 wp-quest-card ${done ? 'opacity-75' : ''}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -103,7 +99,7 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
                   Нагорода: ₴ {q.rewardCredits}{q.rewardGoldCoins ? ` · ◈ ${q.rewardGoldCoins}` : ''}{q.rewardAmberShards ? ` · ◆ ${q.rewardAmberShards}` : ''} · +{q.rewardXp} XP
                   {q.rewardBaitQty ? ` · Додаткова наживка (${q.rewardBaitQty} шт.)` : ''}
                 </div>
-              </div>
+              </ParchmentCard>
             );
           })}
         </div>
