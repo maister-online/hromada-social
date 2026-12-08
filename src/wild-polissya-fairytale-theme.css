@@ -850,3 +850,16 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .wp-framed-window > .relative.flex.flex-col {
   min-height: inherit;
 }
+
+
+/* Authentication cards use the same open-centered map frame as the rest of the game. */
+#root .auth-screen-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  isolation: isolate;
+}
+#root .auth-screen-card > :not(svg):not(.absolute) {
+  position: relative;
+  z-index: 30;
+}
