@@ -371,3 +371,74 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .egypt-profile-window :is(h1,h2,h3){font-family:var(--wp-font-display)!important;color:#f8dfa2!important}
 #root .egypt-profile-window [role="tab"]{font-family:var(--wp-font-body)!important;color:#f0dfbd!important}
 #root .egypt-profile-window [role="tab"][aria-selected="true"]{background:linear-gradient(180deg,rgba(193,148,76,.5),rgba(93,59,27,.72))!important;border:1px solid rgba(232,195,129,.68)!important}
+
+
+/* === Transparent storybook window finish ===
+   The game scene remains visible through window bodies. Headers, borders and controls
+   provide hierarchy; scene art, map markers, photographs and game logic are untouched. */
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.title-menu-panel,.admin-credits-window,.auth-screen-card,.city-chat-window){
+  background:transparent!important;
+  border:2px solid rgba(228,189,98,.9)!important;
+  border-radius:14px!important;
+  box-shadow:0 0 0 1px rgba(22,10,3,.9),inset 0 0 0 1px rgba(255,235,190,.28),0 14px 42px rgba(0,0,0,.48)!important;
+  backdrop-filter:none!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.admin-credits-window,.auth-screen-card,.city-chat-window) :is(header,.rpg-window-header,.bunker-dialog-topbar){
+  background:transparent!important;
+  border-color:rgba(228,189,98,.62)!important;
+}
+#root .title-menu-panel{
+  background:transparent!important;
+  border:2px solid rgba(228,189,98,.94)!important;
+  border-radius:12px!important;
+  box-shadow:0 0 0 1px #160b05,inset 0 0 0 1px rgba(255,235,190,.3),0 12px 34px rgba(0,0,0,.45)!important;
+}
+#root .title-menu-panel button{
+  min-height:48px!important;
+  border:1px solid rgba(248,224,148,.82)!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,rgba(94,67,35,.76),rgba(35,22,10,.78))!important;
+  color:#fff0d1!important;
+  font-family:var(--wp-font-display)!important;
+  text-shadow:0 2px 4px #160b05!important;
+}
+#root .title-menu-panel button:hover{filter:brightness(1.16)}
+#root .title-menu-panel button:focus-visible{outline:2px solid #fae094!important;outline-offset:3px}
+
+/* The paper-like inner rows stay visually separate without opaque black cards. */
+#root :is(.inventory-modal-window,.home-egypt-panel,.home-gallery-window,.egypt-profile-window,.admin-credits-window,.bunker-dialog-content,.game-viewport .panel-window) :is(.rounded-xl.border,.rounded-2xl.border,.rounded-lg.border){
+  background-color:transparent!important;
+  border-color:rgba(218,177,105,.5)!important;
+}
+#root :is(.inventory-modal-window,.home-egypt-panel,.home-gallery-window,.egypt-profile-window,.admin-credits-window,.bunker-dialog-content) :is(input,select,textarea){
+  background:transparent!important;
+  border:1px solid rgba(218,177,105,.72)!important;
+  color:#fff0d5!important;
+}
+#root .auth-screen-card{color:#f7e9cd!important}
+#root .city-chat-window{color:#f6e8cc!important}
+#root .city-chat-window input{background:transparent!important}
+#root .game-viewport .panel-window{background:transparent!important}
+#root .game-viewport .panel-field{background:transparent!important}
+
+/* Shared floating system notices, save warnings and loading veil. */
+#root [role="alert"].fixed,
+#root .fixed.top-20.left-1\/2{
+  border:1px solid rgba(228,189,98,.78)!important;
+  border-radius:10px!important;
+  background:rgba(35,22,10,.72)!important;
+  color:#fff0d1!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.48)!important;
+  font-family:var(--wp-font-body)!important;
+}
+#root .fixed.inset-0.z-\\[150\\]{
+  background:rgba(20,12,5,.42)!important;
+  color:#f8dfa2!important;
+  font-family:var(--wp-font-display)!important;
+}
+@media(max-width:640px){
+  #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.title-menu-panel,.admin-credits-window,.auth-screen-card,.city-chat-window){
+    border-width:1.5px!important;
+    border-radius:11px!important;
+  }
+}
