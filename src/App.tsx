@@ -2368,7 +2368,7 @@ export default function App() {
         </nav>
       )}
 
-      {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat externalTrigger hidden={showProfile || showInventory || showJournal || showQuests} />}
+      {screen !== 'TITLE' && screen !== 'HOME' && <CityChat externalTrigger hidden={showProfile || showInventory || showJournal || showQuests} />}
 
       {showProfile && (
         <PlayerProfileModal
