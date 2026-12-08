@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, ScrollText, X } from 'lucide-react';
 import { CHARACTERS, QUESTS } from '../game/data';
+import { StorybookWindowShell } from './FairytaleUI';
 import { SaveState } from '../game/types';
 
 interface QuestsModalProps {
@@ -14,8 +15,13 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"
       onClick={onClose}
     >
-      <div
-        className="w-full max-w-3xl max-h-[88vh] panel-window rounded-2xl overflow-hidden flex flex-col"
+      <StorybookWindowShell
+        title=""
+        variant="oak"
+        showHeader={false}
+        showBack={false}
+        showClose={false}
+        className="w-full max-w-3xl max-h-[88vh] min-h-[64vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
@@ -101,7 +107,7 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
             );
           })}
         </div>
-      </div>
+      </StorybookWindowShell>
     </div>
   );
 };
