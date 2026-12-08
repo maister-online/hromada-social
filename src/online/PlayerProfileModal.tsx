@@ -7,7 +7,7 @@ import { FISH_SPECIES, QUESTS } from '../game/data';
 import { CityChat } from './CityChat';
 import { JournalModal } from '../components/JournalModal';
 import { AdminCreditsPanel } from './AdminCreditsPanel';
-import { FairytaleFrameOverlay } from '../components/FairytaleUI';
+import { FairytaleButton, FairytaleFrameOverlay } from '../components/FairytaleUI';
 
 type ProfileTab = 'progress' | 'messages' | 'tasks' | 'journal';
 
@@ -83,7 +83,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
         <header className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="text-xs font-black tracking-[.2em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={onOpenInventory} aria-label="Відкрити рюкзак" className="flex min-h-10 items-center gap-2 rounded-xl border border-amber-300/40 bg-black/25 px-3 text-xs font-bold text-amber-100"><Backpack className="h-4 w-4" />РЮКЗАК</button>
+            <FairytaleButton kind="transparent-gold" variant="oak" onClick={onOpenInventory} icon={<Backpack className="h-4 w-4" />} className="!min-h-10 !px-3 !text-xs">РЮКЗАК</FairytaleButton>
             <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
           </div>
         </header>
@@ -144,9 +144,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
             ['tasks', ScrollText, 'Завдання'],
             ['journal', BookMarked, 'Журнал'],
           ] as const).map(([key, Icon, label]) => (
-            <button key={key} type="button" onClick={() => setTab(key)} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-xs font-bold transition-colors ${tab === key ? 'bg-emerald-700 text-white' : 'text-white/55 hover:bg-white/5'}`}>
-              <Icon className="h-4 w-4" />{label}
-            </button>
+            <FairytaleButton key={key} kind={tab === key ? 'wood-primary' : 'transparent-gold'} variant="oak" onClick={() => setTab(key)} icon={<Icon className="h-4 w-4" />} className="!min-h-11 !px-2 !text-[11px] !whitespace-normal">{label}</FairytaleButton>
           ))}
         </nav>
 
