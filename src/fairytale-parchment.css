@@ -1,0 +1,349 @@
+/* FAIRYTALE PARCHMENT UI — visual-only theme for the whole game.
+   Keep location photography, map artwork, gameplay canvases and mechanics untouched. */
+:root {
+  --fairy-paper: #e7d3a5;
+  --fairy-paper-light: #f3e6c6;
+  --fairy-paper-shadow: #b28a50;
+  --fairy-ink: #382514;
+  --fairy-ink-soft: #674a2c;
+  --fairy-line: rgba(103, 69, 35, .58);
+  --fairy-gold: #94652d;
+  --fairy-green: #52633a;
+  --fairy-red: #8c4030;
+  --fairy-font: "MedievalSharp", Georgia, serif;
+  --fairy-body: "Crimson Text", Georgia, serif;
+}
+
+/* The world stays visible around the parchment windows. */
+#root .panel-window,
+#root .rpg-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  color: var(--fairy-ink) !important;
+  background-color: var(--fairy-paper) !important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(255,248,218,.72), transparent 34%),
+    radial-gradient(ellipse at 88% 92%, rgba(128,83,35,.17), transparent 38%),
+    repeating-linear-gradient(7deg, rgba(110,77,40,.035) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(93deg, rgba(255,255,255,.09) 0 2px, transparent 2px 8px),
+    linear-gradient(135deg, #f0e1bc 0%, #dfc796 52%, #ecdcb5 100%) !important;
+  border: 3px solid #987044 !important;
+  border-image: none !important;
+  border-radius: 9px 4px 10px 5px !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,248,218,.78),
+    inset 0 0 28px rgba(112,75,34,.16),
+    0 16px 42px rgba(0,0,0,.55) !important;
+  font-family: var(--fairy-body) !important;
+  color: var(--fairy-ink) !important;
+}
+
+/* Slightly irregular antique frame; avoid clipping content or touch targets. */
+#root .panel-window,
+#root .rpg-window,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  outline: 1px solid rgba(66,43,22,.52);
+  outline-offset: 2px;
+}
+
+/* Headers look like a folded strip of old map paper, not a metal title bar. */
+#root .panel-window > :first-child,
+#root .rpg-window-header,
+#root .rpg-window > header,
+#root .bunker-dialog-topbar,
+#root .egypt-profile-window > :first-child,
+#root .city-detail-window > :first-child,
+#root .home-egypt-panel > :first-child {
+  color: var(--fairy-ink) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,250,224,.75), transparent 72%),
+    repeating-linear-gradient(4deg, rgba(116,78,38,.045) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #f2e4c2, #d9bd88) !important;
+  border-color: rgba(112,76,38,.38) !important;
+  border-bottom: 1px solid rgba(112,76,38,.5) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.7), 0 2px 5px rgba(91,61,29,.12);
+}
+
+/* All headings use the whimsical storybook face. */
+#root .panel-window h1, #root .panel-window h2, #root .panel-window h3, #root .panel-window h4,
+#root .rpg-window h1, #root .rpg-window h2, #root .rpg-window h3, #root .rpg-window h4,
+#root .bunker-dialog h1, #root .bunker-dialog h2, #root .bunker-dialog h3,
+#root .city-detail-window h1, #root .city-detail-window h2, #root .city-detail-window h3,
+#root .egypt-profile-window h1, #root .egypt-profile-window h2, #root .egypt-profile-window h3,
+#root .home-egypt-panel h1, #root .home-egypt-panel h2, #root .home-egypt-panel h3 {
+  color: #553719 !important;
+  font-family: var(--fairy-font) !important;
+  font-weight: 700 !important;
+  letter-spacing: .015em !important;
+  text-transform: none !important;
+  text-shadow: 0 1px rgba(255,248,220,.8), 0 1px 1px rgba(75,48,21,.22) !important;
+}
+#root .panel-window p, #root .panel-window label,
+#root .rpg-window p, #root .rpg-window label,
+#root .bunker-dialog p, #root .city-detail-window p,
+#root .egypt-profile-window p, #root .home-egypt-panel p {
+  color: #563b24 !important;
+  font-family: var(--fairy-body) !important;
+  text-shadow: none !important;
+}
+
+/* Replace old dark slate copy with readable ink, while preserving semantic colors. */
+#root .panel-window [class*="text-slate-"],
+#root .rpg-window [class*="text-slate-"],
+#root .bunker-dialog [class*="text-slate-"],
+#root .city-detail-window [class*="text-slate-"],
+#root .egypt-profile-window [class*="text-slate-"],
+#root .home-egypt-panel [class*="text-slate-"] {
+  color: #684b2e !important;
+}
+#root .panel-window [class*="text-emerald-"],
+#root .rpg-window [class*="text-emerald-"],
+#root .bunker-dialog [class*="text-emerald-"],
+#root .city-detail-window [class*="text-emerald-"],
+#root .egypt-profile-window [class*="text-emerald-"],
+#root .home-egypt-panel [class*="text-emerald-"] { color: #536536 !important; }
+#root .panel-window [class*="text-amber-"],
+#root .rpg-window [class*="text-amber-"],
+#root .bunker-dialog [class*="text-amber-"],
+#root .city-detail-window [class*="text-amber-"],
+#root .egypt-profile-window [class*="text-amber-"],
+#root .home-egypt-panel [class*="text-amber-"] { color: #895b22 !important; }
+
+/* Inner cards, item details and inventory pages become smaller parchment leaves. */
+#root .panel-window [class*="rounded-xl"][class*="border"],
+#root .panel-window [class*="rounded-lg"][class*="border"],
+#root .rpg-window [class*="rounded-xl"][class*="border"],
+#root .rpg-window [class*="rounded-lg"][class*="border"],
+#root .bunker-dialog [class*="rounded-xl"][class*="border"],
+#root .bunker-dialog [class*="rounded-lg"][class*="border"],
+#root .city-detail-window [class*="rounded-xl"][class*="border"],
+#root .city-detail-window [class*="rounded-lg"][class*="border"],
+#root .egypt-profile-window [class*="rounded-xl"][class*="border"],
+#root .home-egypt-panel [class*="rounded-xl"][class*="border"] {
+  color: var(--fairy-ink) !important;
+  background-color: rgba(244,231,199,.72) !important;
+  background-image: linear-gradient(145deg, rgba(255,250,226,.7), rgba(204,174,124,.28)) !important;
+  border-color: rgba(116,78,38,.38) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.55), 0 2px 6px rgba(83,54,24,.09) !important;
+}
+
+/* Tailwind dark tiles inside dialogs are paper, not black/green boxes. */
+#root .panel-window [class*="bg-[#0"],
+#root .panel-window [class*="bg-[#1"],
+#root .rpg-window [class*="bg-[#0"],
+#root .rpg-window [class*="bg-[#1"],
+#root .bunker-dialog [class*="bg-[#0"],
+#root .bunker-dialog [class*="bg-[#1"],
+#root .city-detail-window [class*="bg-[#0"],
+#root .city-detail-window [class*="bg-[#1"],
+#root .egypt-profile-window [class*="bg-[#0"],
+#root .home-egypt-panel [class*="bg-[#0"] {
+  background-color: rgba(221,199,158,.72) !important;
+  background-image: linear-gradient(145deg, rgba(250,241,216,.78), rgba(201,171,121,.28)) !important;
+}
+#root .panel-window [class*="bg-emerald-"],
+#root .rpg-window [class*="bg-emerald-"],
+#root .bunker-dialog [class*="bg-emerald-"],
+#root .city-detail-window [class*="bg-emerald-"],
+#root .egypt-profile-window [class*="bg-emerald-"],
+#root .home-egypt-panel [class*="bg-emerald-"] {
+  background: linear-gradient(145deg, rgba(224,225,190,.92), rgba(177,185,137,.68)) !important;
+}
+
+/* Buttons are little wooden signboards with a parchment face. */
+#root .panel-window button,
+#root .rpg-window button,
+#root .bunker-dialog button,
+#root .city-detail-window button,
+#root .egypt-profile-window button,
+#root .home-egypt-panel button {
+  color: #4b321d !important;
+  font-family: var(--fairy-font) !important;
+  text-shadow: 0 1px rgba(255,247,219,.65) !important;
+}
+#root .panel-window button.btn-tactile,
+#root .panel-window button.btn-field,
+#root .panel-window button.btn-primary-emerald,
+#root .panel-window button.btn-primary-amber,
+#root .rpg-window button,
+#root .bunker-dialog button,
+#root .city-detail-window button,
+#root .egypt-profile-window button,
+#root .home-egypt-panel button {
+  border: 1px solid #9a7445 !important;
+  border-radius: 5px 3px 6px 4px !important;
+  border-image: none !important;
+  background: linear-gradient(180deg, #f1dfb6 0%, #d2b47e 100%) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.72), inset 0 -2px rgba(104,70,34,.12), 0 2px 4px rgba(70,45,20,.2) !important;
+}
+#root .panel-window button:hover:not(:disabled),
+#root .rpg-window button:hover:not(:disabled),
+#root .bunker-dialog button:hover:not(:disabled),
+#root .city-detail-window button:hover:not(:disabled),
+#root .egypt-profile-window button:hover:not(:disabled),
+#root .home-egypt-panel button:hover:not(:disabled) {
+  filter: brightness(1.07) sepia(.08);
+}
+#root .panel-window button:active:not(:disabled),
+#root .rpg-window button:active:not(:disabled),
+#root .bunker-dialog button:active:not(:disabled) { transform: translateY(1px); }
+#root .panel-window button:disabled,
+#root .rpg-window button:disabled { opacity: .48; }
+
+/* Inventory: all slots, tabs and equipment cards share the same paper treatment. */
+#root .inventory-modal-window {
+  background-color: var(--fairy-paper) !important;
+}
+#root .inventory-modal-window button[class*="text-left"][class*="border"] {
+  border: 2px solid rgba(119,79,39,.58) !important;
+  border-image: none !important;
+  border-radius: 5px 3px 6px 4px !important;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,250,224,.8), transparent 65%),
+    repeating-linear-gradient(6deg, rgba(104,72,38,.04) 0 1px, transparent 1px 5px),
+    linear-gradient(145deg, #ead9b3, #d7bd8b) !important;
+  color: #4a321e !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.68), inset 0 0 0 1px rgba(255,248,220,.35), 0 3px 8px rgba(70,45,20,.14) !important;
+}
+#root .inventory-modal-window button[class*="text-left"][class*="border"]:hover:not(:disabled) {
+  filter: brightness(1.06) !important;
+}
+#root .inventory-modal-window button[class*="text-left"][class*="border"] [class*="text-slate-"],
+#root .inventory-modal-window button[class*="text-left"][class*="border"] [class*="text-emerald-"],
+#root .inventory-modal-window button[class*="text-left"][class*="border"] [class*="text-amber-"] {
+  color: #674728 !important;
+}
+
+/* Search fields and forms look like ink written on paper. */
+#root .panel-window input, #root .panel-window select, #root .panel-window textarea,
+#root .rpg-window input, #root .rpg-window select, #root .rpg-window textarea,
+#root .bunker-dialog input, #root .bunker-dialog select, #root .bunker-dialog textarea {
+  color: #392719 !important;
+  background: rgba(250,241,216,.88) !important;
+  border: 1px solid rgba(116,78,38,.58) !important;
+  border-radius: 4px !important;
+}
+#root .panel-window input::placeholder,
+#root .rpg-window input::placeholder { color: #8c7656 !important; }
+
+/* Bunker dialogue uses parchment paper while the bunker photo/scene remains unchanged. */
+#root .bunker-scene .bunker-dialog-content {
+  color: var(--fairy-ink) !important;
+  background: linear-gradient(145deg, #eddfbd, #d9c08f) !important;
+}
+#root .bunker-scene .bunker-character-card,
+#root .bunker-scene .bunker-dialogue-bubble,
+#root .bunker-scene .panel-field {
+  color: var(--fairy-ink) !important;
+  background: linear-gradient(145deg, rgba(247,235,204,.96), rgba(211,186,139,.9)) !important;
+  border: 1px solid rgba(116,78,38,.4) !important;
+}
+
+/* Main navigation dock and in-world HUD: parchment/map material, no opaque black plate. */
+#root .game-primary-dock {
+  color: var(--fairy-ink) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,248,218,.7), transparent 70%),
+    repeating-linear-gradient(5deg, rgba(104,72,38,.04) 0 1px, transparent 1px 5px),
+    linear-gradient(150deg, #e9d8b1, #cdb17e) !important;
+  border: 2px solid #927044 !important;
+  border-radius: 7px 4px 8px 5px !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.7), 0 6px 18px rgba(0,0,0,.38) !important;
+}
+#root .game-dock-button,
+#root .game-primary-dock button {
+  color: #4a321e !important;
+  background: linear-gradient(180deg, #f2e4c2, #d2b47e) !important;
+  border: 1px solid rgba(111,74,35,.6) !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.7), 0 2px 4px rgba(74,48,22,.18) !important;
+  font-family: var(--fairy-font) !important;
+}
+#root .game-dock-button svg,
+#root .game-primary-dock button svg { color: #75502b !important; stroke: #75502b !important; }
+#root .game-dock-avatar {
+  color: #4a321e !important;
+  background: #e4d0a4 !important;
+  border: 2px solid #8f6939 !important;
+}
+
+/* Top location bars: old map strip; never select or filter the scene behind them. */
+#root .bunker-scene > header,
+#root .bunker-scene header.absolute.top-0,
+#root main > header.absolute.top-0,
+#root main > header.absolute.inset-x-0.top-0,
+#root .detector-location-header,
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 {
+  color: #4b321d !important;
+  background:
+    repeating-linear-gradient(4deg, rgba(104,72,38,.04) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, rgba(238,222,185,.97), rgba(202,174,126,.96)) !important;
+  border-color: rgba(104,72,38,.55) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.65) !important;
+}
+#root .bunker-scene > header h1,
+#root main > header.absolute.inset-x-0.top-0 h1,
+#root main > header.absolute.top-0 h1 {
+  color: #553719 !important;
+  font-family: var(--fairy-font) !important;
+}
+#root .fixed > header.absolute.inset-x-0.top-0.z-20 button,
+#root .bunker-scene header button,
+#root main > header.absolute.inset-x-0.top-0 button {
+  color: #4b321d !important;
+  background: linear-gradient(180deg, #f1e2bd, #d1b27a) !important;
+  border: 1px solid #987044 !important;
+}
+
+/* The compact fishing location menu gets the same small parchment sign. */
+#root button[aria-label="Відкрити меню локації"] {
+  color: #4b321d !important;
+  background: linear-gradient(180deg, #f2e4c2, #d0b17a) !important;
+  border: 1px solid #927044 !important;
+  font-family: var(--fairy-font) !important;
+}
+#root button[aria-label="Відкрити меню локації"] svg { color: #75502b !important; }
+
+/* Close controls stay obvious and easy to hit on phones. */
+#root .window-system-close {
+  color: #fff1d4 !important;
+  background: linear-gradient(180deg, #a34f39, #6d3025) !important;
+  border: 1px solid #5a291e !important;
+  font-family: Georgia, serif !important;
+}
+#root .panel-window button[aria-label*="Закрити"],
+#root .rpg-window button[aria-label*="Закрити"] {
+  min-width: 42px;
+  min-height: 42px;
+}
+
+/* Scrollbars become narrow aged-wood tracks. */
+#root .panel-window .custom-scroll::-webkit-scrollbar-thumb,
+#root .rpg-window .custom-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #b58b4d, #77512a) !important;
+  border: 1px solid rgba(76,49,22,.45);
+  border-radius: 6px;
+}
+#root .panel-window .custom-scroll::-webkit-scrollbar-track,
+#root .rpg-window .custom-scroll::-webkit-scrollbar-track { background: rgba(118,83,43,.16) !important; }
+
+/* Mobile: preserve the existing modal sizing, safe areas and scrolling. */
+@media (max-width: 760px) {
+  #root .panel-window,
+  #root .rpg-window,
+  #root .bunker-dialog,
+  #root .city-detail-window,
+  #root .egypt-profile-window,
+  #root .home-egypt-panel {
+    border-width: 2px !important;
+    border-radius: 7px 3px 8px 4px !important;
+  }
+  #root .panel-window > :first-child { padding-bottom: 12px !important; }
+  #root .game-primary-dock { border-radius: 6px !important; }
+}
