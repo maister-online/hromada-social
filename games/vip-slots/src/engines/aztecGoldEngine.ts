@@ -262,7 +262,7 @@ export function evaluateAztecSpin(
     for (let row = 0; row < 3; row++) {
       const sym = grid[r][row];
       if (sym === 'scatter') scatterPositions.push([r, row]);
-      if (sym === 'bonus' && r >= 2) bonusPositions.push([r, row]);
+      if (sym === 'bonus') bonusPositions.push([r, row]);
     }
   }
 
@@ -284,7 +284,8 @@ export function evaluateAztecSpin(
     freeSpinsAwarded = count === 3 ? 6 : count === 4 ? 10 : 15;
   }
 
-  const bonusTriggered = [2, 3, 4].every((reel) => bonusPositions.some(([bonusReel]) => bonusReel === reel));
+  // Three or more visible pyramid symbols anywhere on the 5×3 grid trigger the pyramid bonus.
+  const bonusTriggered = bonusPositions.length >= 3;
 
   return {
     grid,
