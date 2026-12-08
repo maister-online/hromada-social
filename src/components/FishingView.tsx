@@ -1710,9 +1710,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
         >
           <section
             className="wp-framed-window relative panel-window w-full max-w-xl rounded-2xl border border-emerald-400/25 p-4 shadow-2xl"
-            onClick={(e) =>
-            <FairytaleFrameOverlay /> e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
+            <FairytaleFrameOverlay />
             <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-bold text-slate-100">Меню локації</h2>
@@ -1992,9 +1992,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
         >
           <div
             className="wp-framed-window relative w-full max-w-2xl panel-window rounded-2xl p-4 sm:p-5 space-y-3.5 max-h-[84vh] flex flex-col"
-            onClick={(e) =>
-            <FairytaleFrameOverlay /> e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
+            <FairytaleFrameOverlay />
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-100">
@@ -2090,9 +2090,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
         >
           <div
             className="wp-framed-window relative w-full max-w-3xl panel-window rounded-2xl p-4 sm:p-5 space-y-3.5 max-h-[88vh] flex flex-col"
-            onClick={(e) =>
-            <FairytaleFrameOverlay /> e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
+            <FairytaleFrameOverlay />
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-100">
@@ -2607,9 +2607,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
         >
           <div
             className="wp-framed-window relative w-full max-w-lg panel-window rounded-2xl p-5 space-y-4 max-h-[82vh] flex flex-col"
-            onClick={(e) =>
-            <FairytaleFrameOverlay /> e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
+            <FairytaleFrameOverlay />
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="font-display text-xl font-bold text-slate-100">
