@@ -243,6 +243,7 @@ interface StorybookWindowShellProps {
   transparentCenter?: boolean;
   children: React.ReactNode;
   className?: string;
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
 }
 
 export const StorybookWindowShell: React.FC<StorybookWindowShellProps> = ({
@@ -256,6 +257,7 @@ export const StorybookWindowShell: React.FC<StorybookWindowShellProps> = ({
   topRightSlot,
   children,
   className = '',
+  onClick,
 }) => {
   const palette = useThemePalette(variant);
   const rawId = useId();
@@ -270,7 +272,7 @@ export const StorybookWindowShell: React.FC<StorybookWindowShellProps> = ({
   const scorchBR = `uhd-sbr-${cid}`;
 
   return (
-    <div className={`relative flex flex-col w-full h-full p-2.5 ${className}`}>
+    <div onClick={onClick} className={`relative flex flex-col w-full h-full p-2.5 ${className}`}>
       {/* SVG Ultra HD Torn Ancient Map / Scorched Papyrus Frame — center is 100% transparent */}
       <svg
         viewBox="0 0 375 748"
