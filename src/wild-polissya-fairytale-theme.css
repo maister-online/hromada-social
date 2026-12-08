@@ -442,3 +442,169 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
     border-radius:11px!important;
   }
 }
+
+
+/* ==========================================================================
+   FINAL UNIFIED INTERFACE PASS
+   UI chrome only. Scene photography, maps, coordinates, markers, media,
+   item artwork, game engines, timers, rewards and save logic are untouched.
+   ========================================================================== */
+:root{
+  --wp-font-display:"Kurale",Georgia,serif;
+  --wp-font-body:"Nunito",system-ui,sans-serif;
+  --wp-frame-gold:#e4bd62;
+  --wp-frame-gold-light:#fae094;
+  --wp-ink-dark:#1a0d05;
+  --wp-paper-text:#faedcf;
+  --wp-green-deep:#314b2b;
+  --wp-red-deep:#713027;
+}
+#root{font-family:var(--wp-font-body)!important}
+#root :is(.font-display,.dialog-title,.game-title,.rpg-window-header h1,.rpg-window-header h2,.rpg-window-header h3){font-family:var(--wp-font-display)!important;text-transform:none!important;letter-spacing:.02em!important}
+#root :is(button,input,select,textarea,[role="tab"],[role="button"]){font-family:var(--wp-font-body)!important}
+#root :is(.panel-window,.panel-field,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel,.admin-credits-window){
+  color:var(--wp-paper-text)!important;
+  background:transparent!important;
+  border:1.5px solid rgba(228,189,98,.92)!important;
+  border-radius:12px!important;
+  box-shadow:inset 0 0 0 1px rgba(250,224,148,.2),0 12px 34px rgba(0,0,0,.42)!important;
+  backdrop-filter:none!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel,.admin-credits-window) :is(header,.rpg-window-header,.bunker-dialog-topbar){
+  background:linear-gradient(90deg,rgba(73,43,18,.28),rgba(24,14,7,.12),rgba(73,43,18,.28))!important;
+  border-color:rgba(228,189,98,.45)!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel,.admin-credits-window) :is(h1,h2,h3,h4,.font-display,.dialog-title){
+  color:var(--wp-frame-gold-light)!important;
+  font-family:var(--wp-font-display)!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.55)!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel,.admin-credits-window) :is(p,label,span,small,li){
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) :is(input,select,textarea){
+  color:#fff0d5!important;background:rgba(20,12,5,.42)!important;
+  border:1px solid rgba(228,189,98,.62)!important;border-radius:8px!important;
+  box-shadow:inset 0 1px 5px rgba(0,0,0,.22)!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) :is(input,textarea)::placeholder{color:rgba(250,237,207,.62)!important}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel,.admin-credits-window) button{
+  border-radius:8px!important;transition:filter .14s ease,transform .12s ease,border-color .14s ease!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button:focus-visible,
+#root :is(.game-primary-dock,.gameclub-screen,.detector-game-screen) button:focus-visible{
+  outline:2px solid var(--wp-frame-gold-light)!important;outline-offset:2px!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button[class*="bg-emerald"],
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button[class*="bg-green"]{
+  background:linear-gradient(180deg,#70864f,#354d2b)!important;border:1px solid #c7cb91!important;color:#fff2d5!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button[class*="bg-amber"],
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button[class*="bg-yellow"]{
+  background:linear-gradient(180deg,#efd28d,#a96f32)!important;border:1px solid #ffe5ae!important;color:#291809!important;text-shadow:none!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button[class*="bg-rose"],
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button[class*="bg-red"]{
+  background:linear-gradient(180deg,#914b3b,#59271e)!important;border:1px solid #d9a17c!important;color:#fff0df!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) button:disabled{opacity:.48!important;filter:grayscale(.4)}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) [class*="border-white/"]{border-color:rgba(228,189,98,.3)!important}
+
+/* Modal veils are light enough to keep the live scene visible behind transparent windows. */
+#root .fixed.inset-0:has(> .panel-window),
+#root .fixed.inset-0:has(> .rpg-window),
+#root .fixed.inset-0:has(> .admin-credits-window),
+#root .bunker-dialog-backdrop,
+#root .egypt-profile-backdrop{
+  background:rgba(7,5,2,.34)!important;
+  backdrop-filter:blur(1px)!important;
+}
+#root .fixed.inset-0:has(> .panel-window) .panel-window,
+#root .fixed.inset-0:has(> .rpg-window) .rpg-window{max-height:calc(100dvh - 18px)}
+#root .bunker-dialog-content{background:rgba(18,10,4,.12)!important}
+#root .bunker-dialogue-bubble{background:rgba(239,220,185,.94)!important;color:#281709!important;border:1px solid #9b6b36!important}
+#root .bunker-dialogue-bubble :is(p,span){color:#281709!important;text-shadow:none!important}
+
+/* Main menu, home controls, city detail, navigation dock. */
+#root .title-menu-panel{background:transparent!important;border:1px solid rgba(228,189,98,.78)!important;box-shadow:0 8px 26px rgba(0,0,0,.25)!important}
+#root .title-menu-panel button{min-height:44px!important;text-align:center!important}
+#root .home-egypt-screen{font-family:var(--wp-font-body)!important}
+#root .home-egypt-screen .home-egypt-panel{background:transparent!important;border:1.5px solid rgba(228,189,98,.88)!important}
+#root .home-egypt-screen .rpg-window-header{background:rgba(51,31,13,.22)!important}
+#root .home-egypt-screen .home-egypt-action,
+#root .home-egypt-screen>div.absolute.bottom-3 button{
+  background:rgba(42,29,14,.34)!important;border:1px solid rgba(228,189,98,.82)!important;color:#fff0d5!important;
+  text-shadow:0 1px 4px #160b05!important;backdrop-filter:none!important;
+}
+#root .city-location-screen .city-detail-window{background:transparent!important;border:1.5px solid rgba(228,189,98,.9)!important;border-bottom:0!important;box-shadow:0 -10px 30px rgba(0,0,0,.3)!important}
+#root .city-location-screen .city-detail-window :is(h1,h2,h3){font-family:var(--wp-font-display)!important;color:#fae094!important}
+#root .game-primary-dock{background:rgba(37,24,11,.28)!important;border:1px solid rgba(228,189,98,.82)!important;box-shadow:0 5px 20px rgba(0,0,0,.34)!important;backdrop-filter:none!important}
+#root .game-dock-button{background:rgba(75,51,25,.34)!important;border:1px solid rgba(228,189,98,.55)!important;color:#fff0d5!important}
+
+/* Backpack, journal, quests, bestiary, gallery and item detail cards. */
+#root .inventory-modal-window,#root .home-gallery-window{background:transparent!important}
+#root .inventory-modal-window :is(header,.border-b),
+#root .home-gallery-window :is(header,.border-b){border-color:rgba(228,189,98,.36)!important}
+#root .inventory-modal-window :is(button,[role="tab"]){font-family:var(--wp-font-body)!important}
+#root .inventory-modal-window button[aria-selected="true"],
+#root .inventory-modal-window button[class*="border-amber"]{border-color:#fae094!important;box-shadow:inset 0 0 0 1px rgba(250,224,148,.2)!important}
+#root .inventory-modal-window :is(.rounded-xl.border,.rounded-lg.border,.rounded-2xl.border),
+#root .home-gallery-window :is(.rounded-xl.border,.rounded-lg.border){
+  background:rgba(42,27,13,.18)!important;border-color:rgba(228,189,98,.42)!important;
+}
+#root .fixed.inset-0.z-50:has(.font-display) .panel-window{background:transparent!important}
+
+/* Fishing HUD: leave the water scene, fish, rod, float, line, sonar graphics and physics unchanged. */
+#root .game-viewport{font-family:var(--wp-font-body)!important}
+#root .game-viewport .panel-window,
+#root .game-viewport .panel-field{background:transparent!important;border:1px solid rgba(228,189,98,.82)!important;box-shadow:0 8px 26px rgba(0,0,0,.3)!important}
+#root .game-viewport .panel-window :is(h1,h2,h3),
+#root .game-viewport .panel-field :is(h1,h2,h3){font-family:var(--wp-font-display)!important;color:#fae094!important;text-shadow:0 2px 4px #100801!important}
+#root .game-viewport .panel-window :is(button,[role="tab"]){font-family:var(--wp-font-body)!important}
+#root .game-viewport .panel-window :is(input,select,textarea){background:rgba(24,15,7,.3)!important;color:#fff0d5!important}
+
+/* Detector: HUD controls and result windows only. Detector instrument/photo/map are not styled. */
+#root .detector-game-screen{font-family:var(--wp-font-body)!important}
+#root .detector-topbar{background:rgba(40,26,12,.28)!important;border-bottom:1px solid rgba(228,189,98,.7)!important}
+#root .detector-action-button{border-radius:8px!important;backdrop-filter:none!important;box-shadow:0 4px 14px rgba(0,0,0,.34)!important}
+#root .detector-scan-button{background:rgba(49,77,42,.78)!important;border:1px solid #c5cb91!important;color:#fff2d5!important}
+#root .detector-dig-button{background:rgba(116,73,28,.78)!important;border:1px solid #f1d18c!important;color:#fff2d5!important}
+#root .detector-game-screen .rpg-window{background:transparent!important;border:1.5px solid rgba(228,189,98,.9)!important}
+#root .detector-game-screen .rpg-window :is(h1,h2,h3){font-family:var(--wp-font-display)!important}
+
+/* Profile, chat, admin and login/register use the same transparent frame and readable type. */
+#root .egypt-profile-window,#root .admin-credits-window,#root .auth-screen-card{background:transparent!important;border:1.5px solid rgba(228,189,98,.9)!important}
+#root .egypt-profile-window header,#root .admin-credits-window header{background:rgba(58,37,17,.22)!important}
+#root .egypt-profile-window [role="tab"][aria-selected="true"]{background:rgba(156,111,49,.32)!important;border:1px solid rgba(250,224,148,.72)!important}
+#root .city-chat-window{background:transparent!important;border:1px solid rgba(228,189,98,.78)!important}
+#root .city-chat-window header{background:rgba(58,37,17,.24)!important}
+#root .city-chat-window input{background:rgba(20,12,5,.35)!important}
+#root .auth-screen-shell{font-family:var(--wp-font-body)!important}
+#root .auth-screen-card :is(h1,h2,h3){font-family:var(--wp-font-display)!important}
+#root .auth-screen-card input{background:rgba(20,12,5,.36)!important}
+#root .admin-credits-window input{background:rgba(20,12,5,.36)!important}
+
+/* Game-club lobby shell; iframe games retain their own artwork, reels, cards and rules. */
+#root .gameclub-screen{font-family:var(--wp-font-body)!important}
+#root .gameclub-screen .gameclub-header{background:rgba(40,25,12,.32)!important;border-bottom:1px solid rgba(228,189,98,.7)!important}
+#root .gameclub-screen :is(.club-back,.club-sound,.club-wallet,.club-tile-enter,.club-play,.club-secondary){
+  border:1px solid rgba(228,189,98,.68)!important;border-radius:8px!important;font-family:var(--wp-font-body)!important;
+}
+#root .gameclub-screen .club-back,#root .gameclub-screen .club-wallet{background:rgba(52,34,16,.34)!important;color:#fff0d5!important}
+#root .gameclub-screen .club-section-title{font-family:var(--wp-font-display)!important;color:#fae094!important}
+#root .gameclub-screen .club-game-grid .club-tile-enter{background:rgba(42,27,13,.3)!important;border-color:rgba(228,189,98,.68)!important;color:#fff0d5!important}
+
+/* Floating alerts, toast cards, scrollbars and safe mobile sizing. */
+#root :is(.game-primary-dock,.gameclub-screen,.city-location-screen,.home-egypt-screen) button{font-family:var(--wp-font-body)!important}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) .custom-scroll,
+#root .fairy-scroll{scrollbar-width:thin;scrollbar-color:#bd9352 rgba(35,20,8,.22)}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) .custom-scroll::-webkit-scrollbar{width:6px;height:6px}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) .custom-scroll::-webkit-scrollbar-thumb{background:linear-gradient(#fae094,#8d602d);border:1px solid #321b0b;border-radius:99px}
+@media(max-width:640px){
+  #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window){max-width:calc(100vw - 12px);border-radius:9px!important}
+  #root .auth-screen-card{padding:18px!important}
+  #root .inventory-modal-window{max-height:calc(100dvh - 14px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
