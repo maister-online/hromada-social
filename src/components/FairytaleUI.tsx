@@ -502,7 +502,7 @@ export const FairytaleFrameOverlay: React.FC<{ variant?: FrameStyleVariant }> = 
     showHeader={false}
     showBack={false}
     showClose={false}
-    className="absolute inset-0 z-20 pointer-events-none"
+    className="absolute inset-0 z-0 pointer-events-none"
   >
     {null}
   </StorybookWindowShell>
