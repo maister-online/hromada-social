@@ -26,8 +26,6 @@ import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
-import { FairytaleButton, ParchmentCard, StorybookWindowShell } from './FairytaleUI';
-import { IconBackpack, IconDetector, IconFish, IconFishingRod, IconRelicCoin, IconScroll } from './FairytaleIcons';
 
 export type InventoryTabId =
   | 'equipment'
@@ -231,16 +229,11 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-[#040706]/48"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-[#040706]/88"
       onClick={onClose}
     >
-      <StorybookWindowShell
-        title=""
-        variant="oak"
-        showHeader={false}
-        showBack={false}
-        showClose={false}
-        className="w-full max-w-5xl max-h-[92vh] min-h-[72vh] inventory-modal-window overflow-hidden"
+      <div
+        className="w-full max-w-5xl max-h-[92vh] panel-window inventory-modal-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -281,27 +274,31 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         {/* Основні категорії рюкзака */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 px-3 sm:px-4 py-3 bg-[#060b09] border-b border-white/10 shrink-0">
           {([
-            { id: 'fishing', label: 'Рибалка', icon: <IconFishingRod className="w-4 h-4" />, tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
-            { id: 'detector', label: 'Металопошук', icon: <IconDetector className="w-4 h-4" />, tabs: ['gear'] },
-            { id: 'finds', label: 'Знахідки', icon: <IconRelicCoin className="w-4 h-4" />, tabs: ['finds', 'artifacts'] },
-            { id: 'catch', label: 'Улов', icon: <IconFish className="w-4 h-4" />, tabs: ['fish', 'wildlife'] },
-            { id: 'misc', label: 'Різне', icon: <IconBackpack className="w-4 h-4" />, tabs: ['misc'] },
-            { id: 'valuable', label: 'Цінні предмети', icon: <IconScroll className="w-4 h-4" />, tabs: ['valuable'] },
+            { id: 'fishing', label: 'Рибалка', tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
+            { id: 'detector', label: 'Металопошук', tabs: ['gear'] },
+            { id: 'finds', label: 'Знахідки', tabs: ['finds', 'artifacts'] },
+            { id: 'catch', label: 'Улов', tabs: ['fish', 'wildlife'] },
+            { id: 'misc', label: 'Різне', tabs: ['misc'] },
+            { id: 'valuable', label: 'Цінні предмети', tabs: ['valuable'] },
           ] as const).map((group) => {
             const active = (group.tabs as readonly string[]).includes(tab);
             const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
             return (
-              <FairytaleButton
+              <button
                 key={group.id}
-                kind={active ? 'wood-primary' : 'transparent-gold'}
-                variant="oak"
+                type="button"
                 onClick={() => setTab(group.tabs[0] as InventoryTabId)}
-                icon={group.icon}
-                className="min-h-[54px] !whitespace-normal !px-2 !py-2 !text-center !text-xs sm:!text-sm"
+                className={`min-h-[48px] rounded-xl border px-2 py-2 text-center text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  active
+                    ? 'border-emerald-400/60 bg-emerald-950/70 text-emerald-100 shadow-inner'
+                    : 'border-white/10 bg-[#0a120e] text-slate-300 hover:border-white/25'
+                }`}
               >
                 <span className="block">{group.label}</span>
-                <span className="mt-0.5 block text-[10px] font-mono-num opacity-80">{total} предметів</span>
-              </FairytaleButton>
+                <span className={`mt-0.5 block text-[10px] font-mono-num ${active ? 'text-emerald-300' : 'text-slate-500'}`}>
+                  {total} предметів
+                </span>
+              </button>
             );
           })}
         </div>
@@ -323,16 +320,19 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             const active = tab === item.id;
             const cnt = countBadge(item.id);
             return (
-              <FairytaleButton
+              <button
                 key={item.id}
-                kind={active ? 'wood-primary' : 'transparent-gold'}
-                variant="oak"
+                type="button"
                 onClick={() => setTab(item.id)}
-                className="!min-h-[38px] !px-3 !py-1.5 !text-[11px] shrink-0"
+                className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-emerald-400/45 bg-emerald-400/15 text-emerald-200'
+                    : 'border-white/10 bg-black/20 text-slate-400 hover:text-slate-200'
+                }`}
               >
                 <span>{item.label}</span>
                 {cnt !== null && <span className="font-mono-num opacity-75">({cnt})</span>}
-              </FairytaleButton>
+              </button>
             );
           })}
         </div>
@@ -341,7 +341,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         <div className="flex-1 overflow-y-auto custom-scroll p-5 space-y-5">
           {tab === 'equipment' && (
             <section className="space-y-5">
-              <ParchmentCard variant="oak" deckled={false} className="rounded-xl p-4">
+              <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/25 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-300">Поточний комплект</div>
@@ -393,8 +393,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     </div>
                   )}
                 </div>
-                <p className="mt-3 text-[10px] text-[#5D4029]">Натисни «Змінити», щоб відкрити потрібну категорію та вибрати інший предмет із наявних.</p>
-              </ParchmentCard>
+                <p className="mt-3 text-[10px] text-slate-400">Натисни «Змінити», щоб відкрити потрібну категорію та вибрати інший предмет із наявних.</p>
+              </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-white/10 bg-[#070d0a] p-4 space-y-3">
@@ -1275,7 +1275,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             </section>
           )}
         </div>
-      </StorybookWindowShell>
+      </div>
     </div>
   );
 };

@@ -1,6 +1,0 @@
-{
-  "name": "Дике Полісся — Казкова Дизайн-Система UI",
-  "description": "Повний візуальний редизайн інтерфейсу мобільної гри «Дике Полісся»: казкова дизайн-система, прозорі рамки, пергаментні панелі та 12 деталізованих UI-зразків для Figma.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

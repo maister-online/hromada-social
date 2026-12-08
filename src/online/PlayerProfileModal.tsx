@@ -7,7 +7,6 @@ import { FISH_SPECIES, QUESTS } from '../game/data';
 import { CityChat } from './CityChat';
 import { JournalModal } from '../components/JournalModal';
 import { AdminCreditsPanel } from './AdminCreditsPanel';
-import { FairytaleButton, FairytaleFrameOverlay } from '../components/FairytaleUI';
 
 type ProfileTab = 'progress' | 'messages' | 'tasks' | 'journal';
 
@@ -77,13 +76,12 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
   const passwordLinked = linkedProviders.has('password');
 
   return (
-    <div className="egypt-profile-backdrop egypt-profile-backdrop-centered fixed inset-0 z-[150] flex items-center justify-center bg-black/45 p-3 sm:p-5" onClick={onClose}>
-      <section role="dialog" aria-modal="true" aria-label="Профіль гравця" onClick={(event) => event.stopPropagation()} className="rpg-window egypt-profile-window relative pointer-events-auto m-0 flex max-h-[min(90dvh,760px)] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border text-white shadow-[0_20px_80px_rgba(0,0,0,.8)]">
-        <FairytaleFrameOverlay />
+    <div className="egypt-profile-backdrop egypt-profile-backdrop-centered fixed inset-0 z-[150] flex items-center justify-center bg-black/75 p-3 sm:p-5" onClick={onClose}>
+      <section role="dialog" aria-modal="true" aria-label="Профіль гравця" onClick={(event) => event.stopPropagation()} className="rpg-window egypt-profile-window pointer-events-auto m-0 flex max-h-[min(90dvh,760px)] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border text-white shadow-[0_20px_80px_rgba(0,0,0,.8)]">
         <header className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="text-xs font-black tracking-[.2em] text-emerald-300">ПРОФІЛЬ ГРАВЦЯ</div>
           <div className="flex items-center gap-2">
-            <FairytaleButton kind="transparent-gold" variant="oak" onClick={onOpenInventory} icon={<Backpack className="h-4 w-4" />} className="!min-h-10 !px-3 !text-xs">РЮКЗАК</FairytaleButton>
+            <button type="button" onClick={onOpenInventory} aria-label="Відкрити рюкзак" className="flex min-h-10 items-center gap-2 rounded-xl border border-amber-300/40 bg-black/25 px-3 text-xs font-bold text-amber-100"><Backpack className="h-4 w-4" />РЮКЗАК</button>
             <button type="button" onClick={onClose} aria-label="Закрити профіль" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><X className="h-5 w-5" /></button>
           </div>
         </header>
@@ -144,7 +142,9 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
             ['tasks', ScrollText, 'Завдання'],
             ['journal', BookMarked, 'Журнал'],
           ] as const).map(([key, Icon, label]) => (
-            <FairytaleButton key={key} kind={tab === key ? 'wood-primary' : 'transparent-gold'} variant="oak" onClick={() => setTab(key)} icon={<Icon className="h-4 w-4" />} className="!min-h-11 !px-2 !text-[11px] !whitespace-normal">{label}</FairytaleButton>
+            <button key={key} type="button" onClick={() => setTab(key)} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-xs font-bold transition-colors ${tab === key ? 'bg-emerald-700 text-white' : 'text-white/55 hover:bg-white/5'}`}>
+              <Icon className="h-4 w-4" />{label}
+            </button>
           ))}
         </nav>
 

@@ -51,7 +51,6 @@ import {
   getBarygaOfferPrice,
   getDailyMarketDemand,
 } from '../game/data';
-import { FairytaleFrameOverlay } from './FairytaleUI';
 import { CharacterId, FishSpeciesDef, SaveState, WeatherType } from '../game/types';
 import { CharacterPortrait } from './CharacterPortrait';
 import { FishIllustration } from './FishIllustration';
@@ -374,14 +373,13 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
       {/* CHARACTER ACTION MENU OVERLAY (opened when clicking a character on the bunker photo) */}
       {activeNpc && npc && (
         <div
-          className="bunker-dialog-backdrop fixed inset-0 z-40 flex items-center justify-center p-2.5 sm:p-5 bg-[#020604]/48 backdrop-blur-md"
+          className="bunker-dialog-backdrop fixed inset-0 z-40 flex items-center justify-center p-2.5 sm:p-5 bg-[#020604]/88 backdrop-blur-md"
           onClick={() => setActiveNpc(null)}
         >
           <div
-            className="wp-framed-window relative rpg-window bunker-dialog w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col"
+            className="rpg-window bunker-dialog w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <FairytaleFrameOverlay />
             <div className="bunker-dialog-topbar rpg-window-header px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
               <div className="min-w-0"><div className="text-[9px] uppercase tracking-[0.24em] text-emerald-300/75">Зв’язок · Бункер Рокитне</div><div className="text-xs font-semibold text-slate-200">Інтерактивне меню</div></div>
               <button
@@ -2298,14 +2296,13 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
       {/* Fish details modal inside Bunker */}
       {inspectSpecies && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/48"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/84"
           onClick={() => setInspectSpecies(null)}
         >
           <div
-            className="wp-framed-window relative rpg-window w-full max-w-lg rounded-2xl p-5 space-y-4"
+            className="rpg-window w-full max-w-lg rounded-2xl p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <FairytaleFrameOverlay />
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-lg font-bold text-slate-100">

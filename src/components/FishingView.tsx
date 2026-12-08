@@ -56,7 +56,6 @@ import {
   clampCastToWaterBounds,
   getWaterDistBoundsForYaw,
 } from '../game/waterBounds';
-import { FairytaleFrameOverlay } from './FairytaleUI';
 import { FishingVisualPhase, ShoreFishingScene } from '../game/ShoreFishingScene';
 import { MysticLocationsMap } from './MysticLocationsMap';
 import {
@@ -1709,10 +1708,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
           onClick={() => setShowLocationMenu(false)}
         >
           <section
-            className="wp-framed-window relative panel-window w-full max-w-xl rounded-2xl border border-emerald-400/25 p-4 shadow-2xl"
+            className="panel-window w-full max-w-xl rounded-2xl border border-emerald-400/25 p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <FairytaleFrameOverlay />
             <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-bold text-slate-100">Меню локації</h2>
@@ -1987,14 +1985,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
       {/* TOUCH BAIT DRAWER MODAL */}
       {showBaitDrawer && (
         <div
-          className="fixed inset-0 z-40 flex items-end sm:items-center justify-center p-3 sm:p-5 bg-[#040706]/48"
+          className="fixed inset-0 z-40 flex items-end sm:items-center justify-center p-3 sm:p-5 bg-[#040706]/82"
           onClick={() => setShowBaitDrawer(false)}
         >
           <div
-            className="wp-framed-window relative w-full max-w-2xl panel-window rounded-2xl p-4 sm:p-5 space-y-3.5 max-h-[84vh] flex flex-col"
+            className="w-full max-w-2xl panel-window rounded-2xl p-4 sm:p-5 space-y-3.5 max-h-[84vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <FairytaleFrameOverlay />
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-100">
@@ -2085,14 +2082,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
       {/* QUICK RIGGING DRAWER (МОНТАЖ СНАСТІ) */}
       {showRigDrawer && (
         <div
-          className="fixed inset-0 z-40 flex items-end sm:items-center justify-center p-3 sm:p-5 bg-[#040706]/48"
+          className="fixed inset-0 z-40 flex items-end sm:items-center justify-center p-3 sm:p-5 bg-[#040706]/85"
           onClick={() => setShowRigDrawer(false)}
         >
           <div
-            className="wp-framed-window relative w-full max-w-3xl panel-window rounded-2xl p-4 sm:p-5 space-y-3.5 max-h-[88vh] flex flex-col"
+            className="w-full max-w-3xl panel-window rounded-2xl p-4 sm:p-5 space-y-3.5 max-h-[88vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <FairytaleFrameOverlay />
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-100">
@@ -2602,14 +2598,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
       {/* KEEPNET POPOVER */}
       {showKeepnet && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/48"
+          className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/85"
           onClick={() => setShowKeepnet(false)}
         >
           <div
-            className="wp-framed-window relative w-full max-w-lg panel-window rounded-2xl p-5 space-y-4 max-h-[82vh] flex flex-col"
+            className="w-full max-w-lg panel-window rounded-2xl p-5 space-y-4 max-h-[82vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <FairytaleFrameOverlay />
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="font-display text-xl font-bold text-slate-100">
@@ -2668,9 +2663,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
       {/* CATCH FISH TROPHY MODAL */}
       {phase === 'CAUGHT' && caughtResult && caughtSpecies && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#040706]/48">
-          <div className="wp-framed-window relative w-full max-w-md panel-window rounded-2xl p-6 space-y-4 text-center max-h-[92vh] overflow-y-auto custom-scroll">
-            <FairytaleFrameOverlay />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#040706]/86">
+          <div className="w-full max-w-md panel-window rounded-2xl p-6 space-y-4 text-center max-h-[92vh] overflow-y-auto custom-scroll">
             <div className="flex items-center justify-between text-xs font-semibold">
               <span className="text-emerald-300">
                 {caughtResult.isMutant
@@ -2768,9 +2762,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
       {/* FOUND ITEM / ARTIFACT MODAL */}
       {phase === 'CAUGHT' && caughtLoot && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#040706]/48">
-          <div className="wp-framed-window relative w-full max-w-md panel-window rounded-2xl p-6 space-y-4 text-center">
-            <FairytaleFrameOverlay />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#040706]/86">
+          <div className="w-full max-w-md panel-window rounded-2xl p-6 space-y-4 text-center">
             <div className="text-xs font-semibold text-amber-300">
               {caughtLoot.def.category === 'artifact'
                 ? 'Рідкісний аномальний артефакт!'

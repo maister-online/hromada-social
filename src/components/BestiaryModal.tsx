@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { BAIT_MAP, FISH_SPECIES, LOCATIONS } from '../game/data';
-import { FairytaleButton, ParchmentCard, StorybookWindowShell } from './FairytaleUI';
 import { DiscoveryEntry } from '../game/types';
 import { FishIllustration } from './FishIllustration';
 
@@ -60,16 +59,11 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/48"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"
       onClick={onClose}
     >
-      <StorybookWindowShell
-        title=""
-        variant="oak"
-        showHeader={false}
-        showBack={false}
-        showClose={false}
-        className="w-full max-w-6xl max-h-[90vh] min-h-[68vh] overflow-hidden"
+      <div
+        className="w-full max-w-6xl max-h-[90vh] panel-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-white/10">
@@ -106,15 +100,16 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                 ['mutant', `Мутанти (${counts.mutant})`],
               ] as [BestiaryFilter, string][]
             ).map(([k, lbl]) => (
-              <FairytaleButton
+              <button
                 key={k}
-                kind={filter === k ? 'wood-primary' : 'transparent-gold'}
-                variant="oak"
+                type="button"
                 onClick={() => setFilter(k)}
-                className="!min-h-[40px] !px-3 !py-1.5 !text-xs"
+                className={`btn-tactile min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                  filter === k ? 'btn-primary-emerald' : 'btn-field'
+                }`}
               >
                 {lbl}
-              </FairytaleButton>
+              </button>
             ))}
           </div>
 
@@ -159,11 +154,17 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                           : 'Природний вид';
 
             return (
-              <ParchmentCard
+              <div
                 key={sp.id}
-                variant="oak"
-                deckled={false}
-                className={`p-4 flex flex-col justify-between space-y-3 wp-bestiary-card transition-all ${!rec ? 'opacity-70' : 'hover:brightness-105'}`}
+                className={`border rounded-xl p-4 flex flex-col justify-between space-y-3 transition-colors ${
+                  rec
+                    ? sp.isMutant
+                      ? 'bg-[#091815] border-cyan-400/35 hover:border-cyan-300 cursor-pointer'
+                      : sp.rarity === 'rare' || sp.rarity === 'legendary'
+                        ? 'bg-[#12160d] border-amber-400/30 hover:border-amber-300 cursor-pointer'
+                        : 'bg-[#0b1510] border-white/15 hover:border-emerald-400/45 cursor-pointer'
+                    : 'bg-[#070b09] border-white/8 opacity-70'
+                }`}
               >
                 <div>
                   <div className="flex justify-between text-[11px] text-slate-400 mb-2">
@@ -213,11 +214,11 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                     Активність: {sp.preferredTime === 'night' ? 'Ніч' : sp.preferredTime === 'dusk' ? 'Світанок / Вечір' : sp.preferredTime === 'day' ? 'День' : 'Будь-який час'}
                   </p>
                 )}
-              </ParchmentCard>
+              </div>
             );
           })}
         </div>
-      </StorybookWindowShell>
+      </div>
 
     </div>
   );

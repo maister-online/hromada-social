@@ -1,7 +1,6 @@
 import React from 'react';
 import { CheckCircle2, ScrollText, X } from 'lucide-react';
 import { CHARACTERS, QUESTS } from '../game/data';
-import { ParchmentCard, StorybookWindowShell } from './FairytaleUI';
 import { SaveState } from '../game/types';
 
 interface QuestsModalProps {
@@ -12,16 +11,11 @@ interface QuestsModalProps {
 export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) => {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/48"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"
       onClick={onClose}
     >
-      <StorybookWindowShell
-        title=""
-        variant="oak"
-        showHeader={false}
-        showBack={false}
-        showClose={false}
-        className="w-full max-w-3xl max-h-[88vh] min-h-[64vh] overflow-hidden"
+      <div
+        className="w-full max-w-3xl max-h-[88vh] panel-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
@@ -55,11 +49,15 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
             const pct = Math.min(100, (prog / q.targetCount) * 100);
 
             return (
-              <ParchmentCard
+              <div
                 key={q.id}
-                variant="oak"
-                deckled={false}
-                className={`p-4 space-y-2.5 wp-quest-card ${done ? 'opacity-75' : ''}`}
+                className={`p-4 rounded-md border space-y-2.5 ${
+                  done
+                    ? 'bg-[#07100c] border-emerald-500/30 opacity-75'
+                    : ready
+                      ? 'bg-[#0e1c17] border-amber-400/55'
+                      : 'bg-[#070d0a] border-white/10'
+                }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -99,11 +97,11 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
                   Нагорода: ₴ {q.rewardCredits}{q.rewardGoldCoins ? ` · ◈ ${q.rewardGoldCoins}` : ''}{q.rewardAmberShards ? ` · ◆ ${q.rewardAmberShards}` : ''} · +{q.rewardXp} XP
                   {q.rewardBaitQty ? ` · Додаткова наживка (${q.rewardBaitQty} шт.)` : ''}
                 </div>
-              </ParchmentCard>
+              </div>
             );
           })}
         </div>
-      </StorybookWindowShell>
+      </div>
     </div>
   );
 };
