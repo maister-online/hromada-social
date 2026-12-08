@@ -3,7 +3,7 @@ import { Award, BookMarked, Trophy, X } from 'lucide-react';
 import { FISH_MAP, LOCATIONS } from '../game/data';
 import { FaunaKind, FishSpeciesDef, SaveState } from '../game/types';
 import { FishIllustration } from './FishIllustration';
-import { FairytaleButton } from './FairytaleUI';
+import { FairytaleButton, StorybookWindowShell } from './FairytaleUI';
 
 interface JournalModalProps {
   gameState: SaveState;
@@ -59,10 +59,22 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
       className={embedded ? "h-full min-h-[480px] w-full flex flex-col" : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"}
       onClick={embedded ? undefined : onClose}
     >
+      {embedded ? (
       <div
-        className={embedded ? "h-full min-h-[480px] w-full panel-window rounded-xl overflow-hidden flex flex-col" : "w-full max-w-5xl max-h-[90vh] panel-window rounded-2xl overflow-hidden flex flex-col"}
+        className="h-full min-h-[480px] w-full panel-window rounded-xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
+      ) : (
+      <StorybookWindowShell
+        title=""
+        variant="oak"
+        showHeader={false}
+        showBack={false}
+        showClose={false}
+        className="w-full max-w-5xl max-h-[90vh] overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+      )}
         {/* Header */}
         <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-white/10">
           <div className="flex items-center gap-3">
@@ -255,7 +267,7 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
             </div>
           )}
         </div>
-      </div>
+      {embedded ? </div> : </StorybookWindowShell>}
 
       {/* Fish details modal */}
       {inspectSpecies && (
