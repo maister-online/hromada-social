@@ -693,7 +693,7 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
               БОНУСНИЙ БАРАБАН ХРАМУ
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-amber-100/85">
-              Виграно <strong>{bonusStage.freeSpinsAwarded} фріспінів</strong>! Визначається золотий множник:
+              Виграно <strong>{bonusStage.freeSpinsAwarded} фріспінів</strong>! Барабан визначає множник для всіх виграшних комбінацій у цих безкоштовних обертаннях.
             </p>
 
             <div className="my-5">
@@ -705,12 +705,17 @@ export const AztecGoldBonusStage: React.FC<AztecGoldBonusStageProps> = ({
             </div>
 
             {bonusStage.settled ? (
+              <div className="mb-4 rounded-xl border border-emerald-400/40 bg-emerald-950/55 px-4 py-3 text-sm text-emerald-100">
+                Кожен виграш у фріспінах множитиметься на <strong className="text-2xl text-amber-300">×{bonusStage.targetMultiplier}</strong>. Це множник, а не окрема виплата.
+              </div>
+            ) : null}
+            {bonusStage.settled ? (
               <button
                 type="button"
                 onClick={onCloseDrum}
                 className="vip-shimmer-btn w-full min-h-[50px] rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 text-sm sm:text-base font-black text-stone-950 shadow-xl cursor-pointer hover:brightness-110 transition"
               >
-                Почати фріспіни з множником ×{bonusStage.targetMultiplier}
+                ПОЧАТИ {bonusStage.freeSpinsAwarded} ФРІСПІНІВ · ×{bonusStage.targetMultiplier}
               </button>
             ) : (
               <div className="text-xs sm:text-sm text-amber-300 font-bold tracking-wide animate-pulse">
