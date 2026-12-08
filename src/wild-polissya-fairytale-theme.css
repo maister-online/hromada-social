@@ -16,7 +16,7 @@
   --wp-red: #713027;
 }
 html, body, #root { font-family: var(--wp-font-body) !important; }
-#root :is(.panel-window,.panel-field,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel) {
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel) {
   color: var(--wp-paper-light) !important;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(226,190,119,.12), transparent 52%),
@@ -131,4 +131,136 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.title-menu-panel) *::after {
     transition-duration: .01ms !important;
   }
+}
+
+
+/* ===== Полірування всієї ігрової оболонки за макетами з архіву ===== */
+/* Вікна залишаються візуально легкими: тло сцени просвічує, а не перекривається суцільною чорною плитою. */
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) {
+  background:
+    linear-gradient(135deg,rgba(62,37,16,.78),rgba(27,15,7,.72) 52%,rgba(18,10,5,.78)) !important;
+  border: 2px solid rgba(204,157,78,.88) !important;
+  border-radius: 11px !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,229,175,.25),
+    inset 0 0 0 5px rgba(36,17,6,.28),
+    inset 0 0 28px rgba(0,0,0,.22),
+    0 14px 38px rgba(0,0,0,.64) !important;
+  backdrop-filter: blur(3px) saturate(1.08);
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) :is(header,.rpg-window-header,.bunker-dialog-topbar) {
+  background: linear-gradient(90deg,rgba(99,63,27,.56),rgba(38,22,10,.26),rgba(99,63,27,.48)) !important;
+  border-color: rgba(226,190,119,.4) !important;
+}
+#root .panel-field {
+  color: #f4e6ca !important;
+  background: linear-gradient(135deg,rgba(21,12,6,.48),rgba(52,32,15,.38)) !important;
+  border: 1px solid rgba(214,174,105,.56) !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 1px 8px rgba(0,0,0,.24) !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) :is(.rounded-xl.border,.rounded-2xl.border,.rounded-lg.border) {
+  border-color: rgba(211,169,99,.42) !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) :is(.bg-\[\#0b100d\],.bg-\[\#080e0b\],.bg-\[\#060b09\],.bg-\[\#080b09\]) {
+  background: rgba(19,11,5,.58) !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button {
+  min-height: 36px;
+  border-radius: 8px !important;
+  font-family: var(--wp-font-body) !important;
+  font-weight: 800;
+  letter-spacing: .005em;
+  text-shadow: 0 1px 3px rgba(0,0,0,.45);
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button[class*="bg-emerald"],
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button[class*="bg-green"] {
+  background: linear-gradient(180deg,#66804b,#344d2b) !important;
+  border: 1px solid #c0c58a !important;
+  color: #fff1d2 !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button[class*="bg-amber"],
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button[class*="bg-yellow"] {
+  background: linear-gradient(180deg,#f1d18a,#b47a37) !important;
+  border: 1px solid #ffe4a8 !important;
+  color: #2b1909 !important;
+  text-shadow: none !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button[class*="bg-rose"],
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button[class*="bg-red"] {
+  background: linear-gradient(180deg,#8b4032,#57231d) !important;
+  border: 1px solid #d69a79 !important;
+  color: #fff0df !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) button:disabled {
+  filter: grayscale(.5);
+  opacity: .55;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) :is(input,select,textarea) {
+  min-height: 38px;
+  color: #f6e9d0 !important;
+  background: rgba(17,9,4,.68) !important;
+  border: 1px solid rgba(220,180,109,.62) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.28);
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) input::placeholder,
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) textarea::placeholder {
+  color: rgba(236,215,179,.55) !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window) :is(h1,h2,h3,h4,.font-display,.rpg-window-header) {
+  font-family: var(--wp-font-display) !important;
+  color: #f8df9e !important;
+  letter-spacing: .02em;
+}
+#root .bunker-dialog-content {
+  background: linear-gradient(180deg,rgba(29,16,7,.36),rgba(18,10,5,.5)) !important;
+}
+#root .bunker-dialogue-bubble {
+  background: linear-gradient(145deg,rgba(237,216,177,.96),rgba(204,166,105,.94)) !important;
+  color: #291708 !important;
+  border: 1px solid #82572b !important;
+  box-shadow: inset 0 0 0 1px rgba(255,244,213,.42),0 4px 14px rgba(0,0,0,.34);
+}
+#root .bunker-dialogue-bubble :is(p,span) { color: #382311 !important; }
+#root .city-chat-window { background: rgba(31,18,8,.76) !important; }
+#root .city-chat-window .rounded-xl.border.px-3.py-2.shadow-md {
+  background: linear-gradient(135deg,rgba(239,220,185,.96),rgba(209,176,122,.94)) !important;
+  color: #281709 !important;
+  border: 1px solid #8c602e !important;
+}
+#root .city-chat-window .rounded-xl.border.px-3.py-2.shadow-md :is(p,span) { color: #35210f !important; }
+#root .gameclub-screen {
+  color: #f5e6c7 !important;
+  background: linear-gradient(145deg,rgba(44,25,10,.88),rgba(17,10,5,.9)) !important;
+  border: 2px solid #a8793c !important;
+  box-shadow: inset 0 0 0 1px rgba(255,225,158,.22),0 12px 36px rgba(0,0,0,.58) !important;
+}
+#root :is(.club-back,.club-sound,.club-wallet,.club-tile-enter,.club-play,.club-secondary) {
+  border: 1px solid rgba(228,189,98,.68) !important;
+  border-radius: 9px !important;
+  font-family: var(--wp-font-body) !important;
+}
+#root :is(.club-section-title,.club-brand) {
+  font-family: var(--wp-font-display) !important;
+  color: #f8df9e !important;
+}
+#root .club-game-grid :is(button,article) {
+  border-color: rgba(218,177,105,.58) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.32);
+}
+#root .game-primary-dock button { font-family: var(--wp-font-body) !important; }
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-gallery-window,.city-chat-window) :is(.text-slate-100,.text-slate-200,.text-gray-100,.text-white) {
+  color: #f6e8cc !important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-gallery-window,.city-chat-window) :is(.text-slate-400,.text-slate-500,.text-gray-400) {
+  color: #d0b990 !important;
+}
+@media (max-width: 640px) {
+  #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-gallery-window,.city-chat-window) {
+    max-width: calc(100vw - 12px);
+    border-radius: 9px !important;
+  }
+  #root .gameclub-screen { max-width: calc(100vw - 10px); }
 }
