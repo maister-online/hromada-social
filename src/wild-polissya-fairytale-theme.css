@@ -764,3 +764,17 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   backdrop-filter:none!important;
 }
 #root .bunker-scene>header .mt-2>div :is(span,b){text-shadow:0 1px 3px rgba(0,0,0,.82)!important}
+
+
+/* Global notification toasts from the main game shell. */
+#root .fixed.top-3.left-1\/2[class~="z-[260]"],
+#root .fixed.top-20.left-1\/2[class~="z-50"]{
+  background:rgba(44,28,13,.76)!important;
+  border:1px solid rgba(250,224,148,.78)!important;
+  border-radius:10px!important;
+  color:#fff0d5!important;
+  font-family:var(--wp-font-body)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.42),inset 0 0 0 1px rgba(250,224,148,.12)!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.65)!important;
+  backdrop-filter:none!important;
+}
