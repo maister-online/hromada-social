@@ -838,3 +838,15 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .city-chat-window button {
   border-color: rgba(228,189,98,.48);
 }
+
+
+/* All live windows using the source SVG frame keep their center fully transparent. */
+#root .wp-framed-window {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  isolation: isolate;
+}
+#root .wp-framed-window > .relative.flex.flex-col {
+  min-height: inherit;
+}
