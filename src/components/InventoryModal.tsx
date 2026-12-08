@@ -241,6 +241,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         showBack={false}
         showClose={false}
         className="w-full max-w-5xl max-h-[92vh] min-h-[72vh] inventory-modal-window overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
