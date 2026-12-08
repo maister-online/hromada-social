@@ -1005,3 +1005,28 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   color:#2b1909!important;
   font-family:var(--wp-font-body)!important;
 }
+
+
+/* City marker editor is UI chrome only; scene photo and marker coordinates remain untouched. */
+#root .city-location-screen .city-editor-panel{
+  border:1px solid rgba(232,194,125,.84)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(66,42,20,.94),rgba(30,18,9,.96))!important;
+  color:#f8e8c8!important;
+  box-shadow:inset 0 0 0 1px rgba(255,229,175,.14),0 10px 28px rgba(0,0,0,.56)!important;
+}
+#root .city-location-screen .city-editor-panel :is(p,span){font-family:var(--wp-font-body)!important}
+#root .city-location-screen .city-editor-panel button{
+  border:1px solid rgba(226,190,119,.8)!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,#6d804c,#394f2d)!important;
+  color:#fff1d1!important;
+  font-family:var(--wp-font-body)!important;
+}
+#root .city-location-screen .city-editor-toggle{
+  border:1px solid rgba(232,194,125,.84)!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,rgba(83,54,27,.94),rgba(34,21,10,.96))!important;
+  color:#ffe9bd!important;
+  font-family:var(--wp-font-body)!important;
+}
