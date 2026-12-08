@@ -293,6 +293,7 @@ export default function App() {
           lastWin: eventWin,
         }));
         setHighlightedJackpotTier(eventWin.tier);
+        setActiveJackpotWin(eventWin);
         soundEngine.playJackpotWin(eventWin.tier);
         setCurrencyLabel('₴ ГРИВНІ');
         void syncWalletState();
@@ -373,21 +374,6 @@ export default function App() {
       soundEngine.stopMusic();
     };
   }, [isHostEmbedded, hostAudioActive, screen, sandboxSession, inBonus]);
-
-  useEffect(() => {
-    if (!activeJackpotWin) return;
-    const timer = window.setTimeout(() => {
-      setActiveJackpotWin(null);
-      setHighlightedJackpotTier(null);
-    }, 6500);
-    return () => window.clearTimeout(timer);
-  }, [activeJackpotWin]);
-
-  useEffect(() => {
-    if (!sandboxJackpotWin) return;
-    const timer = window.setTimeout(() => setSandboxJackpotWin(null), 6500);
-    return () => window.clearTimeout(timer);
-  }, [sandboxJackpotWin]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -987,7 +973,7 @@ export default function App() {
         if (!jackpotWin) return null;
         const jackpotLabel = JACKPOT_CONFIG[jackpotWin.tier].labelUk;
         return (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm" role="status" aria-live="assertive">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-live="assertive">
             <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-[#3b2505] via-[#171006] to-black p-8 text-center shadow-[0_0_70px_rgba(251,191,36,0.75)] animate-in zoom-in duration-500">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(250,204,21,0.3),transparent_65%)] animate-pulse" />
               <div className="relative text-5xl sm:text-7xl animate-bounce">🏆</div>
@@ -995,6 +981,19 @@ export default function App() {
               <div className="relative mt-3 text-lg font-bold tracking-wider text-yellow-100">{jackpotLabel}</div>
               <div className="relative mt-4 text-4xl font-black text-white sm:text-6xl">{jackpotWin.amount.toLocaleString('uk-UA')} ₴</div>
               <div className="relative mt-4 text-sm font-extrabold tracking-[0.25em] text-emerald-300">ВИГРАШ НАРАХОВАНО НА БАЛАНС</div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (sandboxSession) setSandboxJackpotWin(null);
+                  else {
+                    setActiveJackpotWin(null);
+                    setHighlightedJackpotTier(null);
+                  }
+                }}
+                className="relative mt-6 min-h-[48px] rounded-xl border-2 border-amber-200 bg-gradient-to-r from-amber-300 to-yellow-500 px-8 text-sm font-black text-stone-950 shadow-lg hover:brightness-110"
+              >
+                ПРОДОВЖИТИ ГРУ
+              </button>
             </div>
           </div>
         );
