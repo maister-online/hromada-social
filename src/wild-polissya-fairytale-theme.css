@@ -701,3 +701,15 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 #root .magnet-search-editor-panel button[class*="bg-amber"]{background:linear-gradient(180deg,#d9b66f,#87552a)!important;color:#2b1909!important}
 #root .magnet-search-editor-panel button[class*="bg-rose"]{background:linear-gradient(180deg,#873d32,#4b201b)!important;color:#ffe9df!important}
 #root .magnet-search-editor-panel button[class*="bg-sky"]{background:linear-gradient(180deg,#526c79,#293e49)!important;color:#e7f5fb!important}
+
+
+/* Keep the supplied ornamental divider visible above the transparent windows. */
+#root :is(.rpg-window-header,.bunker-dialog-topbar,.city-chat-window header,.home-egypt-screen .rpg-window-header){
+  background-color:rgba(52,33,16,.18)!important;
+  background-image:url("/hromada-social/ui-kit/windows_panels/divider_ornate_gold.svg")!important;
+  background-repeat:no-repeat!important;
+  background-position:center bottom!important;
+  background-size:100% 10px!important;
+  border-bottom:0!important;
+  padding-bottom:16px!important;
+}
