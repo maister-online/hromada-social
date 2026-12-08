@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { BAIT_MAP, FISH_SPECIES, LOCATIONS } from '../game/data';
-import { ParchmentCard, StorybookWindowShell } from './FairytaleUI';
+import { FairytaleButton, ParchmentCard, StorybookWindowShell } from './FairytaleUI';
 import { DiscoveryEntry } from '../game/types';
 import { FishIllustration } from './FishIllustration';
 
@@ -106,16 +106,15 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                 ['mutant', `Мутанти (${counts.mutant})`],
               ] as [BestiaryFilter, string][]
             ).map(([k, lbl]) => (
-              <button
+              <FairytaleButton
                 key={k}
-                type="button"
+                kind={filter === k ? 'wood-primary' : 'transparent-gold'}
+                variant="oak"
                 onClick={() => setFilter(k)}
-                className={`btn-tactile min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                  filter === k ? 'btn-primary-emerald' : 'btn-field'
-                }`}
+                className="!min-h-[40px] !px-3 !py-1.5 !text-xs"
               >
                 {lbl}
-              </button>
+              </FairytaleButton>
             ))}
           </div>
 
