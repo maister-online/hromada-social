@@ -1,0 +1,43 @@
+name: Inspect and unpack Wild Polissya interface redesign
+on:
+  push:
+    paths:
+      - "wild-polissya-interface-redesign.zip"
+      - ".github/workflows/unpack-interface-redesign.yml"
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract design package without touching game code
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s wild-polissya-interface-redesign.zip
+          rm -rf /tmp/wild-polissya-interface-redesign
+          mkdir -p /tmp/wild-polissya-interface-redesign
+          unzip -q wild-polissya-interface-redesign.zip -d /tmp/wild-polissya-interface-redesign
+          echo "=== ARCHIVE CONTENTS ==="
+          find /tmp/wild-polissya-interface-redesign -type f -printf '%P (%s bytes)\n' | sort | head -500
+          echo "=== TOP LEVEL ==="
+          find /tmp/wild-polissya-interface-redesign -mindepth 1 -maxdepth 2 -printf '%y %P\n' | sort | head -300
+          mkdir -p design-reference/wild-polissya-interface-redesign
+          cp -a /tmp/wild-polissya-interface-redesign/. design-reference/wild-polissya-interface-redesign/
+          echo "=== TOTAL ==="
+          find design-reference/wild-polissya-interface-redesign -type f | wc -l
+          du -sh design-reference/wild-polissya-interface-redesign
+      - name: Commit extracted reference package
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design-reference/wild-polissya-interface-redesign
+          if git diff --cached --quiet; then
+            echo "No extracted changes"
+          else
+            git commit -m "Unpack Wild Polissya interface redesign reference"
+            git push
+          fi
