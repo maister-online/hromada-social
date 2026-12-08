@@ -112,7 +112,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <span title="Золото" className="flex min-w-0 items-center gap-1 rounded-full border border-yellow-200/20 bg-yellow-200/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-yellow-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-yellow-300" />{goldCoins}</span>
           <span title="Бурштин" className="flex min-w-0 items-center gap-1 rounded-full border border-orange-200/20 bg-orange-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-orange-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-orange-300" />{amberShards}</span>
         </div>
-        <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
+        <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="city-editor-toggle pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
       </header>
 
       <section ref={mapRef} className={`absolute inset-0 z-10 ${editorOpen ? 'touch-none' : ''}`} aria-label="Заклади міста Рокитне">
@@ -136,7 +136,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
       </section>
 
       {editorOpen && (
-        <div className="absolute bottom-[max(18px,env(safe-area-inset-bottom))] left-1/2 z-50 w-[min(94vw,390px)] -translate-x-1/2 rounded-2xl border border-amber-200/30 bg-[#08120c]/95 p-3 text-white shadow-2xl backdrop-blur-xl">
+        <div className="city-editor-panel absolute bottom-[max(18px,env(safe-area-inset-bottom))] left-1/2 z-50 w-[min(94vw,390px)] -translate-x-1/2 rounded-2xl border border-amber-200/30 bg-[#08120c]/95 p-3 text-white shadow-2xl backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2">
             <div><p className="text-xs font-black text-amber-200">РЕДАКТОР МІСТА</p><p className="mt-1 text-[10px] text-white/65">Перетягни значок у потрібне місце</p></div>
             <button type="button" onClick={copyCoordinates} className="rounded-xl border border-emerald-200/30 bg-emerald-500/15 px-3 py-2 text-[10px] font-black text-emerald-100">Копіювати координати</button>
