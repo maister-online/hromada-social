@@ -236,6 +236,7 @@ interface StorybookWindowShellProps {
   variant: FrameStyleVariant;
   showBack?: boolean;
   showClose?: boolean;
+  showHeader?: boolean;
   onBack?: () => void;
   onClose?: () => void;
   topRightSlot?: React.ReactNode;
@@ -249,6 +250,7 @@ export const StorybookWindowShell: React.FC<StorybookWindowShellProps> = ({
   variant,
   showBack = true,
   showClose = true,
+  showHeader = true,
   onBack,
   onClose,
   topRightSlot,
@@ -409,7 +411,7 @@ export const StorybookWindowShell: React.FC<StorybookWindowShellProps> = ({
       <CompassCornerMedallion position="br" brass={palette.goldStroke} enamel={palette.enamelAccent} />
 
       <div className="relative flex flex-col w-full h-full px-2.5 pt-1 pb-2.5">
-        {/* Header Row */}
+        {showHeader && (
         <div className="relative z-30 flex items-center justify-between gap-2 pb-2.5 px-1">
           {showBack ? (
             <button
@@ -479,6 +481,8 @@ export const StorybookWindowShell: React.FC<StorybookWindowShellProps> = ({
             <div className="w-10 shrink-0" />
           )}
         </div>
+
+        )}
 
         {/* Transparent inner workspace */}
         <div className="relative z-10 flex-1 min-h-0 flex flex-col px-1.5">
