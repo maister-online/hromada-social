@@ -874,7 +874,7 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   color:#ffedca!important;
 }
 #root .city-location-screen .city-detail-window{
-  background:rgba(34,21,11,.34)!important;
+  background:transparent!important;
 }
 
 /* The world map itself remains unchanged; only its controls and labels receive the shared UI language. */
@@ -975,4 +975,33 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 @media(max-width:640px){
   #root .gameclub-screen .club-game-tile{border-radius:8px!important}
   #root .city-location-screen .city-location-marker span{font-size:10px!important}
+}
+
+
+/* Fairytale chrome for the external-game host bars; iframe gameplay is untouched. */
+#root .royal-game-header{
+  border-bottom:1px solid rgba(232,194,125,.72)!important;
+  background:linear-gradient(90deg,rgba(55,34,16,.97),rgba(91,61,29,.94),rgba(42,25,11,.97))!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.42),inset 0 -1px rgba(255,231,184,.16)!important;
+}
+#root .royal-game-header :is(span,b,div){font-family:var(--wp-font-body)!important}
+#root .royal-game-header button{
+  border:1px solid rgba(232,194,125,.78)!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,rgba(84,57,29,.95),rgba(37,23,11,.96))!important;
+  color:#ffedca!important;
+}
+#root .jackpot-card{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#fff0d0!important;
+}
+#root .jackpot-card :is(.text-amber-300,.text-emerald-300){text-shadow:0 2px 5px rgba(0,0,0,.95)!important}
+#root .jackpot-card button{
+  border:1px solid #ffe2a0!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,#f4d994,#b67b38)!important;
+  color:#2b1909!important;
+  font-family:var(--wp-font-body)!important;
 }
