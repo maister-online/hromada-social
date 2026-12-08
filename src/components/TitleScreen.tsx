@@ -1,4 +1,5 @@
 import React from 'react';
+import { FairytaleFrameOverlay } from './FairytaleUI';
 
 interface TitleScreenProps {
   menuVisible: boolean;
@@ -25,7 +26,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="absolute inset-0 bg-black/20 pointer-events-none" />
       <style>{`@keyframes menuReveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }`}</style>
       <main className={`relative z-10 flex-1 flex items-center justify-start px-4 py-4 sm:px-8 transition-all duration-700 ease-out ${menuVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}>
-        <div className="title-menu-panel flex w-full max-w-[310px] flex-col items-stretch gap-2 p-3 animate-[menuReveal_900ms_ease-out_both]">
+        <div className="wp-framed-window relative title-menu-panel flex w-full max-w-[310px] flex-col items-stretch gap-2 p-3 animate-[menuReveal_900ms_ease-out_both]">
+          <FairytaleFrameOverlay />
           {hasSave && (
             <button
               type="button"
