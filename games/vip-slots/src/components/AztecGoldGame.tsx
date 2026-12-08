@@ -183,6 +183,7 @@ export const AztecGoldGame: React.FC<AztecGoldGameProps> = ({
 
   const onUpdateStateRef = useRef(onUpdateState);
   onUpdateStateRef.current = onUpdateState;
+  const collectedBonusRoundsRef = useRef<Set<string>>(new Set());
 
   // Sync active bonus & risk scenes to savedState without triggering infinite object-identity loops
   useEffect(() => {
@@ -684,6 +685,8 @@ if (evalResult.freeSpinsAwarded > 0) {
   const handleCollectPyramidWin = async () => {
     if (bonusStage.type !== 'pyramid' || bonusStage.unlockedDiamond || bonusStage.credited) return;
     if (bonusStage.revealedIds.length === 0 || bonusStage.currentMultiplier <= 0) return;
+    if (collectedBonusRoundsRef.current.has(bonusStage.roundId)) return;
+    collectedBonusRoundsRef.current.add(bonusStage.roundId);
 
     const winAmount = Math.round(bonusStage.currentMultiplier * bonusStage.totalBet * 100) / 100;
     const roundId = bonusStage.roundId;
@@ -699,6 +702,34 @@ if (evalResult.freeSpinsAwarded > 0) {
     );
     onUpdateState((prev) => ({ ...prev, lastWin: winAmount, riskableWin: 0, riskRoundId: null }));
     setBonusStage({ type: 'none' });
+  };
+
+  const handleCollectDiamondWin = async () => {
+    if (bonusStage.type !== 'diamond' || !bonusStage.finished || bonusStage.credited) return;
+    if (collectedBonusRoundsRef.current.has(bonusStage.roundId)) return;
+    collectedBonusRoundsRef.current.add(bonusStage.roundId);
+
+    const totalWin = Math.round(bonusStage.accumulatedMultiplier * bonusStage.totalBet * 100) / 100;
+    const roundId = bonusStage.roundId;
+    const multiplier = bonusStage.accumulatedMultiplier;
+    setBonusStage({ ...bonusStage, credited: true });
+
+    try {
+      if (totalWin > 0) {
+        await onCreditWin(
+          roundId,
+          totalWin,
+          `Піраміди · Алмазна Кімната (×${multiplier})`,
+          `credit-bonus-${roundId}`
+        );
+        onUpdateState((prev) => ({ ...prev, lastWin: totalWin, riskableWin: 0, riskRoundId: null }));
+      }
+      setBonusStage({ type: 'none' });
+    } catch (error) {
+      collectedBonusRoundsRef.current.delete(roundId);
+      setBonusStage({ ...bonusStage, credited: false });
+      setErrorBanner('Не вдалося зарахувати виграш. Спробуйте ще раз — сума не втрачена.');
+    }
   };
 
   const handleEnterDiamondChamber = async () => {
@@ -732,25 +763,14 @@ if (evalResult.freeSpinsAwarded > 0) {
 
     if (evalPick.isCobra) {
       soundEngine.playDiamondCellReveal('cobra', cellIdx);
-      const totalWin = Math.round(bonusStage.accumulatedMultiplier * bonusStage.totalBet * 100) / 100;
-      const alreadyCredited = Boolean(bonusStage.credited);
       setBonusStage({
         ...bonusStage,
         pickedPerLevel: nextPicked,
         endedByCobra: true,
         finished: true,
-        statusText: 'Змія зупинила підйом, але всі знайдені скарби збережено.',
-        credited: true,
+        statusText: 'Змія зупинила підйом, але всі знайдені скарби збережено. Натисніть «Забрати скарб», щоб отримати виграш.',
+        credited: false,
       });
-      if (!alreadyCredited && totalWin > 0) {
-        await onCreditWin(
-          bonusStage.roundId,
-          totalWin,
-          `Піраміди · Алмазна Кімната (×${bonusStage.accumulatedMultiplier})`,
-          `credit-bonus-${bonusStage.roundId}`
-        );
-        onUpdateState((prev) => ({ ...prev, lastWin: totalWin, riskableWin: 0, riskRoundId: null }));
-      }
       return;
     }
 
@@ -781,25 +801,9 @@ if (evalResult.freeSpinsAwarded > 0) {
       shamanRows: nextShamanRows,
       accumulatedMultiplier: nextAccum,
       finished: reachedTop,
-      statusText: statusMsg,
-      credited: reachedTop ? true : alreadyCredited,
+      statusText: reachedTop ? `${statusMsg} Натисніть «Забрати скарб», щоб отримати виграш.` : statusMsg,
+      credited: false,
     });
-
-    if (reachedTop && !alreadyCredited) {
-      const totalWin = Math.round(nextAccum * bonusStage.totalBet * 100) / 100;
-      await onCreditWin(
-        bonusStage.roundId,
-        totalWin,
-        `Піраміди · Повна Алмазна Кімната! (×${nextAccum})`,
-        `credit-bonus-${bonusStage.roundId}`
-      );
-      onUpdateState((prev) => ({ ...prev, lastWin: totalWin, riskableWin: 0, riskRoundId: null }));
-      setBigWinOverlay({
-        amount: totalWin,
-        mult: nextAccum,
-        title: 'АЛМАЗНА КІМНАТА ПІДКОРЕНА!',
-      });
-    }
   };
 
   const busyMachine = isSpinning || bonusStage.type !== 'none' || Boolean(riskScene?.active);
@@ -1225,6 +1229,7 @@ if (evalResult.freeSpinsAwarded > 0) {
           onPickDiamondCell={handlePickDiamondCell}
           onCloseFinishedBonus={() => setBonusStage({ type: 'none' })}
           onCollectPyramidWin={handleCollectPyramidWin}
+          onCollectDiamondWin={handleCollectDiamondWin}
         />
       )}
 
