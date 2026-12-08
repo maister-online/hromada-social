@@ -26,7 +26,7 @@ import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
-import { FairytaleButton, ParchmentCard } from './FairytaleUI';
+import { FairytaleButton, ParchmentCard, StorybookWindowShell } from './FairytaleUI';
 import { IconBackpack, IconDetector, IconFish, IconFishingRod, IconRelicCoin, IconScroll } from './FairytaleIcons';
 
 export type InventoryTabId =
@@ -234,9 +234,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-[#040706]/88"
       onClick={onClose}
     >
-      <div
-        className="w-full max-w-5xl max-h-[92vh] panel-window inventory-modal-window rounded-2xl overflow-hidden flex flex-col"
-        onClick={(e) => e.stopPropagation()}
+      <StorybookWindowShell
+        title=""
+        variant="oak"
+        showHeader={false}
+        showBack={false}
+        showClose={false}
+        className="w-full max-w-5xl max-h-[92vh] min-h-[72vh] inventory-modal-window overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
@@ -1270,7 +1274,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             </section>
           )}
         </div>
-      </div>
+      </StorybookWindowShell>
     </div>
   );
 };
