@@ -35,6 +35,8 @@ jobs:
           npm run build -- --base=/hromada-social/games/durak/ --outDir=..
           # The compiled game is in ../; source dependencies are not needed on Pages.
           rm -rf node_modules
+      - name: Remove Durak development sources from the published site
+        run: rm -rf public/games/durak/source
       - name: Extract original VIP slot games from integrated ZIP
         run: node scripts/prepare-vip-slots.mjs
       - name: Save unpacked VIP slot source and remove ZIP from repository
