@@ -713,3 +713,28 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   border-bottom:0!important;
   padding-bottom:16px!important;
 }
+
+
+/* Magnet editor: transparent framed tool panel; preserve the editable zone overlay itself. */
+#root .magnet-search-editor-panel{
+  background:transparent!important;
+  border:1.5px solid rgba(250,224,148,.9)!important;
+  color:#fff0d5!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 0 0 1px rgba(250,224,148,.18)!important;
+  backdrop-filter:none!important;
+}
+#root .magnet-search-editor-panel :is(h1,h2,h3){font-family:var(--wp-font-display)!important;color:#fae094!important}
+#root .magnet-search-editor-panel button{font-family:var(--wp-font-body)!important;border-radius:8px!important}
+#root .magnet-search-editor-panel button[class*="bg-emerald"]{background:rgba(54,82,39,.72)!important;border:1px solid #c5cb91!important;color:#fff2d5!important}
+#root .magnet-search-editor-panel button[class*="bg-sky"]{background:rgba(41,68,82,.72)!important;border:1px solid #a9d4e5!important;color:#e7f5fb!important}
+
+/* Metal-detector device casing gets the same carved wood/brass frame; its live screen stays intact. */
+#root .detector-game-screen .detector-instrument{
+  border:2px solid rgba(250,224,148,.9)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,#704923,#38210f 58%,#180c05)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,239,203,.22),0 8px 24px rgba(0,0,0,.48)!important;
+}
+#root .detector-game-screen .detector-instrument-screen{
+  border:1px solid rgba(250,224,148,.62)!important;
+}
