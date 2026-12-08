@@ -3,6 +3,7 @@ import { Award, BookMarked, Trophy, X } from 'lucide-react';
 import { FISH_MAP, LOCATIONS } from '../game/data';
 import { FaunaKind, FishSpeciesDef, SaveState } from '../game/types';
 import { FishIllustration } from './FishIllustration';
+import { FairytaleButton } from './FairytaleUI';
 
 interface JournalModalProps {
   gameState: SaveState;
@@ -96,26 +97,12 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
         {/* Sub-tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-3 border-b border-white/10 bg-[#060c09]">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSubTab('history')}
-              className={`btn-tactile min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-                subTab === 'history' ? 'btn-primary-emerald' : 'btn-field'
-              }`}
-            >
-              <BookMarked className="w-4 h-4" />
+            <FairytaleButton kind={subTab === 'history' ? 'wood-primary' : 'transparent-gold'} variant="oak" onClick={() => setSubTab('history')} icon={<BookMarked className="w-4 h-4" />} className="!min-h-[42px] !px-4 !text-xs">
               Історія улову ({gameState.fishingJournal.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('records')}
-              className={`btn-tactile min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-                subTab === 'records' ? 'btn-primary-amber' : 'btn-field'
-              }`}
-            >
-              <Trophy className="w-4 h-4" />
+            </FairytaleButton>
+            <FairytaleButton kind={subTab === 'records' ? 'wood-primary' : 'transparent-gold'} variant="oak" onClick={() => setSubTab('records')} icon={<Trophy className="w-4 h-4" />} className="!min-h-[42px] !px-4 !text-xs">
               Особисті рекорди ({recordRows.length})
-            </button>
+            </FairytaleButton>
           </div>
 
           {subTab === 'history' && (
@@ -129,18 +116,15 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
                   ['mutant', 'Мутанти'],
                 ] as [JournalFilter, string][]
               ).map(([k, lbl]) => (
-                <button
+                <FairytaleButton
                   key={k}
-                  type="button"
+                  kind={filter === k ? 'wood-primary' : 'transparent-gold'}
+                  variant="oak"
                   onClick={() => setFilter(k)}
-                  className={`btn-tactile px-3 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
-                    filter === k
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'bg-[#0b1510] text-slate-300 border border-white/10 hover:border-white/25'
-                  }`}
+                  className="!min-h-[34px] !px-3 !py-1.5 !text-[11px]"
                 >
                   {lbl}
-                </button>
+                </FairytaleButton>
               ))}
             </div>
           )}
