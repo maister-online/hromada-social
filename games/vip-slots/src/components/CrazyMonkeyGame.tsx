@@ -364,6 +364,15 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
       const { evalResult, roundId, totalBet: roundStake } = pending;
       pendingEvalRef.current = null;
 
+      // Recount the three visible Monkey symbols from the settled grid.
+      // Do not rely only on a precomputed flag: the bonus must start whenever
+      // at least three Bonus Monkey symbols are actually visible.
+      const visibleMonkeyCount = evalResult.grid.reduce(
+        (count, reel) => count + reel.filter((symbol) => symbol === 'monkey').length,
+        0
+      );
+      const bonusTriggered = visibleMonkeyCount >= 3;
+
       // Every paid Monkey spin contributes to and checks the jackpot exactly once.
       try {
         await onJackpotRoll(roundId, roundStake);
@@ -384,16 +393,16 @@ export const CrazyMonkeyGame: React.FC<CrazyMonkeyGameProps> = ({
           ...prev,
           stops: evalResult.stopIndices,
           lastWin: evalResult.totalWin,
-          riskableWin: evalResult.bonusTriggered ? 0 : evalResult.totalWin,
-          riskRoundId: evalResult.bonusTriggered ? null : roundId,
+          riskableWin: bonusTriggered ? 0 : evalResult.totalWin,
+          riskRoundId: bonusTriggered ? null : roundId,
         }));
 
-        if (mult >= 15 && !evalResult.bonusTriggered) {
+        if (mult >= 15 && !bonusTriggered) {
           setBigWinOverlay({ amount: evalResult.totalWin, mult });
         }
       }
 
-      if (evalResult.bonusTriggered) {
+      if (bonusTriggered) {
         setAutoplay(false);
         soundEngine.playBonusTrigger('monkey');
         const hasHelmet = roundStake >= MONKEY_HELMET_MIN_TOTAL_BET;
