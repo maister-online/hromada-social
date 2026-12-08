@@ -6,6 +6,7 @@ import { EXTRA_DETECTOR_LOOT_CATALOG } from '../game/catalogDetectorExtra';
 import { LootItemDef, FishSpeciesDef } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
+import { FairytaleFrameOverlay } from './FairytaleUI';
 
 type MainTab = 'items' | 'fish';
 type ItemGroup = 'all' | 'scrap' | 'coins' | 'jewelry' | 'relics' | 'artifacts';
@@ -72,8 +73,9 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
   const setGroup = (value: string) => mainTab === 'items' ? setItemGroup(value as ItemGroup) : setFishGroup(value as FishGroup);
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020604]/90 p-2 sm:p-4" onClick={onClose}>
-      <section className="home-gallery-window rpg-window flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-200/25 bg-[#09120e] text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020604]/48 p-2 sm:p-4" onClick={onClose}>
+      <section className="home-gallery-window rpg-window relative flex max-h-[94dvh]
+        <FairytaleFrameOverlay /> w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-200/25 bg-[#09120e] text-slate-100 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#3b3020] to-[#101a14] px-4 py-3 sm:px-5">
           <div>
             <h2 className="text-lg font-bold text-amber-100">Галерея знахідок і риб</h2>
