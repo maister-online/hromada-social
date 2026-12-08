@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { BAIT_MAP, FISH_SPECIES, LOCATIONS } from '../game/data';
-import { StorybookWindowShell } from './FairytaleUI';
+import { ParchmentCard, StorybookWindowShell } from './FairytaleUI';
 import { DiscoveryEntry } from '../game/types';
 import { FishIllustration } from './FishIllustration';
 
@@ -160,17 +160,11 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                           : 'Природний вид';
 
             return (
-              <div
+              <ParchmentCard
                 key={sp.id}
-                className={`border rounded-xl p-4 flex flex-col justify-between space-y-3 transition-colors ${
-                  rec
-                    ? sp.isMutant
-                      ? 'bg-[#091815] border-cyan-400/35 hover:border-cyan-300 cursor-pointer'
-                      : sp.rarity === 'rare' || sp.rarity === 'legendary'
-                        ? 'bg-[#12160d] border-amber-400/30 hover:border-amber-300 cursor-pointer'
-                        : 'bg-[#0b1510] border-white/15 hover:border-emerald-400/45 cursor-pointer'
-                    : 'bg-[#070b09] border-white/8 opacity-70'
-                }`}
+                variant="oak"
+                deckled={false}
+                className={`p-4 flex flex-col justify-between space-y-3 wp-bestiary-card transition-all ${!rec ? 'opacity-70' : 'hover:brightness-105'}`}
               >
                 <div>
                   <div className="flex justify-between text-[11px] text-slate-400 mb-2">
@@ -220,7 +214,7 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                     Активність: {sp.preferredTime === 'night' ? 'Ніч' : sp.preferredTime === 'dusk' ? 'Світанок / Вечір' : sp.preferredTime === 'day' ? 'День' : 'Будь-який час'}
                   </p>
                 )}
-              </div>
+              </ParchmentCard>
             );
           })}
         </div>
