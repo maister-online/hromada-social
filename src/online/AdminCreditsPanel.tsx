@@ -136,7 +136,7 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
     <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/85 p-3 text-white" onClick={onClose}>
       <section role="dialog" aria-modal="true" aria-label="Адмін-панель нарахування кредитів"
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[88dvh] w-[min(460px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-300/30 bg-[#10170f] shadow-[0_24px_90px_rgba(0,0,0,.85)]">
+        className="admin-credits-window flex max-h-[88dvh] w-[min(460px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-300/30 bg-[#10170f] shadow-[0_24px_90px_rgba(0,0,0,.85)]">
         <header className="flex items-center justify-between border-b border-white/10 bg-amber-950/25 px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-black tracking-wider text-amber-200"><ShieldCheck className="h-5 w-5" /> АДМІНІСТРУВАННЯ</div>
           <button type="button" onClick={onClose} aria-label="Закрити" className="rounded-lg bg-white/10 p-2"><X className="h-4 w-4" /></button>
