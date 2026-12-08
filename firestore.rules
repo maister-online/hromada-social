@@ -56,7 +56,9 @@ service cloud.firestore {
     match /cityChat/{messageId} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'photoURL', 'text', 'createdAt', 'expiresAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'photoURL', 'text', 'createdAt', 'expiresAt', 'type', 'showcase'])
+        && (!('type' in request.resource.data) || request.resource.data.type == 'showcase')
+        && (!('showcase' in request.resource.data) || (request.resource.data.type == 'showcase' && request.resource.data.showcase is map))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
