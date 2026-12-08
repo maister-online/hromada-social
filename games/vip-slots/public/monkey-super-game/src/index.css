@@ -86,3 +86,24 @@
     animation: none !important;
   }
 }
+
+
+/* Embedded Monkey Super Game UI chrome follows the shared storybook palette.
+   The machine stage, symbols, win calculations, message contract and animation remain unchanged. */
+nav[aria-label="Параметри ставки автомата"]{
+  background:rgba(43,28,14,.78)!important;
+  border-color:rgba(226,186,113,.55)!important;
+  color:#f7e9cd!important;
+  backdrop-filter:blur(6px)!important;
+}
+nav[aria-label="Параметри ставки автомата"] button{
+  border:1px solid rgba(226,186,113,.65)!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,rgba(105,76,40,.88),rgba(48,31,15,.94))!important;
+  color:#fff0d5!important;
+}
+nav[aria-label="Параметри ставки автомата"] select{
+  background:rgba(25,16,8,.84)!important;
+  border:1px solid rgba(226,186,113,.6)!important;
+  color:#fff0d5!important;
+}
