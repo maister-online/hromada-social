@@ -623,3 +623,60 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   outline:2px solid #fae094!important;
   outline-offset:2px!important;
 }
+
+
+/* Last audit fixes: menu plaque, quest/journal cards, sonar casing and detector top controls. */
+#root .title-menu-panel button{
+  min-height:48px!important;
+  background:linear-gradient(180deg,rgba(79,111,55,.94),rgba(39,63,27,.96))!important;
+  border:1.5px solid rgba(250,224,148,.92)!important;
+  color:#fff2d5!important;
+  border-radius:9px!important;
+  box-shadow:inset 0 1px rgba(255,244,213,.22),0 4px 12px rgba(0,0,0,.36)!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.55)!important;
+}
+#root .title-menu-panel button:hover:not(:disabled){filter:brightness(1.12)!important}
+#root .map-hud-panel{
+  background:transparent!important;
+  border:1px solid rgba(250,224,148,.86)!important;
+  box-shadow:0 6px 22px rgba(0,0,0,.3)!important;
+  backdrop-filter:none!important;
+}
+#root .map-hud-action{
+  background:rgba(55,76,37,.72)!important;
+  border:1px solid rgba(250,224,148,.82)!important;
+  color:#fff2d5!important;
+}
+#root .detector-topbar{background:rgba(42,28,13,.24)!important;box-shadow:0 5px 18px rgba(0,0,0,.22)!important;backdrop-filter:none!important}
+#root .detector-topbar button{
+  background:rgba(55,39,20,.42)!important;
+  border:1px solid rgba(228,189,98,.7)!important;
+  color:#fff0d5!important;
+  box-shadow:none!important;
+}
+#root .sonar-device-shell .sonar-device-frame{
+  background:linear-gradient(145deg,#714b25,#38210f 54%,#1a0d05)!important;
+  border:2px solid rgba(250,224,148,.88)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,239,203,.24),0 8px 24px rgba(0,0,0,.48)!important;
+}
+#root .sonar-device-shell .sonar-display{border:1px solid rgba(250,224,148,.8)!important}
+#root .sonar-device-shell .sonar-controls button,
+#root .sonar-power-restore{
+  background:linear-gradient(180deg,#71864f,#354d2b)!important;
+  border:1px solid #d5d49a!important;
+  color:#fff2d5!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.3)!important;
+}
+#root .bunker-character-card{background:rgba(48,31,15,.2)!important;border:1px solid rgba(228,189,98,.42)!important}
+#root .city-chat-window .rounded-xl.border.px-3.py-2.shadow-md{
+  background:rgba(239,220,185,.92)!important;color:#281709!important;
+}
+#root .inventory-modal-window :is(.rounded-xl.border,.rounded-lg.border,.rounded-2xl.border),
+#root .panel-window :is(.rounded-xl.border,.rounded-lg.border,.rounded-2xl.border),
+#root .rpg-window :is(.rounded-xl.border,.rounded-lg.border,.rounded-2xl.border){
+  background-color:rgba(48,31,15,.16)!important;
+  border-color:rgba(228,189,98,.42)!important;
+}
+#root .inventory-modal-window :is(.text-slate-100,.text-slate-200,.text-gray-100),
+#root .panel-window :is(.text-slate-100,.text-slate-200,.text-gray-100),
+#root .rpg-window :is(.text-slate-100,.text-slate-200,.text-gray-100){color:#fff0d5!important}
