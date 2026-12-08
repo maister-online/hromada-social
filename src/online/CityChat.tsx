@@ -6,6 +6,7 @@ import {
 import { MessageCircle, Send, X, Trophy } from 'lucide-react';
 import { db } from './firebase';
 import { useOnlineGame } from './OnlineGame';
+import { FairytaleFrameOverlay } from '../components/FairytaleUI';
 
 type ChatMessage = {
   id: string;
@@ -183,7 +184,8 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   );
 
   if (embedded) return (
-    <section className="city-chat-window flex h-[min(52dvh,460px)] min-h-[280px] w-full flex-col overflow-hidden rounded-xl border border-amber-200/20 bg-[#17271b]">
+    <section className="city-chat-window relative flex h-[min(52dvh,460px)]
+        <FairytaleFrameOverlay /> min-h-[280px] w-full flex-col overflow-hidden rounded-xl border border-amber-200/20 bg-[#17271b]">
       <header className="flex items-center gap-2 border-b border-white/10 px-3 py-3">
         <MessageCircle className="h-4 w-4 text-amber-200" />
         <div><div className="text-sm font-black text-white">Загальний чат Полісся</div><div className="text-[10px] text-emerald-200/80">Спілкування всіх мандрівників · 20 хвилин</div></div>
