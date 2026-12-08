@@ -12,7 +12,7 @@ interface QuestsModalProps {
 export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) => {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/48"
       onClick={onClose}
     >
       <StorybookWindowShell
