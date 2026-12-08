@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=MedievalSharp&family=Orbitron:wght@500;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -3403,3 +3403,57 @@ html, body, #root {
 .club-tile-art.tile-card-symbol{display:grid;place-items:center;height:clamp(112px,22vw,190px);font-family:Georgia,'Times New Roman',serif;font-size:clamp(64px,12vw,112px);line-height:1;color:#fff1cb;text-shadow:0 4px 12px #000,0 0 24px #d8b46b88;background:radial-gradient(ellipse at 50% 35%,#315b45 0%,#10271d 58%,#07100c 100%);}
 .club-tile-art.tile-card-durak{font-size:clamp(54px,10vw,92px);color:#f7dfae;background:radial-gradient(ellipse at 50% 35%,#75452e 0%,#321d17 60%,#100c0a 100%);}
 .club-tile-art.tile-card-blackjack{font-family:var(--font-display);font-size:clamp(48px,9vw,82px);font-weight:900;letter-spacing:-.08em;color:#f8e2ad;background:radial-gradient(ellipse at 50% 35%,#315a46 0%,#123426 60%,#07100c 100%);}
+
+
+/* CITY PLACE POPUPS: completely transparent, fairytale typography. */
+#root .city-location-screen .city-detail-window {
+  color: #fff2cf !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+}
+#root .city-location-screen .city-detail-window header,
+#root .city-location-screen .city-detail-window [class*="bg-[#"],
+#root .city-location-screen .city-detail-window [class*="bg-black/"],
+#root .city-location-screen .city-detail-window [class*="bg-white/"],
+#root .city-location-screen .city-detail-window [class*="bg-gradient"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#root .city-location-screen .city-detail-window [class*="border-white/"],
+#root .city-location-screen .city-detail-window [class*="border-amber-"] {
+  border-color: transparent !important;
+}
+#root .city-location-screen .city-detail-window h1,
+#root .city-location-screen .city-detail-window h2,
+#root .city-location-screen .city-detail-window h3,
+#root .city-location-screen .city-detail-window p,
+#root .city-location-screen .city-detail-window span,
+#root .city-location-screen .city-detail-window button,
+#root .city-location-screen .city-detail-window div {
+  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.8) !important;
+}
+#root .city-location-screen .city-detail-window h2 {
+  color: #ffe6a6 !important;
+  font-size: clamp(1.25rem, 4vw, 1.8rem) !important;
+}
+#root .city-location-screen .city-detail-window p,
+#root .city-location-screen .city-detail-window span {
+  color: #fff3d5 !important;
+}
+#root .city-location-screen .city-detail-window button {
+  background: transparent !important;
+  border: 1px solid rgba(255,224,160,.72) !important;
+  color: #ffe6a6 !important;
+  box-shadow: none !important;
+}
