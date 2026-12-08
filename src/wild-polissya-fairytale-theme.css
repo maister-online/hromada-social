@@ -608,3 +608,18 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
 @media(prefers-reduced-motion:reduce){
   #root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,.admin-credits-window) *{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* Shared ornamental divider from the supplied UI kit. */
+#root :is(.rpg-window-header,.bunker-dialog-topbar,.city-chat-window header,.home-egypt-screen .rpg-window-header){
+  background-image:url("/hromada-social/ui-kit/windows_panels/divider_ornate_gold.svg")!important;
+  background-repeat:no-repeat!important;
+  background-position:center bottom!important;
+  background-size:100% 10px!important;
+  border-bottom:0!important;
+  padding-bottom:16px!important;
+}
+#root :is(.panel-window,.rpg-window,.bunker-dialog,.city-detail-window,.egypt-profile-window,.home-egypt-panel,.home-gallery-window,.title-menu-panel,.admin-credits-window,.auth-screen-card,.city-chat-window) :is(button,[role="tab"]):focus-visible{
+  outline:2px solid #fae094!important;
+  outline-offset:2px!important;
+}
