@@ -828,11 +828,6 @@ html, body, #root { font-family: var(--wp-font-body) !important; }
   background: linear-gradient(90deg,rgba(45,27,12,.42),rgba(45,27,12,.18),rgba(45,27,12,.42)) !important;
   border-color: rgba(228,189,98,.52) !important;
 }
-#root .home-gallery-window .bg-\\[\\#09120e\\],
-#root .home-gallery-window .bg-\\[\\#0b1510\\],
-#root .egypt-profile-window .bg-\\[\\#09130e\\] {
-  background-color: rgba(24,14,7,.28) !important;
-}
 #root .admin-credits-window input,
 #root .admin-credits-window button,
 #root .city-chat-window button {
