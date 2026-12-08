@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { BAIT_MAP, FISH_SPECIES, LOCATIONS } from '../game/data';
+import { StorybookWindowShell } from './FairytaleUI';
 import { DiscoveryEntry } from '../game/types';
 import { FishIllustration } from './FishIllustration';
 
@@ -62,8 +63,13 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040706]/88"
       onClick={onClose}
     >
-      <div
-        className="w-full max-w-6xl max-h-[90vh] panel-window rounded-2xl overflow-hidden flex flex-col"
+      <StorybookWindowShell
+        title=""
+        variant="oak"
+        showHeader={false}
+        showBack={false}
+        showClose={false}
+        className="w-full max-w-6xl max-h-[90vh] min-h-[68vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-white/10">
@@ -218,7 +224,7 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
             );
           })}
         </div>
-      </div>
+      </StorybookWindowShell>
 
     </div>
   );
