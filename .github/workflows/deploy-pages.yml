@@ -52,12 +52,16 @@ jobs:
       - name: TypeScript check VIP slot games
         working-directory: games/vip-slots
         run: npm run lint
-      - name: Install and build Monkey Super Game for embedding
+      - name: Build Monkey Super Game for embedding
         working-directory: games/vip-slots/public/monkey-super-game
         run: |
-          npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
+          # Reuse the already-installed VIP slot dependencies. Never install
+          # node_modules inside Vite's public directory: it gets copied to Pages.
+          rm -rf node_modules
           npm run lint
           npm run build
+          # Keep only the built game output in the public tree.
+          rm -rf node_modules
       - name: Build original Aztec Gold and Crazy Monkey games
         working-directory: games/vip-slots
         run: npm run build
