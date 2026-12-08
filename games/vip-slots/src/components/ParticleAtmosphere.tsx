@@ -178,10 +178,8 @@ export const TreasureWinOverlay: React.FC<TreasureWinOverlayProps> = ({
     };
     animId = requestAnimationFrame(loop);
 
-    const timer = window.setTimeout(onDismiss, 3200);
     return () => {
       cancelAnimationFrame(animId);
-      window.clearTimeout(timer);
     };
   }, [visible, onDismiss]);
 
