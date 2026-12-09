@@ -976,7 +976,7 @@ export function buildShoreEnvironment(
       pillar.rotation.z = (idx - 1) * 0.09;
       group.add(pillar);
     });
-  } else if (loc.waterType === 'anomaly_lake' || loc.radiationLevel >= 2) {
+  } else if (loc.waterType === 'anomaly_lake') {
     // Glowing anomaly crystal clusters along the far shore
     const glowColor = new THREE.Color(loc.glowColor);
     const crystalMat = new THREE.MeshPhysicalMaterial({
