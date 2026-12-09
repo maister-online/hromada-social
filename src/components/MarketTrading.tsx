@@ -17,7 +17,7 @@ const DEFAULT_BUBBLES: Bubble[] = [
   { id: 'seller', x: 56, y: 39, width: 40, height: 17, tail: 'right' },
 ];
 const STORAGE_KEY = 'wild-polissya-market-bubbles-v1';
-const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin', 'loot_gold_chain', 'mdx_treasure_map', 'treasure_map']);
+const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map']);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
 export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onClose }) => {
@@ -34,7 +34,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   });
   const [drag, setDrag] = useState<{ id: Bubble['id']; mode: 'move' | 'resize'; x: number; y: number; box: Bubble } | null>(null);
   const [step, setStep] = useState(0);
-  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot'; uid: string; name: string; price: number } | null>(null);
+  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot' | 'inventory'; uid: string; name: string; price: number; itemKind?: string } | null>(null);
   const [offer, setOffer] = useState(0);
   const [status, setStatus] = useState('');
   const [showGoods, setShowGoods] = useState(false);
@@ -48,7 +48,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       const def = LOOT_MAP[l.itemId];
       if (!def || def.category === 'consumable' || BLOCKED_LOOT_IDS.has(l.itemId)) return false;
       const text = (l.itemId + ' ' + def.name).toLowerCase();
-      return !/бурштин|amber|золот|gold coin|монет|карта скарб|treasure map|мутант/.test(text);
+      return !/бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карта скарб|treasure map|мутант/.test(text);
     }).map(l => ({
       kind: 'loot' as const, uid: l.uid, name: LOOT_MAP[l.itemId]?.name ?? l.itemId,
       detail: 'Знахідка', price: Math.max(1, l.value), category: 'Знахідки',
@@ -61,13 +61,13 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
         .map(item => ({ kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name, detail: 'Спорядження · не встановлено', price: Math.max(1, Math.round(item.price * 0.5)), category: 'Спорядження' }));
     const consumables = Object.entries(gameState.consumableInventory).filter(([id, qty]) => qty > 0 && !BLOCKED_LOOT_IDS.has(id)).flatMap(([id, qty]) => {
       const def = LOOT_MAP[id];
-      if (!def || /бурштин|amber|золот|монет|карта скарб|treasure map|мутант/i.test(id + ' ' + def.name)) return [];
+      if (!def || /бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карта скарб|treasure map|мутант/i.test(id + ' ' + def.name)) return [];
       return [{ kind: 'inventory' as const, uid: id, itemKind: 'consumable', name: def.name, detail: `У наявності: ${qty}`, price: Math.max(1, Math.round(def.sellValue * 0.5)), category: 'Рюкзак' }];
     });
     const stockItems = [
-      ...stock('bait', BAITS, gameState.baitInventory),
-      ...stock('flavoring', FLAVORINGS, gameState.flavoringInventory),
-      ...stock('groundbait', GROUNDBAITS, gameState.groundbaitInventory),
+      ...stock('bait', BAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.baitInventory),
+      ...stock('flavoring', FLAVORINGS.map(item => ({ ...item, price: item.pricePerPack })), gameState.flavoringInventory),
+      ...stock('groundbait', GROUNDBAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.groundbaitInventory),
       ...consumables,
     ];
     const gear = [
