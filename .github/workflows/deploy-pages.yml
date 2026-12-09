@@ -71,6 +71,12 @@ jobs:
         run: npm run build
       - name: Build main game
         run: npm run build
+      - name: Install WebP encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+      - name: Convert published JPEG assets to WebP
+        run: node scripts/convert-dist-images-to-webp.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
