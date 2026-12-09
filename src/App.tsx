@@ -392,11 +392,7 @@ export default function App() {
   const [showGamePresentation, setShowGamePresentation] = useState(false);
   const [showRiverIntro, setShowRiverIntro] = useState(false);
   const [showBunkerIntro, setShowBunkerIntro] = useState(false);
-  const [showCityPromo, setShowCityPromo] = useState(false);
   const [gameClubOpen, setGameClubOpen] = useState(false);
-  const [cityPromoFadingOut, setCityPromoFadingOut] = useState(false);
-  const [cityPromoNeedsStart, setCityPromoNeedsStart] = useState(false);
-  const cityPromoVideoRef = useRef<HTMLVideoElement | null>(null);
   const presentationVideoRef = useRef<HTMLVideoElement | null>(null);
   const presentationAudioRef = useRef<HTMLAudioElement | null>(null);
   const mapMusicRef = useRef<HTMLAudioElement | null>(null);
@@ -530,7 +526,7 @@ export default function App() {
       !muted &&
       !gameClubOpen &&
       gameState.currentLocationId !== 'snovydovychi' &&
-      (screen === 'MAP' || screen === 'CITY' || showCityPromo || (screen === 'BUNKER' && showBunkerMap));
+      (screen === 'MAP' || screen === 'CITY' || (screen === 'BUNKER' && showBunkerMap));
 
     if (!mapMusicRef.current) {
       const audio = new Audio(MAP_BGM_TRACK_URL);
@@ -554,7 +550,7 @@ export default function App() {
       audio.pause();
       audio.currentTime = 0;
     }
-  }, [screen, showBunkerMap, showCityPromo, muted, gameClubOpen, gameState.currentLocationId]);
+  }, [screen, showBunkerMap, muted, gameClubOpen, gameState.currentLocationId]);
 
   useEffect(() => {
     // Єдиний трек Сновидовичів продовжує звучати під час переходів
@@ -803,56 +799,10 @@ export default function App() {
     [showToast, screen, showBunkerMap, closeGamePanels]
   );
 
-  const finishCityPromo = useCallback(() => {
-    const video = cityPromoVideoRef.current;
-    if (video) video.pause();
-
-    // Спочатку показуємо міське фото під останнім кадром відео,
-    // потім плавно прибираємо відео — без чорного проміжного екрану.
-    setCityPromoNeedsStart(false);
-    openDestinationNow('rokitne_city');
-    setCityPromoFadingOut(true);
-    window.setTimeout(() => {
-      if (video) video.currentTime = 0;
-      setShowCityPromo(false);
-      setCityPromoFadingOut(false);
-    }, 700);
-  }, [openDestinationNow]);
-
   const handleSelectDestination = useCallback((locId: LocationId) => {
-    if (locId === 'rokitne_city') {
-      closeGamePanels();
-      setShowCityPromo(true);
-      setCityPromoNeedsStart(false);
-      return;
-    }
+    closeGamePanels();
     openDestinationNow(locId);
-  }, [openDestinationNow]);
-
-  useEffect(() => {
-    if (!showCityPromo) return;
-    const video = cityPromoVideoRef.current;
-    if (!video) return;
-    video.currentTime = 0;
-    video.muted = true;
-    video.volume = 0;
-    void video.play().then(() => {
-      setCityPromoNeedsStart(false);
-    }).catch(() => {
-      setCityPromoNeedsStart(true);
-    });
-  }, [showCityPromo]);
-
-  const startCityPromo = useCallback(() => {
-    const video = cityPromoVideoRef.current;
-    if (!video) {
-      finishCityPromo();
-      return;
-    }
-    video.muted = true;
-    video.volume = 0;
-    void video.play().then(() => setCityPromoNeedsStart(false)).catch(() => setCityPromoNeedsStart(true));
-  }, [finishCityPromo]);
+  }, [openDestinationNow, closeGamePanels]);
 
   const handleSelectBait = useCallback((baitId: string) => {
     setGameState((prev) => ({ ...prev, equippedBaitId: baitId }));
@@ -2114,31 +2064,6 @@ export default function App() {
         onError={finishGamePresentation}
         src={`${import.meta.env.BASE_URL}Presentation_and_promo_video_340f25b1.mp4`}
       />
-      {showCityPromo && (
-        <div className={`city-promo-overlay fixed inset-0 z-[130] flex items-center justify-center ${cityPromoFadingOut ? "city-promo-fade-out" : ""}`}>
-          <video
-            ref={cityPromoVideoRef}
-            className={`city-promo-video ${cityPromoFadingOut ? "city-promo-video-fade-out" : ""}`}
-            autoPlay
-            muted
-            playsInline
-            preload="auto"
-            onEnded={finishCityPromo}
-            onError={() => setCityPromoNeedsStart(true)}
-            src={`https://raw.githubusercontent.com/maister-online/hromada-social/main/${encodeURIComponent('3д_моделювання_4366d1e4.mp4')}`}
-          />
-          <div className="city-promo-controls">
-            {cityPromoNeedsStart && (
-              <button type="button" onClick={startCityPromo} className="city-promo-button">
-                Відтворити промо
-              </button>
-            )}
-            <button type="button" onClick={finishCityPromo} className="city-promo-skip">
-              {cityPromoNeedsStart ? 'Відкрити місто' : 'Пропустити'}
-            </button>
-          </div>
-        </div>
-      )}
       {showRiverIntro && (
         <div className="river-intro-enter fixed inset-0 z-[120] bg-black">
           <video
