@@ -1285,7 +1285,7 @@ export default function App() {
       if (kind === 'bait' && has(prev.baitInventory)) patch = { baitInventory: takeOne(prev.baitInventory) };
       else if (kind === 'flavoring' && has(prev.flavoringInventory)) patch = { flavoringInventory: takeOne(prev.flavoringInventory) };
       else if (kind === 'groundbait' && has(prev.groundbaitInventory)) patch = { groundbaitInventory: takeOne(prev.groundbaitInventory) };
-      else if (kind === 'consumable' && has(prev.consumableInventory) && itemId !== 'mdx_treasure_map') patch = { consumableInventory: takeOne(prev.consumableInventory) };
+      else if (kind === 'consumable' && has(prev.consumableInventory)) patch = { consumableInventory: takeOne(prev.consumableInventory) };
       else if (kind === 'rod' && prev.ownedRodIds.includes(itemId) && prev.equippedRodId !== itemId) patch = { ownedRodIds: prev.ownedRodIds.filter(id => id !== itemId) };
       else if (kind === 'reel' && prev.ownedReelIds.includes(itemId) && prev.equippedReelId !== itemId) patch = { ownedReelIds: prev.ownedReelIds.filter(id => id !== itemId) };
       else if (kind === 'line' && prev.ownedLineIds.includes(itemId) && prev.equippedLineId !== itemId) patch = { ownedLineIds: prev.ownedLineIds.filter(id => id !== itemId) };
