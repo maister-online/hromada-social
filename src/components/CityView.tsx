@@ -7,6 +7,14 @@ type PlaceId =
   | 'market' | 'shop' | 'trade' | 'amber' | 'cafe' | 'warehouse'
   | 'hospital' | 'police' | 'railway' | 'restaurant' | 'park' | 'gameclub';
 
+type CafeDialogue = { id: number; name: string; text: string; x: number; y: number; width: number; height: number };
+type CafeDrag = { id: number; mode: 'move' | 'resize'; startX: number; startY: number; startLeft: number; startTop: number; startWidth: number; startHeight: number };
+
+const DEFAULT_CAFE_DIALOGUES: CafeDialogue[] = [
+  { id: 1, name: 'Господар кафе', text: 'Вітаю! Заходь, мандрівнику. Чим можу допомогти?', x: 3, y: 64, width: 44, height: 25 },
+  { id: 2, name: 'Мандрівник', text: 'Підкажіть, які новини сьогодні в Рокитному?', x: 53, y: 64, width: 44, height: 25 },
+];
+
 type CityPlace = {
   id: PlaceId;
   title: string;
@@ -57,6 +65,40 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [draggingId, setDraggingId] = useState<PlaceId | null>(null);
   const mapRef = useRef<HTMLElement | null>(null);
   const activePlace = places.find((place) => place.id === activeId);
+  const [cafeEditorOpen, setCafeEditorOpen] = useState(false);
+  const [cafeDialogues, setCafeDialogues] = useState<CafeDialogue[]>(() => {
+    try {
+      const saved = localStorage.getItem('wild-polissya-cafe-dialogues-v1');
+      return saved ? JSON.parse(saved) as CafeDialogue[] : DEFAULT_CAFE_DIALOGUES;
+    } catch { return DEFAULT_CAFE_DIALOGUES; }
+  });
+  const cafeDragRef = useRef<CafeDrag | null>(null);
+
+  useEffect(() => {
+    try { localStorage.setItem('wild-polissya-cafe-dialogues-v1', JSON.stringify(cafeDialogues)); } catch { /* storage may be unavailable */ }
+  }, [cafeDialogues]);
+
+  const startCafeDialogueInteraction = (id: number, mode: 'move' | 'resize', event: React.PointerEvent<HTMLElement>) => {
+    if (!cafeEditorOpen) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const box = cafeDialogues.find((item) => item.id === id);
+    if (!box) return;
+    cafeDragRef.current = { id, mode, startX: event.clientX, startY: event.clientY, startLeft: box.x, startTop: box.y, startWidth: box.width, startHeight: box.height };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveCafeDialogueInteraction = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = cafeDragRef.current;
+    if (!cafeEditorOpen || !drag) return;
+    const dx = (event.clientX - drag.startX) / window.innerWidth * 100;
+    const dy = (event.clientY - drag.startY) / window.innerHeight * 100;
+    setCafeDialogues((current) => current.map((box) => {
+      if (box.id !== drag.id) return box;
+      if (drag.mode === 'move') return { ...box, x: Math.max(0, Math.min(100 - box.width, drag.startLeft + dx)), y: Math.max(8, Math.min(100 - box.height, drag.startTop + dy)) };
+      return { ...box, width: Math.max(24, Math.min(70, drag.startWidth + dx)), height: Math.max(14, Math.min(55, drag.startHeight + dy)) };
+    }));
+  };
 
   useEffect(() => {
     if (activeId === 'gameclub') {
@@ -156,6 +198,41 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
         <GameClub userId={userId} playerName={playerName} playerAvatar={playerAvatar} credits={credits} onChangeCredits={onChangeCredits} onClose={() => setActiveId(null)} />
       ) : activePlace?.id === 'cafe' ? (
         <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">
+          <div
+            className="absolute inset-0 z-20 touch-none"
+            onPointerMove={moveCafeDialogueInteraction}
+            onPointerUp={() => { cafeDragRef.current = null; }}
+            onPointerCancel={() => { cafeDragRef.current = null; }}
+          >
+            {cafeDialogues.map((dialogue, index) => (
+              <article
+                key={dialogue.id}
+                className="absolute flex flex-col overflow-hidden rounded-xl border-2 border-[#9b7545]/90 bg-[linear-gradient(145deg,rgba(255,248,222,.96),rgba(224,199,151,.94))] text-[#392719] shadow-[0_8px_28px_rgba(0,0,0,.55),inset_0_0_0_2px_rgba(255,255,255,.5)]"
+                style={{ left: dialogue.x + '%', top: dialogue.y + '%', width: dialogue.width + '%', height: dialogue.height + '%' }}
+              >
+                <div
+                  className={`flex min-h-8 items-center justify-between gap-2 border-b border-[#8a6339]/45 bg-[#79532f]/15 px-2.5 py-1.5 ${cafeEditorOpen ? 'cursor-move touch-none' : ''}`}
+                  onPointerDown={(event) => startCafeDialogueInteraction(dialogue.id, 'move', event)}
+                >
+                  {cafeEditorOpen ? (
+                    <input aria-label={`Ім’я персонажа ${index + 1}`} value={dialogue.name} onChange={(event) => setCafeDialogues((items) => items.map((item) => item.id === dialogue.id ? { ...item, name: event.target.value } : item))} className="min-w-0 flex-1 bg-transparent text-xs font-black outline-none placeholder:text-[#735b3e]" placeholder="Ім’я персонажа" />
+                  ) : <h3 className="truncate text-xs font-black">{dialogue.name}</h3>}
+                  {cafeEditorOpen && <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[#755432]">Перетягни</span>}
+                </div>
+                <div className="min-h-0 flex-1 p-2.5">
+                  {cafeEditorOpen ? (
+                    <textarea aria-label={`Репліка персонажа ${index + 1}`} value={dialogue.text} onChange={(event) => setCafeDialogues((items) => items.map((item) => item.id === dialogue.id ? { ...item, text: event.target.value } : item))} className="h-full w-full resize-none bg-transparent text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed outline-none placeholder:text-[#735b3e]" placeholder="Введи текст діалогу..." />
+                  ) : <p className="whitespace-pre-wrap text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed">{dialogue.text}</p>}
+                </div>
+                {cafeEditorOpen && (
+                  <button type="button" aria-label="Змінити розмір вікна" onPointerDown={(event) => startCafeDialogueInteraction(dialogue.id, 'resize', event)} className="absolute bottom-0 right-0 flex h-7 w-7 touch-none cursor-nwse-resize items-end justify-end bg-[#79532f]/20 p-1 text-[#684827]">
+                    <span className="text-lg font-black leading-none">⌟</span>
+                  </button>
+                )}
+              </article>
+            ))}
+          </div>
+
           {!cafeImageFailed ? (
             <img
               src={CAFE_IMAGE_URL}
@@ -175,6 +252,10 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </div>
           )}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/65 to-transparent px-3 pb-8 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+            <button type="button" onClick={() => { setCafeEditorOpen((open) => !open); cafeDragRef.current = null; }} className="pointer-events-auto absolute right-16 top-[max(12px,env(safe-area-inset-top))] rounded-lg border border-amber-100/35 bg-black/65 px-3 py-2 text-[10px] font-black text-amber-50 shadow-lg backdrop-blur-sm sm:right-20 sm:top-5">
+              {cafeEditorOpen ? 'Готово' : 'Редагувати діалоги'}
+            </button>
+
             <div className="rounded-lg border border-amber-100/25 bg-black/45 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ</p>
               <h2 className="text-base font-black">Кафе</h2>
