@@ -69,6 +69,10 @@ jobs:
       - name: Build original Aztec Gold and Crazy Monkey games
         working-directory: games/vip-slots
         run: npm run build
+      - name: Prepare city cafe photo asset
+        run: |
+          mkdir -p public/assets/city
+          cp Cafe_interior_with_seller_and_41fdc465_2K.jpg public/assets/city/Cafe_interior_with_seller_and_41fdc465_2K.jpg
       - name: Build main game
         run: npm run build
       - name: Install WebP encoder
