@@ -398,15 +398,19 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
               {(() => {
                 const groupFor = (item: typeof goods[number]) => item.category;
                 const groups = [
-                  'Усі', 'Риба', 'Раки та живність', 'Знахідки', 'Артефакти',
+                  'Усі', 'Інвентар', 'Риба', 'Раки та живність', 'Знахідки', 'Артефакти',
                   'Наживки', 'Ароматизатори', 'Прикормки', 'Витратні предмети',
                   'Рибальське спорядження', 'Металошукач і магніт', 'Інше спорядження',
                 ];
-                const visibleGoods = goodsCategory === 'Усі' ? goods : goods.filter(item => groupFor(item) === goodsCategory);
+                const visibleGoods = goodsCategory === 'Усі' ? goods
+                  : goodsCategory === 'Інвентар' ? goods.filter(item => item.kind === 'inventory')
+                  : goods.filter(item => groupFor(item) === goodsCategory);
                 return <>
                   <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Категорії товарів">
                     {groups.map(group => {
-                      const count = group === 'Усі' ? goodsCount : goods.filter(item => groupFor(item) === group).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+                      const count = group === 'Усі' ? goodsCount
+                        : group === 'Інвентар' ? goods.filter(item => item.kind === 'inventory').reduce((sum, item) => sum + (item.quantity ?? 1), 0)
+                        : goods.filter(item => groupFor(item) === group).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                       return <button key={group} type="button" role="tab" aria-selected={goodsCategory === group} onClick={() => setGoodsCategory(group)} className={`shrink-0 rounded-lg border px-2.5 py-2 text-[10px] font-black ${goodsCategory === group ? 'border-amber-300 bg-amber-400 text-black' : 'border-amber-100/20 bg-white/[.06] text-amber-50'}`}>{group} <span className="opacity-70">{count}</span></button>;
                     })}
                   </div>
