@@ -1225,18 +1225,19 @@ export default function App() {
 
   // Bunker & Inventory Handlers
   const handleSellFish = useCallback(
-    (uid: string) => {
+    (uid: string, finalPrice?: number) => {
       const target = stateRef.current.keepnet.find((f) => f.uid === uid);
-      if (!target) return;
+      if (!target || target.isMutant) return;
+      const payout = Math.max(1, Math.round(finalPrice ?? target.value));
       audioEngine.playCoin();
-      showToast(`Продано за ₴ ${target.value}`);
+      showToast(`Продано за ₴ ${payout}`);
       setGameState((prev) => {
         const item = prev.keepnet.find((f) => f.uid === uid);
-        if (!item) return prev;
+        if (!item || item.isMutant) return prev;
         return {
           ...prev,
-          credits: prev.credits + item.value,
-          totalEarnedCredits: prev.totalEarnedCredits + item.value,
+          credits: prev.credits + payout,
+          totalEarnedCredits: prev.totalEarnedCredits + payout,
           keepnet: prev.keepnet.filter((f) => f.uid !== uid),
         };
       });
@@ -2050,6 +2051,9 @@ export default function App() {
           credits={gameState.credits}
           goldCoins={gameState.goldCoins ?? 0}
           amberShards={gameState.amberShards ?? 0}
+          gameState={gameState}
+          onSellMarketFish={handleSellFish}
+          onSellMarketLoot={handleSellLoot}
           onBack={() => setScreen('MAP')}
           onChangeCredits={(delta) => setGameState((current) => ({ ...current, credits: Math.max(0, current.credits + delta) }))}
         />
