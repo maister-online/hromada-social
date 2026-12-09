@@ -866,8 +866,8 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
     name: 'Польовий пайок сталкера',
     price: 290,
     tag: 'Провізія та енергія',
-    description: '1 Енергетик «Сталкер» + 1 Термос чаю «Полісся» зі знижкою.',
-    consumables: { energy_stalker: 1, herbal_tea: 1 },
+    description: '1 Енергетик «Сталкер» зі знижкою.',
+    consumables: { energy_stalker: 1 },
   },
 ];
 
