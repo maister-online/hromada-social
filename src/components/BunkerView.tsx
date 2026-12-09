@@ -448,7 +448,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5">
-                          )}
 
                           <button
                             type="button"
