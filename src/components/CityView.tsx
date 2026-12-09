@@ -11,8 +11,8 @@ type CafeDialogue = { id: number; name: string; text: string; x: number; y: numb
 type CafeDrag = { id: number; mode: 'move' | 'resize'; startX: number; startY: number; startLeft: number; startTop: number; startWidth: number; startHeight: number };
 
 const DEFAULT_CAFE_DIALOGUES: CafeDialogue[] = [
-  { id: 1, name: 'Господар кафе', text: 'Вітаю! Заходь, мандрівнику. Чим можу допомогти?', x: 3, y: 64, width: 44, height: 25 },
-  { id: 2, name: 'Мандрівник', text: 'Підкажіть, які новини сьогодні в Рокитному?', x: 53, y: 64, width: 44, height: 25 },
+  { id: 1, name: '', text: '', x: 3, y: 64, width: 44, height: 25 },
+  { id: 2, name: '', text: '', x: 53, y: 64, width: 44, height: 25 },
 ];
 
 type CityPlace = {
@@ -215,13 +215,13 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                   onPointerDown={(event) => startCafeDialogueInteraction(dialogue.id, 'move', event)}
                 >
                   {cafeEditorOpen ? (
-                    <input aria-label={`Ім’я персонажа ${index + 1}`} value={dialogue.name} onChange={(event) => setCafeDialogues((items) => items.map((item) => item.id === dialogue.id ? { ...item, name: event.target.value } : item))} className="min-w-0 flex-1 bg-transparent text-xs font-black outline-none placeholder:text-[#735b3e]" placeholder="Ім’я персонажа" />
+                    <input aria-label={`Ім’я персонажа ${index + 1}`} value={dialogue.name} onChange={(event) => setCafeDialogues((items) => items.map((item) => item.id === dialogue.id ? { ...item, name: event.target.value } : item))} className="min-w-0 flex-1 bg-transparent text-xs font-black outline-none placeholder:text-[#735b3e]" placeholder="Ім’я (поки порожньо)" />
                   ) : <h3 className="truncate text-xs font-black">{dialogue.name}</h3>}
                   {cafeEditorOpen && <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[#755432]">Перетягни</span>}
                 </div>
                 <div className="min-h-0 flex-1 p-2.5">
                   {cafeEditorOpen ? (
-                    <textarea aria-label={`Репліка персонажа ${index + 1}`} value={dialogue.text} onChange={(event) => setCafeDialogues((items) => items.map((item) => item.id === dialogue.id ? { ...item, text: event.target.value } : item))} className="h-full w-full resize-none bg-transparent text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed outline-none placeholder:text-[#735b3e]" placeholder="Введи текст діалогу..." />
+                    <textarea aria-label={`Репліка персонажа ${index + 1}`} value={dialogue.text} onChange={(event) => setCafeDialogues((items) => items.map((item) => item.id === dialogue.id ? { ...item, text: event.target.value } : item))} className="h-full w-full resize-none bg-transparent text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed outline-none placeholder:text-[#735b3e]" placeholder="Місце для діалогу" />
                   ) : <p className="whitespace-pre-wrap text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed">{dialogue.text}</p>}
                 </div>
                 {cafeEditorOpen && (
