@@ -1245,24 +1245,34 @@ export default function App() {
     [showToast]
   );
 
-  const handleBuyMarketLoot = useCallback((itemId: string, _price: number) => {
+  const handleUpdateThiefDailyStock = useCallback((date: string, stock: { itemId: string; price: number }[]) => {
+    setGameState((prev) => prev.thiefDailyStockDate === date && prev.thiefDailyStock?.length === 2
+      ? prev
+      : { ...prev, thiefDailyStockDate: date, thiefDailyStock: stock.slice(0, 2), thiefDailyPurchasedIds: [] });
+  }, []);
+
+  const handleBuyMarketLoot = useCallback((itemId: string, offeredPrice: number) => {
     const def = LOOT_MAP[itemId];
     if (!def || !['rare', 'epic', 'legendary'].includes(def.rarity) ||
       def.category === 'consumable' ||
       ['loot_amber', 'loot_coin', 'mdx_treasure_map'].includes(itemId)) return;
-    const purchasePrice = Math.max(35, Math.round(def.sellValue * 1.55));
+    const today = new Date().toLocaleDateString('en-CA');
     let purchased = false;
     setGameState((prev) => {
-      if (prev.credits < purchasePrice) return prev;
+      const offer = prev.thiefDailyStockDate === today ? prev.thiefDailyStock?.find(entry => entry.itemId === itemId) : undefined;
+      const alreadyBought = (prev.thiefDailyPurchasedIds ?? []).includes(itemId);
+      if (!offer || offer.price !== offeredPrice || alreadyBought || prev.credits < offeredPrice) return prev;
       purchased = true;
-      return { ...prev, credits: prev.credits - purchasePrice, foundLoot: [...prev.foundLoot, {
-        uid: `thief-${itemId}-${Date.now()}`, itemId, locationId: prev.currentLocationId, foundDay: prev.day, value: def.sellValue,
-      }] };
+      return { ...prev, credits: prev.credits - offeredPrice,
+        thiefDailyPurchasedIds: [...(prev.thiefDailyPurchasedIds ?? []), itemId],
+        foundLoot: [...prev.foundLoot, {
+          uid: `thief-${itemId}-${Date.now()}`, itemId, locationId: prev.currentLocationId, foundDay: prev.day, value: def.sellValue,
+        }] };
     });
     if (purchased) {
       audioEngine.playCoin();
       showToast(`Придбано: ${def.name}. Річ додано до знахідок у рюкзаку.`);
-    } else showToast('Не вистачає гривень на цю знахідку.');
+    } else showToast('Цю пропозицію вже придбано, вона оновиться завтра, або не вистачає гривень.');
   }, [showToast]);
 
   const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number) => {
@@ -2103,6 +2113,7 @@ export default function App() {
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
           onBuyMarketLoot={handleBuyMarketLoot}
+          onUpdateThiefDailyStock={handleUpdateThiefDailyStock}
           onBack={() => setScreen('MAP')}
           onChangeCredits={(delta) => setGameState((current) => ({ ...current, credits: Math.max(0, current.credits + delta) }))}
         />
