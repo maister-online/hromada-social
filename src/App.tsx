@@ -2236,6 +2236,7 @@ export default function App() {
           muted={muted}
 
           onToggleMute={handleToggleMute}
+          onOpenMap={() => setShowBunkerMap(true)}
 
           onSellFish={handleSellFish}
           onSellAll={handleSellAll}
@@ -2280,6 +2281,7 @@ export default function App() {
           onSelectDestination={handleSelectDestination}
           muted={muted} onToggleMute={handleToggleMute}
           onOpenHome={() => { setShowBunkerMap(false); setScreen('HOME'); }}
+          onClose={() => setShowBunkerMap(false)}
           onOpenQuests={openQuests}
         />
       )}
