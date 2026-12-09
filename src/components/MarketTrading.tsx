@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Coins, MessageCircle, Move, Maximize2, ShoppingBag } from 'lucide-react';
+import { Coins, MessageCircle, Move, Maximize2, X } from 'lucide-react';
 import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
 
@@ -171,7 +171,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
@@ -372,6 +372,9 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       <div className="absolute right-3 top-[max(62px,env(safe-area-inset-top))] z-40 flex gap-2">
         <button type="button" onClick={() => { setEditor(v => !v); setDrag(null); }} className="rounded-xl border border-amber-200/35 bg-[#171108]/90 px-3 py-2 text-[10px] font-black text-amber-100 shadow-lg">{editor ? 'Завершити налаштування' : 'Налаштувати хмаринки'}</button>
       </div>
+      <button type="button" onClick={onClose} aria-label="Закрити центральний ринок і повернутися до міста" title="Повернутися до міста" className="absolute right-3 top-[max(10px,env(safe-area-inset-top))] z-[60] flex h-11 w-11 items-center justify-center rounded-xl border border-amber-100/40 bg-[#100e0a]/90 text-amber-50 shadow-xl backdrop-blur-sm active:scale-95">
+        <X className="h-5 w-5" />
+      </button>
 
       <div className="absolute inset-0 z-20 pointer-events-none" onPointerMove={pointerMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
         {bubbles.map(b => {
@@ -392,7 +395,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
           <div className="mb-2 flex justify-end"><span className="flex items-center gap-1 text-xs font-black text-amber-100"><Coins className="h-3.5 w-3.5"/>{gameState.credits} ₴</span></div>
           {editor ? <p className="rounded-lg bg-amber-300/10 p-2 text-[10px] text-amber-100">Перетягни хмаринку за «Рухати», зміни розмір за куток. Позиції збережуться на цьому пристрої.</p> :
             showRareOffers ? <div className="space-y-2"><p className="rounded-lg border border-amber-300/25 bg-amber-300/10 p-2 text-[10px] text-amber-100">Лише дві особливі пропозиції на сьогодні. Нові з’являться наступного реального календарного дня.</p>{dailyStock.length ? dailyStock.map((stock) => { const item = RARE_OFFERS.find(entry => entry.itemId === stock.itemId); if (!item) return null; const bought = purchasedToday.includes(stock.itemId); const regularPrice = item.price; return <article key={stock.itemId} className="rounded-xl border border-amber-200/20 bg-white/[.06] p-3"><div className="flex items-start justify-between gap-2"><b className="text-xs text-amber-100">{item.name}</b><div className="text-right"><s className="block text-[9px] text-white/40">₴ {regularPrice}</s><b className="shrink-0 text-xs text-amber-300">₴ {stock.price}</b></div></div><p className="my-2 text-[10px] leading-relaxed text-white/65">{item.description}</p><p className="mb-2 text-[9px] font-bold text-emerald-300">На 50% дешевше за звичайну ціну</p><button type="button" disabled={bought || gameState.credits < stock.price} onClick={() => { const boughtNow = onBuyMarketLoot(stock.itemId, stock.price); setStatus(boughtNow ? 'Придбано: ' + item.name + '.' : 'Не вдалося завершити покупку. Перевірте баланс і наявність пропозиції.'); setLastPlayerLine(boughtNow ? 'Забираю «' + item.name + '». Дякую.' : 'Ця пропозиція вже недоступна або не вистачає гривень.'); if (boughtNow) setStep(4); }} className="w-full rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">{bought ? 'Сьогодні вже продано' : gameState.credits < stock.price ? 'Не вистачає грошей' : `Купити за ₴ ${stock.price}`}</button></article>; }) : <p className="rounded-lg border border-red-300/25 bg-red-300/10 p-3 text-center text-xs text-red-100">Сьогоднішні пропозиції тимчасово відсутні. Зайди завтра або повернися до розмови.</p>}<button type="button" onClick={() => { setShowRareOffers(false); setStoryNode('valuable'); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Назад до розмови</button></div> :
-            activeRumor ? <div className="space-y-2"><p className="rounded-lg border border-amber-200/20 bg-amber-100/[.06] px-3 py-2 text-center text-[10px] text-amber-100">Слухаєш місцеві балачки. Кожне натискання — нова випадкова історія.</p><button type="button" onClick={rollRumor} className="w-full rounded-lg bg-amber-500 px-3 py-2.5 text-[11px] font-black text-black">ЩЕ ОДНУ ЧУТКУ</button><button type="button" onClick={() => { setStep(0); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">До розмови</button></div> : storyNode && MARKET_STORIES[storyNode] ? <div className="space-y-2"><p className="px-1 text-[10px] font-bold text-amber-200">Оберіть свою відповідь — вона з’явиться у вашій хмаринці.</p><div className="grid grid-cols-1 gap-1.5">{MARKET_STORIES[storyNode].choices.map(choice => <button key={choice.label} type="button" onClick={() => advanceStory(choice.next, choice.label)} className="rounded-lg border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left text-[11px] font-semibold text-white hover:bg-amber-200/10">{choice.label}</button>)}</div></div> :
+            storyNode && MARKET_STORIES[storyNode] ? <div className="space-y-2"><p className="px-1 text-[10px] font-bold text-amber-200">Оберіть свою відповідь — вона з’явиться у вашій хмаринці.</p><div className="grid grid-cols-1 gap-1.5">{MARKET_STORIES[storyNode].choices.map(choice => <button key={choice.label} type="button" onClick={() => advanceStory(choice.next, choice.label)} className="rounded-lg border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left text-[11px] font-semibold text-white hover:bg-amber-200/10">{choice.label}</button>)}</div></div> :
             showGoods ? <div className="space-y-2">
               {(() => {
                 const groupFor = (item: typeof goods[number]) => item.category;
