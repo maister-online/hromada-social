@@ -13,7 +13,6 @@ import {
   Radar,
   Scissors,
   ScrollText,
-  Shield,
   Sun,
   Warehouse,
   Wrench,
