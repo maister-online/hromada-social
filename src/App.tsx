@@ -1245,6 +1245,17 @@ export default function App() {
     [showToast]
   );
 
+  const handleBuyMarketLoot = useCallback((itemId: string, price: number) => {
+    const def = LOOT_MAP[itemId];
+    if (!def || !['loot_pocket_watch', 'loot_brass_compass', 'loot_gold_chain'].includes(itemId)) return;
+    setGameState((prev) => {
+      if (prev.credits < price) return prev;
+      return { ...prev, credits: prev.credits - price, foundLoot: [...prev.foundLoot, { uid: `market-${itemId}-${Date.now()}`, itemId, locationId: prev.currentLocationId, foundDay: prev.day, value: def.sellValue }] };
+    });
+    audioEngine.playCoin();
+    showToast(`Придбано: ${def.name}. Річ додано до знахідок.`);
+  }, [showToast]);
+
   const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number) => {
     const payout = Math.max(1, Math.round(finalPrice));
     setGameState((prev) => {
@@ -2082,6 +2093,7 @@ export default function App() {
           onSellMarketFish={handleSellFish}
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
+          onBuyMarketLoot={handleBuyMarketLoot}
           onBack={() => setScreen('MAP')}
           onChangeCredits={(delta) => setGameState((current) => ({ ...current, credits: Math.max(0, current.credits + delta) }))}
         />
