@@ -3,6 +3,7 @@ import App from './App.tsx';
 import { OnlineGameProvider } from './online/OnlineGame';
 import './index.css';
 import './classic-rpg-redesign.css';
+import './fairytale-parchment.css';
 
 createRoot(document.getElementById('root')!).render(
   <OnlineGameProvider>
