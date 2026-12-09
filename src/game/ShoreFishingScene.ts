@@ -726,7 +726,7 @@ export class ShoreFishingScene {
     if (this.bobberRig) {
       this.scene.remove(this.bobberRig.group, this.bobberRig.rippleRing);
     }
-    this.bobberRig = buildBobberRig(loc.radiationLevel >= 2, floatDef);
+    this.bobberRig = buildBobberRig(false, floatDef);
     this.bobberRig.group.visible = false;
     this.bobberRig.group.renderOrder = 2;
     this.bobberRig.rippleRing.visible = false;
