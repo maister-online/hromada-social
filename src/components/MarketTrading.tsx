@@ -48,20 +48,20 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       const def = LOOT_MAP[l.itemId];
       if (!def || def.category === 'consumable' || BLOCKED_LOOT_IDS.has(l.itemId)) return false;
       const text = (l.itemId + ' ' + def.name).toLowerCase();
-      return !/бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карта скарб|treasure map|мутант/.test(text);
+      return !/бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карта|map|мутант/.test(text);
     }).map(l => ({
       kind: 'loot' as const, uid: l.uid, name: LOOT_MAP[l.itemId]?.name ?? l.itemId,
       detail: 'Знахідка', price: Math.max(1, l.value), category: 'Знахідки',
     }));
     const stock = (kind: string, entries: { id: string; name: string; price: number }[], counts: Record<string, number>) =>
-      entries.filter(item => (counts[item.id] ?? 0) > 0 && !BLOCKED_LOOT_IDS.has(item.id))
+      entries.filter(item => (counts[item.id] ?? 0) > 0 && !BLOCKED_LOOT_IDS.has(item.id) && !/бурштин|amber|монет|карта|map|мутант/i.test(item.id + ' ' + item.name))
         .map(item => ({ kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name, detail: `У наявності: ${counts[item.id]}`, price: Math.max(1, Math.round(item.price * 0.5)), category: 'Рюкзак' }));
     const owned = (kind: string, entries: { id: string; name: string; price: number }[], ids: string[], equipped: string[]) =>
       entries.filter(item => ids.includes(item.id) && !equipped.includes(item.id))
         .map(item => ({ kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name, detail: 'Спорядження · не встановлено', price: Math.max(1, Math.round(item.price * 0.5)), category: 'Спорядження' }));
     const consumables = Object.entries(gameState.consumableInventory).filter(([id, qty]) => qty > 0 && !BLOCKED_LOOT_IDS.has(id)).flatMap(([id, qty]) => {
       const def = LOOT_MAP[id];
-      if (!def || /бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карта скарб|treasure map|мутант/i.test(id + ' ' + def.name)) return [];
+      if (!def || /бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карта|map|мутант/i.test(id + ' ' + def.name)) return [];
       return [{ kind: 'inventory' as const, uid: id, itemKind: 'consumable', name: def.name, detail: `У наявності: ${qty}`, price: Math.max(1, Math.round(def.sellValue * 0.5)), category: 'Рюкзак' }];
     });
     const stockItems = [
