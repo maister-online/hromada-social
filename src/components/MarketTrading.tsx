@@ -265,9 +265,9 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
         detail: `У наявності: ${qty}`, price: Math.max(1, Math.round(def.sellValue * 0.5)), category: 'Предмети та витратні речі' }];
     });
     const stockItems = [
-      ...stock('bait', BAITS, gameState.baitInventory),
-      ...stock('flavoring', FLAVORINGS, gameState.flavoringInventory),
-      ...stock('groundbait', GROUNDBAITS, gameState.groundbaitInventory),
+      ...stock('bait', BAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.baitInventory),
+      ...stock('flavoring', FLAVORINGS.map(item => ({ ...item, price: item.pricePerPack })), gameState.flavoringInventory),
+      ...stock('groundbait', GROUNDBAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.groundbaitInventory),
       ...consumables,
     ];
     const gear = [
