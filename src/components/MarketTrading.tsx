@@ -3,7 +3,7 @@ import { Coins, MessageCircle, X, Move, Maximize2, ShoppingBag } from 'lucide-re
 import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
 
-type Bubble = { id: 'buyer' | 'seller'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
+type Bubble = { id: 'buyer' | 'seller' | 'rumor'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
 type Props = {
   gameState: SaveState;
   onSellFish: (uid: string, finalPrice?: number) => void;
@@ -15,8 +15,9 @@ type Props = {
 };
 
 const DEFAULT_BUBBLES: Bubble[] = [
-  { id: 'buyer', x: 4, y: 17, width: 40, height: 17, tail: 'left' },
-  { id: 'seller', x: 56, y: 39, width: 40, height: 17, tail: 'right' },
+  { id: 'buyer', x: 3, y: 15, width: 38, height: 17, tail: 'left' },
+  { id: 'seller', x: 54, y: 39, width: 39, height: 17, tail: 'right' },
+  { id: 'rumor', x: 61, y: 15, width: 36, height: 20, tail: 'right' },
 ];
 const STORAGE_KEY = 'wild-polissya-market-bubbles-v1';
 const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map']);
@@ -177,7 +178,10 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Bubble[];
-        if (Array.isArray(parsed) && parsed.length === 2 && parsed.every(b => ['buyer','seller'].includes(b.id) && [b.x,b.y,b.width,b.height].every(Number.isFinite))) return parsed;
+        if (Array.isArray(parsed) && parsed.every(b => ['buyer','seller','rumor'].includes(b.id) && [b.x,b.y,b.width,b.height].every(Number.isFinite))) {
+          // Зберігаємо вже налаштовані дві старі хмаринки й додаємо нову для чуток.
+          return ['buyer','seller','rumor'].map(id => parsed.find(b => b.id === id) ?? DEFAULT_BUBBLES.find(b => b.id === id)!) as Bubble[];
+        }
       }
     } catch { /* use defaults */ }
     return DEFAULT_BUBBLES;
@@ -332,7 +336,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   };
 
   const startDialogue = () => { setStep(1); setStatus(''); setSelected(null); setShowGoods(false); setStoryNode(null); setActiveRumor(null); setLastPlayerLine(''); };
-  const rollRumor = () => { setActiveRumor(DAILY_RUMORS[Math.floor(Math.random() * DAILY_RUMORS.length)]); setStoryNode(null); setShowGoods(false); setShowRareOffers(false); setStatus(''); setLastPlayerLine(''); };
+  const rollRumor = () => { setActiveRumor(DAILY_RUMORS[Math.floor(Math.random() * DAILY_RUMORS.length)]); setStoryNode(null); setShowGoods(false); setShowRareOffers(false); setStatus(''); setLastPlayerLine(''); setStep(0); };
   const advanceStory = (next: string, reply?: string) => { if (reply) setLastPlayerLine(reply); if (next === 'back') { setStoryNode(null); setStep(0); return; } if (next === 'rare-offers') { setShowRareOffers(true); setStoryNode(null); return; } setStoryNode(next); setShowGoods(false); setSelected(null); };
   const chooseGoods = () => { setLastPlayerLine('Покажіть, що у вас є.'); setShowGoods(true); setStatus(''); setStep(2); };
   const chooseItem = (item: typeof goods[number]) => {
@@ -360,7 +364,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
     step === 2 ? 'Оберіть товар у списку.' :
     step === 3 ? 'Можемо трохи поторгуватися.' :
     status || 'Дякую за покупку!');
-  const buyerSpeaker = activeRumor ? `${activeRumor.speaker} · ЧУТКА` : storyNode && MARKET_STORIES[storyNode] ? MARKET_STORIES[storyNode].speaker : 'Кривий · ЗЛОДІЙ';
+  const buyerSpeaker = storyNode && MARKET_STORIES[storyNode] ? MARKET_STORIES[storyNode].speaker : 'Кривий · ЗЛОДІЙ';
 
   return (
     <section className="absolute inset-0 z-30 overflow-hidden" aria-label="Торгівля на ринку">
@@ -374,12 +378,17 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none" onPointerMove={pointerMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
-        {bubbles.map(b => <article key={b.id} style={{ left: b.x+'%', top: b.y+'%', width: b.width+'%', minHeight: b.height+'%' }} className={`pointer-events-auto absolute rounded-[22px] border-[3px] border-[#49351f] bg-[linear-gradient(145deg,#fff8e7,#e9d5ad)] p-3 text-[#352719] shadow-[0_8px_28px_rgba(0,0,0,.55),inset_0_0_0_2px_rgba(255,255,255,.7)] ${b.id === 'buyer' ? 'rounded-bl-md' : 'rounded-br-md'}`}>
-            <div className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 text-[#986a32]"/><span className="text-[9px] font-black uppercase tracking-widest">{b.id === 'buyer' ? buyerSpeaker : 'Ви · гравець'}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className="ml-auto flex items-center gap-1 text-[9px] font-bold text-[#76552e]"><Move className="h-3 w-3"/>Рухати</button>}</div>
-            <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-bold leading-snug">{b.id === 'buyer' ? buyerLine : sellerLine}</p>
-            {editor && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className="absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded bg-[#79552c]/15 text-[#694a27]"><Maximize2 className="h-4 w-4"/></button>}
-            <span className={`absolute -bottom-[12px] ${b.id === 'buyer' ? 'left-5' : 'right-5'} h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] border-[#49351f] bg-[#ead8b5]`}/>
-          </article>)}
+        {bubbles.filter(b => b.id !== 'rumor' || !!activeRumor || editor).map(b => {
+          const isRumor = b.id === 'rumor';
+          const bubbleSpeaker = isRumor ? (activeRumor ? `${activeRumor.speaker} · ЧУТКИ` : 'ВІКНО ЧУТОК') : b.id === 'buyer' ? buyerSpeaker : 'Ви · гравець';
+          const bubbleText = isRumor ? (activeRumor?.text ?? 'Тут з’являтимуться чутки, місцеві історії та підказки.') : b.id === 'buyer' ? buyerLine : sellerLine;
+          return <article key={b.id} style={{ left: b.x+'%', top: b.y+'%', width: b.width+'%', minHeight: b.height+'%' }} className={`pointer-events-auto absolute rounded-[22px] border-[3px] p-3 shadow-[0_8px_28px_rgba(0,0,0,.58),inset_0_0_0_2px_rgba(255,255,255,.35)] ${isRumor ? 'border-[#75420d] bg-[linear-gradient(145deg,#f5c85b,#d99a32)] text-[#2b1a08] ring-2 ring-amber-200/70' : 'border-[#49351f] bg-[linear-gradient(145deg,#f3e2bd,#d8c096)] text-[#352719]'} ${b.id === 'buyer' ? 'rounded-bl-md' : 'rounded-br-md'}`}>
+            <div className="flex items-center gap-2"><MessageCircle className={`h-3.5 w-3.5 ${isRumor ? 'text-[#74400c]' : 'text-[#805b2d]'}`}/><span className="text-[9px] font-black uppercase tracking-widest">{bubbleSpeaker}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className={`ml-auto flex items-center gap-1 text-[9px] font-bold ${isRumor ? 'text-[#74400c]' : 'text-[#76552e]'}`}><Move className="h-3 w-3"/>Рухати</button>}</div>
+            <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-bold leading-snug">{bubbleText}</p>
+            {editor && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className={`absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded ${isRumor ? 'bg-[#75420d]/15 text-[#56300b]' : 'bg-[#79552c]/15 text-[#694a27]'}`}><Maximize2 className="h-4 w-4"/></button>}
+            <span className={`absolute -bottom-[12px] ${b.id === 'buyer' ? 'left-5' : 'right-5'} h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] ${isRumor ? 'border-[#75420d] bg-[#e7ad42]' : 'border-[#49351f] bg-[#e4d0a8]'}`}/>
+          </article>;
+        })}
       </div>
 
       <div className="absolute inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
