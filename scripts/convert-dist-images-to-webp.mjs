@@ -47,7 +47,7 @@ for (const file of textFiles) {
     content = content.split(oldName).join(newName);
   }
   // Fish portraits are selected dynamically by fish ID rather than by literal filename.
-  content = content.replace(/(\/hromada-social\/assets\/fish\/[^"'\x60\s)}]*?)\.(?:jpe?g)(?=([?'"}\x60\s)]|$))/gi, "$1.webp");
+  content = content.replace(/(\\/hromada-social\\/assets\\/fish\\/[^\\x60]*?)\\.(?:jpe?g)(?=\\x60)/gi, "$1.webp");
   await writeFile(file, content);
 }
 
