@@ -1256,7 +1256,8 @@ export default function App() {
     if (!def || !['rare', 'epic', 'legendary'].includes(def.rarity) ||
       def.category === 'consumable' ||
       ['loot_amber', 'loot_coin', 'mdx_treasure_map'].includes(itemId)) return;
-    const today = new Date().toLocaleDateString('en-CA');
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     let purchased = false;
     setGameState((prev) => {
       const offer = prev.thiefDailyStockDate === today ? prev.thiefDailyStock?.find(entry => entry.itemId === itemId) : undefined;
