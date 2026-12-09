@@ -240,7 +240,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
+          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} />
         </section>
       ) : activePlace?.id === 'cafe' ? (
         <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">
@@ -316,7 +316,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div>
-                <p className="text-[9px] font-bold tracking-[.2em] text-amber-300">ЗАКЛАД РОКИТНОГО</p>
                 <h2 className="text-lg font-black leading-tight">{activePlace.title}</h2>
                 <p className="mt-1 text-xs text-white/55">{activePlace.subtitle}</p>
               </div>
@@ -324,9 +323,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <button onClick={() => setActiveId(null)} aria-label="Закрити" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5"><X className="h-5 w-5" /></button>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/75">{activePlace.description}</p>
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {activePlace.services.map((service) => <div key={service} className="rounded-lg border border-white/10 bg-white/[.045] px-3 py-2 text-xs text-white/75">{service}</div>)}
-          </div>
         </section>
       )}
       {activeId !== 'gameclub' && activeId !== 'cafe' && activeId !== 'market' && <CityChat />}
