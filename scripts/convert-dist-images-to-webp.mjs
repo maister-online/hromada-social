@@ -56,8 +56,9 @@ for (const file of textFiles) {
   const content = await readFile(file, "utf8");
   const localJpegPattern = /\/hromada-social\/[^"'\x60\s)}]*?\.(?:jpe?g)(?=[?'"}\x60\s)]|$)/gi;
   for (const match of content.matchAll(localJpegPattern)) {
-    const before = content.slice(Math.max(0, match.index - 32), match.index);
-    if (!/https?:\/\//i.test(before)) {
+    const boundary = Math.max(content.lastIndexOf('"', match.index), content.lastIndexOf("'", match.index), content.lastIndexOf("`", match.index));
+    const before = content.slice(boundary + 1, match.index);
+    if (!/https?:\\/\\//i.test(before)) {
       throw new Error(`Unconverted local JPEG reference in ${path.relative(root, file)}: ${match[0]}`);
     }
   }
