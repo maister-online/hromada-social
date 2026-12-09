@@ -230,7 +230,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               </div>
             </div>
           )}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
             <div className="rounded-lg border border-amber-100/25 bg-black/50 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
               <h2 className="text-base font-black">Центральний ринок</h2>
