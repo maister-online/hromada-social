@@ -37,7 +37,6 @@ import {
   MAP_IMAGE_URL,
   MARKET_BUNDLES,
   QUESTS,
-  RADSUIT_UPGRADES,
   REELS,
   RODS,
   ROD_MAP,
@@ -221,7 +220,6 @@ function createFreshSave(): SaveState {
       gb_universal: 2,
     },
     consumableInventory: {
-      antirad_ai2: 1,
       energy_stalker: 1,
       herbal_tea: 1,
     },
@@ -1156,18 +1154,6 @@ export default function App() {
           if (c <= 0) return prev;
           return { ...prev, treasureMapActive: true, consumableInventory: { ...prev.consumableInventory, [itemId]: c - 1 } };
         });
-      } else if (itemId === 'antirad_ai2') {
-        audioEngine.playCatch(false);
-        showToast('Використано Антирад АІ-2 (-40 мЗв радіації).');
-        setGameState((prev) => {
-          const c = prev.consumableInventory[itemId] ?? 0;
-          if (c <= 0) return prev;
-          return {
-            ...prev,
-            radiation: Math.max(0, prev.radiation - 40),
-            consumableInventory: { ...prev.consumableInventory, [itemId]: c - 1 },
-          };
-        });
       } else if (itemId === 'energy_stalker') {
         audioEngine.playCatch(false);
         showToast(`${def?.name ?? 'Енергетик'}: +30% швидкості котушки на 60 сек!`);
@@ -1179,26 +1165,6 @@ export default function App() {
             ...prev,
             stamina: 100,
             energyBoostUntilMs: boostUntil,
-            consumableInventory: { ...prev.consumableInventory, [itemId]: c - 1 },
-          };
-        });
-      } else if (def?.isFood || def?.hungerRestore) {
-        if (cur.hunger >= 98 && !(def.staminaRestore && cur.stamina < 100)) {
-          showToast('Ви не голодні. Збережіть їжу на потім.');
-          return;
-        }
-        const restoreAmt = def.hungerRestore ?? 25;
-        audioEngine.playCatch(false);
-        showToast(
-          `Вжито «${def.name}»: голод зменшився на ${restoreAmt}%${def.staminaRestore ? ', сили відновлено' : ''}.`
-        );
-        setGameState((prev) => {
-          const c = prev.consumableInventory[itemId] ?? 0;
-          if (c <= 0) return prev;
-          return {
-            ...prev,
-            hunger: Math.min(100, prev.hunger + restoreAmt),
-            stamina: def.staminaRestore ? 100 : prev.stamina,
             consumableInventory: { ...prev.consumableInventory, [itemId]: c - 1 },
           };
         });
@@ -1255,7 +1221,6 @@ export default function App() {
           day: nextDay,
           timeOfDay: nextTod,
           weather: nextWeather,
-          hunger: Math.max(0, prev.hunger - deltaHours * 1.8),
         };
       });
     },
@@ -1810,38 +1775,6 @@ export default function App() {
     });
   }, [showToast]);
 
-  const handleUpgradeRadSuit = useCallback(() => {
-    const cur = stateRef.current;
-    const next = RADSUIT_UPGRADES[cur.radSuitLevel + 1];
-    if (!next || cur.credits < next.price) return;
-    audioEngine.playCoin();
-    showToast(`Придбано захист: ${next.name}`);
-    setGameState((prev) => {
-      const upg = RADSUIT_UPGRADES[prev.radSuitLevel + 1];
-      if (!upg || prev.credits < upg.price) return prev;
-      return {
-        ...prev,
-        credits: prev.credits - upg.price,
-        radSuitLevel: prev.radSuitLevel + 1,
-      };
-    });
-  }, [showToast]);
-
-  const handleClearRadiation = useCallback(() => {
-    const cur = stateRef.current;
-    if (cur.radiation <= 0 || cur.credits < 40) return;
-    audioEngine.playCoin();
-    showToast('Дезактивацію проведено. Рівень радіації знижено до 0 мЗв.');
-    setGameState((prev) => {
-      if (prev.credits < 40) return prev;
-      return {
-        ...prev,
-        credits: prev.credits - 40,
-        radiation: 0,
-      };
-    });
-  }, [showToast]);
-
   const handleClaimQuest = useCallback(
     (questId: string) => {
       const q = QUESTS.find((item) => item.id === questId);
@@ -1891,8 +1824,6 @@ export default function App() {
         timeOfDay: targetHour,
         weather: nextWeather,
         stamina: 100,
-        hunger: 100,
-        radiation: Math.max(0, prev.radiation - 15),
       }));
     },
     [showToast]
@@ -1904,7 +1835,7 @@ export default function App() {
     let nextDay = cur.day;
     if (nextTod >= 24) { nextTod -= 24; nextDay += 1; }
     const nextWeather = WEATHER_CYCLE[(nextDay * 4 + Math.floor(nextTod / 6)) % WEATHER_CYCLE.length];
-    setGameState((prev) => ({ ...prev, day: nextDay, timeOfDay: nextTod, weather: nextWeather, stamina: 100, hunger: 100, radiation: Math.max(0, prev.radiation - 15) }));
+    setGameState((prev) => ({ ...prev, day: nextDay, timeOfDay: nextTod, weather: nextWeather, stamina: 100 }));
     showToast('Відпочинок удома завершено: сили й ситість відновлено, радіацію знижено.');
   }, [showToast]);
 
@@ -1995,8 +1926,6 @@ export default function App() {
       day: nextDay,
       timeOfDay: nextTod,
       stamina: 100,
-      hunger: 100,
-      radiation: Math.max(0, prev.radiation - 20),
     }));
   }, [showToast]);
 
@@ -2024,8 +1953,6 @@ export default function App() {
         timeOfDay: nextTod,
         weather: nextWeather,
         stamina: 100,
-        hunger: Math.max(0, prev.hunger - 8),
-        radiation: Math.max(0, prev.radiation - 8),
       }));
     },
     [showToast]
@@ -2241,8 +2168,6 @@ export default function App() {
           onBuyConsumable={handleBuyConsumable}
           onRepairTackle={handleRepairTackle}
           onUpgradeKeepnet={handleUpgradeKeepnet}
-          onUpgradeRadSuit={handleUpgradeRadSuit}
-          onClearRadiation={handleClearRadiation}
           onUseConsumable={handleUseConsumable}
           onClaimQuest={handleClaimQuest}
           onRestToTime={handleRestToTime}
