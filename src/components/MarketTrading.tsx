@@ -116,7 +116,8 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   const accept = () => {
     if (!selected || offer <= 0 || offer > selected.price * 1.5) return;
     if (selected.kind === 'fish') onSellFish(selected.uid, offer);
-    else onSellLoot(selected.uid, offer);
+    else if (selected.kind === 'loot') onSellLoot(selected.uid, offer);
+    else onSellInventory(selected.itemKind ?? '', selected.uid, offer);
     setStatus(`Домовилися! «${selected.name}» продано за ₴ ${offer}.`);
     setSelected(null); setStep(4);
   };
