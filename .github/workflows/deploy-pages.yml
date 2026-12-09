@@ -11,7 +11,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: github-pages
+  # Keep pull-request checks independent; only runs for the same ref cancel each other.
+  group: github-pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
