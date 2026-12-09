@@ -1703,7 +1703,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <h2 className="font-display text-lg font-bold text-slate-100">Меню локації</h2>
                 <p className="truncate text-xs text-slate-400">{location.name} · {weatherMeta.label}</p>
               </div>
-
+              <button type="button" onClick={() => setShowLocationMenu(false)} aria-label="Закрити меню локації" className="btn-tactile btn-field flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" title="Закрити меню">
+                <X className="h-5 w-5" />
+              </button>
             </div>
 
             <div className="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl border border-white/10 bg-black/25 p-3 text-[11px]">
