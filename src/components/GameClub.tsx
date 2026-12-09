@@ -8,7 +8,7 @@ const blackjackGameCard = 'https://old.admin.cseventservice.com/media/img/produc
 
 // Golden Sun pyramid artwork for the Pyramids game tile.
 const aztecGameCard = 'https://images.prismic.io/fanduel-canada-casino/ZDljNDUxOTItNmM5MS00ZjhhLWI1YjYtNDQ4ZDY0NGYyNTUx_4b7a0ce1-7e3a-474a-9359-0fcc3e9ee827_eldoradothelostcity_bg.jpg?auto=format%2Ccompress';
-import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
+import { ArrowLeft, Coins, Crown, Dices, Gem, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
 
 type Game = 'lobby'|'blackjack'|'poker'|'aztec'|'monkey'|'durak';
 type Card = { rank:string; suit:string; value:number };
@@ -167,7 +167,7 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
   <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
    <button type="button" onClick={()=>reset('lobby')} className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold text-amber-100"><ArrowLeft size={16}/><span>Ігровий клуб</span></button>
    <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">{game==='aztec'?'AZTEC GOLD · ПІРАМІДИ':'CRAZY MONKEY · МАВПИ'}</span><span className="block truncate text-[9px] text-emerald-200/80">Спільний ігровий баланс «Дикого Полісся»</span></div>
-   <div className="text-right"><div className="text-[9px] font-black tracking-widest text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div><div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div></div>
+   <div className="text-right"><div className="text-[9px] font-black tracking-widest text-amber-300">JACKPOT ₴ {fmt(jackpotPool)}</div><div className="text-xs font-bold text-amber-200">₴ {fmt(credits)}</div></div><button type="button" onClick={onClose} aria-label="Повернутися до міста" title="До міста" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-amber-100"><X size={19}/></button>
   </div>
   <iframe ref={externalGameFrameRef} onLoad={sendExternalGameInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/vip-slots/index.html?game=${game==='aztec'?'aztec_gold':'crazy_monkey'}`} title={game==='aztec'?'Піраміди':'Шалена мавпа'} allow="fullscreen; autoplay" allowFullScreen />
   {jackpotOverlay}
@@ -175,13 +175,13 @@ export const GameClub:React.FC<{onClose:()=>void;credits:number;onChangeCredits:
  if(game==='durak') return <main className="fixed inset-0 z-[220] overflow-hidden bg-[#060908] text-white">
   <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 border-b border-amber-400/25 bg-[#09100c]/95 px-3 sm:px-5" style={{height:'calc(52px + env(safe-area-inset-top))',paddingTop:'env(safe-area-inset-top)'}}>
    <button type="button" onClick={()=>reset('lobby')} className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-bold text-amber-100 hover:bg-white/10"><ArrowLeft size={16}/><span>Ігровий клуб</span></button>
-   <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span><span className="block truncate text-[9px] text-emerald-200/80">Ігрові гроші з «Дикого Полісся» спільні з усіма іграми</span></div>
+   <div className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold tracking-[.12em] text-stone-300">ПІДКИДНИЙ ДУРЕНЬ</span><span className="block truncate text-[9px] text-emerald-200/80">Ігрові гроші з «Дикого Полісся» спільні з усіма іграми</span></div><button type="button" onClick={onClose} aria-label="Повернутися до міста" title="До міста" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-amber-100"><X size={19}/></button>
   </div>
   <iframe ref={durakFrameRef} onLoad={sendDurakHostInit} className="absolute inset-x-0 bottom-0 w-full border-0 bg-[#060908]" style={{top:'calc(52px + env(safe-area-inset-top))',height:'calc(100dvh - 52px - env(safe-area-inset-top))'}} src={`${import.meta.env.BASE_URL}games/durak/index.html`} title="Підкидний дурень — преміум карткова гра" allow="fullscreen; autoplay; gamepad" allowFullScreen />
   
  </main>;
  return <main className="gameclub-screen fixed inset-0 z-[120] overflow-y-auto text-white"><div className="gameclub-ambient"><img src={gameClubPhoto} alt="Інтер’єр ігрового клубу з картковими столами" /></div>
- {game!=='lobby'&&<header className="gameclub-header"><button className="club-back" onClick={()=>reset('lobby')}><ArrowLeft size={18}/><span>Зал клубу</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div></div></header>}
+ <header className="gameclub-header"><button className="club-back" onClick={game==='lobby'?onClose:()=>reset('lobby')} aria-label={game==='lobby'?'Повернутися до міста':'Повернутися до залу клубу'}>{game==='lobby'?<X size={18}/>:<ArrowLeft size={18}/>}<span>{game==='lobby'?'До міста':'Зал клубу'}</span></button><div className="club-brand"><span className="club-brand-mark"><Crown size={19}/></span><div><b>ROYAL POLISSIA</b><small>ІГРОВИЙ КЛУБ · РОКИТНЕ</small></div></div><div className="club-header-tools"><button className="club-sound" onClick={()=>setSoundOn(v=>!v)} aria-label="Звук клубу">{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><div className="club-wallet"><Coins size={16}/><b>₴ {fmt(credits)}</b><small>БАЛАНС</small></div>{game!=='lobby'&&<button className="club-sound" onClick={onClose} aria-label="Закрити ігровий клуб" title="До міста"><X size={17}/></button>}</div></header>
  <div className="gameclub-content">{game==='lobby'?<>
  <section aria-label="Окремі ігри клубу">
   <div className="club-section-title"><div><small>ROYAL POLISSIA · GAME HALL</small><h2>Оберіть гру</h2></div><span>НАТИСНІТЬ ДЛЯ ВХОДУ</span></div>

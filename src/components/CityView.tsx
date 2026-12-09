@@ -3,7 +3,7 @@ import { CityChat } from '../online/CityChat';
 import { GameClub } from './GameClub';
 import { MarketTrading } from './MarketTrading';
 import type { SaveState } from '../game/types';
-import { Coins, Gem, MapPin, X, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, Coins, Gem, MapPin, X } from 'lucide-react';
 
 type PlaceId =
   | 'market' | 'shop' | 'trade' | 'amber' | 'cafe' | 'warehouse'
@@ -22,7 +22,6 @@ type CityPlace = {
   title: string;
   subtitle: string;
   description: string;
-  services: string[];
   x: number;
   y: number;
   size: number;
@@ -34,18 +33,18 @@ const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
   encodeURIComponent('Зроби_мега_різкість_9392a4f5_2K.jpg');
 const DEFAULT_PLACES: CityPlace[] = [
-  { id: 'market', title: 'Центральний ринок', subtitle: 'Торгівля та продукти', description: 'Міський ринок Рокитного — місце зустрічі місцевих торговців і мандрівників.', services: ['Риба, гриби та ягоди', 'Їжа й припаси', 'Бурштин і знайдені речі'], x: 45.19, y: 59.05, size: 0.8 },
-  { id: 'shop', title: 'Універсальний магазин', subtitle: 'Спорядження та товари', description: 'Магазин повсякденних товарів і спорядження для подорожей Поліссям.', services: ['Продукти й одяг', 'Рибальські снасті', 'Інструменти'], x: 88.89, y: 43.91, size: 0.75 },
-  { id: 'trade', title: 'Обмінник і ломбард', subtitle: 'Валюта та цінні речі', description: 'Тут можна буде обмінювати ігрові валюти, оцінювати та продавати знайдені цінності.', services: ['Обмін гривень і золотих монет', 'Оцінка бурштину', 'Застава й викуп речей'], x: 91.11, y: 53.73, size: 0.6 },
-  { id: 'amber', title: 'Бурштинова майстерня', subtitle: 'Обробка та оцінка', description: 'Майстерня поліських бурштинарів для роботи зі знайденим бурштином.', services: ['Сортування', 'Обробка бурштину', 'Оцінка знахідок'], x: 94.63, y: 23.96, size: 1 },
-  { id: 'cafe', title: 'Кафе', subtitle: 'Їжа, відпочинок і чутки', description: 'Місце, де можна перепочити, поїсти та почути новини від місцевих.', services: ['Їжа та напої', 'Відпочинок', 'Новини й зустрічі'], x: 16.57, y: 57.64, size: 1 },
-  { id: 'warehouse', title: 'Старий склад', subtitle: 'Схованки та таємні угоди', description: 'Покинутий склад на околиці міста. Тут можуть ховатися тайники та секретні персонажі.', services: ['Пошук схованок', 'Таємні угоди', 'Секретні маршрути'], x: 84.54, y: 34.59, size: 1.05 },
-  { id: 'hospital', title: 'Міська лікарня', subtitle: 'Медицина та відновлення', description: 'Міська лікарня Рокитного. Тут персонаж зможе отримати медичну допомогу та відновити сили.', services: ['Медична допомога', 'Лікування персонажа', 'Відновлення здоров’я'], x: 61.57, y: 87.12, size: 1 },
-  { id: 'police', title: 'Поліцейський відділок', subtitle: 'Порядок і звернення', description: 'Відділок поліції міста. Тут можна буде повідомити про подію та отримати службові завдання.', services: ['Звернення до поліції', 'Повідомлення про події', 'Службові завдання'], x: 39.35, y: 81.55, size: 0.75 },
-  { id: 'railway', title: 'Залізничний вокзал', subtitle: 'Подорожі та транспорт', description: 'Міський залізничний вокзал — пункт відправлення до інших населених пунктів і локацій гри.', services: ['Залізничні подорожі', 'Вибір напрямку', 'Розклад рейсів'], x: 68.98, y: 54.74, size: 0.8 },
-  { id: 'restaurant', title: 'Ресторан', subtitle: 'Страви та замовлення', description: 'Міський ресторан, де персонаж зможе замовляти страви, харчуватися та відпочивати.', services: ['Меню страв', 'Замовлення їжі', 'Відновлення енергії'], x: 65.09, y: 66.32, size: 1 },
-  { id: 'park', title: 'Міський парк', subtitle: 'Відпочинок і дозвілля', description: 'Зелена зона відпочинку в центрі Рокитного. Місце для прогулянок, зустрічей та міських подій.', services: ['Прогулянки', 'Зустрічі персонажів', 'Міські події та завдання'], x: 80.09, y: 75.14, size: 0.75 },
-  { id: 'gameclub', title: 'Ігровий клуб', subtitle: 'Онлайн-мініігри', description: 'Ігровий клуб із розважальними автоматами та онлайн-мінііграми. Для участі використовуються лише віртуальні ігрові гроші.', services: ['Онлайн-мініігри', 'Ігрові автомати', 'Віртуальні ігрові гроші'], x: 30.56, y: 44.66, size: 0.9 },
+  { id: 'market', title: 'Центральний ринок', subtitle: 'Торгівля та продукти', description: 'Міський ринок Рокитного — місце зустрічі місцевих торговців і мандрівників.', x: 45.19, y: 59.05, size: 0.8 },
+  { id: 'shop', title: 'Універсальний магазин', subtitle: 'Спорядження та товари', description: 'Магазин повсякденних товарів і спорядження для подорожей Поліссям.', x: 88.89, y: 43.91, size: 0.75 },
+  { id: 'trade', title: 'Обмінник і ломбард', subtitle: 'Валюта та цінні речі', description: 'Тут можна буде обмінювати ігрові валюти, оцінювати та продавати знайдені цінності.', x: 91.11, y: 53.73, size: 0.6 },
+  { id: 'amber', title: 'Бурштинова майстерня', subtitle: 'Обробка та оцінка', description: 'Майстерня поліських бурштинарів для роботи зі знайденим бурштином.', x: 94.63, y: 23.96, size: 1 },
+  { id: 'cafe', title: 'Кафе', subtitle: 'Їжа, відпочинок і чутки', description: 'Місце, де можна перепочити, поїсти та почути новини від місцевих.', x: 16.57, y: 57.64, size: 1 },
+  { id: 'warehouse', title: 'Старий склад', subtitle: 'Схованки та таємні угоди', description: 'Покинутий склад на околиці міста. Тут можуть ховатися тайники та секретні персонажі.', x: 84.54, y: 34.59, size: 1.05 },
+  { id: 'hospital', title: 'Міська лікарня', subtitle: 'Медицина та відновлення', description: 'Міська лікарня Рокитного. Тут персонаж зможе отримати медичну допомогу та відновити сили.', x: 61.57, y: 87.12, size: 1 },
+  { id: 'police', title: 'Поліцейський відділок', subtitle: 'Порядок і звернення', description: 'Відділок поліції міста. Тут можна буде повідомити про подію та отримати службові завдання.', x: 39.35, y: 81.55, size: 0.75 },
+  { id: 'railway', title: 'Залізничний вокзал', subtitle: 'Подорожі та транспорт', description: 'Міський залізничний вокзал — пункт відправлення до інших населених пунктів і локацій гри.', x: 68.98, y: 54.74, size: 0.8 },
+  { id: 'restaurant', title: 'Ресторан', subtitle: 'Страви та замовлення', description: 'Міський ресторан, де персонаж зможе замовляти страви, харчуватися та відпочивати.', x: 65.09, y: 66.32, size: 1 },
+  { id: 'park', title: 'Міський парк', subtitle: 'Відпочинок і дозвілля', description: 'Зелена зона відпочинку в центрі Рокитного. Місце для прогулянок, зустрічей та міських подій.', x: 80.09, y: 75.14, size: 0.75 },
+  { id: 'gameclub', title: 'Ігровий клуб', subtitle: 'Онлайн-мініігри', description: 'Ігровий клуб із розважальними автоматами та онлайн-мінііграми. Для участі використовуються лише віртуальні ігрові гроші.', x: 30.56, y: 44.66, size: 0.9 },
 ];
 
 interface CityViewProps {
@@ -65,7 +64,7 @@ interface CityViewProps {
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onBack, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
@@ -169,6 +168,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <span title="Золото" className="flex min-w-0 items-center gap-1 rounded-full border border-yellow-200/20 bg-yellow-200/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-yellow-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-yellow-300" />{goldCoins}</span>
           <span title="Бурштин" className="flex min-w-0 items-center gap-1 rounded-full border border-orange-200/20 bg-orange-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-orange-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-orange-300" />{amberShards}</span>
         </div>
+        <button type="button" onClick={onBack} aria-label="Повернутися до карти" className="pointer-events-auto absolute left-2 top-[58px] inline-flex min-h-9 items-center gap-1.5 rounded-full border border-emerald-200/30 bg-[#07130e]/90 px-3 py-1.5 text-[10px] font-black text-emerald-50 shadow-lg backdrop-blur sm:left-4 sm:top-[70px]"><ArrowLeft className="h-3.5 w-3.5" /> До карти</button>
         <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
       </header>
 
@@ -230,7 +230,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               </div>
             </div>
           )}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
             <div className="rounded-lg border border-amber-100/25 bg-black/50 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
               <h2 className="text-base font-black">Центральний ринок</h2>
@@ -239,7 +239,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
+          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} />
         </section>
       ) : activePlace?.id === 'cafe' ? (
         <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">
@@ -315,7 +315,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div>
-                <p className="text-[9px] font-bold tracking-[.2em] text-amber-300">ЗАКЛАД РОКИТНОГО</p>
                 <h2 className="text-lg font-black leading-tight">{activePlace.title}</h2>
                 <p className="mt-1 text-xs text-white/55">{activePlace.subtitle}</p>
               </div>
@@ -323,13 +322,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <button onClick={() => setActiveId(null)} aria-label="Закрити" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5"><X className="h-5 w-5" /></button>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/75">{activePlace.description}</p>
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {activePlace.services.map((service) => <div key={service} className="rounded-lg border border-white/10 bg-white/[.045] px-3 py-2 text-xs text-white/75">{service}</div>)}
-          </div>
-          <div className="mt-4 flex items-center justify-between border-t border-amber-200/20 pt-3">
-            <span className="text-[10px] font-bold tracking-wider text-amber-300">ЛОКАЦІЯ ГОТУЄТЬСЯ</span>
-            <span className="inline-flex items-center gap-1 text-[10px] text-white/45">Деталі закладу <ArrowUpRight className="h-3 w-3" /></span>
-          </div>
         </section>
       )}
       {activeId !== 'gameclub' && activeId !== 'cafe' && activeId !== 'market' && <CityChat />}

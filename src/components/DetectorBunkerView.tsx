@@ -914,9 +914,8 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
           <ArrowLeft className="h-4 w-4" /> До карти Сновидовичів
         </button>
         <div className="flex min-w-0 items-center gap-2">
-          <div className="hidden min-w-0 text-right sm:block">
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">ЛОКАЦІЯ ДЛЯ ПОШУКУ</div>
-            <div className="truncate text-sm font-extrabold sm:text-base">Пошук · {locationName}</div>
+          <div className="min-w-0 text-right">
+            <div className="truncate text-xs font-extrabold sm:text-base">{locationName}</div>
             <div className={`text-[10px] font-bold ${detectorDurability <= 20 ? 'text-rose-300' : 'text-emerald-300'}`}>Ресурс приладу: {detectorDurability}%</div>
           </div>
         </div>

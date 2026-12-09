@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BookMarked,
   BookOpen,
+  ArrowLeft,
   Compass,
   House,
   Navigation,
@@ -38,6 +39,7 @@ interface PolissiaMapViewProps {
   muted: boolean;
   onSelectDestination: (locId: LocationId) => void;
   onOpenHome: () => void;
+  onClose?: () => void;
   compact?: boolean;
   onOpenQuests: () => void;
   onToggleMute: () => void;
@@ -72,6 +74,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   muted,
   onSelectDestination,
   onOpenHome,
+  onClose,
   compact = false,
   onOpenQuests,
   onToggleMute,
@@ -376,6 +379,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
 
   return (
     <div className={compact ? 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
+      {compact && onClose && <button type="button" onClick={onClose} aria-label="Повернутися до бункера" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-[100] inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-200/35 bg-[#07130e]/95 px-3 text-xs font-bold text-emerald-50 shadow-xl backdrop-blur"><ArrowLeft className="h-4 w-4" /> До бункера</button>}
       <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-[#060a09]">
       {/* Main Interactive Zoomable Map + Tactical Inspector */}
       <div className="absolute inset-0 bg-[#060a09]">
