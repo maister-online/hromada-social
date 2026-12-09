@@ -60,7 +60,7 @@ interface CityViewProps {
   gameState: SaveState;
   onSellMarketFish: (uid: string, finalPrice?: number) => void;
   onSellMarketLoot: (uid: string, finalPrice?: number) => void;
-  onSellMarketInventory: (kind: string, itemId: string, finalPrice: number) => void;
+  onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => void;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
 }
