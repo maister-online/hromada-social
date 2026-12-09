@@ -1276,31 +1276,39 @@ export default function App() {
     } else showToast('Цю пропозицію вже придбано, вона оновиться завтра, або не вистачає гривень.');
   }, [showToast]);
 
-  const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number) => {
+  const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number, quantity = 1): boolean => {
+    const amount = Math.max(1, Math.floor(quantity));
+    if (['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) || /(^|[_-])map($|[_-])/i.test(itemId)) return false;
+    const buildPatch = (source: SaveState): Partial<SaveState> | null => {
+      const has = (record: Record<string, number>) => (record[itemId] ?? 0) >= amount;
+      const take = (record: Record<string, number>) => ({ ...record, [itemId]: Math.max(0, (record[itemId] ?? 0) - amount) });
+      if (kind === 'bait' && has(source.baitInventory)) return { baitInventory: take(source.baitInventory) };
+      if (kind === 'flavoring' && has(source.flavoringInventory)) return { flavoringInventory: take(source.flavoringInventory) };
+      if (kind === 'groundbait' && has(source.groundbaitInventory)) return { groundbaitInventory: take(source.groundbaitInventory) };
+      if (kind === 'consumable' && has(source.consumableInventory)) return { consumableInventory: take(source.consumableInventory) };
+      if (amount !== 1) return null;
+      if (kind === 'rod' && source.ownedRodIds.includes(itemId) && source.equippedRodId !== itemId) return { ownedRodIds: source.ownedRodIds.filter(id => id !== itemId) };
+      if (kind === 'reel' && source.ownedReelIds.includes(itemId) && source.equippedReelId !== itemId) return { ownedReelIds: source.ownedReelIds.filter(id => id !== itemId) };
+      if (kind === 'line' && source.ownedLineIds.includes(itemId) && source.equippedLineId !== itemId) return { ownedLineIds: source.ownedLineIds.filter(id => id !== itemId) };
+      if (kind === 'float' && source.ownedFloatIds.includes(itemId) && source.equippedFloatId !== itemId) return { ownedFloatIds: source.ownedFloatIds.filter(id => id !== itemId) };
+      if (kind === 'hook' && source.ownedHookIds.includes(itemId) && source.equippedHookId !== itemId) return { ownedHookIds: source.ownedHookIds.filter(id => id !== itemId) };
+      if (kind === 'sinker' && source.ownedSinkerIds.includes(itemId) && source.equippedSinkerId !== itemId) return { ownedSinkerIds: source.ownedSinkerIds.filter(id => id !== itemId) };
+      if (kind === 'feeder' && source.ownedFeederIds.includes(itemId) && source.equippedFeederId !== itemId) return { ownedFeederIds: source.ownedFeederIds.filter(id => id !== itemId) };
+      if (kind === 'accessory' && source.ownedAccessoryIds.includes(itemId) && !source.equippedAccessoryIds.includes(itemId)) return { ownedAccessoryIds: source.ownedAccessoryIds.filter(id => id !== itemId) };
+      if (kind === 'bottomRig' && source.ownedBottomRigIds.includes(itemId) && source.equippedBottomRigId !== itemId) return { ownedBottomRigIds: source.ownedBottomRigIds.filter(id => id !== itemId) };
+      if (kind === 'gear' && source.ownedGearIds.includes(itemId) && !source.equippedGearIds.includes(itemId)) return { ownedGearIds: source.ownedGearIds.filter(id => id !== itemId) };
+      return null;
+    };
+    if (!buildPatch(stateRef.current)) return false;
     const payout = Math.max(1, Math.round(finalPrice));
-    setGameState((prev) => {
-      const has = (record: Record<string, number>) => (record[itemId] ?? 0) > 0;
-      const takeOne = (record: Record<string, number>) => ({ ...record, [itemId]: Math.max(0, (record[itemId] ?? 0) - 1) });
-      let patch: Partial<SaveState> | null = null;
-      if (kind === 'bait' && has(prev.baitInventory)) patch = { baitInventory: takeOne(prev.baitInventory) };
-      else if (kind === 'flavoring' && has(prev.flavoringInventory)) patch = { flavoringInventory: takeOne(prev.flavoringInventory) };
-      else if (kind === 'groundbait' && has(prev.groundbaitInventory)) patch = { groundbaitInventory: takeOne(prev.groundbaitInventory) };
-      else if (kind === 'consumable' && has(prev.consumableInventory)) patch = { consumableInventory: takeOne(prev.consumableInventory) };
-      else if (kind === 'rod' && prev.ownedRodIds.includes(itemId) && prev.equippedRodId !== itemId) patch = { ownedRodIds: prev.ownedRodIds.filter(id => id !== itemId) };
-      else if (kind === 'reel' && prev.ownedReelIds.includes(itemId) && prev.equippedReelId !== itemId) patch = { ownedReelIds: prev.ownedReelIds.filter(id => id !== itemId) };
-      else if (kind === 'line' && prev.ownedLineIds.includes(itemId) && prev.equippedLineId !== itemId) patch = { ownedLineIds: prev.ownedLineIds.filter(id => id !== itemId) };
-      else if (kind === 'float' && prev.ownedFloatIds.includes(itemId) && prev.equippedFloatId !== itemId) patch = { ownedFloatIds: prev.ownedFloatIds.filter(id => id !== itemId) };
-      else if (kind === 'hook' && prev.ownedHookIds.includes(itemId) && prev.equippedHookId !== itemId) patch = { ownedHookIds: prev.ownedHookIds.filter(id => id !== itemId) };
-      else if (kind === 'sinker' && prev.ownedSinkerIds.includes(itemId) && prev.equippedSinkerId !== itemId) patch = { ownedSinkerIds: prev.ownedSinkerIds.filter(id => id !== itemId) };
-      else if (kind === 'feeder' && prev.ownedFeederIds.includes(itemId) && prev.equippedFeederId !== itemId) patch = { ownedFeederIds: prev.ownedFeederIds.filter(id => id !== itemId) };
-      else if (kind === 'accessory' && prev.ownedAccessoryIds.includes(itemId) && !prev.equippedAccessoryIds.includes(itemId)) patch = { ownedAccessoryIds: prev.ownedAccessoryIds.filter(id => id !== itemId) };
-      else if (kind === 'bottomRig' && prev.ownedBottomRigIds.includes(itemId) && prev.equippedBottomRigId !== itemId) patch = { ownedBottomRigIds: prev.ownedBottomRigIds.filter(id => id !== itemId) };
-      else if (kind === 'gear' && prev.ownedGearIds.includes(itemId) && !prev.equippedGearIds.includes(itemId)) patch = { ownedGearIds: prev.ownedGearIds.filter(id => id !== itemId) };
+    setGameState(prev => {
+      const patch = buildPatch(prev);
       if (!patch) return prev;
       return { ...prev, ...patch, credits: prev.credits + payout, totalEarnedCredits: prev.totalEarnedCredits + payout };
     });
     audioEngine.playCoin();
     showToast(`Продано з рюкзака за ₴ ${payout}`);
+    return true;
   }, [showToast]);
 
   const handleSellAll = useCallback(() => {
