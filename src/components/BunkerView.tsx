@@ -43,7 +43,6 @@ import {
   LOOT_MAP,
   MARKET_BUNDLES,
   QUESTS,
-  RADSUIT_UPGRADES,
   REELS,
   RODS,
   SINKERS,
@@ -86,8 +85,6 @@ interface BunkerViewProps {
   onBuyConsumable: (itemId: string) => void;
   onRepairTackle: (itemId: string, cost: number) => void;
   onUpgradeKeepnet: () => void;
-  onUpgradeRadSuit: () => void;
-  onClearRadiation: () => void;
   onUseConsumable: (itemId: string) => void;
   onClaimQuest: (questId: string) => void;
   onRestToTime: (targetHour: number, advanceDay: boolean) => void;
@@ -199,8 +196,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onBuyConsumable,
   onRepairTackle,
   onUpgradeKeepnet,
-  onUpgradeRadSuit,
-  onClearRadiation,
   onUseConsumable,
   onClaimQuest,
   onRestToTime,
@@ -254,7 +249,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   const totalLootMarketVal = lootWithOffers.reduce((s, x) => s + x.offer.finalPrice, 0);
 
   const nextKeepnet = KEEPNET_UPGRADES[gameState.keepnetLevel] || null;
-  const nextRadSuit = RADSUIT_UPGRADES[gameState.radSuitLevel + 1] || null;
 
   const getReadyQuestsCount = (cid: CharacterId) =>
     QUESTS.filter(
@@ -295,14 +289,8 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
           <div className="rounded-md border border-sky-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs text-slate-200 backdrop-blur-md">
             САДОК <span className="font-mono-num font-semibold text-sky-200">{keepnetWeight.toFixed(1)}/{keepnetCap} кг</span>
           </div>
-          <div className="rounded-md border border-emerald-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs backdrop-blur-md">
-            <span className="text-slate-400">РАДІАЦІЯ </span>
-            <span className={`font-mono-num font-semibold ${gameState.radiation > 30 ? 'text-rose-400' : 'text-emerald-300'}`}>{Math.round(gameState.radiation)} мЗв</span>
-          </div>
-          <div className="rounded-md border border-violet-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs backdrop-blur-md">
-            <span className="text-slate-400">ГОЛОД </span>
-            <span className={`font-mono-num font-semibold ${gameState.hunger <= 30 ? 'text-rose-400' : gameState.hunger <= 60 ? 'text-amber-300' : 'text-emerald-300'}`}>{Math.round(gameState.hunger)}%</span>
-          </div>
+          
+          
         </div>
       </header>
 
@@ -462,20 +450,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5">
-                          {gameState.radiation > 0 && (
-                            <button
-                              type="button"
-                              onClick={onClearRadiation}
-                              disabled={gameState.credits < 40}
-                              className={`btn-tactile min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold ${
-                                gameState.credits >= 40
-                                  ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/45 cursor-pointer'
-                                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              <Shield className="w-3.5 h-3.5" />
-                              Дезактивація + Антирад (₴ 40)
-                            </button>
                           )}
 
                           <button
