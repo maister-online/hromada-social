@@ -47,7 +47,7 @@ for (const file of textFiles) {
     content = content.split(oldName).join(newName);
   }
   // Fish portraits are selected dynamically by fish ID rather than by literal filename.
-  content = content.replace(/(\\/hromada-social\\/assets\\/fish\\/[^\\x60]*?)\\.(?:jpe?g)(?=\\x60)/gi, "$1.webp");
+  content = content.replace(/(\/hromada-social\/assets\/fish\/[^\x60]*?)\.(?:jpe?g)(?=\x60)/gi, "$1.webp");
   await writeFile(file, content);
 }
 
@@ -58,7 +58,7 @@ for (const file of textFiles) {
   for (const match of content.matchAll(localJpegPattern)) {
     const boundary = Math.max(content.lastIndexOf('"', match.index), content.lastIndexOf("'", match.index), content.lastIndexOf("`", match.index));
     const before = content.slice(boundary + 1, match.index);
-    if (!/https?:\\/\\//i.test(before)) {
+    if (!/https?:\/\//i.test(before)) {
       throw new Error(`Unconverted local JPEG reference in ${path.relative(root, file)}: ${match[0]}`);
     }
   }
