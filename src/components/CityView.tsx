@@ -64,7 +64,7 @@ interface CityViewProps {
   onBuyMarketLoot: (itemId: string, price: number) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onBuyMarketLoot }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
