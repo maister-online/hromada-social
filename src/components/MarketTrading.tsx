@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Coins, MessageCircle, X, Move, Maximize2, ShoppingBag } from 'lucide-react';
-import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
+import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
 
 type Bubble = { id: 'buyer' | 'seller'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
@@ -23,11 +23,19 @@ const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(ma
 type StoryChoice = { label: string; next: string };
 type StoryNode = { speaker: string; text: string; choices: StoryChoice[] };
 type RareOffer = { id: string; name: string; description: string; price: number; itemId: string };
-const RARE_OFFERS: RareOffer[] = [
-  { id:'watch', name:'Механічний годинник із гравіюванням', description:'Старий кишеньковий годинник. На кришці ініціали П.Л.; походження сумнівне.', price:380, itemId:'loot_pocket_watch' },
-  { id:'compass', name:'Латунний польовий компас', description:'Компас у потертій шкіряній коробці. Стрілка реагує на магнітні перешкоди.', price:460, itemId:'loot_brass_compass' },
-  { id:'chain', name:'Золотий ланцюжок 585°', description:'Важкий ланцюжок без документів. Продавець нервує й просить не розпитувати.', price:1050, itemId:'loot_gold_chain' },
-];
+// Пропозиції злодія формуються лише з реального каталогу знахідок гри.
+const RARE_OFFERS: RareOffer[] = LOOT_ITEMS
+  .filter(item => ['rare', 'epic', 'legendary'].includes(item.rarity) &&
+    item.category !== 'consumable' &&
+    !['loot_amber', 'loot_coin', 'mdx_treasure_map'].includes(item.id))
+  .map(item => ({
+    id: item.id,
+    name: item.name,
+    description: item.description,
+    price: Math.max(35, Math.round(item.sellValue * 1.55)),
+    itemId: item.id,
+  }))
+  .sort((a, b) => b.price - a.price);
 const MARKET_STORIES: Record<string, StoryNode> = {
   board: { speaker: 'Старий Семен', text: 'На базарі язики довші за черги. Але не кожна чутка брехня. Про що хочеш почути?', choices: [{label:'Що нового в місті?',next:'news'},{label:'Про директора, що зникає після обіду',next:'director'},{label:'Про чиновника та його таємну пасію',next:'official'},{label:'Про нічний склад',next:'warehouse'},{label:'Назад до торгівлі',next:'back'}] },
   news: { speaker:'Семен', text:'Учора на вокзалі бачили незнайомий бус без номерів. Водій питав дорогу до старої переправи. А сьогодні зранку хтось скуповував старі годинники й радіодеталі. Місто наче прокинулося не з того боку.', choices:[{label:'Хто питав про переправу?',next:'ferry'},{label:'Хто скуповує речі?',next:'buyer'},{label:'Ще щось чув?',next:'events'},{label:'Повернутися',next:'board'}]},
@@ -37,11 +45,11 @@ const MARKET_STORIES: Record<string, StoryNode> = {
   dacha:{speaker:'Листоноша',text:'За старою водонапірною вежею, біля дороги на ліс. Увечері там горить світло, хоча господиня нібито давно виїхала. Кажуть, у сараї стоїть чужий мотоцикл.',choices:[{label:'Мотоцикл може бути крадений?',next:'stolen'},{label:'Хто може підтвердити?',next:'witness'},{label:'Назад',next:'official'}]},
   witness:{speaker:'Листоноша',text:'Колишній водій чиновника. Звати його Микола. Тепер він ремонтує велосипеди біля вокзалу. Але за язик він просить не гроші, а послугу.',choices:[{label:'Яку послугу?',next:'favor'},{label:'Де його знайти?',next:'station'},{label:'Назад',next:'board'}]},
   favor:{speaker:'Листоноша',text:'Передати конверт без підпису на старий склад. Не відкривати. Микола каже, що це не злочин, але очі в нього неспокійні.',choices:[{label:'Запам’ятаю адресу',next:'warehouse'},{label:'Не беру чужих конвертів',next:'board'}]},
-  warehouse:{speaker:'Семен',text:'На старому складі після опівночі буває світло. Там з’являються речі без історії: інструменти, годинники, оптика, іноді військові рації. Один перекупник називає це «товаром, що сам загубився».',choices:[{label:'Хто той перекупник?',next:'buyer'},{label:'Чи можна купити щось цінне?',next:'valuable'},{label:'Чому речі підозрілі?',next:'stolen'},{label:'Назад',next:'board'}]},
-  buyer:{speaker:'Семен',text:'Його кличуть Рудий. Приходить не щодня, а коли має гарячий товар. Сьогодні начебто привіз старий польовий бінокль і швейцарський механічний годинник. Каже, що дістав від родича, але серійні номери стерті.',choices:[{label:'Хочу подивитися товар',next:'valuable'},{label:'Звідки речі насправді?',next:'stolen'},{label:'Не купую краденого',next:'board'}]},
-  valuable:{speaker:'Рудий',text:'Є річ, що варта уваги: довоєнний польовий бінокль у шкіряному футлярі. Прошу 680 гривень. Ще маю годинник із гравіюванням — за нього хочу 940. Не питаєш, звідки? І правильно.',choices:[{label:'Покажи бінокль',next:'binoculars'},{label:'Розкажи про годинник',next:'watch'},{label:'Показати весь товар Рудого',next:'rare-offers'},{label:'Спершу перевірю походження',next:'stolen'},{label:'Відмовитися',next:'board'}]},
-  binoculars:{speaker:'Рудий',text:'Оптика чиста, механізм фокусування тугий, але працює. Можу притримати до наступного базарного дня. Та якщо знайдеш власника — краще поверни. Не все вимірюється гривнями.',choices:[{label:'Запам’ятати пропозицію',next:'board'},{label:'Запитати про походження',next:'stolen'}]},
-  watch:{speaker:'Рудий',text:'На кришці ініціали «П.Л.» і дата. Такий годинник міг належати залізничнику або колекціонеру. Я не обіцяю, що він чистий. Подумай, перш ніж брати.',choices:[{label:'Дізнатися про ініціали',next:'papers'},{label:'Не ризикувати',next:'board'}]},
+  warehouse:{speaker:'Семен',text:'На старому складі після опівночі буває світло. Там з’являються речі без історії: інструменти, годинники, оптика, іноді військові рації. Один злодій називає це «товаром, що сам загубився».',choices:[{label:'Хто той злодій?',next:'buyer'},{label:'Чи можна купити щось цінне?',next:'valuable'},{label:'Чому речі підозрілі?',next:'stolen'},{label:'Назад',next:'board'}]},
+  buyer:{speaker:'Семен',text:'Його кличуть Кривий. Приходить не щодня, а коли має гарячий товар. Сьогодні начебто привіз старий польовий бінокль і швейцарський механічний годинник. Каже, що дістав від родича, але серійні номери стерті.',choices:[{label:'Хочу подивитися товар',next:'valuable'},{label:'Звідки речі насправді?',next:'stolen'},{label:'Не купую краденого',next:'board'}]},
+  valuable:{speaker:'Кривий',text:'Маю дещо з чужих комор і зачинених хат. Не питай, як дістав. Усе, що лежить тут, — справжні знахідки з Полісся, які вже трапляються у ваших пошуках. Дивись каталог, торгуйся, але швидко: товар довго не затримується.',choices:[{label:'Покажи рідкісні знахідки',next:'binoculars'},{label:'Що ще маєш цінного',next:'watch'},{label:'Показати весь товар Рудого',next:'rare-offers'},{label:'Спершу перевірю походження',next:'stolen'},{label:'Відмовитися',next:'board'}]},
+  binoculars:{speaker:'Кривий',text:'Оптика чиста, механізм фокусування тугий, але працює. Можу притримати до наступного базарного дня. Та якщо знайдеш власника — краще поверни. Не все вимірюється гривнями.',choices:[{label:'Запам’ятати пропозицію',next:'board'},{label:'Запитати про походження',next:'stolen'}]},
+  watch:{speaker:'Кривий',text:'Ця річ уже є серед знахідок, які можна відкопати або витягти під час пошуку. У мене вона опинилася не зовсім чесно. За походження не ручаюся.',choices:[{label:'Дізнатися про ініціали',next:'papers'},{label:'Не ризикувати',next:'board'}]},
   stolen:{speaker:'Семен',text:'Якщо річ крадена, купівля може втягнути тебе в чужу історію. Шукай власника, перевіряй прикмети, не бери товар лише через низьку ціну. Інколи чесна відмова відкриває кращі двері, ніж швидка угода.',choices:[{label:'Де перевірити знахідку?',next:'police'},{label:'Хочу знати, хто господар',next:'papers'},{label:'Повернутися',next:'board'}]},
   police:{speaker:'Семен',text:'У відділку є черговий, який веде журнал загублених речей. Не називай чужих імен без доказів. Просто опиши предмет і прикмети.',choices:[{label:'Зрозумів',next:'board'},{label:'А якщо річ із лісу?',next:'ferry'}]},
   papers:{speaker:'Бухгалтерка',text:'У накладних фігурує партія інструментів, яку мали списати ще навесні. Частина інструментів зникла до інвентаризації. Якщо побачиш клеймо комбінату — запам’ятай номер.',choices:[{label:'Де шукати клеймо?',next:'quarry'},{label:'Хто мав доступ?',next:'watchman'},{label:'Назад',next:'board'}]},
@@ -49,7 +57,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
   phone:{speaker:'Сторож',text:'Голос був жіночий, але зв’язок хрипів. Почув лише: «Не вези через міст, там уже питають». Може, йшлося про товар, а може, про щось зовсім інше.',choices:[{label:'Який міст?',next:'ferry'},{label:'Хто міг чути розмову?',next:'watchman'},{label:'Назад',next:'board'}]},
   watchman:{speaker:'Семен',text:'Сторож Петро чергує через день. Любить міцний чай і старі рибальські історії. Якщо не тиснути, розповість більше. Особливо коли згадає нічну зміну.',choices:[{label:'Що він бачив уночі?',next:'quarry'},{label:'Назад до чуток',next:'board'}]},
   ferry:{speaker:'Перевізник',text:'Стара переправа давно офіційно закрита. Але човен там іноді прив’язаний, а на березі знаходять сліди від ящиків. Місцеві кажуть, що хтось возить товар в обхід траси.',choices:[{label:'Коли там бувають?',next:'events'},{label:'Хто перевозить?',next:'buyer'},{label:'Назад',next:'board'}]},
-  events:{speaker:'Семен',text:'На базарі все змінюється. У дощ приїздять перекупники, перед святами з’являється дефіцит снастей, а після ярмарку можна знайти рідкісні речі. Слухай людей — вони часто попереджають раніше за оголошення.',choices:[{label:'Що буде найближчим часом?',next:'festival'},{label:'Де шукати рідкісні речі?',next:'valuable'},{label:'Назад',next:'board'}]},
+  events:{speaker:'Семен',text:'На базарі все змінюється. У дощ приїздять злодійи, перед святами з’являється дефіцит снастей, а після ярмарку можна знайти рідкісні речі. Слухай людей — вони часто попереджають раніше за оголошення.',choices:[{label:'Що буде найближчим часом?',next:'festival'},{label:'Де шукати рідкісні речі?',next:'valuable'},{label:'Назад',next:'board'}]},
   festival:{speaker:'Семен',text:'За два дні ярмарок. Кажуть, приїде майстер із годинниками та старий мисливець із колекцією оптики. Можливо, хтось виставить на продаж те, чого в міському магазині не знайдеш.',choices:[{label:'Чекатиму ярмарку',next:'board'},{label:'Розкажи ще історію',next:'director'}]},
   station:{speaker:'Семен',text:'Біля вокзалу, у маленькій майстерні з синіми дверима. Після обіду він зазвичай там.',choices:[{label:'Зрозумів',next:'board'}]},
   back:{speaker:'Семен',text:'Ну що, до справи? Прилавок чекає.',choices:[{label:'До торгівлі',next:'back'}]},
