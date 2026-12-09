@@ -11,7 +11,6 @@ type Props = {
   onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
-  onClose: () => void;
 };
 
 const DEFAULT_BUBBLES: Bubble[] = [
