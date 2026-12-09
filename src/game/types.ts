@@ -508,4 +508,7 @@ export interface SaveState {
   haggleBonusPct?: number;
   savedTackleSets?: SavedTackleSet[];
   treasureMapActive?: boolean;
+  thiefDailyStockDate?: string;
+  thiefDailyStock?: { itemId: string; price: number }[];
+  thiefDailyPurchasedIds?: string[];
 }
