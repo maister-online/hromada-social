@@ -29,8 +29,6 @@ interface PolissiaMapViewProps {
   goldCoins: number;
   amberShards: number;
   level: number;
-  radSuitLevel: number;
-  hunger: number;
   keepnetCount: number;
   keepnetWeightKg: number;
   keepnetCapacityKg: number;
@@ -65,8 +63,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   goldCoins,
   amberShards,
   level,
-  radSuitLevel,
-  hunger,
   keepnetCount,
   keepnetWeightKg,
   keepnetCapacityKg,
@@ -377,7 +373,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const allLocations = Object.values(LOCATIONS);
   const fishingLocations = allLocations.filter((l) => !l.isBunker && !l.isCity);
   const { clock, phaseLabel } = formatClock(timeOfDay);
-  const radWarning = selectedLoc.radiationLevel > radSuitLevel;
 
   return (
     <div className={compact ? 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
@@ -448,7 +443,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
               const isBunker = Boolean(loc.isBunker);
               const isCity = Boolean(loc.isCity);
               const isBaited = activeGroundbaitLocs.includes(loc.id);
-              const isRadWarn = loc.radiationLevel > radSuitLevel;
 
               const dotColor = isCity
                 ? 'bg-sky-400 border-sky-100'
@@ -525,7 +519,6 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                       }`}
                     >
                       {loc.name.split('·').slice(1).join('·').trim() || loc.name}
-                      {isRadWarn ? ' ☢' : ''}
                       {isBaited ? ' ★' : ''}
                     </span>
                   )}
