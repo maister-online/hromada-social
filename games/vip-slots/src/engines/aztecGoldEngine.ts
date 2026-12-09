@@ -73,7 +73,7 @@ export const AZTEC_SYMBOLS: Record<AztecSymbolId, AztecSymbolMeta> = {
   scatter: {
     id: 'scatter',
     nameUk: 'Вогняний Птах (Scatter)',
-    payouts: { 3: 2, 4: 10, 5: 50 }, // Multipliers of totalBet + triggers Free Spins
+    payouts: { 2: 1, 3: 2, 4: 10, 5: 50 }, // Multipliers of totalBet; 2+ symbols also award free spins
     isScatter: true,
   },
   bonus: {
@@ -268,9 +268,11 @@ export function evaluateAztecSpin(
 
   let scatterWin: LineWin | null = null;
   let freeSpinsAwarded = 0;
-  if (scatterPositions.length >= 3) {
-    const count = Math.min(5, scatterPositions.length) as 3 | 4 | 5;
-    const sMult = AZTEC_SYMBOLS.scatter.payouts[count];
+  // Two or more Firebird scatters start free spins. Award counts scale clearly
+  // with the number of visible scatters: 2→10, 3→15, 4→20, 5+→25.
+  if (scatterPositions.length >= 2) {
+    const count = Math.min(5, scatterPositions.length) as 2 | 3 | 4 | 5;
+    const sMult = AZTEC_SYMBOLS.scatter.payouts[count] ?? 0;
     const sPayout = Math.round(sMult * totalBet * activeMultiplier * 100) / 100;
     totalWin += sPayout;
     scatterWin = {
@@ -281,7 +283,7 @@ export function evaluateAztecSpin(
       direction: 'scatter',
       positions: scatterPositions,
     };
-    freeSpinsAwarded = count === 3 ? 6 : count === 4 ? 10 : 15;
+    freeSpinsAwarded = count === 2 ? 10 : count === 3 ? 15 : count === 4 ? 20 : 25;
   }
 
   // Three or more visible pyramid symbols anywhere on the 5×3 grid trigger the pyramid bonus.
