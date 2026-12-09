@@ -1251,34 +1251,51 @@ export default function App() {
       : { ...prev, thiefDailyStockDate: date, thiefDailyStock: stock.slice(0, 2), thiefDailyPurchasedIds: [] });
   }, []);
 
-  const handleBuyMarketLoot = useCallback((itemId: string, offeredPrice: number) => {
+  const handleBuyMarketLoot = useCallback((itemId: string, offeredPrice: number): boolean => {
     const def = LOOT_MAP[itemId];
     if (!def || !['rare', 'epic', 'legendary'].includes(def.rarity) ||
       def.category === 'consumable' ||
-      (['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) || /(^|[_-])map($|[_-])/i.test(itemId))) return;
+      ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) ||
+      /(^|[_-])map($|[_-])/i.test(itemId) ||
+      !Number.isFinite(offeredPrice) || offeredPrice <= 0) {
+      showToast('Ця річ недоступна для купівлі.');
+      return false;
+    }
     const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    let purchased = false;
-    setGameState((prev) => {
-      const offer = prev.thiefDailyStockDate === today ? prev.thiefDailyStock?.find(entry => entry.itemId === itemId) : undefined;
-      const alreadyBought = (prev.thiefDailyPurchasedIds ?? []).includes(itemId);
-      if (!offer || offer.price !== offeredPrice || alreadyBought || prev.credits < offeredPrice) return prev;
-      purchased = true;
-      return { ...prev, credits: prev.credits - offeredPrice,
-        thiefDailyPurchasedIds: [...(prev.thiefDailyPurchasedIds ?? []), itemId],
-        foundLoot: [...prev.foundLoot, {
-          uid: `thief-${itemId}-${Date.now()}`, itemId, locationId: prev.currentLocationId, foundDay: prev.day, value: def.sellValue,
-        }] };
-    });
-    if (purchased) {
-      audioEngine.playCoin();
-      showToast(`Придбано: ${def.name}. Річ додано до знахідок у рюкзаку.`);
-    } else showToast('Цю пропозицію вже придбано, вона оновиться завтра, або не вистачає гривень.');
+    const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const current = stateRef.current;
+    const offer = current.thiefDailyStockDate === today
+      ? current.thiefDailyStock?.find(entry => entry.itemId === itemId)
+      : undefined;
+    const alreadyBought = (current.thiefDailyPurchasedIds ?? []).includes(itemId);
+    if (!offer || offer.price !== offeredPrice || alreadyBought || current.credits < offeredPrice) {
+      showToast('Цю пропозицію вже придбано, вона оновиться завтра, або не вистачає гривень.');
+      return false;
+    }
+    const nextState: SaveState = {
+      ...current,
+      credits: current.credits - offeredPrice,
+      thiefDailyPurchasedIds: [...(current.thiefDailyPurchasedIds ?? []), itemId],
+      foundLoot: [...current.foundLoot, {
+        uid: 'thief-' + itemId + '-' + Date.now(),
+        itemId,
+        locationId: current.currentLocationId,
+        foundDay: current.day,
+        value: def.sellValue,
+      }],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast('Придбано: ' + def.name + '. Річ додано до знахідок у рюкзаку.');
+    return true;
   }, [showToast]);
 
   const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number, quantity = 1): boolean => {
-    const amount = Math.max(1, Math.floor(quantity));
-    if (['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) || /(^|[_-])map($|[_-])/i.test(itemId)) return false;
+    const amount = Math.floor(quantity);
+    if (!Number.isFinite(amount) || amount < 1 || !Number.isFinite(finalPrice) || finalPrice <= 0 ||
+      ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) ||
+      /(^|[_-])map($|[_-])/i.test(itemId)) return false;
     const buildPatch = (source: SaveState): Partial<SaveState> | null => {
       const has = (record: Record<string, number>) => (record[itemId] ?? 0) >= amount;
       const take = (record: Record<string, number>) => ({ ...record, [itemId]: Math.max(0, (record[itemId] ?? 0) - amount) });
@@ -1299,15 +1316,20 @@ export default function App() {
       if (kind === 'gear' && source.ownedGearIds.includes(itemId) && !source.equippedGearIds.includes(itemId)) return { ownedGearIds: source.ownedGearIds.filter(id => id !== itemId) };
       return null;
     };
-    if (!buildPatch(stateRef.current)) return false;
+    const current = stateRef.current;
+    const patch = buildPatch(current);
+    if (!patch) return false;
     const payout = Math.max(1, Math.round(finalPrice));
-    setGameState(prev => {
-      const patch = buildPatch(prev);
-      if (!patch) return prev;
-      return { ...prev, ...patch, credits: prev.credits + payout, totalEarnedCredits: prev.totalEarnedCredits + payout };
-    });
+    const nextState: SaveState = {
+      ...current,
+      ...patch,
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
     audioEngine.playCoin();
-    showToast(`Продано з рюкзака за ₴ ${payout}`);
+    showToast('Продано з рюкзака за ₴ ' + payout);
     return true;
   }, [showToast]);
 
