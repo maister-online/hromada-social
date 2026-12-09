@@ -19,7 +19,7 @@ const DEFAULT_BUBBLES: Bubble[] = [
   { id: 'seller', x: 56, y: 39, width: 40, height: 17, tail: 'right' },
 ];
 const STORAGE_KEY = 'wild-polissya-market-bubbles-v1';
-const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map']);
+const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin']);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 type StoryChoice = { label: string; next: string };
 type StoryNode = { speaker: string; text: string; choices: StoryChoice[] };
