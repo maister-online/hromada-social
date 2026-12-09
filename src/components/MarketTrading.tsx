@@ -352,8 +352,9 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
                 const groupFor = (item: typeof goods[number]) => {
                   if (item.kind === 'fish') return 'Риба';
                   if (item.kind === 'loot') return 'Знахідки';
-                  if (item.itemKind === 'bait' || item.itemKind === 'flavoring' || item.itemKind === 'groundbait' || item.itemKind === 'consumable') return 'Витратні предмети';
-                  if (item.itemKind === 'gear') return 'Інше спорядження';
+                  const itemKind = 'itemKind' in item ? item.itemKind : undefined;
+                  if (itemKind === 'bait' || itemKind === 'flavoring' || itemKind === 'groundbait' || itemKind === 'consumable') return 'Витратні предмети';
+                  if (itemKind === 'gear') return 'Інше спорядження';
                   return 'Рибальське спорядження';
                 };
                 const groups = ['Усі', 'Риба', 'Знахідки', 'Витратні предмети', 'Рибальське спорядження', 'Інше спорядження'];
