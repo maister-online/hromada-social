@@ -85,7 +85,25 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   const [showGoods, setShowGoods] = useState(false);
   const [storyNode, setStoryNode] = useState<string | null>(null);
   const [showRareOffers, setShowRareOffers] = useState(false);
-  const todayKey = new Date().toLocaleDateString('en-CA');
+  const getLocalDateKey = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  };
+  const [todayKey, setTodayKey] = useState(getLocalDateKey);
+  useEffect(() => {
+    const refreshDate = () => setTodayKey(current => {
+      const next = getLocalDateKey();
+      return current === next ? current : next;
+    });
+    const interval = window.setInterval(refreshDate, 60_000);
+    window.addEventListener('focus', refreshDate);
+    document.addEventListener('visibilitychange', refreshDate);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshDate);
+      document.removeEventListener('visibilitychange', refreshDate);
+    };
+  }, []);
   const createDailyStock = (date: string) => {
     const hash = (value: string) => [...value].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
     const ordered = [...RARE_OFFERS].sort((a, b) => hash(date + a.id) - hash(date + b.id));
