@@ -18,9 +18,7 @@ type CityPlace = {
   size: number;
 };
 
-const CAFE_IMAGE_URL =
-  'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
-  encodeURIComponent('Cafe_interior_with_seller_and_41fdc465_2K.jpg');
+const CAFE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Cafe_interior_with_seller_and_41fdc465_2K.jpg`;
 const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
   encodeURIComponent('Зроби_мега_різкість_9392a4f5_2K.jpg');
