@@ -5,13 +5,11 @@ import {
   CheckCircle2,
   CloudFog,
   CloudRain,
-  Coffee,
   Coins,
   Hammer,
   Moon,
   Scale,
   ScrollText,
-  Shield,
   ShoppingBag,
   Sparkles,
   Store,
@@ -43,7 +41,6 @@ import {
   LOOT_MAP,
   MARKET_BUNDLES,
   QUESTS,
-  RADSUIT_UPGRADES,
   REELS,
   RODS,
   SINKERS,
@@ -86,8 +83,6 @@ interface BunkerViewProps {
   onBuyConsumable: (itemId: string) => void;
   onRepairTackle: (itemId: string, cost: number) => void;
   onUpgradeKeepnet: () => void;
-  onUpgradeRadSuit: () => void;
-  onClearRadiation: () => void;
   onUseConsumable: (itemId: string) => void;
   onClaimQuest: (questId: string) => void;
   onRestToTime: (targetHour: number, advanceDay: boolean) => void;
@@ -199,8 +194,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onBuyConsumable,
   onRepairTackle,
   onUpgradeKeepnet,
-  onUpgradeRadSuit,
-  onClearRadiation,
   onUseConsumable,
   onClaimQuest,
   onRestToTime,
@@ -254,7 +247,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   const totalLootMarketVal = lootWithOffers.reduce((s, x) => s + x.offer.finalPrice, 0);
 
   const nextKeepnet = KEEPNET_UPGRADES[gameState.keepnetLevel] || null;
-  const nextRadSuit = RADSUIT_UPGRADES[gameState.radSuitLevel + 1] || null;
 
   const getReadyQuestsCount = (cid: CharacterId) =>
     QUESTS.filter(
@@ -295,14 +287,8 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
           <div className="rounded-md border border-sky-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs text-slate-200 backdrop-blur-md">
             САДОК <span className="font-mono-num font-semibold text-sky-200">{keepnetWeight.toFixed(1)}/{keepnetCap} кг</span>
           </div>
-          <div className="rounded-md border border-emerald-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs backdrop-blur-md">
-            <span className="text-slate-400">РАДІАЦІЯ </span>
-            <span className={`font-mono-num font-semibold ${gameState.radiation > 30 ? 'text-rose-400' : 'text-emerald-300'}`}>{Math.round(gameState.radiation)} мЗв</span>
-          </div>
-          <div className="rounded-md border border-violet-500/20 bg-[#080d0b]/80 px-2.5 py-1.5 text-[11px] sm:text-xs backdrop-blur-md">
-            <span className="text-slate-400">ГОЛОД </span>
-            <span className={`font-mono-num font-semibold ${gameState.hunger <= 30 ? 'text-rose-400' : gameState.hunger <= 60 ? 'text-amber-300' : 'text-emerald-300'}`}>{Math.round(gameState.hunger)}%</span>
-          </div>
+          
+          
         </div>
       </header>
 
@@ -462,20 +448,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5">
-                          {gameState.radiation > 0 && (
-                            <button
-                              type="button"
-                              onClick={onClearRadiation}
-                              disabled={gameState.credits < 40}
-                              className={`btn-tactile min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold ${
-                                gameState.credits >= 40
-                                  ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/45 cursor-pointer'
-                                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              <Shield className="w-3.5 h-3.5" />
-                              Дезактивація + Антирад (₴ 40)
-                            </button>
                           )}
 
                           <button
@@ -548,81 +520,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
                       )}
 
-                      {/* Taras Food Supply for Hunger */}
-                      <div className="pt-4 border-t border-white/10 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                            <Coffee className="w-4 h-4 text-emerald-300" />
-                            Продовольчий склад Тараса (відновлення ситості)
-                          </div>
-                          <span className="font-mono-num text-xs text-indigo-300">
-                            Рівень ситості: {Math.round(gameState.hunger)}%
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          {LOOT_ITEMS.filter(
-                            (i) => i.category === 'consumable' && i.isFood && i.buyPrice
-                          ).map((food) => {
-                            const qty = gameState.consumableInventory[food.id] ?? 0;
-                            const price = food.buyPrice ?? 50;
-                            const canBuy = gameState.credits >= price;
-                            const canUse = qty > 0 && gameState.hunger < 100;
-                            return (
-                              <div
-                                key={food.id}
-                                className="bg-[#0b130f] border border-white/10 rounded-xl p-3.5 flex flex-col justify-between gap-3"
-                              >
-                                <div className="flex items-start gap-3">
-                                  <div className="w-14 h-11 bg-[#060a08] border border-white/10 rounded p-1 shrink-0 flex items-center justify-center">
-                                    <ItemIllustration item={food} className="w-11 h-8" />
-                                  </div>
-                                  <div className="min-w-0">
-                                    <div className="text-[11px] font-medium text-indigo-300">
-                                      {food.effectLabel} · Є: {qty} шт.
-                                    </div>
-                                    <div className="text-xs font-semibold text-slate-100 mt-0.5">
-                                      {food.name}
-                                    </div>
-                                    <p className="text-[11px] text-slate-400 mt-1 leading-snug">
-                                      {food.description}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => onBuyConsumable(food.id)}
-                                    disabled={!canBuy}
-                                    className={`btn-tactile flex-1 min-h-[40px] inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold ${
-                                      canBuy
-                                        ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                        : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                    }`}
-                                  >
-                                    <ShoppingBag className="w-3.5 h-3.5" />
-                                    Купити (₴ {price})
-                                  </button>
-                                  {qty > 0 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => onUseConsumable(food.id)}
-                                      disabled={!canUse}
-                                      className={`btn-tactile min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                                        canUse
-                                          ? 'bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/45 cursor-pointer'
-                                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                      }`}
-                                    >
-                                      Вжити
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
                       {/* Redirect / Hint to Baryga's Market */}
                       <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#0a130f] border rounded-xl p-4">
                         <div>
@@ -652,23 +549,10 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           <BedDouble className="w-4 h-4 text-emerald-400" />
                           Перепочинок у бункері та вибір часу виходу
                         </div>
-                        <div className="flex items-center gap-2 text-xs font-mono-num">
-                          <span className="text-slate-400">Голод:</span>
-                          <span
-                            className={
-                              gameState.hunger <= 30
-                                ? 'text-rose-400 font-bold'
-                                : gameState.hunger <= 60
-                                  ? 'text-amber-300 font-bold'
-                                  : 'text-indigo-300 font-bold'
-                            }
-                          >
-                            {Math.round(gameState.hunger)}%
-                          </span>
-                        </div>
+                        
                       </div>
                       <p className="text-xs text-slate-400">
-                        Сон на спальниках у бункері допомагає відновити сили й ситість (+55% ситості при зміні часу доби) або повністю відновлює ситість до 100%.
+                        Сон на спальниках у бункері допомагає відновити сили та змінити час виходу.
                       </p>
                       <div className="flex flex-wrap items-center gap-3">
                         <button
@@ -677,7 +561,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           className="btn-tactile btn-primary-emerald min-h-[46px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold cursor-pointer"
                         >
                           <BedDouble className="w-4 h-4" />
-                          Відпочити в бункері (100% ситості · +2.5 год)
+                          Відпочити в бункері (+2.5 год)
                         </button>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1817,37 +1701,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           )}
                         </div>
 
-                        <div className="bg-[#0b130f] border border-white/10 rounded-xl p-5 flex flex-col justify-between space-y-4">
-                          <div>
-                            <span className="text-xs text-teal-300 font-mono-num">
-                              Радіозахист · Рів. {gameState.radSuitLevel}/3
-                            </span>
-                            <h4 className="text-base font-semibold text-slate-100 mt-1">
-                              {RADSUIT_UPGRADES[gameState.radSuitLevel].name}
-                            </h4>
-                            <p className="text-xs text-slate-400 mt-1">
-                              {RADSUIT_UPGRADES[gameState.radSuitLevel].description}
-                            </p>
-                          </div>
-                          {nextRadSuit ? (
-                            <button
-                              type="button"
-                              onClick={onUpgradeRadSuit}
-                              disabled={gameState.credits < nextRadSuit.price}
-                              className={`w-full min-h-[40px] py-2 rounded-lg text-xs font-semibold ${
-                                gameState.credits >= nextRadSuit.price
-                                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              Купити: {nextRadSuit.name} (₴ {nextRadSuit.price})
-                            </button>
-                          ) : (
-                            <div className="text-xs text-emerald-400 font-medium">
-                              Максимальний антирадіаційний захист
-                            </div>
-                          )}
-                        </div>
+                        
                       </div>
 
                       <section className="space-y-3">

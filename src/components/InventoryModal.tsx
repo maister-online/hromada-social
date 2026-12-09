@@ -16,7 +16,6 @@ import {
   LINES,
   LOOT_ITEMS,
   LOOT_MAP,
-  RADSUIT_UPGRADES,
   REELS,
   RODS,
   SINKERS,
@@ -108,7 +107,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const [tab, setTab] = useState<InventoryTabId>(initialTab);
 
   const keepnetDef = KEEPNET_UPGRADES[gameState.keepnetLevel - 1] ?? KEEPNET_UPGRADES[0];
-  const suitDef = RADSUIT_UPGRADES[gameState.radSuitLevel] ?? RADSUIT_UPGRADES[0];
   const consumables = LOOT_ITEMS.filter((i) => i.category === 'consumable');
   const miscConsumables = consumables.filter((i) => i.id !== 'mdx_treasure_map');
   const valuableItems = consumables.filter((i) => i.id === 'mdx_treasure_map');
@@ -253,12 +251,11 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </div>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              {keepnetDef.name} · Голод {Math.round(gameState.hunger)}% · Кредити {gameState.credits} · Бурштинові шматочки {gameState.amberShards ?? 0}
+              {keepnetDef.name} · Кредити {gameState.credits} · Бурштинові шматочки {gameState.amberShards ?? 0}
               {keepnetBonusKg > 0 ? ` (+${keepnetBonusKg} кг спорядження)` : ''} ·{' '}
               <span className="font-mono-num text-amber-300">
                 {keepnetWeight.toFixed(1)}/{totalKeepnetCap} кг
               </span>{' '}
-              · {suitDef.name}
             </p>
           </div>
           <button
@@ -425,11 +422,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       <div className="mt-1 text-xs font-semibold text-slate-100">{keepnetDef.name}</div>
                       <div className="text-[10px] text-amber-300">{totalKeepnetCap} кг місткість</div>
                     </div>
-                    <div className="rounded-lg border border-white/10 bg-black/20 p-2.5">
-                      <div className="text-[10px] text-slate-400">Радіозахист</div>
-                      <div className="mt-1 text-xs font-semibold text-slate-100">{suitDef.name}</div>
-                      <div className="text-[10px] text-emerald-300">Рівень {gameState.radSuitLevel}</div>
-                    </div>
+                    
                   </div>
                 </div>
               </div>
@@ -1047,11 +1040,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <h3 className="font-semibold text-slate-200">Аптечки, їжа, напої та витратники</h3>
-                  <div className="font-mono-num text-slate-300">
-                    Радіація: <span className={gameState.radiation > 40 ? 'text-rose-400' : 'text-emerald-300'}>{Math.round(gameState.radiation)} мЗв</span>
-                    <span className="mx-2 text-slate-600">·</span>
-                    Голод: <span className={gameState.hunger < 25 ? 'text-rose-400' : 'text-amber-300'}>{Math.round(gameState.hunger)}%</span>
-                  </div>
                 </div>
                 {miscConsumables.length === 0 ? (
                   <p className="rounded-xl border border-white/10 bg-[#070d0a] p-6 text-center text-xs text-slate-400">Поки немає витратних предметів.</p>
