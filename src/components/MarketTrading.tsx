@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Coins, MessageCircle, Move, Maximize2, ShoppingBag } from 'lucide-react';
+import { Coins, MessageCircle, Move, Maximize2, ShoppingBag, X } from 'lucide-react';
 import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
 
@@ -171,7 +171,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
@@ -372,6 +372,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/75 pointer-events-none" />
       <div className="absolute right-3 top-[max(62px,env(safe-area-inset-top))] z-40 flex gap-2">
         <button type="button" onClick={() => { setEditor(v => !v); setDrag(null); }} className="rounded-xl border border-amber-200/35 bg-[#171108]/90 px-3 py-2 text-[10px] font-black text-amber-100 shadow-lg">{editor ? 'Завершити налаштування' : 'Налаштувати хмаринки'}</button>
+        <button type="button" onClick={onClose} aria-label="Закрити ринок" title="Закрити ринок" className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-200/40 bg-[#171108]/95 text-amber-100 shadow-lg"><X className="h-4 w-4" /></button>
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none" onPointerMove={pointerMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
@@ -397,20 +398,22 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
             showGoods ? <div className="space-y-2">
               {(() => {
                 const groupFor = (item: typeof goods[number]) => item.category;
-                const groups = [
+                const allGroups = [
                   'Усі', 'Інвентар', 'Риба', 'Раки та живність', 'Знахідки', 'Артефакти',
                   'Наживки', 'Ароматизатори', 'Прикормки', 'Витратні предмети',
                   'Рибальське спорядження', 'Металошукач і магніт', 'Інше спорядження',
                 ];
+                const countFor = (group: string) => group === 'Усі' ? goodsCount
+                  : group === 'Інвентар' ? goods.filter(item => item.kind === 'inventory').reduce((sum, item) => sum + (item.quantity ?? 1), 0)
+                  : goods.filter(item => groupFor(item) === group).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+                const groups = allGroups.filter(group => group === 'Усі' || countFor(group) > 0);
                 const visibleGoods = goodsCategory === 'Усі' ? goods
                   : goodsCategory === 'Інвентар' ? goods.filter(item => item.kind === 'inventory')
                   : goods.filter(item => groupFor(item) === goodsCategory);
                 return <>
                   <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Категорії товарів">
                     {groups.map(group => {
-                      const count = group === 'Усі' ? goodsCount
-                        : group === 'Інвентар' ? goods.filter(item => item.kind === 'inventory').reduce((sum, item) => sum + (item.quantity ?? 1), 0)
-                        : goods.filter(item => groupFor(item) === group).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+                      const count = countFor(group);
                       return <button key={group} type="button" role="tab" aria-selected={goodsCategory === group} onClick={() => setGoodsCategory(group)} className={`shrink-0 rounded-lg border px-2.5 py-2 text-[10px] font-black ${goodsCategory === group ? 'border-amber-300 bg-amber-400 text-black' : 'border-amber-100/20 bg-white/[.06] text-amber-50'}`}>{group} <span className="opacity-70">{count}</span></button>;
                     })}
                   </div>
