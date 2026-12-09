@@ -1255,7 +1255,7 @@ export default function App() {
     const def = LOOT_MAP[itemId];
     if (!def || !['rare', 'epic', 'legendary'].includes(def.rarity) ||
       def.category === 'consumable' ||
-      ['loot_amber', 'loot_coin', 'mdx_treasure_map'].includes(itemId)) return;
+      (['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) || /(^|[_-])map($|[_-])/i.test(itemId))) return;
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     let purchased = false;
@@ -1332,13 +1332,15 @@ export default function App() {
   const handleSellLoot = useCallback(
     (uid: string, finalPrice?: number) => {
       const target = stateRef.current.foundLoot.find((l) => l.uid === uid);
-      if (!target) return;
+      if (!target || ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(target.itemId) ||
+        /(^|[_-])map($|[_-])/i.test(target.itemId) || !LOOT_MAP[target.itemId]) return;
       const payout = finalPrice ?? target.value;
       audioEngine.playCoin();
       showToast(`Знахідку продано Баризі за ₴ ${payout}`);
       setGameState((prev) => {
         const item = prev.foundLoot.find((l) => l.uid === uid);
-        if (!item) return prev;
+        if (!item || ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(item.itemId) ||
+          /(^|[_-])map($|[_-])/i.test(item.itemId) || !LOOT_MAP[item.itemId]) return prev;
         return {
           ...prev,
           credits: prev.credits + payout,
