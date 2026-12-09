@@ -35,6 +35,7 @@ import {
   FlavoringDef,
   FloatDef,
   GearItemDef,
+  GearUpgradeDef,
   GroundbaitDef,
   HookDef,
   LineDef,
