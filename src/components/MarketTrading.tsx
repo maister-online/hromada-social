@@ -8,7 +8,7 @@ type Props = {
   gameState: SaveState;
   onSellFish: (uid: string, finalPrice?: number) => void;
   onSellLoot: (uid: string, finalPrice?: number) => void;
-  onSellInventory: (kind: string, itemId: string, finalPrice: number) => void;
+  onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => void;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
   onClose: () => void;
@@ -19,7 +19,8 @@ const DEFAULT_BUBBLES: Bubble[] = [
   { id: 'seller', x: 56, y: 39, width: 40, height: 17, tail: 'right' },
 ];
 const STORAGE_KEY = 'wild-polissya-market-bubbles-v1';
-const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin']);
+const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map']);
+const isBlockedMarketLoot = (itemId: string) => BLOCKED_LOOT_IDS.has(itemId) || /(^|[_-])map($|[_-])/i.test(itemId);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 type StoryChoice = { label: string; next: string };
 type StoryNode = { speaker: string; text: string; choices: StoryChoice[] };
@@ -183,7 +184,8 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   });
   const [drag, setDrag] = useState<{ id: Bubble['id']; mode: 'move' | 'resize'; x: number; y: number; box: Bubble } | null>(null);
   const [step, setStep] = useState(0);
-  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot' | 'inventory'; uid: string; name: string; price: number; itemKind?: string } | null>(null);
+  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot' | 'inventory'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string } | null>(null);
+  const [saleQuantity, setSaleQuantity] = useState(1);
   const [offer, setOffer] = useState(0);
   const [status, setStatus] = useState('');
   const [showGoods, setShowGoods] = useState(false);
@@ -227,48 +229,62 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   }, [todayKey, gameState.thiefDailyStockDate, gameState.thiefDailyStock, onUpdateThiefDailyStock]);
 
   const goods = useMemo(() => {
-    const fish = gameState.keepnet.filter(f => !f.isMutant).map(f => {
-      const faunaKind = f.faunaKind ?? FISH_MAP[f.speciesId]?.faunaKind ?? 'fish';
+    const fish = gameState.keepnet
+      .filter(f => !f.isMutant && !FISH_MAP[f.speciesId]?.isMutant)
+      .map(f => {
+        const faunaKind = f.faunaKind ?? FISH_MAP[f.speciesId]?.faunaKind ?? 'fish';
+        return {
+          kind: 'fish' as const, uid: f.uid, name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
+          detail: `${f.weightKg.toFixed(2)} кг · ${f.lengthCm} см`, price: Math.max(1, Math.round(f.value)),
+          category: faunaKind === 'fish' ? 'Риба' : 'Раки та живність', quantity: 1,
+        };
+      });
+    const loot = gameState.foundLoot.filter(entry => !!LOOT_MAP[entry.itemId] && !isBlockedMarketLoot(entry.itemId)).map(entry => {
+      const def = LOOT_MAP[entry.itemId]!;
+      const category = def.category === 'artifact' ? 'Артефакти'
+        : def.category === 'consumable' ? 'Витратні предмети' : 'Знахідки';
       return {
-        kind: 'fish' as const, uid: f.uid, name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
-        detail: `${f.weightKg.toFixed(2)} кг · ${f.lengthCm} см`, price: Math.max(1, f.value),
-        category: faunaKind === 'fish' ? 'Риба' : 'Раки та живність',
-      };
-    });
-    const loot = gameState.foundLoot.filter(l => {
-      const def = LOOT_MAP[l.itemId];
-      return !!def && def.category !== 'consumable' && !BLOCKED_LOOT_IDS.has(l.itemId);
-    }).map(l => {
-      const def = LOOT_MAP[l.itemId]!;
-      return {
-        kind: 'loot' as const, uid: l.uid, name: def.name,
+        kind: 'loot' as const, uid: entry.uid, name: def.name,
         detail: def.marketGroup ? `Знахідка · ${def.marketGroup}` : 'Знахідка',
-        price: Math.max(1, l.value), category: def.category === 'artifact' ? 'Артефакти' : 'Знахідки',
+        price: Math.max(1, Math.round(entry.value)), category, quantity: 1,
       };
     });
-    const stock = (kind: string, entries: { id: string; name: string; price: number }[], counts: Record<string, number>) =>
-      entries.filter(item => (counts[item.id] ?? 0) > 0 && !BLOCKED_LOOT_IDS.has(item.id))
-        .map(item => ({ kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
-          detail: `У наявності: ${counts[item.id]}`, price: Math.max(1, Math.round(item.price * 0.5)), category: 'Наживки й прикормки' }));
-    const owned = (kind: string, entries: { id: string; name: string; price: number }[], ids: string[], equipped: string[]) =>
-      entries.filter(item => ids.includes(item.id) && !equipped.includes(item.id))
-        .map(item => ({
-          kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
-          detail: 'Спорядження · не встановлено', price: Math.max(1, Math.round(item.price * 0.5)),
-          category: kind === 'gear' && ['gear_metal_detector', 'gear_magnet_fishing'].includes(item.id)
-            ? 'Металошукач і магніт'
-            : kind === 'gear' ? 'Інше спорядження' : 'Рибальське спорядження',
-        }));
-    const consumables = Object.entries(gameState.consumableInventory).filter(([id, qty]) => qty > 0 && !BLOCKED_LOOT_IDS.has(id)).flatMap(([id, qty]) => {
-      const def = LOOT_MAP[id];
-      if (!def) return [];
-      return [{ kind: 'inventory' as const, uid: id, itemKind: 'consumable', name: def.name,
-        detail: `У наявності: ${qty}`, price: Math.max(1, Math.round(def.sellValue * 0.5)), category: 'Предмети та витратні речі' }];
-    });
+    const stock = (
+      kind: string, category: string,
+      entries: { id: string; name: string; pricePerPack: number; packSize: number }[],
+      counts: Record<string, number>,
+    ) => entries.filter(item => (counts[item.id] ?? 0) > 0 && !isBlockedMarketLoot(item.id)).map(item => ({
+      kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
+      detail: `У наявності: ${counts[item.id]} шт.`,
+      price: Math.max(1, Math.round((item.pricePerPack / Math.max(1, item.packSize)) * 0.5)),
+      category, quantity: counts[item.id],
+    }));
+    const owned = (
+      kind: string, entries: { id: string; name: string; price: number }[],
+      ids: string[], equipped: string[],
+    ) => entries.filter(item => ids.includes(item.id) && !equipped.includes(item.id)).map(item => ({
+      kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
+      detail: 'Спорядження · не встановлено', price: Math.max(1, Math.round(item.price * 0.5)),
+      category: kind === 'gear' && ['gear_metal_detector', 'gear_magnet_fishing'].includes(item.id)
+        ? 'Металошукач і магніт'
+        : kind === 'gear' ? 'Інше спорядження' : 'Рибальське спорядження',
+      quantity: 1,
+    }));
+    const consumables = Object.entries(gameState.consumableInventory)
+      .filter(([id, qty]) => qty > 0 && !isBlockedMarketLoot(id))
+      .flatMap(([id, qty]) => {
+        const def = LOOT_MAP[id];
+        if (!def || def.category !== 'consumable') return [];
+        return [{
+          kind: 'inventory' as const, uid: id, itemKind: 'consumable', name: def.name,
+          detail: `У наявності: ${qty} шт.`, price: Math.max(1, Math.round(def.sellValue)),
+          category: 'Витратні предмети', quantity: qty,
+        }];
+      });
     const stockItems = [
-      ...stock('bait', BAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.baitInventory),
-      ...stock('flavoring', FLAVORINGS.map(item => ({ ...item, price: item.pricePerPack })), gameState.flavoringInventory),
-      ...stock('groundbait', GROUNDBAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.groundbaitInventory),
+      ...stock('bait', 'Наживки', BAITS, gameState.baitInventory),
+      ...stock('flavoring', 'Ароматизатори', FLAVORINGS, gameState.flavoringInventory),
+      ...stock('groundbait', 'Прикормки', GROUNDBAITS, gameState.groundbaitInventory),
       ...consumables,
     ];
     const gear = [
@@ -285,6 +301,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
     ];
     return [...fish, ...loot, ...stockItems, ...gear];
   }, [gameState]);
+  const goodsCount = goods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
 
   const saveBubbles = (next: Bubble[]) => {
     setBubbles(next);
@@ -314,15 +331,20 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   const advanceStory = (next: string, reply?: string) => { if (reply) setLastPlayerLine(reply); if (next === 'back') { setStoryNode(null); setStep(0); return; } if (next === 'rare-offers') { setShowRareOffers(true); setStoryNode(null); return; } setStoryNode(next); setShowGoods(false); setSelected(null); };
   const chooseGoods = () => { setLastPlayerLine('Покажіть, що у вас є.'); setShowGoods(true); setStatus(''); setStep(2); };
   const chooseItem = (item: typeof goods[number]) => {
+    const initialOffer = Math.max(1, Math.round(item.price * 0.85));
+    setSelected(item); setSaleQuantity(1); setOffer(initialOffer);
+    setLastPlayerLine(`За «${item.name}» хочу ₴ ${initialOffer}.`);
+    setStep(3); setShowGoods(false); setStatus('');
+  };
     setSelected(item); setOffer(Math.max(1, Math.round(item.price * 0.85))); setLastPlayerLine(`За «${item.name}» хочу ₴ ${Math.max(1, Math.round(item.price * 0.85))}.`); setStep(3); setShowGoods(false); setStatus('');
   };
   const accept = () => {
-    if (!selected || offer <= 0 || offer > selected.price * 1.5) return;
+    if (!selected || offer <= 0 || offer > selected.price * saleQuantity * 1.5) return;
     if (selected.kind === 'fish') onSellFish(selected.uid, offer);
     else if (selected.kind === 'loot') onSellLoot(selected.uid, offer);
-    else onSellInventory(selected.itemKind ?? '', selected.uid, offer);
+    else if (!onSellInventory(selected.itemKind ?? '', selected.uid, offer, saleQuantity)) { setStatus('Цей товар уже відсутній або його не можна продати.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     setStatus(`Домовилися! «${selected.name}» продано за ₴ ${offer}.`);
-    setLastPlayerLine(`Домовилися. «${selected.name}» за ₴ ${offer}.`); setSelected(null); setStep(4);
+    setLastPlayerLine(`Домовилися. «${selected.name}» за ₴ ${offer}.`); setSelected(null); setSaleQuantity(1); setStep(4);
   };
 
   const buyerLine = activeRumor ? activeRumor.text : storyNode && MARKET_STORIES[storyNode] ? MARKET_STORIES[storyNode].text : step === 0 ? 'Добридень! Що сьогодні маєте на продаж?' :
@@ -368,27 +390,27 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
                 const groupFor = (item: typeof goods[number]) => item.category;
                 const groups = [
                   'Усі', 'Риба', 'Раки та живність', 'Знахідки', 'Артефакти',
-                  'Наживки й прикормки', 'Предмети та витратні речі',
+                  'Наживки', 'Ароматизатори', 'Прикормки', 'Витратні предмети',
                   'Рибальське спорядження', 'Металошукач і магніт', 'Інше спорядження',
                 ];
                 const visibleGoods = goodsCategory === 'Усі' ? goods : goods.filter(item => groupFor(item) === goodsCategory);
                 return <>
                   <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Категорії товарів">
                     {groups.map(group => {
-                      const count = group === 'Усі' ? goods.length : goods.filter(item => groupFor(item) === group).length;
+                      const count = group === 'Усі' ? goodsCount : goods.filter(item => groupFor(item) === group).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                       return <button key={group} type="button" role="tab" aria-selected={goodsCategory === group} onClick={() => setGoodsCategory(group)} className={`shrink-0 rounded-lg border px-2.5 py-2 text-[10px] font-black ${goodsCategory === group ? 'border-amber-300 bg-amber-400 text-black' : 'border-amber-100/20 bg-white/[.06] text-amber-50'}`}>{group} <span className="opacity-70">{count}</span></button>;
                     })}
                   </div>
                   <div className="space-y-1.5">
-                    {visibleGoods.length ? visibleGoods.map(item => <button key={item.kind + ':' + item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{groupFor(item)} · {item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}</b></button>) : <p className="p-3 text-center text-xs text-white/60">У цій категорії зараз немає товарів.</p>}
+                    {visibleGoods.length ? visibleGoods.map(item => <button key={item.kind + ':' + item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{groupFor(item)} · {item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}{item.kind === 'inventory' ? '/шт.' : ''}</b></button>) : <p className="p-3 text-center text-xs text-white/60">У цій категорії зараз немає товарів.</p>}
                   </div>
                 </>;
               })()}
-              {!goods.length && <p className="p-3 text-center text-xs text-white/60">Поки що рюкзак порожній. Золото й бурштин — окремі валюти, вони не продаються.</p>}
+              {!goods.length && <p className="p-3 text-center text-xs text-white/60">Поки що немає товарів для продажу. Мутанти, карти, золоті монети й бурштин не приймаються.</p>}
             </div> :
-            selected ? <div className="space-y-2"><p className="text-xs">Покупець пропонує торг за <b>{selected.name}</b>. Початкова оцінка: ₴ {selected.price}.</p><div className="flex items-center gap-2"><label className="text-[10px] text-white/60" htmlFor="market-offer">Ціна</label><input id="market-offer" type="number" min="1" max={Math.round(selected.price*1.5)} value={offer} onChange={e => setOffer(Number(e.target.value))} className="min-w-0 flex-1 rounded-lg border border-amber-100/25 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100"/></div><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setOffer(selected.price)} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[10px] font-bold">Повна ціна</button><button type="button" onClick={accept} disabled={offer < 1 || offer > selected.price*1.5} className="rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">Погодитися · ₴ {offer}</button></div><button type="button" onClick={() => { setSelected(null); setStep(2); setShowGoods(true); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Інший товар</button></div> :
-            <div className="grid grid-cols-2 gap-2">{step === 0 ? <><button type="button" onClick={rollRumor} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-black tracking-widest text-amber-50">ЧУТКИ</button><button type="button" onClick={startDialogue} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-bold text-amber-50">Поговорити зі злодієм</button><button type="button" onClick={() => { setShowGoods(true); setStatus(''); setStep(2); setSelected(null); setStoryNode(null); setShowRareOffers(false); }} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goods.length})</button></> : <><button type="button" onClick={chooseGoods} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goods.length})</button><button type="button" onClick={() => { setStep(0); setStatus(''); setSelected(null); setShowGoods(false); setStoryNode(null); }} className="rounded-xl border border-white/15 px-3 py-3 text-xs font-bold">Завершити розмову</button></>}</div>}
-          {!editor && <p className="mt-2 text-[9px] text-white/40">Продаж доступний для улову, живності, знахідок, артефактів, витратних предметів і неекіпірованого спорядження. Золоті монети та бурштин як валюта не продаються.</p>}
+            selected ? <div className="space-y-2"><p className="text-xs">Торг за <b>{selected.name}</b>. Базова ціна: ₴ {selected.price} за одиницю.</p>{selected.kind === 'inventory' && (selected.quantity ?? 1) > 1 && <div className="flex items-center justify-between gap-3"><label className="text-[10px] text-white/60" htmlFor="market-quantity">Кількість (до {selected.quantity})</label><input id="market-quantity" type="number" min="1" max={selected.quantity} value={saleQuantity} onChange={e => { const next = clamp(Math.floor(Number(e.target.value) || 1), 1, selected.quantity ?? 1); setSaleQuantity(next); setOffer(Math.max(1, Math.round(selected.price * next * 0.85))); }} className="w-24 rounded-lg border border-amber-100/25 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100"/></div>}<p className="text-[10px] text-amber-200/70">Оцінка за вибрану кількість: ₴ {selected.price * saleQuantity}</p><div className="flex items-center gap-2"><label className="text-[10px] text-white/60" htmlFor="market-offer">Ваша ціна за все</label><input id="market-offer" type="number" min="1" max={Math.round(selected.price*saleQuantity*1.5)} value={offer} onChange={e => setOffer(Number(e.target.value))} className="min-w-0 flex-1 rounded-lg border border-amber-100/25 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100"/></div><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setOffer(selected.price * saleQuantity)} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[10px] font-bold">Повна оцінка</button><button type="button" onClick={accept} disabled={offer < 1 || offer > selected.price*saleQuantity*1.5} className="rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">Погодитися · ₴ {offer}</button></div><button type="button" onClick={() => { setSelected(null); setStep(2); setShowGoods(true); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Інший товар</button></div> :
+            <div className="grid grid-cols-2 gap-2">{step === 0 ? <><button type="button" onClick={rollRumor} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-black tracking-widest text-amber-50">ЧУТКИ</button><button type="button" onClick={startDialogue} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-bold text-amber-50">Поговорити зі злодієм</button><button type="button" onClick={() => { setShowGoods(true); setStatus(''); setStep(2); setSelected(null); setStoryNode(null); setShowRareOffers(false); }} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goodsCount})</button></> : <><button type="button" onClick={chooseGoods} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goods.length})</button><button type="button" onClick={() => { setStep(0); setStatus(''); setSelected(null); setShowGoods(false); setStoryNode(null); }} className="rounded-xl border border-white/15 px-3 py-3 text-xs font-bold">Завершити розмову</button></>}</div>}
+          {!editor && <p className="mt-2 text-[9px] text-white/40">Продаж доступний для улову, живності, знахідок, артефактів, витратних предметів і неекіпірованого спорядження. Мутанти, карти, золоті монети й бурштин не продаються. Екіпіроване спорядження залишається у вас.</p>}
         </div>
       </div>
     </section>
