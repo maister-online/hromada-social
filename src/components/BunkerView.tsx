@@ -367,7 +367,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="bunker-dialog-topbar rpg-window-header px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
-              <div className="min-w-0"><div className="text-[9px] uppercase tracking-[0.24em] text-emerald-300/75">Зв’язок · Бункер Рокитне</div><div className="text-xs font-semibold text-slate-200">Інтерактивне меню</div></div>
+              <div className="min-w-0"><div className="text-xs font-semibold text-slate-200">Діалог з персонажем</div></div>
               <button
                 type="button"
                 onClick={() => setActiveNpc(null)}
