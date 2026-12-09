@@ -60,11 +60,12 @@ interface CityViewProps {
   gameState: SaveState;
   onSellMarketFish: (uid: string, finalPrice?: number) => void;
   onSellMarketLoot: (uid: string, finalPrice?: number) => void;
-  onSellMarketInventory: (kind: string, itemId: string, finalPrice: number) => void;
+  onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => void;
+  onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onBuyMarketLoot }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
@@ -238,7 +239,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onBuyMarketLoot={onBuyMarketLoot} onClose={() => setActiveId(null)} />
+          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
         </section>
       ) : activePlace?.id === 'cafe' ? (
         <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">

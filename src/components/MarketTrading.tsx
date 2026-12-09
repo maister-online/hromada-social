@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Coins, MessageCircle, X, Move, Maximize2, ShoppingBag } from 'lucide-react';
 import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
@@ -8,8 +8,9 @@ type Props = {
   gameState: SaveState;
   onSellFish: (uid: string, finalPrice?: number) => void;
   onSellLoot: (uid: string, finalPrice?: number) => void;
-  onSellInventory: (kind: string, itemId: string, finalPrice: number) => void;
+  onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => void;
+  onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
   onClose: () => void;
 };
 
@@ -19,6 +20,7 @@ const DEFAULT_BUBBLES: Bubble[] = [
 ];
 const STORAGE_KEY = 'wild-polissya-market-bubbles-v1';
 const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map']);
+const isBlockedMarketLoot = (itemId: string) => BLOCKED_LOOT_IDS.has(itemId) || /(^|[_-])map($|[_-])/i.test(itemId);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 type StoryChoice = { label: string; next: string };
 type StoryNode = { speaker: string; text: string; choices: StoryChoice[] };
@@ -27,15 +29,119 @@ type RareOffer = { id: string; name: string; description: string; price: number;
 const RARE_OFFERS: RareOffer[] = LOOT_ITEMS
   .filter(item => ['rare', 'epic', 'legendary'].includes(item.rarity) &&
     item.category !== 'consumable' &&
-    !['loot_amber', 'loot_coin', 'mdx_treasure_map'].includes(item.id))
+    !isBlockedMarketLoot(item.id))
   .map(item => ({
     id: item.id,
     name: item.name,
     description: item.description,
-    price: Math.max(35, Math.round(item.sellValue * 1.55)),
+    price: Math.max(1, item.sellValue),
     itemId: item.id,
   }))
   .sort((a, b) => b.price - a.price);
+type Rumor = { speaker: string; text: string };
+const DAILY_RUMORS: Rumor[] = [
+  { speaker: "Семен", text: "На Чорному болоті після дощу металошукач пищить біля порожнього пенька, а вранці там знову виростає трава, ніби ніхто й не копав. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Тітка Галя", text: "На Чорному озері перед світанком поплавок сам пливе проти течії, Микита каже, що риба там уже навчилася керувати снастями. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Дід Панас", text: "На Зниклому Хуторі опівночі у вікні порожньої хати з'являється тепле світло, але сліди ведуть не до дверей, а просто в ліс. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Кривий", text: "Біля Старого Дуба у туман чути три удари зсередини стовбура, і кожен, хто рахує четвертий, забуває, навіщо прийшов. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Сторож Петро", text: "Біля Забутої Каплиці після грози свіжа свічка горить без кіптяви, Сторож Петро підозрює, що хтось просто дуже не любить темряву. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Рибалка Микита", text: "На Осницьку на тихій воді риба збирається в коло навколо старого буя, рибалки сперечаються, чи це знак, чи просто риб'яча нарада. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Баба Одарка", text: "Біля старого бункера після опівночі рація передає короткий сигнал тричі, а на четвертий раз хтось називає прізвище того, хто слухає. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Колишній водій", text: "На лісовій переправі уранці з'являються мокрі сліди від човна, хоча човен прив'язаний і ніхто ним не користувався. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Семен", text: "У Помаранчевому лісі під вечір на деревах висять однакові клаптики червоної тканини, ніхто не знає, чи це маршрут, чи чиясь дуже дивна білизна. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Тітка Галя", text: "На старій станції щоп'ятниці табло показує рейс до міста, якого немає на карті, і щоразу платформа виявляється порожньою. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Дід Панас", text: "На районній раді під час засідання чиновник переплутав звіт із меню ресторану, але пункт про додаткові витрати прочитав без запинки. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Кривий", text: "У кабінеті голови після обіду зникла папка з документами, її знайшли в холодильнику поруч із ковбасою та поясненням «надійне місце». Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Сторож Петро", text: "На ремонті дороги цього тижня урочисто відкрили ділянку, яку ще не почали асфальтувати, стрічку перерізали, бо чекати готовності вже набридло. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Рибалка Микита", text: "У сільраді перед виборами обіцяють прозорий бюджет, але цифри настільки прозорі, що їх ніхто не може розгледіти. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Баба Одарка", text: "Біля службового гаража пізно ввечері чиновницький позашляховик застряг у калюжі, тепер калюжу хочуть внести до переліку стратегічних об'єктів. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Колишній водій", text: "У бухгалтерії зранку знайшли три однакові рахунки, і кожен підписаний людиною, яка заперечує знайомство з принтером. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Семен", text: "На базарі у вихідний чиновник купував дешеві овочі й вимагав чек на кожну картоплину, продавчиня видала йому сертифікат на одну цибулину. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Тітка Галя", text: "Біля нового паркану після дощу табличка повідомляє про завершений ремонт, а за парканом досі стоїть стара дірка. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Дід Панас", text: "У кабінеті начальника під вечір телефон дзвонить сам собою, секретар каже, що то совість нагадує про себе, але начальник не бере слухавку. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Кривий", text: "На громадських слуханнях у п'ятницю обговорювали новий ставок, і найбільше сперечалися, кому дістанеться лавка біля нього. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Сторож Петро", text: "Біля пошти після роботи листоноша приніс троянду не тій адресатці, тепер дві сусідки з'ясовують, кому саме присвячений запах. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Рибалка Микита", text: "На весіллі після першого танцю наречений зник із тамадою, а повернувся з тортом і поясненням, що шукав запасний мікрофон. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Баба Одарка", text: "У перукарні зранку перукар знає, хто з ким зустрічається, але бере плату за стрижку, а не за мовчання. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Колишній водій", text: "Біля магазину увечері сусід ховав жіночі чоботи в багажнику, дружині сказав, що це подарунок тещі, і тепер теща вимагає другу пару. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Семен", text: "На танцях у суботу один ловелас запросив на танець двох жінок одночасно, тепер він танцює по черзі й платить за обидві кави. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Тітка Галя", text: "У лазні після парилки переплутали рушники й капці, троє чоловіків пішли додому з чужими речами та новими підозрами. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Дід Панас", text: "На подвір'ї сусідів перед світанком хтось тихо переліз через паркан із букетом, але собака впізнав його раніше, ніж кохана. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Кривий", text: "На святі під час караоке чоловік заспівав дружині серенаду, а вона попросила виконати її тихіше, бо сусід уже записує на диктофон. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Сторож Петро", text: "Біля ставка пізно ввечері пара домовилася про таємне побачення, але обоє прийшли з вудками й удавали, що не знайомі. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Рибалка Микита", text: "У сусідньому дворі в неділю чоловік сказав, що був на риболовлі всю ніч, дружина показала фото з танців, де він теж був, але без вудки. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Баба Одарка", text: "На березі перед світанком рибалка витягнув старий черевик із запискою всередині, записка просила повернути черевик власнику, але адреси не було. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Колишній водій", text: "У лісі після обіду грибник знайшов кошик, повний ґудзиків, він забрав лише один, бо решта, мабуть, ще комусь потрібні. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Семен", text: "Біля старого сараю під вечір металошукач знайшов латунний жетон, Кривий оцінив його дорого, але не зміг пояснити, від чого той. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Тітка Галя", text: "На рибальському місці уранці хтось залишив повне відро прикормки, Микита не торкнувся — каже, безкоштовна прикормка завжди має історію. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Дід Панас", text: "У покинутій хаті після дощу знайшли валізу з чужими фотографіями, на кожній той самий дуб, але люди на задньому плані стають ближче. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Кривий", text: "Біля лісової дороги вночі лежала свіжа підкова, кінь сусіда заявив, що це його стара власність і попросив повернути. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Сторож Петро", text: "На галявині після грози знайшли скляну банку із зерном і ключем, на кришці написано: «відчинити, коли згадаєш». Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Рибалка Микита", text: "Біля човнової станції на світанку знайшли весло з вирізаними ініціалами, власник відгукнувся, але попросив не питати, чому ініціали чужі. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Баба Одарка", text: "У старій майстерні після зміни лежав кресленик невідомого приладу, на останньому аркуші хтось написав: «не показувати Кривому». Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Колишній водій", text: "На грибній стежці після обіду собака привів господаря до чужого кошика, господар повернув кошик, але гриби пес залишив собі. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Семен", text: "У селі перед святом сусід купив новий холодильник і сховав у ньому заначку, тепер дружина перевіряє температуру, а не його кишені. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Тітка Галя", text: "На базарі зранку продавець пропонував повітря з лісу в банках, покупці торгувалися за свіжість і просили відкрити для проби. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Дід Панас", text: "Біля клубу після концерту тамада переплутав імена всіх гостей, але кожен отримав привітання й ніхто не захотів виправляти. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Кривий", text: "У гаражах пізно ввечері майстер шукав викрутку, яка була в нього за вухом, знайшов три інші речі й нову причину не ремонтувати трактор. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Сторож Петро", text: "На вулиці після дощу зникла табличка з назвою провулка, листоноша тепер знаходить адреси за прізвиськами мешканців. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Рибалка Микита", text: "У магазині перед закриттям зникли всі батарейки, пульт від телевізора знову працює, але ніхто не визнає, що забрав останню. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Баба Одарка", text: "На подвір'ї опівночі півень закукурікав рівно о дванадцятій, Сторож Петро каже, що той просто працює нічну зміну. Баба Одарка каже, що так починаються найкращі історії." },
+  { speaker: "Колишній водій", text: "Біля складу зранку знайшли коробку з написом «дуже цінне», усередині лежала інструкція, як не вірити написам на коробках. Семен радить не поспішати з висновками, але сам уже пішов перевіряти." },
+  { speaker: "Семен", text: "У маршрутці під вечір пасажир передав водієві банку огірків замість грошей, водій прийняв, бо курс на базарі був вигідний. Місцеві вже сперечаються, чи це знак, чи чиясь витівка." },
+  { speaker: "Тітка Галя", text: "На площі у вихідний лавки щоночі переставляють місцями, ніхто не бачив винного, але всі мають точну версію. Кривий почув про це й одразу запропонував купити мовчання." },
+  { speaker: "Дід Панас", text: "Дід Панас каже, що біля Чорного болота є суха стежка, яка з'являється лише після трьох днів дощу. Сам він її не бачив, але вже продав маршрут двом туристам." },
+  { speaker: "Кривий", text: "На Чорному озері знайшли буй із номером, якого немає в реєстрі. Микита хоче його забрати, але боїться, що буй теж має власника." },
+  { speaker: "Сторож Петро", text: "На Зниклому Хуторі в комині хтось залишив свіжий попіл. Хата без даху, тому тепер усі сперечаються, хто там топив небо." },
+  { speaker: "Рибалка Микита", text: "Старий Дуб нібито шелестить навіть без вітру. Один хлопець записав звук, а на записі чути, як хтось просить повернути лопату." },
+  { speaker: "Баба Одарка", text: "Біля Забутої Каплиці з'явилася нова стежка. Вона веде до лавки, на якій хтось щодня залишає теплий хліб." },
+  { speaker: "Колишній водій", text: "На Осницьку рибалка витягнув бляшану коробку з чужим прізвищем. Усередині була тільки суха наживка й записка «не сьогодні»." },
+  { speaker: "Семен", text: "У бункері хтось перемкнув усі годинники на одну хвилину вперед. Сторож Петро каже, що це єдина модернізація, яку тут бачили." },
+  { speaker: "Тітка Галя", text: "На старій переправі знайшли мокрий слід босої ноги посеред сухого пилу. Дід Панас радить не міряти його своєю ногою." },
+  { speaker: "Дід Панас", text: "У Помаранчевому лісі дерева позначені маленькими зарубками. Кривий каже, що то карта, але не уточнює, чого саме — дерев чи боргів." },
+  { speaker: "Кривий", text: "На покинутій станції в касі лежить квиток без дати. Продавчиня давно не працює, але решту на ньому хтось залишив точно." },
+  { speaker: "Сторож Петро", text: "Чиновник пообіцяв поставити лавку біля кожної калюжі. Тепер у селі сперечаються, чи калюжа має бути зареєстрована як громадське місце." },
+  { speaker: "Рибалка Микита", text: "У кабінеті начальника знайшли два однакові дипломи. Обидва справжні, але жоден не пояснює, як він став начальником." },
+  { speaker: "Баба Одарка", text: "На нараді вирішили створити комісію з пошуку зниклої комісії. Тітка Галя каже, що це перший випадок самовідновлення бюрократії." },
+  { speaker: "Колишній водій", text: "Місцевий депутат купив новий принтер, щоб друкувати звіти про економію паперу. Звіти вийшли на сорока сторінках." },
+  { speaker: "Семен", text: "У сільраді з'явилася скринька для скарг. Її поставили в кабінеті того, на кого найчастіше скаржаться." },
+  { speaker: "Тітка Галя", text: "Начальник сказав, що ремонт дороги завершено на дев'яносто відсотків. Десять відсотків — це сама дорога, пояснив майстер." },
+  { speaker: "Дід Панас", text: "На святі чиновник роздавав магнітики зі своїм портретом. Тепер холодильники в селі вперше мають більше голосів, ніж виборці." },
+  { speaker: "Кривий", text: "Бухгалтер попросила підписати акт виконаних робіт. Роботи ще не було, але акт уже мав гарний настрій." },
+  { speaker: "Сторож Петро", text: "Секретарка каже, що начальник зник на обід. Кухар відповів, що бачив його ще до сніданку й відтоді не відпускав борщ." },
+  { speaker: "Рибалка Микита", text: "На відкритті нового об'єкта стрічку перерізали двічі: перший раз не було фотографа, другий — самого об'єкта." },
+  { speaker: "Баба Одарка", text: "У сусіда телефон підписаний «робота», а дзвонить тільки вночі. Дружина каже, що робота в нього дуже романтична." },
+  { speaker: "Колишній водій", text: "Тітка Галя бачила, як двоє закоханих зустрілися біля магазину й обоє сказали, що просто вигулюють пакети." },
+  { speaker: "Семен", text: "Один чоловік купив дружині троянди, а коханці — праску. Тепер обидві думають, що він став господарським." },
+  { speaker: "Тітка Галя", text: "На танцях жінка запросила чоловіка на повільний танець. Він відмовився, бо вдома вже пообіцяв повільно помити посуд." },
+  { speaker: "Дід Панас", text: "Сусідка знайшла в кишені чоловіка чужу сережку. Він сказав, що це деталь від металошукача, і тепер шукає другу." },
+  { speaker: "Кривий", text: "На весіллі свідок загубив штани. Наречений сказав, що це добра прикмета: тепер у родині є спільна таємниця." },
+  { speaker: "Сторож Петро", text: "Один ловелас написав «сумую» трьом жінкам. Усі відповіли одночасно й домовилися зустрітися без нього." },
+  { speaker: "Рибалка Микита", text: "Баба Одарка каже, що в селі найкращий детектор брехні — сусідський пес. Він гавкає тільки на тих, хто прийшов не до того двору." },
+  { speaker: "Баба Одарка", text: "Чоловік сказав, що затримався через поломку велосипеда. Дружина спитала, чому від нього пахне рестораном і чужими парфумами." },
+  { speaker: "Колишній водій", text: "На подвір'ї хтось залишив записку «ти була неймовірна». Господиня повісила її на холодильник, щоб чоловік нарешті почав хвалити вечерю." },
+  { speaker: "Семен", text: "Рибалка Микита витягнув старий замок із води. Кривий запропонував ключ, але не сказав, звідки знає, що той підходить." },
+  { speaker: "Тітка Галя", text: "У грибника з кошика випала карта лісу. На ній позначено кожен пеньок, крім того, на якому він сидів." },
+  { speaker: "Дід Панас", text: "На березі знайшли котушку без ручки. Микита сказав, що це снасть для терплячих, а Кривий — для тих, хто любить ремонтувати." },
+  { speaker: "Кривий", text: "Металошукач запищав біля старої лавки. Під нею знайшли десяток монет і записку «за оренду місця»." },
+  { speaker: "Сторож Петро", text: "Один шукач знайшов годинник, що зупинився рівно на його часі народження. Тепер він носить його тільки на свята." },
+  { speaker: "Рибалка Микита", text: "У покинутій хаті виявили комору з порожніми банками. На кожній написано назву того, хто колись обіцяв повернутися." },
+  { speaker: "Баба Одарка", text: "На лісовій стежці лежав компас, який показував на найближчу корчму. Дід Панас назвав це найкориснішим приладом у Поліссі." },
+  { speaker: "Колишній водій", text: "Сторож Петро знайшов у бункері свіжий чай і дві чашки. Він не став питати, хто був другим гостем." },
+  { speaker: "Семен", text: "На старому посту хтось залишив карту з одним великим хрестом. Підпис: «Тут я нарешті виспався»." },
+  { speaker: "Тітка Галя", text: "У лісі хтось поставив табличку «обережно, слизько» посеред сухої галявини. Після цього послизнулися троє, бо читали на ходу." },
+  { speaker: "Дід Панас", text: "Кривий купив старий сейф без дверцят. Каже, так легше довіряти людям — усі бачать, що всередині нічого немає." },
+  { speaker: "Кривий", text: "На базарі продавали окуляри для пошуку скарбів. Вони нічого не збільшують, зате власник бачить ціну й одразу тверезіє." },
+  { speaker: "Сторож Петро", text: "У селі з'явився майстер, який ремонтує все. Першим замовленням стала його власна репутація, але запчастин не знайшлося." },
+  { speaker: "Рибалка Микита", text: "Дід Панас каже, що в молодості знав усі лісові стежки. Тепер знає лише ті, де є лавка й мобільний зв'язок." },
+  { speaker: "Баба Одарка", text: "Семен чув, що в старому сараї живе привид. Виявилося, то сусід ховається від дружини, коли треба чистити картоплю." },
+  { speaker: "Колишній водій", text: "На площі поставили новий годинник, який відстає на пів години. Місцеві кажуть, що це перший пристрій, який працює за графіком сільради." },
+  { speaker: "Семен", text: "У маршрутці пасажир попросив зупинити біля лісу. Водій відповів, що це не автобус, а евакуація від родинних питань." },
+  { speaker: "Тітка Галя", text: "Баба Одарка каже, що найцінніша знахідка — людина, яка повертає позичене. Кривий почув і тихо вийшов через задні двері." },
+  { speaker: "Дід Панас", text: "На Чорному болоті знайшли гумовий чобіт із квітами всередині. Сторож Петро сказав, що навіть взуття тут намагається пустити коріння." },
+  { speaker: "Кривий", text: "На старій переправі хтось прив'язав до поручня маленький дзвіночок. Тепер кожен перехід звучить так, ніби міст вітає гостей." }
+];
+
 const MARKET_STORIES: Record<string, StoryNode> = {
   board: { speaker: 'Старий Семен', text: 'На базарі язики довші за черги. Але не кожна чутка брехня. Про що хочеш почути?', choices: [{label:'Що нового в місті?',next:'news'},{label:'Про директора, що зникає після обіду',next:'director'},{label:'Про чиновника та його таємну пасію',next:'official'},{label:'Про нічний склад',next:'warehouse'},{label:'Назад до торгівлі',next:'back'}] },
   news: { speaker:'Семен', text:'Учора на вокзалі бачили незнайомий бус без номерів. Водій питав дорогу до старої переправи. А сьогодні зранку хтось скуповував старі годинники й радіодеталі. Місто наче прокинулося не з того боку.', choices:[{label:'Хто питав про переправу?',next:'ferry'},{label:'Хто скуповує речі?',next:'buyer'},{label:'Ще щось чув?',next:'events'},{label:'Повернутися',next:'board'}]},
@@ -64,7 +170,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onClose }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
@@ -78,42 +184,107 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   });
   const [drag, setDrag] = useState<{ id: Bubble['id']; mode: 'move' | 'resize'; x: number; y: number; box: Bubble } | null>(null);
   const [step, setStep] = useState(0);
-  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot' | 'inventory'; uid: string; name: string; price: number; itemKind?: string } | null>(null);
+  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot' | 'inventory'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string } | null>(null);
+  const [saleQuantity, setSaleQuantity] = useState(1);
   const [offer, setOffer] = useState(0);
   const [status, setStatus] = useState('');
   const [showGoods, setShowGoods] = useState(false);
+  const [goodsCategory, setGoodsCategory] = useState('Усі');
   const [storyNode, setStoryNode] = useState<string | null>(null);
+  const [activeRumor, setActiveRumor] = useState<Rumor | null>(null);
+  const [lastPlayerLine, setLastPlayerLine] = useState('');
   const [showRareOffers, setShowRareOffers] = useState(false);
+  const getLocalDateKey = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  };
+  const [todayKey, setTodayKey] = useState(getLocalDateKey);
+  useEffect(() => {
+    const refreshDate = () => setTodayKey(current => {
+      const next = getLocalDateKey();
+      return current === next ? current : next;
+    });
+    const interval = window.setInterval(refreshDate, 60_000);
+    window.addEventListener('focus', refreshDate);
+    document.addEventListener('visibilitychange', refreshDate);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshDate);
+      document.removeEventListener('visibilitychange', refreshDate);
+    };
+  }, []);
+  const createDailyStock = (date: string) => {
+    const hash = (value: string) => [...value].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+    const ordered = [...RARE_OFFERS].sort((a, b) => hash(date + a.id) - hash(date + b.id));
+    return ordered.slice(0, 2).map(item => ({ itemId: item.itemId, price: Math.max(1, Math.round(item.price / 2)) }));
+  };
+  const dailyStock = gameState.thiefDailyStockDate === todayKey && gameState.thiefDailyStock?.length === 2
+    ? gameState.thiefDailyStock
+    : createDailyStock(todayKey);
+  const purchasedToday = gameState.thiefDailyStockDate === todayKey ? (gameState.thiefDailyPurchasedIds ?? []) : [];
+  useEffect(() => {
+    if (gameState.thiefDailyStockDate !== todayKey || gameState.thiefDailyStock?.length !== 2) {
+      onUpdateThiefDailyStock(todayKey, createDailyStock(todayKey));
+    }
+  }, [todayKey, gameState.thiefDailyStockDate, gameState.thiefDailyStock, onUpdateThiefDailyStock]);
 
   const goods = useMemo(() => {
-    const fish = gameState.keepnet.filter(f => !f.isMutant).map(f => ({
-      kind: 'fish' as const, uid: f.uid, name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
-      detail: `${f.weightKg.toFixed(2)} кг · ${f.lengthCm} см`, price: Math.max(1, f.value), category: 'Улов',
-    }));
-    const loot = gameState.foundLoot.filter(l => {
-      const def = LOOT_MAP[l.itemId];
-      if (!def || def.category === 'consumable' || BLOCKED_LOOT_IDS.has(l.itemId)) return false;
-      const text = (l.itemId + ' ' + def.name).toLowerCase();
-      return !/бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карт|map|мутант/.test(text);
-    }).map(l => ({
-      kind: 'loot' as const, uid: l.uid, name: LOOT_MAP[l.itemId]?.name ?? l.itemId,
-      detail: 'Знахідка', price: Math.max(1, l.value), category: 'Знахідки',
-    }));
-    const stock = (kind: string, entries: { id: string; name: string; price: number }[], counts: Record<string, number>) =>
-      entries.filter(item => (counts[item.id] ?? 0) > 0 && !BLOCKED_LOOT_IDS.has(item.id) && !/бурштин|amber|монет|карт|map|мутант/i.test(item.id + ' ' + item.name))
-        .map(item => ({ kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name, detail: `У наявності: ${counts[item.id]}`, price: Math.max(1, Math.round(item.price * 0.5)), category: 'Рюкзак' }));
-    const owned = (kind: string, entries: { id: string; name: string; price: number }[], ids: string[], equipped: string[]) =>
-      entries.filter(item => ids.includes(item.id) && !equipped.includes(item.id))
-        .map(item => ({ kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name, detail: 'Спорядження · не встановлено', price: Math.max(1, Math.round(item.price * 0.5)), category: 'Спорядження' }));
-    const consumables = Object.entries(gameState.consumableInventory).filter(([id, qty]) => qty > 0 && !BLOCKED_LOOT_IDS.has(id)).flatMap(([id, qty]) => {
-      const def = LOOT_MAP[id];
-      if (!def || /бурштин|amber|золот(?:а монет|і монети)|gold coin|монет|карт|map|мутант/i.test(id + ' ' + def.name)) return [];
-      return [{ kind: 'inventory' as const, uid: id, itemKind: 'consumable', name: def.name, detail: `У наявності: ${qty}`, price: Math.max(1, Math.round(def.sellValue * 0.5)), category: 'Рюкзак' }];
+    const fish = gameState.keepnet
+      .filter(f => !f.isMutant && !FISH_MAP[f.speciesId]?.isMutant)
+      .map(f => {
+        const faunaKind = f.faunaKind ?? FISH_MAP[f.speciesId]?.faunaKind ?? 'fish';
+        return {
+          kind: 'fish' as const, uid: f.uid, name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
+          detail: `${f.weightKg.toFixed(2)} кг · ${f.lengthCm} см`, price: Math.max(1, Math.round(f.value)),
+          category: faunaKind === 'fish' ? 'Риба' : 'Раки та живність', quantity: 1,
+        };
+      });
+    const loot = gameState.foundLoot.filter(entry => !!LOOT_MAP[entry.itemId] && !isBlockedMarketLoot(entry.itemId)).map(entry => {
+      const def = LOOT_MAP[entry.itemId]!;
+      const category = def.category === 'artifact' ? 'Артефакти'
+        : def.category === 'consumable' ? 'Витратні предмети' : 'Знахідки';
+      return {
+        kind: 'loot' as const, uid: entry.uid, name: def.name,
+        detail: def.marketGroup ? `Знахідка · ${def.marketGroup}` : 'Знахідка',
+        price: Math.max(1, Math.round(entry.value)), category, quantity: 1,
+      };
     });
+    const stock = (
+      kind: string, category: string,
+      entries: { id: string; name: string; pricePerPack: number; packSize: number }[],
+      counts: Record<string, number>,
+    ) => entries.filter(item => (counts[item.id] ?? 0) > 0 && !isBlockedMarketLoot(item.id)).map(item => ({
+      kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
+      detail: `У наявності: ${counts[item.id]} шт.`,
+      price: Math.max(1, Math.round((item.pricePerPack / Math.max(1, item.packSize)) * 0.5)),
+      category, quantity: counts[item.id],
+    }));
+    const owned = (
+      kind: string, entries: { id: string; name: string; price: number }[],
+      ids: string[], equipped: string[],
+    ) => entries.filter(item => ids.includes(item.id) && !equipped.includes(item.id)).map(item => ({
+      kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
+      detail: 'Спорядження · не встановлено', price: Math.max(1, Math.round(item.price * 0.5)),
+      category: kind === 'gear' && ['gear_metal_detector', 'gear_magnet_fishing'].includes(item.id)
+        ? 'Металошукач і магніт'
+        : kind === 'gear' ? 'Інше спорядження' : 'Рибальське спорядження',
+      quantity: 1,
+    }));
+    const consumables = Object.entries(gameState.consumableInventory)
+      .filter(([id, qty]) => qty > 0 && !isBlockedMarketLoot(id))
+      .flatMap(([id, qty]) => {
+        const def = LOOT_MAP[id];
+        if (!def || def.category !== 'consumable') return [];
+        return [{
+          kind: 'inventory' as const, uid: id, itemKind: 'consumable', name: def.name,
+          detail: `У наявності: ${qty} шт.`, price: Math.max(1, Math.round(def.sellValue)),
+          category: 'Витратні предмети', quantity: qty,
+        }];
+      });
     const stockItems = [
-      ...stock('bait', BAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.baitInventory),
-      ...stock('flavoring', FLAVORINGS.map(item => ({ ...item, price: item.pricePerPack })), gameState.flavoringInventory),
-      ...stock('groundbait', GROUNDBAITS.map(item => ({ ...item, price: item.pricePerPack })), gameState.groundbaitInventory),
+      ...stock('bait', 'Наживки', BAITS, gameState.baitInventory),
+      ...stock('flavoring', 'Ароматизатори', FLAVORINGS, gameState.flavoringInventory),
+      ...stock('groundbait', 'Прикормки', GROUNDBAITS, gameState.groundbaitInventory),
       ...consumables,
     ];
     const gear = [
@@ -130,6 +301,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
     ];
     return [...fish, ...loot, ...stockItems, ...gear];
   }, [gameState]);
+  const goodsCount = goods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
 
   const saveBubbles = (next: Bubble[]) => {
     setBubbles(next);
@@ -154,31 +326,36 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
     }));
   };
 
-  const startDialogue = () => { setStep(1); setStatus(''); setSelected(null); setShowGoods(false); setStoryNode(null); };
-  const advanceStory = (next: string) => { if (next === 'back') { setStoryNode(null); setStep(0); return; } if (next === 'rare-offers') { setShowRareOffers(true); setStoryNode(null); return; } setStoryNode(next); setShowGoods(false); setSelected(null); };
-  const chooseGoods = () => { setShowGoods(true); setStatus(''); setStep(2); };
+  const startDialogue = () => { setStep(1); setStatus(''); setSelected(null); setShowGoods(false); setStoryNode(null); setActiveRumor(null); setLastPlayerLine(''); };
+  const rollRumor = () => { setActiveRumor(DAILY_RUMORS[Math.floor(Math.random() * DAILY_RUMORS.length)]); setStoryNode(null); setShowGoods(false); setShowRareOffers(false); setStatus(''); setLastPlayerLine(''); };
+  const advanceStory = (next: string, reply?: string) => { if (reply) setLastPlayerLine(reply); if (next === 'back') { setStoryNode(null); setStep(0); return; } if (next === 'rare-offers') { setShowRareOffers(true); setStoryNode(null); return; } setStoryNode(next); setShowGoods(false); setSelected(null); };
+  const chooseGoods = () => { setLastPlayerLine('Покажіть, що у вас є.'); setShowGoods(true); setStatus(''); setStep(2); };
   const chooseItem = (item: typeof goods[number]) => {
-    setSelected(item); setOffer(Math.max(1, Math.round(item.price * 0.85))); setStep(3); setShowGoods(false); setStatus('');
+    const initialOffer = Math.max(1, Math.round(item.price * 0.85));
+    setSelected(item); setSaleQuantity(1); setOffer(initialOffer);
+    setLastPlayerLine(`За «${item.name}» хочу ₴ ${initialOffer}.`);
+    setStep(3); setShowGoods(false); setStatus('');
   };
   const accept = () => {
-    if (!selected || offer <= 0 || offer > selected.price * 1.5) return;
+    if (!selected || offer <= 0 || offer > selected.price * saleQuantity * 1.5) return;
     if (selected.kind === 'fish') onSellFish(selected.uid, offer);
     else if (selected.kind === 'loot') onSellLoot(selected.uid, offer);
-    else onSellInventory(selected.itemKind ?? '', selected.uid, offer);
+    else if (!onSellInventory(selected.itemKind ?? '', selected.uid, offer, saleQuantity)) { setStatus('Цей товар уже відсутній або його не можна продати.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     setStatus(`Домовилися! «${selected.name}» продано за ₴ ${offer}.`);
-    setSelected(null); setStep(4);
+    setLastPlayerLine(`Домовилися. «${selected.name}» за ₴ ${offer}.`); setSelected(null); setSaleQuantity(1); setStep(4);
   };
 
-  const buyerLine = step === 0 ? 'Добридень! Що сьогодні маєте на продаж?' :
+  const buyerLine = activeRumor ? activeRumor.text : storyNode && MARKET_STORIES[storyNode] ? MARKET_STORIES[storyNode].text : step === 0 ? 'Добридень! Що сьогодні маєте на продаж?' :
     step === 1 ? 'Покажіть, що привезли. Може, щось цікаве знайду.' :
     step === 2 ? 'О, непоганий товар. Скільки хочете?' :
     step === 3 ? `За «${selected?.name ?? 'товар'}» дам ₴ ${offer}. Зійдемося?` :
     'Гарна угода. Заходьте ще!';
-  const sellerLine = step === 0 ? 'Підходьте, добрий товар із Полісся!' :
+  const sellerLine = lastPlayerLine || (step === 0 ? 'Підходьте, добрий товар із Полісся!' :
     step === 1 ? 'Є свіжий улов і різні знахідки. Дивіться.' :
     step === 2 ? 'Оберіть товар у списку.' :
     step === 3 ? 'Можемо трохи поторгуватися.' :
-    status || 'Дякую за покупку!';
+    status || 'Дякую за покупку!');
+  const buyerSpeaker = activeRumor ? `${activeRumor.speaker} · ЧУТКА` : storyNode && MARKET_STORIES[storyNode] ? MARKET_STORIES[storyNode].speaker : 'Кривий · ЗЛОДІЙ';
 
   return (
     <section className="absolute inset-0 z-30 overflow-hidden" aria-label="Торгівля на ринку">
@@ -193,7 +370,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
 
       <div className="absolute inset-0 z-20 pointer-events-none" onPointerMove={pointerMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
         {bubbles.map(b => <article key={b.id} style={{ left: b.x+'%', top: b.y+'%', width: b.width+'%', minHeight: b.height+'%' }} className={`pointer-events-auto absolute rounded-[22px] border-[3px] border-[#49351f] bg-[linear-gradient(145deg,#fff8e7,#e9d5ad)] p-3 text-[#352719] shadow-[0_8px_28px_rgba(0,0,0,.55),inset_0_0_0_2px_rgba(255,255,255,.7)] ${b.id === 'buyer' ? 'rounded-bl-md' : 'rounded-br-md'}`}>
-            <div className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 text-[#986a32]"/><span className="text-[9px] font-black uppercase tracking-widest">{b.id === 'buyer' ? 'Покупець' : 'Ви · продавець'}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className="ml-auto flex items-center gap-1 text-[9px] font-bold text-[#76552e]"><Move className="h-3 w-3"/>Рухати</button>}</div>
+            <div className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 text-[#986a32]"/><span className="text-[9px] font-black uppercase tracking-widest">{b.id === 'buyer' ? buyerSpeaker : 'Ви · гравець'}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className="ml-auto flex items-center gap-1 text-[9px] font-bold text-[#76552e]"><Move className="h-3 w-3"/>Рухати</button>}</div>
             <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-bold leading-snug">{b.id === 'buyer' ? buyerLine : sellerLine}</p>
             {editor && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className="absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded bg-[#79552c]/15 text-[#694a27]"><Maximize2 className="h-4 w-4"/></button>}
             <span className={`absolute -bottom-[12px] ${b.id === 'buyer' ? 'left-5' : 'right-5'} h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] border-[#49351f] bg-[#ead8b5]`}/>
@@ -204,12 +381,34 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
         <div className="mx-auto max-h-[43dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-amber-200/35 bg-[#100e0a]/95 p-3 text-white shadow-[0_-10px_35px_rgba(0,0,0,.6)] backdrop-blur-xl">
           <div className="mb-2 flex items-center justify-between"><p className="text-[10px] font-black tracking-[.18em] text-amber-200">ПРИЛАВОК · РОЗМОВА ЗІ ЗЛОДІЄМ</p><span className="flex items-center gap-1 text-xs font-black text-amber-100"><Coins className="h-3.5 w-3.5"/>{gameState.credits} ₴</span></div>
           {editor ? <p className="rounded-lg bg-amber-300/10 p-2 text-[10px] text-amber-100">Перетягни хмаринку за «Рухати», зміни розмір за куток. Позиції збережуться на цьому пристрої.</p> :
-            showRareOffers ? <div className="space-y-2">{RARE_OFFERS.map(item => <article key={item.id} className="rounded-xl border border-amber-200/20 bg-white/[.06] p-3"><div className="flex items-start justify-between gap-2"><b className="text-xs text-amber-100">{item.name}</b><b className="shrink-0 text-xs text-amber-300">₴ {item.price}</b></div><p className="my-2 text-[10px] leading-relaxed text-white/65">{item.description}</p><button type="button" disabled={gameState.credits < item.price} onClick={() => { onBuyMarketLoot(item.itemId, item.price); setShowRareOffers(false); setStatus(`Придбано: ${item.name}. Перевір знахідки в рюкзаку.`); setStep(4); }} className="w-full rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">{gameState.credits < item.price ? 'Не вистачає грошей' : `Купити за ₴ ${item.price}`}</button></article>)}<button type="button" onClick={() => { setShowRareOffers(false); setStoryNode('valuable'); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Назад до розмови</button></div> :
-            storyNode && MARKET_STORIES[storyNode] ? <div className="space-y-2"><div className="rounded-xl border border-amber-200/20 bg-amber-100/[.07] p-3"><p className="mb-1 text-[9px] font-black uppercase tracking-widest text-amber-200">{MARKET_STORIES[storyNode].speaker}</p><p className="text-xs leading-relaxed text-amber-50">{MARKET_STORIES[storyNode].text}</p></div><div className="grid grid-cols-1 gap-1.5">{MARKET_STORIES[storyNode].choices.map(choice => <button key={choice.label} type="button" onClick={() => advanceStory(choice.next)} className="rounded-lg border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left text-[11px] font-semibold text-white hover:bg-amber-200/10">{choice.label}</button>)}</div></div> :
-            showGoods ? <div className="space-y-1.5">{goods.length ? goods.map(item => <button key={item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{item.category} · {item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}</b></button>) : <p className="p-3 text-center text-xs text-white/60">Немає доступного товару. Мутантів, бурштину, карт і золотих монет тут не приймають.</p>}</div> :
-            selected ? <div className="space-y-2"><p className="text-xs">Покупець пропонує торг за <b>{selected.name}</b>. Початкова оцінка: ₴ {selected.price}.</p><div className="flex items-center gap-2"><label className="text-[10px] text-white/60" htmlFor="market-offer">Ціна</label><input id="market-offer" type="number" min="1" max={Math.round(selected.price*1.5)} value={offer} onChange={e => setOffer(Number(e.target.value))} className="min-w-0 flex-1 rounded-lg border border-amber-100/25 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100"/></div><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setOffer(selected.price)} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[10px] font-bold">Повна ціна</button><button type="button" onClick={accept} disabled={offer < 1 || offer > selected.price*1.5} className="rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">Погодитися · ₴ {offer}</button></div><button type="button" onClick={() => { setSelected(null); setStep(2); setShowGoods(true); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Інший товар</button></div> :
-            <div className="grid grid-cols-2 gap-2">{step === 0 ? <><button type="button" onClick={() => { setStoryNode('board'); setStatus(''); }} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-bold text-amber-50">Чутки, історії й події</button><button type="button" onClick={startDialogue} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-bold text-amber-50">Поговорити зі злодієм</button><button type="button" onClick={() => { setShowGoods(true); setStatus(''); setStep(2); setSelected(null); setStoryNode(null); setShowRareOffers(false); }} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goods.length})</button></> : <><button type="button" onClick={chooseGoods} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goods.length})</button><button type="button" onClick={() => { setStep(0); setStatus(''); setSelected(null); setShowGoods(false); setStoryNode(null); }} className="rounded-xl border border-white/15 px-3 py-3 text-xs font-bold">Завершити розмову</button></>}</div>}
-          {!editor && <p className="mt-2 text-[9px] text-white/40">Можна продавати звичайний улов, дозволені знахідки, запаси та неекіпіроване спорядження. Мутантів, бурштин, карти та золоті монети не приймають.</p>}
+            showRareOffers ? <div className="space-y-2"><p className="rounded-lg border border-amber-300/25 bg-amber-300/10 p-2 text-[10px] text-amber-100">Лише дві особливі пропозиції на сьогодні. Нові з’являться наступного реального календарного дня.</p>{dailyStock.map((stock) => { const item = RARE_OFFERS.find(entry => entry.itemId === stock.itemId); if (!item) return null; const bought = purchasedToday.includes(stock.itemId); const regularPrice = item.price; return <article key={stock.itemId} className="rounded-xl border border-amber-200/20 bg-white/[.06] p-3"><div className="flex items-start justify-between gap-2"><b className="text-xs text-amber-100">{item.name}</b><div className="text-right"><s className="block text-[9px] text-white/40">₴ {regularPrice}</s><b className="shrink-0 text-xs text-amber-300">₴ {stock.price}</b></div></div><p className="my-2 text-[10px] leading-relaxed text-white/65">{item.description}</p><p className="mb-2 text-[9px] font-bold text-emerald-300">На 50% дешевше за звичайну ціну</p><button type="button" disabled={bought || gameState.credits < stock.price} onClick={() => { onBuyMarketLoot(stock.itemId, stock.price); setStatus(`Угода оформлюється: ${item.name}.`); setStep(4); }} className="w-full rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">{bought ? 'Сьогодні вже продано' : gameState.credits < stock.price ? 'Не вистачає грошей' : `Купити за ₴ ${stock.price}`}</button></article>; })}<button type="button" onClick={() => { setShowRareOffers(false); setStoryNode('valuable'); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Назад до розмови</button></div> :
+            activeRumor ? <div className="space-y-2"><p className="rounded-lg border border-amber-200/20 bg-amber-100/[.06] px-3 py-2 text-center text-[10px] text-amber-100">Слухаєш місцеві балачки. Кожне натискання — нова випадкова історія.</p><button type="button" onClick={rollRumor} className="w-full rounded-lg bg-amber-500 px-3 py-2.5 text-[11px] font-black text-black">ЩЕ ОДНУ ЧУТКУ</button><button type="button" onClick={() => { setActiveRumor(null); setStep(0); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">До розмови</button></div> : storyNode && MARKET_STORIES[storyNode] ? <div className="space-y-2"><p className="px-1 text-[10px] font-bold text-amber-200">Оберіть свою відповідь — вона з’явиться у вашій хмаринці.</p><div className="grid grid-cols-1 gap-1.5">{MARKET_STORIES[storyNode].choices.map(choice => <button key={choice.label} type="button" onClick={() => advanceStory(choice.next, choice.label)} className="rounded-lg border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left text-[11px] font-semibold text-white hover:bg-amber-200/10">{choice.label}</button>)}</div></div> :
+            showGoods ? <div className="space-y-2">
+              {(() => {
+                const groupFor = (item: typeof goods[number]) => item.category;
+                const groups = [
+                  'Усі', 'Риба', 'Раки та живність', 'Знахідки', 'Артефакти',
+                  'Наживки', 'Ароматизатори', 'Прикормки', 'Витратні предмети',
+                  'Рибальське спорядження', 'Металошукач і магніт', 'Інше спорядження',
+                ];
+                const visibleGoods = goodsCategory === 'Усі' ? goods : goods.filter(item => groupFor(item) === goodsCategory);
+                return <>
+                  <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Категорії товарів">
+                    {groups.map(group => {
+                      const count = group === 'Усі' ? goodsCount : goods.filter(item => groupFor(item) === group).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+                      return <button key={group} type="button" role="tab" aria-selected={goodsCategory === group} onClick={() => setGoodsCategory(group)} className={`shrink-0 rounded-lg border px-2.5 py-2 text-[10px] font-black ${goodsCategory === group ? 'border-amber-300 bg-amber-400 text-black' : 'border-amber-100/20 bg-white/[.06] text-amber-50'}`}>{group} <span className="opacity-70">{count}</span></button>;
+                    })}
+                  </div>
+                  <div className="space-y-1.5">
+                    {visibleGoods.length ? visibleGoods.map(item => <button key={item.kind + ':' + item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{groupFor(item)} · {item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}{item.kind === 'inventory' ? '/шт.' : ''}</b></button>) : <p className="p-3 text-center text-xs text-white/60">У цій категорії зараз немає товарів.</p>}
+                  </div>
+                </>;
+              })()}
+              {!goods.length && <p className="p-3 text-center text-xs text-white/60">Поки що немає товарів для продажу. Мутанти, карти, золоті монети й бурштин не приймаються.</p>}
+            </div> :
+            selected ? <div className="space-y-2"><p className="text-xs">Торг за <b>{selected.name}</b>. Базова ціна: ₴ {selected.price} за одиницю.</p>{selected.kind === 'inventory' && (selected.quantity ?? 1) > 1 && <div className="flex items-center justify-between gap-3"><label className="text-[10px] text-white/60" htmlFor="market-quantity">Кількість (до {selected.quantity})</label><input id="market-quantity" type="number" min="1" max={selected.quantity} value={saleQuantity} onChange={e => { const next = clamp(Math.floor(Number(e.target.value) || 1), 1, selected.quantity ?? 1); setSaleQuantity(next); setOffer(Math.max(1, Math.round(selected.price * next * 0.85))); }} className="w-24 rounded-lg border border-amber-100/25 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100"/></div>}<p className="text-[10px] text-amber-200/70">Оцінка за вибрану кількість: ₴ {selected.price * saleQuantity}</p><div className="flex items-center gap-2"><label className="text-[10px] text-white/60" htmlFor="market-offer">Ваша ціна за все</label><input id="market-offer" type="number" min="1" max={Math.round(selected.price*saleQuantity*1.5)} value={offer} onChange={e => setOffer(Number(e.target.value))} className="min-w-0 flex-1 rounded-lg border border-amber-100/25 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100"/></div><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setOffer(selected.price * saleQuantity)} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[10px] font-bold">Повна оцінка</button><button type="button" onClick={accept} disabled={offer < 1 || offer > selected.price*saleQuantity*1.5} className="rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">Погодитися · ₴ {offer}</button></div><button type="button" onClick={() => { setSelected(null); setStep(2); setShowGoods(true); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Інший товар</button></div> :
+            <div className="grid grid-cols-2 gap-2">{step === 0 ? <><button type="button" onClick={rollRumor} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-black tracking-widest text-amber-50">ЧУТКИ</button><button type="button" onClick={startDialogue} className="rounded-xl border border-amber-100/25 bg-white/[.06] px-3 py-3 text-xs font-bold text-amber-50">Поговорити зі злодієм</button><button type="button" onClick={() => { setShowGoods(true); setStatus(''); setStep(2); setSelected(null); setStoryNode(null); setShowRareOffers(false); }} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goodsCount})</button></> : <><button type="button" onClick={chooseGoods} className="rounded-xl bg-amber-500 px-3 py-3 text-xs font-black text-black">Продати товар ({goodsCount})</button><button type="button" onClick={() => { setStep(0); setStatus(''); setSelected(null); setShowGoods(false); setStoryNode(null); }} className="rounded-xl border border-white/15 px-3 py-3 text-xs font-bold">Завершити розмову</button></>}</div>}
+          {!editor && <p className="mt-2 text-[9px] text-white/40">Продаж доступний для улову, живності, знахідок, артефактів, витратних предметів і неекіпірованого спорядження. Мутанти, карти, золоті монети й бурштин не продаються. Екіпіроване спорядження залишається у вас.</p>}
         </div>
       </div>
     </section>
