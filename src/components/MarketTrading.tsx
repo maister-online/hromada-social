@@ -33,7 +33,7 @@ const RARE_OFFERS: RareOffer[] = LOOT_ITEMS
     id: item.id,
     name: item.name,
     description: item.description,
-    price: Math.max(35, Math.round(item.sellValue * 1.55)),
+    price: Math.max(1, item.sellValue),
     itemId: item.id,
   }))
   .sort((a, b) => b.price - a.price);
