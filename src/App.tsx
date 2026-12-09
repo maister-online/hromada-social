@@ -1245,6 +1245,33 @@ export default function App() {
     [showToast]
   );
 
+  const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number) => {
+    const payout = Math.max(1, Math.round(finalPrice));
+    setGameState((prev) => {
+      const has = (record: Record<string, number>) => (record[itemId] ?? 0) > 0;
+      const takeOne = (record: Record<string, number>) => ({ ...record, [itemId]: Math.max(0, (record[itemId] ?? 0) - 1) });
+      let patch: Partial<SaveState> | null = null;
+      if (kind === 'bait' && has(prev.baitInventory)) patch = { baitInventory: takeOne(prev.baitInventory) };
+      else if (kind === 'flavoring' && has(prev.flavoringInventory)) patch = { flavoringInventory: takeOne(prev.flavoringInventory) };
+      else if (kind === 'groundbait' && has(prev.groundbaitInventory)) patch = { groundbaitInventory: takeOne(prev.groundbaitInventory) };
+      else if (kind === 'consumable' && has(prev.consumableInventory) && itemId !== 'mdx_treasure_map') patch = { consumableInventory: takeOne(prev.consumableInventory) };
+      else if (kind === 'rod' && prev.ownedRodIds.includes(itemId) && prev.equippedRodId !== itemId) patch = { ownedRodIds: prev.ownedRodIds.filter(id => id !== itemId) };
+      else if (kind === 'reel' && prev.ownedReelIds.includes(itemId) && prev.equippedReelId !== itemId) patch = { ownedReelIds: prev.ownedReelIds.filter(id => id !== itemId) };
+      else if (kind === 'line' && prev.ownedLineIds.includes(itemId) && prev.equippedLineId !== itemId) patch = { ownedLineIds: prev.ownedLineIds.filter(id => id !== itemId) };
+      else if (kind === 'float' && prev.ownedFloatIds.includes(itemId) && prev.equippedFloatId !== itemId) patch = { ownedFloatIds: prev.ownedFloatIds.filter(id => id !== itemId) };
+      else if (kind === 'hook' && prev.ownedHookIds.includes(itemId) && prev.equippedHookId !== itemId) patch = { ownedHookIds: prev.ownedHookIds.filter(id => id !== itemId) };
+      else if (kind === 'sinker' && prev.ownedSinkerIds.includes(itemId) && prev.equippedSinkerId !== itemId) patch = { ownedSinkerIds: prev.ownedSinkerIds.filter(id => id !== itemId) };
+      else if (kind === 'feeder' && prev.ownedFeederIds.includes(itemId) && prev.equippedFeederId !== itemId) patch = { ownedFeederIds: prev.ownedFeederIds.filter(id => id !== itemId) };
+      else if (kind === 'accessory' && prev.ownedAccessoryIds.includes(itemId) && !prev.equippedAccessoryIds.includes(itemId)) patch = { ownedAccessoryIds: prev.ownedAccessoryIds.filter(id => id !== itemId) };
+      else if (kind === 'bottomRig' && prev.ownedBottomRigIds.includes(itemId) && prev.equippedBottomRigId !== itemId) patch = { ownedBottomRigIds: prev.ownedBottomRigIds.filter(id => id !== itemId) };
+      else if (kind === 'gear' && prev.ownedGearIds.includes(itemId) && !prev.equippedGearIds.includes(itemId)) patch = { ownedGearIds: prev.ownedGearIds.filter(id => id !== itemId) };
+      if (!patch) return prev;
+      return { ...prev, ...patch, credits: prev.credits + payout, totalEarnedCredits: prev.totalEarnedCredits + payout };
+    });
+    audioEngine.playCoin();
+    showToast(`Продано з рюкзака за ₴ ${payout}`);
+  }, [showToast]);
+
   const handleSellAll = useCallback(() => {
     const cur = stateRef.current;
     if (cur.keepnet.length === 0) return;
@@ -2054,6 +2081,7 @@ export default function App() {
           gameState={gameState}
           onSellMarketFish={handleSellFish}
           onSellMarketLoot={handleSellLoot}
+          onSellMarketInventory={handleSellMarketInventory}
           onBack={() => setScreen('MAP')}
           onChangeCredits={(delta) => setGameState((current) => ({ ...current, credits: Math.max(0, current.credits + delta) }))}
         />
