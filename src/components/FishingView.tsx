@@ -120,7 +120,7 @@ interface FishingViewProps {
   onCatchFish: (fish: CaughtFish, released: boolean) => void;
   onFindLoot: (item: LootItemDef, entry: FoundLootEntry) => void;
   onUseConsumable: (itemId: string) => void;
-  onClockAndRadTick: (deltaHours: number, radDelta: number) => void;
+  onClockAndRadTick: (deltaHours: number) => void;
   onSelectRod: (rodId: string) => void;
   onSelectReel: (reelId: string) => void;
   onSelectLine: (lineId: string) => void;
@@ -928,7 +928,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         return;
       }
       // Радіація вимкнена в усіх поточних локаціях; увімкнемо її лише в окремій майбутній зоні.
-      onClockAndRadTick(0.025, 0);
+      onClockAndRadTick(0.025);
     }, 500);
     return () => window.clearInterval(id);
   }, [
