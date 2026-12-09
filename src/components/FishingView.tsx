@@ -256,10 +256,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
       (sum, g) => sum + (g.snagEscapeBonus ?? 0),
       0
     );
-    const gearRadResistBonus = equippedGearItems.reduce(
-      (sum, g) => sum + (g.radResistBonus ?? 0),
-      0
-    );
 
     const accBiteSpeedBonus = equippedAccessories.reduce(
       (sum, a) => sum + a.biteSpeedBonus,
@@ -335,7 +331,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
       snagRiskMult,
       gearSnagEscapeBonus,
       gearLandingBonus,
-      gearRadResistBonus,
       hookRetentionBonus: hookDef.hookRetentionBonus,
       hasBottomRig,
       hasFeeder,
@@ -920,7 +915,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     tensionRatio,
   ]);
 
-  // Game clock and radiation tick
+  // Game clock tick
   useEffect(() => {
     const id = window.setInterval(() => {
       if (
@@ -939,13 +934,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
   }, [
     caughtLoot,
     caughtResult,
-    gameState.radSuitLevel,
     gameState.timeOfDay,
     isModalOpen,
     location.anomalyActivity,
-    location.radiationLevel,
     onClockAndRadTick,
-    rigStats.gearRadResistBonus,
     showKeepnet,
     showRigDrawer,
     showSonar,
@@ -1529,11 +1521,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     ? keepnetWeight + caughtResult.weightKg <= keepnetCap
     : true;
 
-  const antiradQty = gameState.consumableInventory['antirad_ai2'] ?? 0;
   const energyQty = gameState.consumableInventory['energy_stalker'] ?? 0;
-  const hungerFoods = LOOT_ITEMS.filter(
-    (i) => i.category === 'consumable' && i.isFood && (gameState.consumableInventory[i.id] ?? 0) > 0
-  );
 
   const filteredBaits = useMemo(() => {
     return BAITS.filter((b) => baitFilter === 'all' || b.category === baitFilter).sort(
@@ -1725,7 +1713,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <div><div className="text-slate-400">Золото</div><div className="font-mono-num font-semibold text-yellow-300">◈ {gameState.goldCoins ?? 0}</div></div>
               <div><div className="text-slate-400">Бурштин</div><div className="font-mono-num font-semibold text-orange-300">◆ {gameState.amberShards ?? 0}</div></div>
               <div><div className="text-slate-400">Садок</div><div className="font-mono-num font-semibold text-slate-100">{keepnetWeight.toFixed(1)} / {keepnetCap} кг</div></div>
-              <div><div className="text-slate-400">Голод</div><div className="font-mono-num text-amber-200">{Math.round(gameState.hunger)}%</div></div>
               <div><div className="text-slate-400">Вудка</div><div className="truncate text-slate-100">{Math.round(rodDurability)}%</div></div>
             </div>
 
@@ -1733,12 +1720,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('bait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Наживка · {bait.name}</button>
               <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('groundbait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Прикормка · {activeGbDef?.name ?? (activeGb ? 'Активна' : 'обрати')}</button>
               {energyQty > 0 && !isEnergyActive && <button type="button" onClick={() => { onUseConsumable('energy_stalker'); setShowLocationMenu(false); }} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold">Енергетик ({energyQty})</button>}
-              {gameState.hunger < 85 && hungerFoods.slice(0, 2).map((food) => {
-                const qty = gameState.consumableInventory[food.id] ?? 0;
-                const label = food.id === 'herbal_tea' ? 'Чай' : food.id === 'canned_stew' ? 'Тушкованка' : 'Шоколад';
-                return <button key={food.id} type="button" onClick={() => { onUseConsumable(food.id); setShowLocationMenu(false); }} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold">{label} ({qty})</button>;
-              })}
-
               <button type="button" onClick={() => { setShowLocationMenu(false); setRigTab('rod'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Wrench className="mr-2 inline h-4 w-4 text-sky-300" />Екіпіровка</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); setShowKeepnet(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Package className="mr-2 inline h-4 w-4 text-amber-300" />Садок ({gameState.keepnet.length})</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); onOpenQuests(); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><ScrollText className="mr-2 inline h-4 w-4 text-emerald-300" />Завдання</button>
@@ -2557,7 +2538,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="col-span-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-slate-300">
                     Одяг, захист, інструменти, техніка та транспорт. Натисни на предмет, щоб одягнути або зняти його. Активні речі впливають на характеристики рибалки.
-                    <div className="mt-1 text-[11px] text-slate-500">Захист костюма: рівень {gameState.radSuitLevel} · Ехолот: вбудований, доступний із початку гри</div>
                   </div>
                   {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).map((item) => {
                     const active = gameState.equippedGearIds.includes(item.id);
