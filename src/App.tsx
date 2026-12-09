@@ -2070,8 +2070,7 @@ export default function App() {
           goldCoins={gameState.goldCoins ?? 0}
           amberShards={gameState.amberShards ?? 0}
           level={gameState.level}
-          radSuitLevel={gameState.radSuitLevel}
-          hunger={gameState.hunger} keepnetCount={gameState.keepnet.length}
+          keepnetCount={gameState.keepnet.length}
           keepnetWeightKg={keepnetWeight}
           keepnetCapacityKg={keepnetCap}
           readyQuestsCount={readyQuestsCount}
@@ -2181,8 +2180,8 @@ export default function App() {
           compact
           userId={user.uid}
           currentLocationId={gameState.currentLocationId} day={gameState.day} timeOfDay={gameState.timeOfDay}
-          weather={gameState.weather} credits={gameState.credits} goldCoins={gameState.goldCoins ?? 0} amberShards={gameState.amberShards ?? 0} level={gameState.level} radSuitLevel={gameState.radSuitLevel}
-          hunger={gameState.hunger} keepnetCount={gameState.keepnet.length} keepnetWeightKg={keepnetWeight}
+          weather={gameState.weather} credits={gameState.credits} goldCoins={gameState.goldCoins ?? 0} amberShards={gameState.amberShards ?? 0} level={gameState.level}
+          keepnetCount={gameState.keepnet.length} keepnetWeightKg={keepnetWeight}
           keepnetCapacityKg={keepnetCap} readyQuestsCount={readyQuestsCount}
           visitedLocationIds={gameState.visitedLocationIds} activeGroundbaitLocs={activeGroundbaitLocs}
           onSelectDestination={handleSelectDestination}
