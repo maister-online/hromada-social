@@ -27,6 +27,7 @@ type CityPlace = {
 };
 
 const CAFE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Cafe_interior_with_seller_and_41fdc465_2K.jpg`;
+const MARKET_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/markup_1000004758~2.jpg`;
 const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
   encodeURIComponent('Зроби_мега_різкість_9392a4f5_2K.jpg');
@@ -60,6 +61,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
+  const [marketImageFailed, setMarketImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [places, setPlaces] = useState<CityPlace[]>(() => DEFAULT_PLACES.map((place) => ({ ...place })));
   const [draggingId, setDraggingId] = useState<PlaceId | null>(null);
@@ -200,6 +202,36 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
 
       {activePlace?.id === 'gameclub' ? (
         <GameClub userId={userId} playerName={playerName} playerAvatar={playerAvatar} credits={credits} onChangeCredits={onChangeCredits} onClose={() => setActiveId(null)} />
+      ) : activePlace?.id === 'market' ? (
+        <section className="city-market-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Центральний ринок Рокитного">
+          {!marketImageFailed ? (
+            <img
+              src={MARKET_IMAGE_URL}
+              alt="Поліський ринок у Рокитному"
+              draggable={false}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setMarketImageFailed(true)}
+              className="absolute inset-0 h-full w-full select-none object-cover object-center"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#17110c] p-6 text-center">
+              <div>
+                <p className="text-lg font-bold text-amber-100">Фото ринку не завантажилося</p>
+                <button type="button" onClick={() => setMarketImageFailed(false)} className="mt-4 rounded-lg border border-amber-100/30 bg-black/40 px-4 py-2 text-xs font-bold text-amber-50">Спробувати ще раз</button>
+              </div>
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+            <div className="rounded-lg border border-amber-100/25 bg-black/50 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
+              <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
+              <h2 className="text-base font-black">Центральний ринок</h2>
+            </div>
+            <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/55 text-amber-50 shadow-lg backdrop-blur-sm">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </section>
       ) : activePlace?.id === 'cafe' ? (
         <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">
           <div
@@ -291,7 +323,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           </div>
         </section>
       )}
-      {activeId !== 'gameclub' && activeId !== 'cafe' && <CityChat />}
+      {activeId !== 'gameclub' && activeId !== 'cafe' && activeId !== 'market' && <CityChat />}
     </main>
   );
 };
