@@ -1245,15 +1245,24 @@ export default function App() {
     [showToast]
   );
 
-  const handleBuyMarketLoot = useCallback((itemId: string, price: number) => {
+  const handleBuyMarketLoot = useCallback((itemId: string, _price: number) => {
     const def = LOOT_MAP[itemId];
-    if (!def || !['loot_pocket_watch', 'loot_brass_compass', 'loot_gold_chain'].includes(itemId)) return;
+    if (!def || !['rare', 'epic', 'legendary'].includes(def.rarity) ||
+      def.category === 'consumable' ||
+      ['loot_amber', 'loot_coin', 'mdx_treasure_map'].includes(itemId)) return;
+    const purchasePrice = Math.max(35, Math.round(def.sellValue * 1.55));
+    let purchased = false;
     setGameState((prev) => {
-      if (prev.credits < price) return prev;
-      return { ...prev, credits: prev.credits - price, foundLoot: [...prev.foundLoot, { uid: `market-${itemId}-${Date.now()}`, itemId, locationId: prev.currentLocationId, foundDay: prev.day, value: def.sellValue }] };
+      if (prev.credits < purchasePrice) return prev;
+      purchased = true;
+      return { ...prev, credits: prev.credits - purchasePrice, foundLoot: [...prev.foundLoot, {
+        uid: `thief-${itemId}-${Date.now()}`, itemId, locationId: prev.currentLocationId, foundDay: prev.day, value: def.sellValue,
+      }] };
     });
-    audioEngine.playCoin();
-    showToast(`Придбано: ${def.name}. Річ додано до знахідок.`);
+    if (purchased) {
+      audioEngine.playCoin();
+      showToast(`Придбано: ${def.name}. Річ додано до знахідок у рюкзаку.`);
+    } else showToast('Не вистачає гривень на цю знахідку.');
   }, [showToast]);
 
   const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number) => {
