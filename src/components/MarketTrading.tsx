@@ -336,8 +336,6 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
     setLastPlayerLine(`За «${item.name}» хочу ₴ ${initialOffer}.`);
     setStep(3); setShowGoods(false); setStatus('');
   };
-    setSelected(item); setOffer(Math.max(1, Math.round(item.price * 0.85))); setLastPlayerLine(`За «${item.name}» хочу ₴ ${Math.max(1, Math.round(item.price * 0.85))}.`); setStep(3); setShowGoods(false); setStatus('');
-  };
   const accept = () => {
     if (!selected || offer <= 0 || offer > selected.price * saleQuantity * 1.5) return;
     if (selected.kind === 'fish') onSellFish(selected.uid, offer);
