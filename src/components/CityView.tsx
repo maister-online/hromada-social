@@ -3,7 +3,7 @@ import { CityChat } from '../online/CityChat';
 import { GameClub } from './GameClub';
 import { MarketTrading } from './MarketTrading';
 import type { SaveState } from '../game/types';
-import { Coins, Gem, MapPin, X, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, Coins, Gem, MapPin, X } from 'lucide-react';
 
 type PlaceId =
   | 'market' | 'shop' | 'trade' | 'amber' | 'cafe' | 'warehouse'
@@ -169,6 +169,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <span title="Золото" className="flex min-w-0 items-center gap-1 rounded-full border border-yellow-200/20 bg-yellow-200/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-yellow-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-yellow-300" />{goldCoins}</span>
           <span title="Бурштин" className="flex min-w-0 items-center gap-1 rounded-full border border-orange-200/20 bg-orange-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-orange-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-orange-300" />{amberShards}</span>
         </div>
+        <button type="button" onClick={onBack} aria-label="Повернутися до карти" className="pointer-events-auto absolute left-2 top-[58px] inline-flex min-h-9 items-center gap-1.5 rounded-full border border-emerald-200/30 bg-[#07130e]/90 px-3 py-1.5 text-[10px] font-black text-emerald-50 shadow-lg backdrop-blur sm:left-4 sm:top-[70px]"><ArrowLeft className="h-3.5 w-3.5" /> До карти</button>
         <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
       </header>
 
@@ -325,10 +326,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <p className="mt-4 text-sm leading-relaxed text-white/75">{activePlace.description}</p>
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {activePlace.services.map((service) => <div key={service} className="rounded-lg border border-white/10 bg-white/[.045] px-3 py-2 text-xs text-white/75">{service}</div>)}
-          </div>
-          <div className="mt-4 flex items-center justify-between border-t border-amber-200/20 pt-3">
-            <span className="text-[10px] font-bold tracking-wider text-amber-300">ЛОКАЦІЯ ГОТУЄТЬСЯ</span>
-            <span className="inline-flex items-center gap-1 text-[10px] text-white/45">Деталі закладу <ArrowUpRight className="h-3 w-3" /></span>
           </div>
         </section>
       )}
