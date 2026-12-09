@@ -537,8 +537,25 @@ if (evalResult.freeSpinsAwarded > 0) {
     if (savedState.riskableWin <= 0 || isSpinning) return;
     soundEngine.playWin(false, 'aztec');
     setMatrixMessage(`ЗАБРАНО ${savedState.riskableWin.toLocaleString('uk-UA')} ГРН`);
-    onUpdateState({ ...savedState, riskableWin: 0, riskRoundId: null });
-  }, [savedState, isSpinning, onUpdateState]);
+    onUpdateState((prev) => ({ ...prev, riskableWin: 0, riskRoundId: null }));
+  }, [savedState.riskableWin, isSpinning, onUpdateState]);
+
+  // The risk feature is a single attempt per winning spin: after a win or tie,
+  // the player may collect the current amount but cannot start another attempt.
+  const handleTakeRiskWin = useCallback(() => {
+    if (!riskScene || riskScene.busy || riskScene.outcome === 'lost') return;
+    const amount = riskScene.currentAmount;
+    soundEngine.playWin(false, 'aztec');
+    setMatrixMessage(`ЗАБРАНО ${amount.toLocaleString('uk-UA')} ГРН`);
+    onUpdateState((prev) => ({
+      ...prev,
+      lastWin: amount,
+      riskableWin: 0,
+      riskRoundId: null,
+      riskScene: null,
+    }));
+    setRiskScene(null);
+  }, [riskScene, onUpdateState]);
 
   const handlePickRiskCard = async (idx: number) => {
     if (!riskScene || riskScene.outcome !== 'choosing' || riskScene.busy) return;
@@ -548,10 +565,21 @@ if (evalResult.freeSpinsAwarded > 0) {
 
     if (picked.rank > dealer.rank) {
       setRiskScene({ ...riskScene, revealedIdx: idx, busy: true });
-      await onCreditWin(riskScene.roundId, riskScene.currentAmount, `Піраміди · Ризик-гра DOUBLE (×2)`);
+      await onCreditWin(
+        riskScene.roundId,
+        riskScene.currentAmount,
+        `Піраміди · Ризик-гра DOUBLE (×2)`,
+        `credit-double-${riskScene.roundId}`
+      );
       soundEngine.playWin(false, 'aztec');
       const doubled = Math.round(riskScene.currentAmount * 2 * 100) / 100;
-      onUpdateState({ ...savedState, lastWin: doubled, riskableWin: doubled });
+      // Consume the round's only double chance immediately after a successful pick.
+      onUpdateState((prev) => ({
+        ...prev,
+        lastWin: doubled,
+        riskableWin: doubled,
+        riskRoundId: null,
+      }));
       setMatrixMessage(`ПОДВІЙНИЙ ВИГРАШ ${doubled.toLocaleString('uk-UA')}`);
       setRiskScene({
         ...riskScene,
@@ -576,19 +604,6 @@ if (evalResult.freeSpinsAwarded > 0) {
         busy: false,
       });
     }
-  };
-
-  const handleNextRiskRound = async () => {
-    if (!riskScene) return;
-    soundEngine.playCardFlip();
-    const hand = await requestRiskHand();
-    setRiskScene({
-      ...riskScene,
-      dealer: hand.dealer,
-      choices: hand.choices,
-      revealedIdx: null,
-      outcome: 'choosing',
-    });
   };
 
   // Keyboard shortcuts (Space = Start/Skip, Up/Down = Bet, Left/Right = Lines, D = Double)
@@ -806,7 +821,7 @@ if (evalResult.freeSpinsAwarded > 0) {
 
   const busyMachine = isSpinning || bonusStage.type !== 'none' || Boolean(riskScene?.active);
   const canAdjustBetOrLines = !busyMachine && savedState.freeSpinsLeft === 0;
-  const canDouble = savedState.riskableWin > 0 && canAdjustBetOrLines;
+  const canDouble = savedState.riskableWin > 0 && Boolean(savedState.riskRoundId) && canAdjustBetOrLines;
   const maxJackpotWin = Math.round(lineBet * 820 * 2);
 
   return (
@@ -1295,46 +1310,31 @@ if (evalResult.freeSpinsAwarded > 0) {
             {riskScene.outcome === 'won' && (
               <div className="space-y-3">
                 <div className="text-base font-bold text-emerald-300">
-                  Перемога! Виграш подвоєно до {riskScene.currentAmount.toLocaleString('uk-UA')} грн!
+                  Перемога! Виграш подвоєно до {riskScene.currentAmount.toLocaleString('uk-UA')} грн.
+                  Це єдина спроба подвоєння для цього виграшу.
                 </div>
-                <div className="flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleNextRiskRound}
-                    className="min-h-[44px] rounded-xl bg-rose-600 px-5 text-sm font-bold text-white"
-                  >
-                    Подвоїти ще (×2)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRiskScene(null)}
-                    className="min-h-[44px] rounded-xl bg-emerald-500 px-5 text-sm font-bold text-stone-950"
-                  >
-                    Забрати {riskScene.currentAmount.toLocaleString('uk-UA')}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleTakeRiskWin}
+                  className="min-h-[44px] rounded-xl bg-emerald-500 px-6 text-sm font-bold text-stone-950"
+                >
+                  Забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
+                </button>
               </div>
             )}
 
             {riskScene.outcome === 'push' && (
               <div className="space-y-3">
-                <div className="text-base font-bold text-amber-300">Нічия! Сума збережена.</div>
-                <div className="flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleNextRiskRound}
-                    className="min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-bold text-stone-950"
-                  >
-                    Ще раз
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRiskScene(null)}
-                    className="min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-bold text-stone-100"
-                  >
-                    Забрати
-                  </button>
+                <div className="text-base font-bold text-amber-300">
+                  Нічия! Сума збережена. Повторна спроба для цього виграшу недоступна.
                 </div>
+                <button
+                  type="button"
+                  onClick={handleTakeRiskWin}
+                  className="min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-6 text-sm font-bold text-stone-100"
+                >
+                  Забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
+                </button>
               </div>
             )}
 
@@ -1356,7 +1356,7 @@ if (evalResult.freeSpinsAwarded > 0) {
             {riskScene.outcome === 'choosing' && (
               <button
                 type="button"
-                onClick={() => setRiskScene(null)}
+                onClick={handleTakeRiskWin}
                 className="min-h-[42px] rounded-xl border border-white/15 bg-white/5 px-6 text-xs font-semibold text-stone-300"
               >
                 Відмовитися та забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
