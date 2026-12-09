@@ -255,9 +255,9 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
   try {
     const raw = localStorage.getItem(backupAttempt ? SAVE_BACKUP_KEY : SAVE_KEY);
     if (!raw) return backupAttempt ? null : loadSavedGame(true);
-    const parsed = JSON.parse(raw) as Partial<SaveState> & { sanity?: number };
+    const parsed = JSON.parse(raw) as Partial<SaveState> & { sanity?: number; hunger?: number; radiation?: number; radSuitLevel?: number };
     if (!parsed || !parsed.equippedRodId) return null;
-    const { sanity: _legacySanity, ...saved } = parsed;
+    const { sanity: _legacySanity, hunger: _legacyHunger, radiation: _legacyRadiation, radSuitLevel: _legacyRadSuitLevel, ...saved } = parsed;
     const base = createFreshSave();
 
     // Drop progress for quests that no longer exist in the current game version.
@@ -339,7 +339,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       },
       consumableInventory: {
         ...base.consumableInventory,
-        ...(parsed.consumableInventory ?? {}),
+        ...Object.fromEntries(Object.entries(parsed.consumableInventory ?? {}).filter(([id]) => !['antirad_ai2', 'herbal_tea', 'canned_stew', 'dark_chocolate'].includes(id))),
       },
       itemDurability: {
         ...base.itemDurability,
