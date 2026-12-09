@@ -69,7 +69,11 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [cafeDialogues, setCafeDialogues] = useState<CafeDialogue[]>(() => {
     try {
       const saved = localStorage.getItem('wild-polissya-cafe-dialogues-v1');
-      return saved ? JSON.parse(saved) as CafeDialogue[] : DEFAULT_CAFE_DIALOGUES;
+      if (!saved) return DEFAULT_CAFE_DIALOGUES;
+      const parsed: unknown = JSON.parse(saved);
+      return Array.isArray(parsed) && parsed.length === 2 && parsed.every((item) => item && typeof item === 'object' && typeof item.id === 'number' && typeof item.name === 'string' && typeof item.text === 'string' && [item.x, item.y, item.width, item.height].every((value) => typeof value === 'number' && Number.isFinite(value)))
+        ? parsed as CafeDialogue[]
+        : DEFAULT_CAFE_DIALOGUES;
     } catch { return DEFAULT_CAFE_DIALOGUES; }
   });
   const cafeDragRef = useRef<CafeDrag | null>(null);
@@ -96,7 +100,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
     setCafeDialogues((current) => current.map((box) => {
       if (box.id !== drag.id) return box;
       if (drag.mode === 'move') return { ...box, x: Math.max(0, Math.min(100 - box.width, drag.startLeft + dx)), y: Math.max(8, Math.min(100 - box.height, drag.startTop + dy)) };
-      return { ...box, width: Math.max(24, Math.min(70, drag.startWidth + dx)), height: Math.max(14, Math.min(55, drag.startHeight + dy)) };
+      return { ...box, width: Math.max(24, Math.min(70, 100 - box.x, drag.startWidth + dx)), height: Math.max(14, Math.min(55, 100 - box.y, drag.startHeight + dy)) };
     }));
   };
 
@@ -199,7 +203,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
       ) : activePlace?.id === 'cafe' ? (
         <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">
           <div
-            className="absolute inset-0 z-20 touch-none"
+            className="pointer-events-none absolute inset-0 z-20 touch-none"
             onPointerMove={moveCafeDialogueInteraction}
             onPointerUp={() => { cafeDragRef.current = null; }}
             onPointerCancel={() => { cafeDragRef.current = null; }}
@@ -207,17 +211,16 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             {cafeDialogues.map((dialogue, index) => (
               <article
                 key={dialogue.id}
-                className="absolute flex flex-col overflow-hidden rounded-xl border-2 border-[#9b7545]/90 bg-[linear-gradient(145deg,rgba(255,248,222,.96),rgba(224,199,151,.94))] text-[#392719] shadow-[0_8px_28px_rgba(0,0,0,.55),inset_0_0_0_2px_rgba(255,255,255,.5)]"
+                className="pointer-events-auto absolute flex flex-col overflow-hidden rounded-xl border-2 border-[#9b7545]/90 bg-[linear-gradient(145deg,rgba(255,248,222,.96),rgba(224,199,151,.94))] text-[#392719] shadow-[0_8px_28px_rgba(0,0,0,.55),inset_0_0_0_2px_rgba(255,255,255,.5)]"
                 style={{ left: dialogue.x + '%', top: dialogue.y + '%', width: dialogue.width + '%', height: dialogue.height + '%' }}
               >
                 <div
                   className={`flex min-h-8 items-center justify-between gap-2 border-b border-[#8a6339]/45 bg-[#79532f]/15 px-2.5 py-1.5 ${cafeEditorOpen ? 'cursor-move touch-none' : ''}`}
-                  onPointerDown={(event) => startCafeDialogueInteraction(dialogue.id, 'move', event)}
                 >
                   {cafeEditorOpen ? (
                     <input aria-label={`Ім’я персонажа ${index + 1}`} value={dialogue.name} onChange={(event) => setCafeDialogues((items) => items.map((item) => item.id === dialogue.id ? { ...item, name: event.target.value } : item))} className="min-w-0 flex-1 bg-transparent text-xs font-black outline-none placeholder:text-[#735b3e]" placeholder="Ім’я (поки порожньо)" />
                   ) : <h3 className="truncate text-xs font-black">{dialogue.name}</h3>}
-                  {cafeEditorOpen && <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[#755432]">Перетягни</span>}
+                  {cafeEditorOpen && <span onPointerDown={(event) => startCafeDialogueInteraction(dialogue.id, 'move', event)} className="shrink-0 cursor-move touch-none text-[9px] font-bold uppercase tracking-wider text-[#755432]">Перетягни</span>}
                 </div>
                 <div className="min-h-0 flex-1 p-2.5">
                   {cafeEditorOpen ? (
