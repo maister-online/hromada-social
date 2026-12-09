@@ -66,7 +66,6 @@ export interface LocationDef {
   mapX: number; // percentage 0..100 on the Polissia map
   mapY: number; // percentage 0..100 on the Polissia map
   pinTheme: 'bunker' | 'river' | 'anomaly' | 'swamp';
-  radiationLevel: number; // 0..3 (required radSuit tier to avoid rad damage)
   anomalyActivity: number; // 0..100
   dangerRating: string;
   maxCastDistanceM: number;
@@ -160,9 +159,7 @@ export interface LootItemDef {
   iconKey: string;
   description: string;
   effectLabel?: string;
-  hungerRestore?: number;
   staminaRestore?: boolean;
-  isFood?: boolean;
   containerContents?: string[];
 }
 
@@ -372,7 +369,6 @@ export interface GearItemDef {
   keepnetBonusKg?: number;
   snagEscapeBonus?: number;
   landingBonus?: number;
-  radResistBonus?: number;
   castBonusM?: number;
   biteSpeedBonus?: number;
   fightPowerBonus?: number;
@@ -387,7 +383,6 @@ export interface GearUpgradeDef {
   level: number;
   name: string;
   capacityKg?: number;
-  radResist?: number;
   price: number;
   description: string;
 }
@@ -461,8 +456,6 @@ export interface SaveState {
   amberShards: number;
   xp: number;
   level: number;
-  radiation: number; // 0..100
-  hunger: number; // 0..100, 100 = full
   stamina: number; // 0..100
   energyBoostUntilMs: number;
   currentLocationId: LocationId;
@@ -479,7 +472,6 @@ export interface SaveState {
   equippedAccessoryIds: string[];
   equippedGearIds: string[];
   keepnetLevel: number;
-  radSuitLevel: number;
   ownedRodIds: string[];
   ownedReelIds: string[];
   ownedLineIds: string[];
