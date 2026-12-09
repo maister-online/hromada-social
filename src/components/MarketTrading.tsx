@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Coins, MessageCircle, X, Move, Maximize2, ShoppingBag } from 'lucide-react';
 import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
@@ -10,6 +10,7 @@ type Props = {
   onSellLoot: (uid: string, finalPrice?: number) => void;
   onSellInventory: (kind: string, itemId: string, finalPrice: number) => void;
   onBuyMarketLoot: (itemId: string, price: number) => void;
+  onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
   onClose: () => void;
 };
 
@@ -64,7 +65,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onClose }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
@@ -84,6 +85,21 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   const [showGoods, setShowGoods] = useState(false);
   const [storyNode, setStoryNode] = useState<string | null>(null);
   const [showRareOffers, setShowRareOffers] = useState(false);
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  const createDailyStock = (date: string) => {
+    const hash = (value: string) => [...value].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+    const ordered = [...RARE_OFFERS].sort((a, b) => hash(date + a.id) - hash(date + b.id));
+    return ordered.slice(0, 2).map(item => ({ itemId: item.itemId, price: Math.max(1, Math.round(item.price / 2)) }));
+  };
+  const dailyStock = gameState.thiefDailyStockDate === todayKey && gameState.thiefDailyStock?.length === 2
+    ? gameState.thiefDailyStock
+    : createDailyStock(todayKey);
+  const purchasedToday = gameState.thiefDailyStockDate === todayKey ? (gameState.thiefDailyPurchasedIds ?? []) : [];
+  useEffect(() => {
+    if (gameState.thiefDailyStockDate !== todayKey || gameState.thiefDailyStock?.length !== 2) {
+      onUpdateThiefDailyStock(todayKey, createDailyStock(todayKey));
+    }
+  }, [todayKey, gameState.thiefDailyStockDate, gameState.thiefDailyStock, onUpdateThiefDailyStock]);
 
   const goods = useMemo(() => {
     const fish = gameState.keepnet.filter(f => !f.isMutant).map(f => ({
@@ -204,7 +220,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
         <div className="mx-auto max-h-[43dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-amber-200/35 bg-[#100e0a]/95 p-3 text-white shadow-[0_-10px_35px_rgba(0,0,0,.6)] backdrop-blur-xl">
           <div className="mb-2 flex items-center justify-between"><p className="text-[10px] font-black tracking-[.18em] text-amber-200">ПРИЛАВОК · РОЗМОВА ЗІ ЗЛОДІЄМ</p><span className="flex items-center gap-1 text-xs font-black text-amber-100"><Coins className="h-3.5 w-3.5"/>{gameState.credits} ₴</span></div>
           {editor ? <p className="rounded-lg bg-amber-300/10 p-2 text-[10px] text-amber-100">Перетягни хмаринку за «Рухати», зміни розмір за куток. Позиції збережуться на цьому пристрої.</p> :
-            showRareOffers ? <div className="space-y-2">{RARE_OFFERS.map(item => <article key={item.id} className="rounded-xl border border-amber-200/20 bg-white/[.06] p-3"><div className="flex items-start justify-between gap-2"><b className="text-xs text-amber-100">{item.name}</b><b className="shrink-0 text-xs text-amber-300">₴ {item.price}</b></div><p className="my-2 text-[10px] leading-relaxed text-white/65">{item.description}</p><button type="button" disabled={gameState.credits < item.price} onClick={() => { onBuyMarketLoot(item.itemId, item.price); setShowRareOffers(false); setStatus(`Придбано: ${item.name}. Перевір знахідки в рюкзаку.`); setStep(4); }} className="w-full rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">{gameState.credits < item.price ? 'Не вистачає грошей' : `Купити за ₴ ${item.price}`}</button></article>)}<button type="button" onClick={() => { setShowRareOffers(false); setStoryNode('valuable'); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Назад до розмови</button></div> :
+            showRareOffers ? <div className="space-y-2"><p className="rounded-lg border border-amber-300/25 bg-amber-300/10 p-2 text-[10px] text-amber-100">Лише дві особливі пропозиції на сьогодні. Нові з’являться наступного реального календарного дня.</p>{dailyStock.map((stock, index) => { const item = RARE_OFFERS.find(entry => entry.itemId === stock.itemId); if (!item) return null; const bought = purchasedToday.includes(stock.itemId); const regularPrice = item.price; return <article key={stock.itemId} className="rounded-xl border border-amber-200/20 bg-white/[.06] p-3"><div className="flex items-start justify-between gap-2"><b className="text-xs text-amber-100">{item.name}</b><div className="text-right"><s className="block text-[9px] text-white/40">₴ {regularPrice}</s><b className="shrink-0 text-xs text-amber-300">₴ {stock.price}</b></div></div><p className="my-2 text-[10px] leading-relaxed text-white/65">{item.description}</p><p className="mb-2 text-[9px] font-bold text-emerald-300">На 50% дешевше за звичайну ціну</p><button type="button" disabled={bought || gameState.credits < stock.price} onClick={() => { onBuyMarketLoot(stock.itemId, stock.price); setStatus(`Угода оформлюється: ${item.name}.`); setStep(4); }} className="w-full rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">{bought ? 'Сьогодні вже продано' : gameState.credits < stock.price ? 'Не вистачає грошей' : `Купити за ₴ ${stock.price}`}</button></article>; })}<button type="button" onClick={() => { setShowRareOffers(false); setStoryNode('valuable'); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Назад до розмови</button></div> :
             storyNode && MARKET_STORIES[storyNode] ? <div className="space-y-2"><div className="rounded-xl border border-amber-200/20 bg-amber-100/[.07] p-3"><p className="mb-1 text-[9px] font-black uppercase tracking-widest text-amber-200">{MARKET_STORIES[storyNode].speaker}</p><p className="text-xs leading-relaxed text-amber-50">{MARKET_STORIES[storyNode].text}</p></div><div className="grid grid-cols-1 gap-1.5">{MARKET_STORIES[storyNode].choices.map(choice => <button key={choice.label} type="button" onClick={() => advanceStory(choice.next)} className="rounded-lg border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left text-[11px] font-semibold text-white hover:bg-amber-200/10">{choice.label}</button>)}</div></div> :
             showGoods ? <div className="space-y-1.5">{goods.length ? goods.map(item => <button key={item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{item.category} · {item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}</b></button>) : <p className="p-3 text-center text-xs text-white/60">Немає доступного товару. Мутантів, бурштину, карт і золотих монет тут не приймають.</p>}</div> :
             selected ? <div className="space-y-2"><p className="text-xs">Покупець пропонує торг за <b>{selected.name}</b>. Початкова оцінка: ₴ {selected.price}.</p><div className="flex items-center gap-2"><label className="text-[10px] text-white/60" htmlFor="market-offer">Ціна</label><input id="market-offer" type="number" min="1" max={Math.round(selected.price*1.5)} value={offer} onChange={e => setOffer(Number(e.target.value))} className="min-w-0 flex-1 rounded-lg border border-amber-100/25 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100"/></div><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setOffer(selected.price)} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[10px] font-bold">Повна ціна</button><button type="button" onClick={accept} disabled={offer < 1 || offer > selected.price*1.5} className="rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">Погодитися · ₴ {offer}</button></div><button type="button" onClick={() => { setSelected(null); setStep(2); setShowGoods(true); }} className="w-full rounded-lg border border-white/15 px-3 py-2 text-[10px]">Інший товар</button></div> :
