@@ -182,8 +182,6 @@ function createFreshSave(): SaveState {
     amberShards: 0,
     xp: 0,
     level: 1,
-    radiation: 0,
-    hunger: 100,
     stamina: 100,
     energyBoostUntilMs: 0,
     currentLocationId: 'rokitne_bunker',
@@ -200,7 +198,6 @@ function createFreshSave(): SaveState {
     equippedAccessoryIds: [],
     equippedGearIds: ['gear_metal_detector'],
     keepnetLevel: 1,
-    radSuitLevel: 0,
     ownedRodIds: ['rod_bamboo'],
     ownedReelIds: ['reel_simple'],
     ownedLineIds: ['line_mono_4'],
@@ -353,7 +350,6 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       detectorMissedSpotIds: parsed.detectorMissedSpotIds ?? [],
       detectorLevel: Math.max(1, Math.min(5, Math.floor(parsed.detectorLevel ?? base.detectorLevel))),
       treasureMapActive: parsed.treasureMapActive ?? false,
-      hunger: typeof parsed.hunger === 'number' ? Math.max(0, Math.min(100, parsed.hunger)) : 100,
       energyBoostUntilMs: parsed.energyBoostUntilMs ?? 0,
       activeGroundbaitByLoc: parsed.activeGroundbaitByLoc ?? {},
       keepnet: parsed.keepnet ?? [],
@@ -1174,7 +1170,7 @@ export default function App() {
   );
 
   const handleClockAndRadTick = useCallback(
-    (deltaHours: number, _radDelta: number) => {
+    (deltaHours: number) => {
       // Радіаційна система наразі вимкнена в усіх наявних локаціях.
       // Її буде підключено окремо для майбутньої зараженої локації.
       const cur = stateRef.current;
