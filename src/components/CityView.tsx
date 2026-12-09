@@ -18,6 +18,9 @@ type CityPlace = {
   size: number;
 };
 
+const CAFE_IMAGE_URL =
+  'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
+  encodeURIComponent('Cafe_interior_with_seller_and_41fdc465_2K.jpg');
 const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
   encodeURIComponent('Зроби_мега_різкість_9392a4f5_2K.jpg');
@@ -50,6 +53,7 @@ interface CityViewProps {
 export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
+  const [cafeImageFailed, setCafeImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [places, setPlaces] = useState<CityPlace[]>(() => DEFAULT_PLACES.map((place) => ({ ...place })));
   const [draggingId, setDraggingId] = useState<PlaceId | null>(null);
@@ -152,6 +156,36 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
 
       {activePlace?.id === 'gameclub' ? (
         <GameClub userId={userId} playerName={playerName} playerAvatar={playerAvatar} credits={credits} onChangeCredits={onChangeCredits} onClose={() => setActiveId(null)} />
+      ) : activePlace?.id === 'cafe' ? (
+        <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">
+          {!cafeImageFailed ? (
+            <img
+              src={CAFE_IMAGE_URL}
+              alt="Інтер'єр кафе"
+              draggable={false}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setCafeImageFailed(true)}
+              className="absolute inset-0 h-full w-full select-none object-cover object-center"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#17110c] p-6 text-center">
+              <div>
+                <p className="text-lg font-bold text-amber-100">Фото кафе не завантажилося</p>
+                <button type="button" onClick={() => setCafeImageFailed(false)} className="mt-4 rounded-lg border border-amber-100/30 bg-black/40 px-4 py-2 text-xs font-bold text-amber-50">Спробувати ще раз</button>
+              </div>
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/65 to-transparent px-3 pb-8 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+            <div className="rounded-lg border border-amber-100/25 bg-black/45 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
+              <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ</p>
+              <h2 className="text-base font-black">Кафе</h2>
+            </div>
+            <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/55 text-amber-50 shadow-lg backdrop-blur-sm">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </section>
       ) : activePlace && (
         <section className="rpg-window city-detail-window absolute inset-x-0 bottom-0 z-40 mx-auto max-h-[78dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-[#09120d]/95 p-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-18px_60px_rgba(0,0,0,.65)] backdrop-blur-xl sm:max-w-2xl sm:rounded-3xl sm:bottom-5">
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
@@ -175,7 +209,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           </div>
         </section>
       )}
-      {activeId !== 'gameclub' && <CityChat />}
+      {activeId !== 'gameclub' && activeId !== 'cafe' && <CityChat />}
     </main>
   );
 };
