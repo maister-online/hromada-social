@@ -789,6 +789,7 @@ export default function App() {
   useEffect(() => {
     if (!isHospitalized && !gameState.hospitalRequired) return;
     closeGamePanels();
+    setGameClubOpen(false);
     setShowBunkerMap(false);
     setShowGamePresentation(false);
     setShowRiverIntro(false);
