@@ -1246,9 +1246,23 @@ export default function App() {
   );
 
   const handleUpdateThiefDailyStock = useCallback((date: string, stock: { itemId: string; price: number }[]) => {
-    setGameState((prev) => prev.thiefDailyStockDate === date && prev.thiefDailyStock?.length === 2
-      ? prev
-      : { ...prev, thiefDailyStockDate: date, thiefDailyStock: stock.slice(0, 2), thiefDailyPurchasedIds: [] });
+    const nextStock = stock.slice(0, 2);
+    setGameState((prev) => {
+      const currentStock = prev.thiefDailyStock ?? [];
+      const sameStock = prev.thiefDailyStockDate === date &&
+        currentStock.length === nextStock.length &&
+        nextStock.every((entry, index) =>
+          currentStock[index]?.itemId === entry.itemId &&
+          currentStock[index]?.price === entry.price
+        );
+      if (sameStock) return prev;
+      return {
+        ...prev,
+        thiefDailyStockDate: date,
+        thiefDailyStock: nextStock,
+        thiefDailyPurchasedIds: [],
+      };
+    });
   }, []);
 
   const handleBuyMarketLoot = useCallback((itemId: string, offeredPrice: number): boolean => {
