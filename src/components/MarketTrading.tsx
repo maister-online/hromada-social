@@ -379,7 +379,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none" onPointerMove={pointerMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
-        {bubbles.filter(b => b.id === 'buyer' ? (menuOpen && (step !== 0 || showGoods || Boolean(selected) || Boolean(storyNode) || showRareOffers || showRumor)) : b.id === 'rumor' ? showRumor : (step !== 0 || showGoods || Boolean(selected) || Boolean(storyNode) || showRareOffers)).map(b => {
+        {bubbles.filter(b => menuOpen && (b.id === 'buyer' ? (step !== 0 || showGoods || Boolean(selected) || Boolean(storyNode) || showRareOffers || showRumor) : b.id === 'rumor' ? showRumor : (step !== 0 || showGoods || Boolean(selected) || Boolean(storyNode) || showRareOffers))).map(b => {
           const isRumor = b.id === 'rumor';
           const bubbleSpeaker = isRumor ? (activeRumor ? `${activeRumor.speaker} · ЧУТКИ` : 'ВІКНО ЧУТОК') : b.id === 'buyer' ? buyerSpeaker : 'Ви · гравець';
           const bubbleText = isRumor ? (activeRumor?.text ?? 'Тут з’являтимуться чутки, місцеві історії та підказки.') : b.id === 'buyer' ? buyerLine : sellerLine;
