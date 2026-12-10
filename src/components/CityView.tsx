@@ -108,6 +108,11 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
     if (isHospitalized || gameState.hospitalRequired) setActiveId('hospital');
   }, [isHospitalized, gameState.hospitalRequired]);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => setHospitalNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const startCafeDialogueInteraction = (id: number, mode: 'move' | 'resize', event: React.PointerEvent<HTMLElement>) => {
     if (!cafeEditorOpen) return;
     event.preventDefault();
@@ -378,7 +383,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 <div className="mt-3 rounded-xl border border-emerald-200/30 bg-emerald-950/45 p-3">
                   <p className="text-sm font-black text-emerald-100">Лікування завершено</p>
                   <p className="mt-1 text-xs text-emerald-50/80">Лікар дозволяє вам повернутися до звичних справ.</p>
-                  <button type="button" onClick={() => { onFinishHospitalTreatment(); setHospitalDoctorReply('Огляд завершено. Бережіть себе й не нехтуйте відпочинком.'); setHospitalAnswer(''); }} className="mt-2 rounded-lg border border-emerald-100/30 bg-emerald-500/15 px-3 py-2 text-xs font-black text-emerald-50">Завершити візит</button>
+                  <button type="button" onClick={() => { onFinishHospitalTreatment(); setActiveId(null); setHospitalDoctorReply('Огляд завершено. Бережіть себе й не нехтуйте відпочинком.'); setHospitalAnswer(''); }} className="mt-2 rounded-lg border border-emerald-100/30 bg-emerald-500/15 px-3 py-2 text-xs font-black text-emerald-50">Завершити візит</button>
                 </div>
               ) : (
                 <>
