@@ -2253,7 +2253,7 @@ export default function App() {
           amberShards={gameState.amberShards ?? 0}
           gameState={gameState}
           isHospitalized={isHospitalized}
-          hospitalTreatmentEndsAt={gameState.hospitalTreatmentEndsAtMs ?? 0}
+          hospitalTreatmentEndsAtMs={gameState.hospitalTreatmentEndsAtMs ?? 0}
           onStartHospitalTreatment={handleStartHospitalTreatment}
           onFinishHospitalTreatment={handleFinishHospitalTreatment}
           onSellMarketFish={handleSellFish}
