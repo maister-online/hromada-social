@@ -410,7 +410,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
               </>
             )}
             {editor && b.id !== 'buyer' && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className={`absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded ${isRumor ? 'bg-[#75420d]/15 text-[#56300b]' : 'bg-[#79552c]/15 text-[#694a27]'}`}><Maximize2 className="h-4 w-4"/></button>}
-            {b.id !== 'buyer' && <span className={`absolute -bottom-[12px] right-5 h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] ${isRumor ? 'border-[#75420d] bg-[#e7ad42]' : 'border-[#49351f] bg-[#e4d0a8]'}`}/>
+            {b.id !== 'buyer' && <span className={`absolute -bottom-[12px] right-5 h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] ${isRumor ? 'border-[#75420d] bg-[#e7ad42]' : 'border-[#49351f] bg-[#e4d0a8]'}`}/>}
           </article>;
         })}
       </div>
