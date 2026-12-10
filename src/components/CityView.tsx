@@ -59,6 +59,10 @@ interface CityViewProps {
   onBack: () => void;
   onChangeCredits: (delta: number) => void;
   gameState: SaveState;
+  isHospitalized: boolean;
+  hospitalTreatmentEndsAtMs: number;
+  onStartHospitalTreatment: () => void;
+  onFinishHospitalTreatment: () => void;
   onSellMarketFish: (uid: string, finalPrice?: number) => void;
   onSellMarketLoot: (uid: string, finalPrice?: number) => void;
   onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
@@ -67,16 +71,13 @@ interface CityViewProps {
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onBack, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onBack, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, isHospitalized, hospitalTreatmentEndsAtMs, onStartHospitalTreatment, onFinishHospitalTreatment }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
   const [marketImageFailed, setMarketImageFailed] = useState(false);
   const [policeImageFailed, setPoliceImageFailed] = useState(false);
-  const hospitalTimerKey = `wild-polissya-hospital-treatment-v1-${userId}`;
-  const [hospitalTreatmentEndsAt, setHospitalTreatmentEndsAt] = useState<number>(() => {
-    try { return Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { return 0; }
-  });
+  const hospitalTreatmentEndsAt = hospitalTreatmentEndsAtMs;
   const [hospitalNow, setHospitalNow] = useState(() => Date.now());
   const [hospitalAnswer, setHospitalAnswer] = useState('');
   const [hospitalDoctorReply, setHospitalDoctorReply] = useState('Не поспішайте вставати. Спершу огляну вас і з’ясую, що сталося. Де саме болить?');
@@ -102,6 +103,22 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   useEffect(() => {
     try { localStorage.setItem('wild-polissya-cafe-dialogues-v1', JSON.stringify(cafeDialogues)); } catch { /* storage may be unavailable */ }
   }, [cafeDialogues]);
+
+  useEffect(() => {
+    if (isHospitalized || gameState.hospitalRequired) setActiveId('hospital');
+  }, [isHospitalized, gameState.hospitalRequired]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setHospitalNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!isHospitalized && !gameState.hospitalRequired && hospitalTreatmentEndsAt > 0 && hospitalTreatmentEndsAt <= hospitalNow && activeId === 'hospital') {
+      setActiveId(null);
+      onFinishHospitalTreatment();
+    }
+  }, [isHospitalized, gameState.hospitalRequired, hospitalTreatmentEndsAt, hospitalNow, activeId, onFinishHospitalTreatment]);
 
   const startCafeDialogueInteraction = (id: number, mode: 'move' | 'resize', event: React.PointerEvent<HTMLElement>) => {
     if (!cafeEditorOpen) return;
@@ -180,16 +197,16 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <span title="Золото" className="flex min-w-0 items-center gap-1 rounded-full border border-yellow-200/20 bg-yellow-200/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-yellow-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-yellow-300" />{goldCoins}</span>
           <span title="Бурштин" className="flex min-w-0 items-center gap-1 rounded-full border border-orange-200/20 bg-orange-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-orange-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-orange-300" />{amberShards}</span>
         </div>
-        <button type="button" onClick={onBack} aria-label="Повернутися до карти" className="pointer-events-auto absolute left-2 top-[58px] inline-flex min-h-9 items-center gap-1.5 rounded-full border border-emerald-200/30 bg-[#07130e]/90 px-3 py-1.5 text-[10px] font-black text-emerald-50 shadow-lg backdrop-blur sm:left-4 sm:top-[70px]"><ArrowLeft className="h-3.5 w-3.5" /> До карти</button>
-        <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
+        {!isHospitalized && !gameState.hospitalRequired && <button type="button" onClick={onBack} aria-label="Повернутися до карти" className="pointer-events-auto absolute left-2 top-[58px] inline-flex min-h-9 items-center gap-1.5 rounded-full border border-emerald-200/30 bg-[#07130e]/90 px-3 py-1.5 text-[10px] font-black text-emerald-50 shadow-lg backdrop-blur sm:left-4 sm:top-[70px]"><ArrowLeft className="h-3.5 w-3.5" /> До карти</button>}
+        {!isHospitalized && !gameState.hospitalRequired && <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>}
       </header>
 
       <section ref={mapRef} className={`absolute inset-0 z-10 ${editorOpen ? 'touch-none' : ''}`} aria-label="Заклади міста Рокитне">
-        {places.map(({ id, title, x, y, size }) => (
+        {places.filter((place) => (isHospitalized || gameState.hospitalRequired) ? place.id === 'hospital' : place.id !== 'hospital' || gameState.hospitalRequired).map(({ id, title, x, y, size }) => (
           <button
             key={id}
             type="button"
-            onClick={() => { if (!editorOpen) setActiveId(id); }}
+            onClick={() => { if (!editorOpen && (!isHospitalized && !gameState.hospitalRequired || id === 'hospital')) setActiveId(id); }}
             onPointerDown={(event) => { if (editorOpen && id !== 'trade') { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setDraggingId(id); movePlace(id, event); } }}
             onPointerMove={(event) => { if (editorOpen && id !== 'trade' && draggingId === id) movePlace(id, event); }}
             onPointerUp={() => setDraggingId(null)}
@@ -373,7 +390,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 <div className="mt-3 rounded-xl border border-emerald-200/30 bg-emerald-950/45 p-3">
                   <p className="text-sm font-black text-emerald-100">Лікування завершено</p>
                   <p className="mt-1 text-xs text-emerald-50/80">Лікар дозволяє вам повернутися до звичних справ.</p>
-                  <button type="button" onClick={() => { setHospitalTreatmentEndsAt(0); setHospitalDoctorReply('Огляд завершено. Бережіть себе й не нехтуйте відпочинком.'); setHospitalAnswer(''); }} className="mt-2 rounded-lg border border-emerald-100/30 bg-emerald-500/15 px-3 py-2 text-xs font-black text-emerald-50">Завершити візит</button>
+                  <button type="button" onClick={() => { onFinishHospitalTreatment(); setActiveId(null); setHospitalDoctorReply('Огляд завершено. Бережіть себе й не нехтуйте відпочинком.'); setHospitalAnswer(''); }} className="mt-2 rounded-lg border border-emerald-100/30 bg-emerald-500/15 px-3 py-2 text-xs font-black text-emerald-50">Завершити візит</button>
                 </div>
               ) : (
                 <>
@@ -387,7 +404,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                       <button key={choice.label} type="button" onClick={() => { setHospitalAnswer(choice.label); setHospitalDoctorReply(choice.reply); }} className="rounded-xl border border-[#a88758]/55 bg-gradient-to-b from-[#59452f]/80 to-[#211d18]/90 px-3 py-2.5 text-left text-xs font-bold leading-relaxed text-[#fff0d2] shadow-lg transition hover:border-[#e3c18a] active:scale-[.99]">{choice.label}</button>
                     ))}
                   </div>
-                  <button type="button" disabled={!hospitalAnswer} onClick={() => { const end = Date.now() + 2 * 60 * 60 * 1000; setHospitalTreatmentEndsAt(end); setHospitalNow(Date.now()); setHospitalDoctorReply('Я призначаю вам спокій і дві години лікування під наглядом. Коли час мине, зможете повернутися до справ.'); }} className="mt-3 w-full rounded-xl border border-[#d2ad72]/70 bg-gradient-to-r from-[#8a663b] to-[#4c3926] px-4 py-3 text-xs font-black tracking-wide text-white shadow-[0_4px_16px_rgba(0,0,0,.45)] disabled:cursor-not-allowed disabled:opacity-40">РОЗПОЧАТИ ЛІКУВАННЯ · 2 ГОДИНИ</button>
+                  <button type="button" disabled={!hospitalAnswer} onClick={() => { onStartHospitalTreatment(); setHospitalNow(Date.now()); setHospitalDoctorReply('Я призначаю вам спокій і дві години лікування під наглядом. Коли час мине, зможете повернутися до справ.'); }} className="mt-3 w-full rounded-xl border border-[#d2ad72]/70 bg-gradient-to-r from-[#8a663b] to-[#4c3926] px-4 py-3 text-xs font-black tracking-wide text-white shadow-[0_4px_16px_rgba(0,0,0,.45)] disabled:cursor-not-allowed disabled:opacity-40">РОЗПОЧАТИ ЛІКУВАННЯ · 2 ГОДИНИ</button>
                 </>
               )}
             </div>

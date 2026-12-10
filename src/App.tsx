@@ -749,8 +749,63 @@ export default function App() {
     }
   }, [finishGamePresentation, closeGamePanels]);
 
+  const [hospitalClockNow, setHospitalClockNow] = useState(() => Date.now());
+  const isHospitalized = Boolean(gameState.hospitalTreatmentEndsAtMs && gameState.hospitalTreatmentEndsAtMs > hospitalClockNow);
+
+  useEffect(() => {
+    if (!gameState.hospitalTreatmentEndsAtMs) return;
+    const timer = window.setInterval(() => setHospitalClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [gameState.hospitalTreatmentEndsAtMs]);
+
+  const handleStartHospitalTreatment = useCallback(() => {
+    const endAt = Date.now() + 2 * 60 * 60 * 1000;
+    setGameState((prev) => {
+      const nextXp = Math.max(0, (prev.xp ?? 0) - 250);
+      return { ...prev, xp: nextXp, level: calcLevel(nextXp), hospitalTreatmentEndsAtMs: endAt, hospitalRequired: false, currentLocationId: 'rokitne_city' };
+    });
+    closeGamePanels();
+    setScreen('CITY');
+    showToast('Госпіталізація розпочалася. Дві реальні години доступна лише лікарня. Втрачено 1 рівень.');
+  }, [closeGamePanels, showToast]);
+
+  const handleFinishHospitalTreatment = useCallback(() => {
+    setGameState((prev) => ({ ...prev, hospitalTreatmentEndsAtMs: 0, hospitalRequired: false, currentLocationId: 'rokitne_city' }));
+    setScreen('CITY');
+    showToast('Лікування завершено. Доступ до світу відновлено.');
+  }, [showToast]);
+
+  useEffect(() => {
+    const onPlayerInjured = () => {
+      setGameState((prev) => ({ ...prev, hospitalRequired: true, currentLocationId: 'rokitne_city' }));
+      closeGamePanels();
+      setScreen('CITY');
+      showToast('Персонаж отримав травму. Необхідно звернутися до міської лікарні.');
+    };
+    window.addEventListener('hromada:player-injured', onPlayerInjured);
+    return () => window.removeEventListener('hromada:player-injured', onPlayerInjured);
+  }, [closeGamePanels, showToast]);
+
+  useEffect(() => {
+    if (!isHospitalized && !gameState.hospitalRequired) return;
+    closeGamePanels();
+    setGameClubOpen(false);
+    setShowBunkerMap(false);
+    setShowGamePresentation(false);
+    setShowRiverIntro(false);
+    setShowBunkerIntro(false);
+    setScreen('CITY');
+    if (gameState.currentLocationId !== 'rokitne_city') {
+      setGameState((prev) => ({ ...prev, currentLocationId: 'rokitne_city' }));
+    }
+  }, [isHospitalized, gameState.hospitalRequired]);
+
   const handleContinue = useCallback(() => {
     closeGamePanels();
+    if (stateRef.current.hospitalTreatmentEndsAtMs && stateRef.current.hospitalTreatmentEndsAtMs > Date.now() || stateRef.current.hospitalRequired) {
+      setScreen('CITY');
+      return;
+    }
     const loc = stateRef.current.currentLocationId;
     setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : 'FISHING');
   }, [closeGamePanels]);
@@ -2165,7 +2220,7 @@ export default function App() {
         </>
       )}
 
-      {screen === 'HOME' && (
+      {screen === 'HOME' && !isHospitalized && !gameState.hospitalRequired && (
         <HomeView
           gameState={gameState}
           savedTackleSets={gameState.savedTackleSets ?? []}
@@ -2197,6 +2252,10 @@ export default function App() {
           goldCoins={gameState.goldCoins ?? 0}
           amberShards={gameState.amberShards ?? 0}
           gameState={gameState}
+          isHospitalized={isHospitalized}
+          hospitalTreatmentEndsAtMs={gameState.hospitalTreatmentEndsAtMs ?? 0}
+          onStartHospitalTreatment={handleStartHospitalTreatment}
+          onFinishHospitalTreatment={handleFinishHospitalTreatment}
           onSellMarketFish={handleSellFish}
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
@@ -2208,7 +2267,7 @@ export default function App() {
         />
       )}
 
-      {screen === 'MAP' && (
+      {screen === 'MAP' && !isHospitalized && !gameState.hospitalRequired && (
         <PolissiaMapView
           userId={user.uid}
           currentLocationId={gameState.currentLocationId}
@@ -2233,7 +2292,7 @@ export default function App() {
         />
       )}
 
-      {screen === 'DETECTOR' && (
+      {screen === 'DETECTOR' && !isHospitalized && !gameState.hospitalRequired && (
         <DetectorBunkerView
           mapImageUrl={MAP_IMAGE_URL}
           locationId="zone-9"
@@ -2248,7 +2307,7 @@ export default function App() {
         />
       )}
 
-      {screen === 'FISHING' && !currentLoc.isBunker && !currentLoc.isCity && (
+      {screen === 'FISHING' && !isHospitalized && !gameState.hospitalRequired && !currentLoc.isBunker && !currentLoc.isCity && (
         <FishingView
           key={currentLoc.id}
           location={currentLoc}
@@ -2284,7 +2343,7 @@ export default function App() {
         />
       )}
 
-      {screen === 'BUNKER' && (
+      {screen === 'BUNKER' && !isHospitalized && !gameState.hospitalRequired && (
         <BunkerView
           gameState={gameState}
           playIntro={showBunkerIntro}
