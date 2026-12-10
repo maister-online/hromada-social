@@ -378,15 +378,27 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none" onPointerMove={pointerMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
-        {bubbles.filter(b => b.id === 'rumor' ? showRumor : (step !== 0 || showGoods || Boolean(selected) || Boolean(storyNode) || showRareOffers)).map(b => {
+        {bubbles.filter(b => b.id === 'buyer' ? true : b.id === 'rumor' ? showRumor : (step !== 0 || showGoods || Boolean(selected) || Boolean(storyNode) || showRareOffers)).map(b => {
           const isRumor = b.id === 'rumor';
           const bubbleSpeaker = isRumor ? (activeRumor ? `${activeRumor.speaker} · ЧУТКИ` : 'ВІКНО ЧУТОК') : b.id === 'buyer' ? buyerSpeaker : 'Ви · гравець';
           const bubbleText = isRumor ? (activeRumor?.text ?? 'Тут з’являтимуться чутки, місцеві історії та підказки.') : b.id === 'buyer' ? buyerLine : sellerLine;
-          return <article key={b.id} style={{ left: b.x+'%', top: b.y+'%', width: b.width+'%', minHeight: b.height+'%' }} className={`pointer-events-auto absolute rounded-[22px] border-[3px] p-3 shadow-[0_8px_28px_rgba(0,0,0,.58),inset_0_0_0_2px_rgba(255,255,255,.35)] ${isRumor ? 'border-[#75420d] bg-[linear-gradient(145deg,#f5c85b,#d99a32)] text-[#2b1a08] ring-2 ring-amber-200/70' : 'border-[#49351f] bg-[linear-gradient(145deg,#f3e2bd,#d8c096)] text-[#352719]'} ${b.id === 'buyer' ? 'rounded-bl-md' : 'rounded-br-md'}`}>
-            <div className="flex items-center gap-2"><MessageCircle className={`h-3.5 w-3.5 ${isRumor ? 'text-[#74400c]' : 'text-[#805b2d]'}`}/><span className="text-[9px] font-black uppercase tracking-widest">{bubbleSpeaker}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className={`ml-auto flex items-center gap-1 text-[9px] font-bold ${isRumor ? 'text-[#74400c]' : 'text-[#76552e]'}`}><Move className="h-3 w-3"/>Рухати</button>}</div>
-            <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-bold leading-snug">{bubbleText}</p>
+          return <article key={b.id} style={{ left: b.x+'%', top: b.y+'%', width: (b.id === 'buyer' ? Math.max(b.width, 52) : b.width)+'%', minHeight: (b.id === 'buyer' ? Math.max(b.height, 19) : b.height)+'%' }} className={`pointer-events-auto absolute rounded-[18px] border-[2px] p-2.5 shadow-[0_10px_32px_rgba(0,0,0,.72),inset_0_1px_0_rgba(255,255,255,.12)] ${isRumor ? 'border-[#75420d] bg-[linear-gradient(145deg,#f5c85b,#d99a32)] text-[#2b1a08] ring-2 ring-amber-200/70' : b.id === 'buyer' ? 'border-[#94724a] bg-[linear-gradient(145deg,rgba(37,30,21,.97),rgba(8,8,7,.98))] text-[#f3ead8] ring-1 ring-[#d2b17b]/20' : 'border-[#49351f] bg-[linear-gradient(145deg,#f3e2bd,#d8c096)] text-[#352719]'} ${b.id === 'buyer' ? 'rounded-bl-md' : 'rounded-br-md'}`}>
+            {b.id === 'buyer' ? (
+              <div className="flex items-start gap-2.5">
+                <img src="https://images.pexels.com/photos/19828922/pexels-photo-19828922/free-photo-of-a-person-at-a-market-stall.jpeg?auto=compress&dpr=1&w=320" alt="Кривий — портрет персонажа, фото HONG SON / Pexels" loading="eager" className="h-[clamp(58px,16vw,78px)] w-[clamp(58px,16vw,78px)] shrink-0 rounded-lg border-2 border-[#a17b4d] object-cover object-center shadow-[0_4px_14px_rgba(0,0,0,.65)]" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2"><span className="text-[9px] font-black uppercase tracking-[.16em] text-[#e7b95e]">{bubbleSpeaker}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className="ml-auto flex items-center gap-1 text-[9px] font-bold text-[#d7bd91]"><Move className="h-3 w-3"/>Рухати</button>}</div>
+                  <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-semibold leading-snug">{bubbleText}</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2"><MessageCircle className={`h-3.5 w-3.5 ${isRumor ? 'text-[#74400c]' : 'text-[#805b2d]'}`}/><span className="text-[9px] font-black uppercase tracking-widest">{bubbleSpeaker}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className={`ml-auto flex items-center gap-1 text-[9px] font-bold ${isRumor ? 'text-[#74400c]' : 'text-[#76552e]'}`}><Move className="h-3 w-3"/>Рухати</button>}</div>
+                <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-bold leading-snug">{bubbleText}</p>
+              </>
+            )}
             {editor && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className={`absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded ${isRumor ? 'bg-[#75420d]/15 text-[#56300b]' : 'bg-[#79552c]/15 text-[#694a27]'}`}><Maximize2 className="h-4 w-4"/></button>}
-            <span className={`absolute -bottom-[12px] ${b.id === 'buyer' ? 'left-5' : 'right-5'} h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] ${isRumor ? 'border-[#75420d] bg-[#e7ad42]' : 'border-[#49351f] bg-[#e4d0a8]'}`}/>
+            <span className={`absolute -bottom-[12px] ${b.id === 'buyer' ? 'left-5' : 'right-5'} h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] ${isRumor ? 'border-[#75420d] bg-[#e7ad42]' : b.id === 'buyer' ? 'border-[#94724a] bg-[#17120d]' : 'border-[#49351f] bg-[#e4d0a8]'}`}/>
           </article>;
         })}
       </div>
