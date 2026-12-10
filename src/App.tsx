@@ -1347,6 +1347,47 @@ export default function App() {
     return true;
   }, [showToast]);
 
+  const handleSellAllMarketGoods = useCallback((kind: 'fish' | 'loot'): boolean => {
+    const current = stateRef.current;
+    const isSellableLoot = (entry: SaveState['foundLoot'][number]) =>
+      !!LOOT_MAP[entry.itemId] &&
+      !['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(entry.itemId) &&
+      !/(^|[_-])map($|[_-])/i.test(entry.itemId);
+    if (kind === 'fish') {
+      const sellable = current.keepnet.filter(f => !f.isMutant && !FISH_MAP[f.speciesId]?.isMutant &&
+        (f.faunaKind ?? FISH_MAP[f.speciesId]?.faunaKind ?? 'fish') === 'fish');
+      if (!sellable.length) return false;
+      const soldIds = new Set(sellable.map(f => f.uid));
+      const payout = sellable.reduce((sum, f) => sum + Math.max(0, f.value), 0);
+      const nextState: SaveState = {
+        ...current,
+        keepnet: current.keepnet.filter(f => !soldIds.has(f.uid)),
+        credits: current.credits + payout,
+        totalEarnedCredits: current.totalEarnedCredits + payout,
+      };
+      stateRef.current = nextState;
+      setGameState(nextState);
+      audioEngine.playCoin();
+      showToast(`Усю рибу продано оптом за ₴ ${Math.round(payout)}!`);
+      return true;
+    }
+    const sellable = current.foundLoot.filter(isSellableLoot);
+    if (!sellable.length) return false;
+    const soldIds = new Set(sellable.map(item => item.uid));
+    const payout = sellable.reduce((sum, item) => sum + Math.max(0, item.value), 0);
+    const nextState: SaveState = {
+      ...current,
+      foundLoot: current.foundLoot.filter(item => !soldIds.has(item.uid)),
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast(`Усі знахідки металошукача продано оптом за ₴ ${Math.round(payout)}!`);
+    return true;
+  }, [showToast]);
+
   const handleSellAll = useCallback(() => {
     const cur = stateRef.current;
     if (cur.keepnet.length === 0) return;
@@ -2159,6 +2200,7 @@ export default function App() {
           onSellMarketFish={handleSellFish}
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
+          onSellAllMarketGoods={handleSellAllMarketGoods}
           onBuyMarketLoot={handleBuyMarketLoot}
           onUpdateThiefDailyStock={handleUpdateThiefDailyStock}
           onBack={() => setScreen('MAP')}
