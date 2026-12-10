@@ -511,4 +511,8 @@ export interface SaveState {
   thiefDailyStockDate?: string;
   thiefDailyStock?: { itemId: string; price: number }[];
   thiefDailyPurchasedIds?: string[];
+  /** Unix timestamp when mandatory hospital treatment ends; null/0 means not hospitalized. */
+  hospitalTreatmentEndsAtMs?: number;
+  /** Set by an actual in-game injury/accident event; only the hospital is accessible while true. */
+  hospitalRequired?: boolean;
 }
