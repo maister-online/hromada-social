@@ -113,6 +113,13 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!isHospitalized && !gameState.hospitalRequired && hospitalTreatmentEndsAt > 0 && hospitalTreatmentEndsAt <= hospitalNow && activeId === 'hospital') {
+      setActiveId(null);
+      onFinishHospitalTreatment();
+    }
+  }, [isHospitalized, gameState.hospitalRequired, hospitalTreatmentEndsAt, hospitalNow, activeId, onFinishHospitalTreatment]);
+
   const startCafeDialogueInteraction = (id: number, mode: 'move' | 'resize', event: React.PointerEvent<HTMLElement>) => {
     if (!cafeEditorOpen) return;
     event.preventDefault();
