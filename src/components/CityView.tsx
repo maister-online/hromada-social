@@ -7,7 +7,7 @@ import { ArrowLeft, Coins, Gem, MapPin, X } from 'lucide-react';
 
 type PlaceId =
   | 'market' | 'shop' | 'trade' | 'amber' | 'cafe' | 'warehouse'
-  | 'hospital' | 'police' | 'railway' | 'restaurant' | 'park' | 'gameclub';
+  | 'hospital' | 'police' | 'railway' | 'restaurant' | 'gameclub';
 
 type CafeDialogue = { id: number; name: string; text: string; x: number; y: number; width: number; height: number };
 type CafeDrag = { id: number; mode: 'move' | 'resize'; startX: number; startY: number; startLeft: number; startTop: number; startWidth: number; startHeight: number };
@@ -45,7 +45,6 @@ const DEFAULT_PLACES: CityPlace[] = [
   { id: 'police', title: 'Поліцейський відділок', subtitle: 'Порядок і звернення', description: 'Відділок поліції міста. Тут можна буде повідомити про подію та отримати службові завдання.', x: 39.35, y: 81.55, size: 0.75 },
   { id: 'railway', title: 'Залізничний вокзал', subtitle: 'Подорожі та транспорт', description: 'Міський залізничний вокзал — пункт відправлення до інших населених пунктів і локацій гри.', x: 68.98, y: 54.74, size: 0.8 },
   { id: 'restaurant', title: 'Ресторан', subtitle: 'Страви та замовлення', description: 'Міський ресторан, де персонаж зможе замовляти страви, харчуватися та відпочивати.', x: 65.09, y: 66.32, size: 1 },
-  { id: 'park', title: 'Міський парк', subtitle: 'Відпочинок і дозвілля', description: 'Зелена зона відпочинку в центрі Рокитного. Місце для прогулянок, зустрічей та міських подій.', x: 80.09, y: 75.14, size: 0.75 },
   { id: 'gameclub', title: 'Ігровий клуб', subtitle: 'Онлайн-мініігри', description: 'Ігровий клуб із розважальними автоматами та онлайн-мінііграми. Для участі використовуються лише віртуальні ігрові гроші.', x: 30.56, y: 44.66, size: 0.9 },
 ];
 
