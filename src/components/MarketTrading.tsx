@@ -372,7 +372,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/75 pointer-events-none" />
       <div className="absolute right-3 top-[max(62px,env(safe-area-inset-top))] z-40 flex gap-2">
         <button type="button" onClick={() => { setEditor(v => !v); setDrag(null); }} className="rounded-xl border border-amber-200/35 bg-[#171108]/90 px-3 py-2 text-[10px] font-black text-amber-100 shadow-lg">{editor ? 'Завершити налаштування' : 'Налаштувати хмаринки'}</button>
-        <button type="button" onClick={onClose} aria-label="Закрити ринок" title="Закрити ринок" className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-200/40 bg-[#171108]/95 text-amber-100 shadow-lg"><X className="h-4 w-4" /></button>
+        
       </div>
 
       <div className="absolute inset-0 z-20 pointer-events-none" onPointerMove={pointerMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
