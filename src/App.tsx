@@ -749,7 +749,14 @@ export default function App() {
     }
   }, [finishGamePresentation, closeGamePanels]);
 
-  const isHospitalized = Boolean(gameState.hospitalTreatmentEndsAtMs && gameState.hospitalTreatmentEndsAtMs > Date.now());
+  const [hospitalClockNow, setHospitalClockNow] = useState(() => Date.now());
+  const isHospitalized = Boolean(gameState.hospitalTreatmentEndsAtMs && gameState.hospitalTreatmentEndsAtMs > hospitalClockNow);
+
+  useEffect(() => {
+    if (!gameState.hospitalTreatmentEndsAtMs) return;
+    const timer = window.setInterval(() => setHospitalClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [gameState.hospitalTreatmentEndsAtMs]);
 
   const handleStartHospitalTreatment = useCallback(() => {
     const endAt = Date.now() + 2 * 60 * 60 * 1000;
@@ -778,13 +785,6 @@ export default function App() {
     window.addEventListener('hromada:player-injured', onPlayerInjured);
     return () => window.removeEventListener('hromada:player-injured', onPlayerInjured);
   }, [closeGamePanels, showToast]);
-
-  useEffect(() => {
-    if (!gameState.hospitalTreatmentEndsAtMs || gameState.hospitalTreatmentEndsAtMs > Date.now()) return;
-    setGameState((prev) => prev.hospitalTreatmentEndsAtMs && prev.hospitalTreatmentEndsAtMs <= Date.now()
-      ? { ...prev, hospitalTreatmentEndsAtMs: 0, hospitalRequired: false, currentLocationId: 'rokitne_city' }
-      : prev);
-  }, [gameState.hospitalTreatmentEndsAtMs]);
 
   useEffect(() => {
     if (!isHospitalized && !gameState.hospitalRequired) return;
