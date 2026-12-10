@@ -74,6 +74,7 @@ jobs:
         run: |
           mkdir -p public/assets/city
           cp Cafe_interior_with_seller_and_41fdc465_2K.jpg public/assets/city/Cafe_interior_with_seller_and_41fdc465_2K.jpg
+          cp Two_men_inside_restaurant_interior_2d591076_2K.jpg public/assets/city/Two_men_inside_restaurant_interior_2d591076_2K.jpg
       - name: Build main game
         run: npm run build
       - name: Install WebP encoder
