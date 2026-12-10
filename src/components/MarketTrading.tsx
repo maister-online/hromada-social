@@ -382,14 +382,26 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
           const isRumor = b.id === 'rumor';
           const bubbleSpeaker = isRumor ? (activeRumor ? `${activeRumor.speaker} · ЧУТКИ` : 'ВІКНО ЧУТОК') : b.id === 'buyer' ? buyerSpeaker : 'Ви · гравець';
           const bubbleText = isRumor ? (activeRumor?.text ?? 'Тут з’являтимуться чутки, місцеві історії та підказки.') : b.id === 'buyer' ? buyerLine : sellerLine;
-          return <article key={b.id} style={{ left: b.x+'%', top: b.y+'%', width: (b.id === 'buyer' ? Math.max(b.width, 52) : b.width)+'%', minHeight: (b.id === 'buyer' ? Math.max(b.height, 19) : b.height)+'%' }} className={`pointer-events-auto absolute rounded-[18px] border-[2px] p-2.5 shadow-[0_10px_32px_rgba(0,0,0,.72),inset_0_1px_0_rgba(255,255,255,.12)] ${isRumor ? 'border-[#75420d] bg-[linear-gradient(145deg,#f5c85b,#d99a32)] text-[#2b1a08] ring-2 ring-amber-200/70' : b.id === 'buyer' ? 'border-[#94724a] bg-[linear-gradient(145deg,rgba(37,30,21,.97),rgba(8,8,7,.98))] text-[#f3ead8] ring-1 ring-[#d2b17b]/20' : 'border-[#49351f] bg-[linear-gradient(145deg,#f3e2bd,#d8c096)] text-[#352719]'} ${b.id === 'buyer' ? 'rounded-bl-md' : 'rounded-br-md'}`}>
+          return <article key={b.id} style={{ left: b.id === 'buyer' && !editor ? '4%' : b.x+'%', top: b.id === 'buyer' && !editor ? '12%' : b.y+'%', width: (b.id === 'buyer' ? (editor ? Math.max(b.width, 52) : 92) : b.width)+'%', minHeight: (b.id === 'buyer' ? (editor ? Math.max(b.height, 19) : 22) : b.height)+'%' }} className={`pointer-events-auto absolute overflow-hidden rounded-[7px] border-[3px] p-[3px] shadow-[0_16px_44px_rgba(0,0,0,.88)] ${isRumor ? 'border-[#75420d] bg-[linear-gradient(145deg,#f5c85b,#d99a32)] text-[#2b1a08] ring-2 ring-amber-200/70' : b.id === 'buyer' ? 'border-[#8c6a3c] bg-[linear-gradient(145deg,#3b3022,#100e0b_48%,#21190f)] text-[#f1e5ce] ring-1 ring-[#d8b77d]/50' : 'border-[#49351f] bg-[linear-gradient(145deg,#f3e2bd,#d8c096)] text-[#352719]'} ${b.id === 'buyer' ? 'rounded-sm' : 'rounded-br-[18px]'}`}>
             {b.id === 'buyer' ? (
-              <div className="flex items-start gap-2.5">
-                <img src="https://images.pexels.com/photos/19828922/pexels-photo-19828922/free-photo-of-a-person-at-a-market-stall.jpeg?auto=compress&dpr=1&w=320" alt="Кривий — портрет персонажа, фото HONG SON / Pexels" loading="eager" className="h-[clamp(58px,16vw,78px)] w-[clamp(58px,16vw,78px)] shrink-0 rounded-lg border-2 border-[#a17b4d] object-cover object-center shadow-[0_4px_14px_rgba(0,0,0,.65)]" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2"><span className="text-[9px] font-black uppercase tracking-[.16em] text-[#e7b95e]">{bubbleSpeaker}</span>{editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className="ml-auto flex items-center gap-1 text-[9px] font-bold text-[#d7bd91]"><Move className="h-3 w-3"/>Рухати</button>}</div>
-                  <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-semibold leading-snug">{bubbleText}</p>
+              <div className="relative flex min-h-[112px] items-stretch gap-3 border border-[#b08a54]/55 bg-[linear-gradient(115deg,rgba(0,0,0,.32),rgba(32,24,14,.88))] p-2.5 sm:min-h-[132px]">
+                <div className="absolute inset-[4px] border border-[#d3ad70]/15 pointer-events-none"/>
+                <div className="relative w-[clamp(76px,23vw,112px)] shrink-0 self-stretch overflow-hidden border-2 border-[#a88755] bg-[#17120d] shadow-[0_4px_16px_rgba(0,0,0,.8)]">
+                  <img src="https://images.pexels.com/photos/19828922/pexels-photo-19828922/free-photo-of-a-person-at-a-market-stall.jpeg?auto=compress&dpr=1&w=320" alt="Кривий — портрет персонажа" loading="eager" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/10"/>
                 </div>
+                <div className="relative min-w-0 flex-1 py-1 pr-1">
+                  <div className="flex items-center gap-2 border-b border-[#b18b55]/45 pb-1.5">
+                    <span className="text-[10px] font-black uppercase tracking-[.18em] text-[#e5bd72] drop-shadow">{bubbleSpeaker}</span>
+                    {editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className="ml-auto flex items-center gap-1 text-[9px] font-bold text-[#d7bd91]"><Move className="h-3 w-3"/>Рухати</button>}
+                  </div>
+                  <div className="mt-2 flex items-start gap-2">
+                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#c59b5c] shadow-[0_0_8px_#c59b5c]"/>
+                    <p className="text-[clamp(13px,3.5vw,17px)] font-semibold leading-[1.35] tracking-[.01em] text-[#f3eadb] drop-shadow-[0_2px_3px_rgba(0,0,0,.9)]">{bubbleText}</p>
+                  </div>
+                  <div className="absolute bottom-0 right-1 text-[8px] font-bold tracking-[.22em] text-[#8e7149]/75">ДИКЕ ПОЛІССЯ</div>
+                </div>
+                {editor && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className="absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded border border-[#a98753] bg-[#17120d] text-[#e3c18a]"><Maximize2 className="h-4 w-4"/></button>}
               </div>
             ) : (
               <>
@@ -397,8 +409,8 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
                 <p className="mt-1.5 text-[clamp(11px,2.7vw,15px)] font-bold leading-snug">{bubbleText}</p>
               </>
             )}
-            {editor && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className={`absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded ${isRumor ? 'bg-[#75420d]/15 text-[#56300b]' : 'bg-[#79552c]/15 text-[#694a27]'}`}><Maximize2 className="h-4 w-4"/></button>}
-            <span className={`absolute -bottom-[12px] ${b.id === 'buyer' ? 'left-5' : 'right-5'} h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] ${isRumor ? 'border-[#75420d] bg-[#e7ad42]' : b.id === 'buyer' ? 'border-[#94724a] bg-[#17120d]' : 'border-[#49351f] bg-[#e4d0a8]'}`}/>
+            {editor && b.id !== 'buyer' && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className={`absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded ${isRumor ? 'bg-[#75420d]/15 text-[#56300b]' : 'bg-[#79552c]/15 text-[#694a27]'}`}><Maximize2 className="h-4 w-4"/></button>}
+            {b.id !== 'buyer' && <span className={`absolute -bottom-[12px] right-5 h-5 w-5 rotate-45 border-b-[3px] border-r-[3px] ${isRumor ? 'border-[#75420d] bg-[#e7ad42]' : 'border-[#49351f] bg-[#e4d0a8]'}`}/>
           </article>;
         })}
       </div>
