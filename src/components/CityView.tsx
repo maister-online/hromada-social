@@ -31,7 +31,7 @@ const CAFE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Cafe_interior_wit
 const RESTAURANT_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Two_men_inside_restaurant_interior_2d591076_2K.jpg`;
 const MARKET_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/markup_1000004758~2.jpg`;
 const POLICE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/police-station.jpg`;
-const RAILWAY_IMAGE_URL = 'https://raw.githubusercontent.com/maister-online/hromada-social/main/' + encodeURIComponent('Vintage_railway_station_interior_fec41c1d_2K.jpg');
+const RAILWAY_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Vintage_railway_station_interior_fec41c1d_2K.jpg`;
 const HOSPITAL_IMAGE_URL = 'https://raw.githubusercontent.com/maister-online/hromada-social/main/file_00000000e0bc8210be7857438511370d.png';
 const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
