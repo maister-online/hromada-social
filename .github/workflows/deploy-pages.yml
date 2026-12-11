@@ -77,6 +77,7 @@ jobs:
           cp Two_men_inside_restaurant_interior_2d591076_2K.jpg public/assets/city/Two_men_inside_restaurant_interior_2d591076_2K.jpg
           cp Vintage_railway_station_interior_fec41c1d_2K.jpg public/assets/city/Vintage_railway_station_interior_fec41c1d_2K.jpg
           cp 'Створити_сталкерську_атмосферу_к…_6c0fdb45_2K.jpg' 'public/assets/city/Створити_сталкерську_атмосферу_к…_6c0fdb45_2K.jpg'
+          cp 'Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg' 'public/assets/city/Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg'
       - name: Build main game
         run: npm run build
       - name: Install WebP encoder
