@@ -408,6 +408,24 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 <p className="text-[9px] font-black tracking-[.2em] text-[#d8b77e]">ЛІКАР · МІСЬКА ЛІКАРНЯ</p>
                 <h3 className="text-sm font-black tracking-wide">Лікар Андрій Петрович</h3>
               </div>
+              <span className="rounded-md border border-[#b58e58]/40 bg-black/25 px-2 py-1 text-[9px] font-bold text-[#e7c994]">ЛІКУВАННЯ</span>
+            </div>
+            <p className="mt-3 text-[13px] font-medium leading-relaxed sm:text-sm">Ти погано виглядаєш. Ми тебе пролікуємо.</p>
+            {hospitalTreatmentEndsAt > hospitalNow ? (
+              <div className="mt-3 rounded-xl border border-emerald-200/25 bg-emerald-950/45 p-3">
+                <p className="text-xs font-black text-emerald-100">ТРИВАЄ ЛІКУВАННЯ</p>
+                <p className="mt-1 text-lg font-black tabular-nums text-white">{Math.floor((hospitalTreatmentEndsAt - hospitalNow) / 3600000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 3600000) / 60000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 60000) / 1000).toString().padStart(2,'0')}</p>
+                <p className="mt-1 text-[10px] text-emerald-100/70">Лікування триває за реальним часом, навіть коли гра закрита. Поки таймер не завершиться, грати не можна.</p>
+              </div>
+            ) : hospitalTreatmentEndsAt > 0 ? (
+              <div className="mt-3 rounded-xl border border-emerald-200/30 bg-emerald-950/45 p-3">
+                <p className="text-sm font-black text-emerald-100">Лікування завершено</p>
+                <p className="mt-1 text-xs text-emerald-50/80">Ти одужав. Можеш повертатися до звичних справ.</p>
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-amber-100/80">Лікар готує все необхідне для лікування…</p>
+            )}
+          </div>
         </section>
       ) : activePlace?.id === 'police' ? (
         <section className="city-police-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Поліцейський відділок">
