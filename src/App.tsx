@@ -376,6 +376,11 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
 
 export default function App() {
   const { user, displayName, saveGame, loadGame, getCloudRevision, saveStatus, signOutGame } = useOnlineGame();
+  const hospitalTimerKey = `wild-polissya-hospital-treatment-v1-${user.uid}`;
+  const [hospitalTreatmentEndsAt, setHospitalTreatmentEndsAt] = useState<number>(() => {
+    try { return Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { return 0; }
+  });
+  const [hospitalNow, setHospitalNow] = useState(() => Date.now());
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
   const [cloudSaveFailed, setCloudSaveFailed] = useState(false);
@@ -408,6 +413,29 @@ export default function App() {
   const conflictRecoveryPendingRef = useRef(false);
   stateRef.current = gameState;
   const toastTimerRef = useRef<number>(0);
+
+  // Глобальне блокування гри на час лікування; дата завершення переживає перезапуск.
+  useEffect(() => {
+    const refreshTreatment = () => {
+      try { setHospitalTreatmentEndsAt(Number(localStorage.getItem(hospitalTimerKey)) || 0); } catch { /* storage may be unavailable */ }
+    };
+    const onTreatmentStarted = (event: Event) => {
+      const endsAt = Number((event as CustomEvent<number>).detail) || 0;
+      if (endsAt > 0) setHospitalTreatmentEndsAt(endsAt);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === hospitalTimerKey) refreshTreatment();
+    };
+    refreshTreatment();
+    window.addEventListener('polissia:hospital-treatment-started', onTreatmentStarted);
+    window.addEventListener('storage', onStorage);
+    const timer = window.setInterval(() => setHospitalNow(Date.now()), 1000);
+    return () => {
+      window.removeEventListener('polissia:hospital-treatment-started', onTreatmentStarted);
+      window.removeEventListener('storage', onStorage);
+      window.clearInterval(timer);
+    };
+  }, [hospitalTimerKey]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -2436,6 +2464,27 @@ export default function App() {
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 bg-[#0a1510]/95 border border-emerald-400/40 rounded-md shadow-xl text-xs font-medium text-emerald-100 whitespace-nowrap">
           {toast}
         </div>
+      )}
+
+      {hospitalTreatmentEndsAt > hospitalNow && screen !== 'TITLE' && (
+        <section role="alert" aria-live="assertive" className="fixed inset-0 z-[500] flex items-end justify-center overflow-hidden bg-black text-white">
+          <img
+            src="https://raw.githubusercontent.com/maister-online/hromada-social/main/file_00000000e0bc8210be7857438511370d.png"
+            alt="Лікарняна палата та лікар"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-black/45" />
+          <div className="relative z-10 mb-[max(18px,env(safe-area-inset-bottom))] mx-3 w-full max-w-xl rounded-2xl border-2 border-[#9a7444] bg-[#111512]/95 p-5 text-center shadow-2xl backdrop-blur-sm">
+            <p className="text-[10px] font-black tracking-[.2em] text-amber-200">МІСЬКА ЛІКАРНЯ · РОКИТНЕ</p>
+            <h2 className="mt-2 text-xl font-black">Ти проходиш лікування</h2>
+            <p className="mt-2 text-sm text-white/90">Ти погано виглядаєш. Ми тебе пролікуємо.</p>
+            <p className="mt-4 text-[10px] font-black tracking-[.18em] text-emerald-200">ДО ЗАВЕРШЕННЯ ЛІКУВАННЯ</p>
+            <p className="mt-1 text-4xl font-black tabular-nums text-white">
+              {Math.floor((hospitalTreatmentEndsAt - hospitalNow) / 3600000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 3600000) / 60000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 60000) / 1000).toString().padStart(2,'0')}
+            </p>
+            <p className="mt-3 text-xs leading-relaxed text-white/75">Лікування триває за реальним часом, навіть коли ти виходиш із гри. Поки таймер не завершиться, персонаж не може переходити до інших локацій або виконувати ігрові дії.</p>
+          </div>
+        </section>
       )}
     </div>
   );
