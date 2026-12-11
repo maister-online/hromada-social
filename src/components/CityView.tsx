@@ -34,6 +34,7 @@ const SHOP_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/UniversalStore.jp
 const POLICE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/police-station.jpg`;
 const RAILWAY_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Створити_сталкерську_атмосферу_к…_6c0fdb45_2K.jpg`;
 const TRADE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg`;
+const WAREHOUSE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Old_industrial_warehouse_with_eq…_1a84f008_2K.jpg`;
 const HOSPITAL_IMAGE_URL = 'https://raw.githubusercontent.com/maister-online/hromada-social/main/file_00000000e0bc8210be7857438511370d.png';
 const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
@@ -80,6 +81,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [policeImageFailed, setPoliceImageFailed] = useState(false);
   const [railwayImageFailed, setRailwayImageFailed] = useState(false);
   const [tradeImageFailed, setTradeImageFailed] = useState(false);
+  const [warehouseImageFailed, setWarehouseImageFailed] = useState(false);
   const [hospitalImageFailed, setHospitalImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [places, setPlaces] = useState<CityPlace[]>(() => DEFAULT_PLACES.map((place) => ({ ...place })));
@@ -130,6 +132,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
     if (activeId === 'shop') setShopImageFailed(false);
     if (activeId === 'railway') setRailwayImageFailed(false);
     if (activeId === 'trade') setTradeImageFailed(false);
+    if (activeId === 'warehouse') setWarehouseImageFailed(false);
   }, [activeId]);
 
   useEffect(() => {
@@ -452,6 +455,40 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </button>
           </div>
         </section>
+      ) : activePlace?.id === 'warehouse' ? (
+        <section className="city-warehouse-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Старий склад спорядження Дикого Полісся">
+          {!warehouseImageFailed ? (
+            <img
+              src={WAREHOUSE_IMAGE_URL}
+              alt="Величезний старий склад із транспортом і обладнанням для пошуку бурштину"
+              draggable={false}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setWarehouseImageFailed(true)}
+              className="absolute inset-0 h-full w-full select-none object-cover object-center"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#17110c] p-6 text-center">
+              <div>
+                <p className="text-lg font-bold text-amber-100">Фото старого складу не завантажилося</p>
+                <button type="button" onClick={() => setWarehouseImageFailed(false)} className="mt-4 rounded-lg border border-amber-100/30 bg-black/40 px-4 py-2 text-xs font-bold text-amber-50">Спробувати ще раз</button>
+              </div>
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 bg-gradient-to-b from-black/80 via-black/30 to-transparent px-3 pb-12 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+            <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/75 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
+              <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">ДИКЕ ПОЛІССЯ · РОКИТНЕ</p>
+              <h2 className="text-base font-black">Старий склад</h2>
+              <p className="mt-1 text-[10px] text-amber-100/80">Техніка · Обладнання · Спорядження</p>
+            </div>
+            <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="pointer-events-none absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-3xl rounded-xl border border-amber-100/25 bg-black/65 px-3 py-2 text-center text-[10px] font-bold leading-relaxed text-amber-50 shadow-xl backdrop-blur-md sm:text-xs">
+            Автомобілі · Квадроцикли · Мотоцикли · Мотопомпи · Шланги · Тички для миття бурштину · Підсаки · УФ-ліхтарі · Лопати
+          </div>
+        </section>
       ) : activePlace?.id === 'hospital' ? (
         <section className="city-hospital-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#090b0d]" aria-label="Міська лікарня Рокитного">
           {!hospitalImageFailed ? (
@@ -540,7 +577,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <p className="mt-4 text-sm leading-relaxed text-white/75">{activePlace.description}</p>
         </section>
       )}
-      {activeId !== 'gameclub' && activeId !== 'cafe' && activeId !== 'shop' && activeId !== 'market' && activeId !== 'restaurant' && activeId !== 'hospital' && activeId !== 'railway' && <CityChat />}
+      {activeId !== 'gameclub' && activeId !== 'cafe' && activeId !== 'shop' && activeId !== 'market' && activeId !== 'restaurant' && activeId !== 'hospital' && activeId !== 'railway' && activeId !== 'warehouse' && <CityChat />}
     </main>
   );
 };
