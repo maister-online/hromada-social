@@ -79,8 +79,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
     try { return Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { return 0; }
   });
   const [hospitalNow, setHospitalNow] = useState(() => Date.now());
-  const [hospitalAnswer, setHospitalAnswer] = useState('');
-  const [hospitalDoctorReply, setHospitalDoctorReply] = useState('Не поспішайте вставати. Спершу огляну вас і з’ясую, що сталося. Де саме болить?');
   const [hospitalImageFailed, setHospitalImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [places, setPlaces] = useState<CityPlace[]>(() => DEFAULT_PLACES.map((place) => ({ ...place })));
@@ -88,6 +86,26 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const mapRef = useRef<HTMLElement | null>(null);
   const activePlace = places.find((place) => place.id === activeId);
   const [cafeEditorOpen, setCafeEditorOpen] = useState(false);
+
+  // Перше відвідування лікарні автоматично запускає один двогодинний курс.
+  // Дата завершення зберігається, щоб повторний вхід не запускав курс заново.
+  useEffect(() => {
+    if (activeId !== 'hospital') return;
+    let endsAt = 0;
+    try { endsAt = Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { /* storage may be unavailable */ }
+    if (endsAt <= 0) {
+      endsAt = Date.now() + 2 * 60 * 60 * 1000;
+      try { localStorage.setItem(hospitalTimerKey, String(endsAt)); } catch { /* storage may be unavailable */ }
+      window.dispatchEvent(new CustomEvent('polissia:hospital-treatment-started', { detail: endsAt }));
+    }
+    setHospitalTreatmentEndsAt(endsAt);
+    setHospitalNow(Date.now());
+  }, [activeId, hospitalTimerKey]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setHospitalNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [cafeDialogues, setCafeDialogues] = useState<CafeDialogue[]>(() => {
     try {
       const saved = localStorage.getItem('wild-polissya-cafe-dialogues-v1');
@@ -384,47 +402,31 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </button>
           </div>
           <div className="absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-[#9a7444] bg-[linear-gradient(145deg,rgba(28,29,27,.97),rgba(8,10,10,.97))] text-[#f7edda] shadow-[0_12px_42px_rgba(0,0,0,.75),inset_0_0_0_1px_rgba(255,226,166,.18)] sm:inset-x-auto sm:bottom-6">
-            <div className="flex items-center gap-3 border-b border-[#a88758]/55 bg-gradient-to-r from-[#4a3927]/80 to-[#171817]/80 px-3 py-2.5">
+            <div className="absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-[#9a7444] bg-[linear-gradient(145deg,rgba(28,29,27,.97),rgba(8,10,10,.97))] p-4 text-[#f7edda] shadow-[0_12px_42px_rgba(0,0,0,.75),inset_0_0_0_1px_rgba(255,226,166,.18)] sm:bottom-6 sm:p-5">
+            <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#c4a36d]/70 bg-[#30281e] text-2xl shadow-inner">✚</div>
               <div className="min-w-0 flex-1">
                 <p className="text-[9px] font-black tracking-[.2em] text-[#d8b77e]">ЛІКАР · МІСЬКА ЛІКАРНЯ</p>
                 <h3 className="text-sm font-black tracking-wide">Лікар Андрій Петрович</h3>
               </div>
-              <span className="rounded-md border border-[#b58e58]/40 bg-black/25 px-2 py-1 text-[9px] font-bold text-[#e7c994]">ОГЛЯД</span>
+              <span className="rounded-md border border-[#b58e58]/40 bg-black/25 px-2 py-1 text-[9px] font-bold text-[#e7c994]">ЛІКУВАННЯ</span>
             </div>
-            <div className="max-h-[26dvh] overflow-y-auto px-3 py-3 sm:max-h-[30dvh]">
-              <p className="text-[13px] font-medium leading-relaxed sm:text-sm">{hospitalDoctorReply}</p>
-              {hospitalAnswer && <p className="mt-3 ml-auto max-w-[88%] rounded-xl border border-[#b58e58]/40 bg-[#6b5438]/35 px-3 py-2 text-right text-xs leading-relaxed text-[#fff2d8]">«{hospitalAnswer}»</p>}
-              {hospitalTreatmentEndsAt > hospitalNow ? (
-                <div className="mt-3 rounded-xl border border-emerald-200/25 bg-emerald-950/45 p-3">
-                  <p className="text-xs font-black text-emerald-100">ТРИВАЄ ЛІКУВАННЯ</p>
-                  <p className="mt-1 text-lg font-black tabular-nums text-white">{Math.floor((hospitalTreatmentEndsAt - hospitalNow) / 3600000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 3600000) / 60000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 60000) / 1000).toString().padStart(2,'0')}</p>
-                  <p className="mt-1 text-[10px] text-emerald-100/70">Час лікування відраховується за реальним часом і зберігається після виходу з гри.</p>
-                </div>
-              ) : hospitalTreatmentEndsAt > 0 ? (
-                <div className="mt-3 rounded-xl border border-emerald-200/30 bg-emerald-950/45 p-3">
-                  <p className="text-sm font-black text-emerald-100">Лікування завершено</p>
-                  <p className="mt-1 text-xs text-emerald-50/80">Лікар дозволяє вам повернутися до звичних справ.</p>
-                  <button type="button" onClick={() => { setHospitalTreatmentEndsAt(0); setHospitalDoctorReply('Огляд завершено. Бережіть себе й не нехтуйте відпочинком.'); setHospitalAnswer(''); }} className="mt-2 rounded-lg border border-emerald-100/30 bg-emerald-500/15 px-3 py-2 text-xs font-black text-emerald-50">Завершити візит</button>
-                </div>
-              ) : (
-                <>
-                  <p className="mt-3 text-[9px] font-black tracking-[.16em] text-[#d8b77e]">ВАША ВІДПОВІДЬ</p>
-                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {[
-                      { label: 'Мене побили. Болить усе тіло.', reply: 'Зрозумів. Зараз перевіримо забої та зробимо необхідні перев’язки. Вам потрібен спокій і нагляд.' },
-                      { label: 'Потрапив у нещасний випадок.', reply: 'Розкажіть спокійно, як усе сталося. Я огляну вас і перевірю, чи немає травм, які потребують додаткової допомоги.' },
-                      { label: 'Просто погано почуваюся.', reply: 'Добре, що звернулися. Перевіримо ваш стан, після огляду призначу відпочинок і лікування.' },
-                    ].map((choice) => (
-                      <button key={choice.label} type="button" onClick={() => { setHospitalAnswer(choice.label); setHospitalDoctorReply(choice.reply); }} className="rounded-xl border border-[#a88758]/55 bg-gradient-to-b from-[#59452f]/80 to-[#211d18]/90 px-3 py-2.5 text-left text-xs font-bold leading-relaxed text-[#fff0d2] shadow-lg transition hover:border-[#e3c18a] active:scale-[.99]">{choice.label}</button>
-                    ))}
-                  </div>
-                  <button type="button" disabled={!hospitalAnswer} onClick={() => { const end = Date.now() + 2 * 60 * 60 * 1000; setHospitalTreatmentEndsAt(end); setHospitalNow(Date.now()); setHospitalDoctorReply('Я призначаю вам спокій і дві години лікування під наглядом. Коли час мине, зможете повернутися до справ.'); }} className="mt-3 w-full rounded-xl border border-[#d2ad72]/70 bg-gradient-to-r from-[#8a663b] to-[#4c3926] px-4 py-3 text-xs font-black tracking-wide text-white shadow-[0_4px_16px_rgba(0,0,0,.45)] disabled:cursor-not-allowed disabled:opacity-40">РОЗПОЧАТИ ЛІКУВАННЯ · 2 ГОДИНИ</button>
-                </>
-              )}
-            </div>
+            <p className="mt-3 text-[13px] font-medium leading-relaxed sm:text-sm">Ти погано виглядаєш. Ми тебе пролікуємо.</p>
+            {hospitalTreatmentEndsAt > hospitalNow ? (
+              <div className="mt-3 rounded-xl border border-emerald-200/25 bg-emerald-950/45 p-3">
+                <p className="text-xs font-black text-emerald-100">ТРИВАЄ ЛІКУВАННЯ</p>
+                <p className="mt-1 text-lg font-black tabular-nums text-white">{Math.floor((hospitalTreatmentEndsAt - hospitalNow) / 3600000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 3600000) / 60000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 60000) / 1000).toString().padStart(2,'0')}</p>
+                <p className="mt-1 text-[10px] text-emerald-100/70">Лікування триває за реальним часом, навіть коли гра закрита. Поки таймер не завершиться, грати не можна.</p>
+              </div>
+            ) : hospitalTreatmentEndsAt > 0 ? (
+              <div className="mt-3 rounded-xl border border-emerald-200/30 bg-emerald-950/45 p-3">
+                <p className="text-sm font-black text-emerald-100">Лікування завершено</p>
+                <p className="mt-1 text-xs text-emerald-50/80">Ти одужав. Можеш повертатися до звичних справ.</p>
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-amber-100/80">Лікар готує все необхідне для лікування…</p>
+            )}
           </div>
-        </section>
       ) : activePlace?.id === 'police' ? (
         <section className="city-police-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Поліцейський відділок">
           {!policeImageFailed ? (
