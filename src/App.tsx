@@ -377,9 +377,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
 export default function App() {
   const { user, displayName, saveGame, loadGame, getCloudRevision, saveStatus, signOutGame } = useOnlineGame();
   const hospitalTimerKey = `wild-polissya-hospital-treatment-v1-${user.uid}`;
-  const [hospitalTreatmentEndsAt, setHospitalTreatmentEndsAt] = useState<number>(() => {
-    try { return Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { return 0; }
-  });
+  const [hospitalTreatmentEndsAt, setHospitalTreatmentEndsAt] = useState<number>(0);
   const [hospitalNow, setHospitalNow] = useState(() => Date.now());
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
@@ -414,24 +412,31 @@ export default function App() {
   stateRef.current = gameState;
   const toastTimerRef = useRef<number>(0);
 
-  // Глобальне блокування гри на час лікування; дата завершення переживає перезапуск.
+  // Лікування запускається лише окремою подією госпіталізації, а не входом до лікарні.
+  // Старий таймер, помилково створений попередньою логікою, очищається один раз.
   useEffect(() => {
-    const refreshTreatment = () => {
-      try { setHospitalTreatmentEndsAt(Number(localStorage.getItem(hospitalTimerKey)) || 0); } catch { /* storage may be unavailable */ }
-    };
-    const onTreatmentStarted = (event: Event) => {
-      const endsAt = Number((event as CustomEvent<number>).detail) || 0;
-      if (endsAt > 0) setHospitalTreatmentEndsAt(endsAt);
+    try {
+      localStorage.removeItem(hospitalTimerKey);
+    } catch { /* storage may be unavailable */ }
+    setHospitalTreatmentEndsAt(0);
+
+    const onHospitalizationRequested = () => {
+      let existingEndsAt = 0;
+      try { existingEndsAt = Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { /* storage may be unavailable */ }
+      if (existingEndsAt > Date.now()) return;
+      const endsAt = Date.now() + 2 * 60 * 60 * 1000;
+      try { localStorage.setItem(hospitalTimerKey, String(endsAt)); } catch { /* storage may be unavailable */ }
+      setHospitalTreatmentEndsAt(endsAt);
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.key === hospitalTimerKey) refreshTreatment();
+      if (event.key !== hospitalTimerKey) return;
+      try { setHospitalTreatmentEndsAt(Number(localStorage.getItem(hospitalTimerKey)) || 0); } catch { setHospitalTreatmentEndsAt(0); }
     };
-    refreshTreatment();
-    window.addEventListener('polissia:hospital-treatment-started', onTreatmentStarted);
+    window.addEventListener('polissia:hospitalization-requested', onHospitalizationRequested);
     window.addEventListener('storage', onStorage);
     const timer = window.setInterval(() => setHospitalNow(Date.now()), 1000);
     return () => {
-      window.removeEventListener('polissia:hospital-treatment-started', onTreatmentStarted);
+      window.removeEventListener('polissia:hospitalization-requested', onHospitalizationRequested);
       window.removeEventListener('storage', onStorage);
       window.clearInterval(timer);
     };
