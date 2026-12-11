@@ -74,11 +74,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [restaurantImageFailed, setRestaurantImageFailed] = useState(false);
   const [marketImageFailed, setMarketImageFailed] = useState(false);
   const [policeImageFailed, setPoliceImageFailed] = useState(false);
-  const hospitalTimerKey = `wild-polissya-hospital-treatment-v1-${userId}`;
-  const [hospitalTreatmentEndsAt, setHospitalTreatmentEndsAt] = useState<number>(() => {
-    try { return Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { return 0; }
-  });
-  const [hospitalNow, setHospitalNow] = useState(() => Date.now());
   const [hospitalImageFailed, setHospitalImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [places, setPlaces] = useState<CityPlace[]>(() => DEFAULT_PLACES.map((place) => ({ ...place })));
@@ -87,25 +82,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const activePlace = places.find((place) => place.id === activeId);
   const [cafeEditorOpen, setCafeEditorOpen] = useState(false);
 
-  // Перше відвідування лікарні автоматично запускає один двогодинний курс.
-  // Дата завершення зберігається, щоб повторний вхід не запускав курс заново.
-  useEffect(() => {
-    if (activeId !== 'hospital') return;
-    let endsAt = 0;
-    try { endsAt = Number(localStorage.getItem(hospitalTimerKey)) || 0; } catch { /* storage may be unavailable */ }
-    if (endsAt <= 0) {
-      endsAt = Date.now() + 2 * 60 * 60 * 1000;
-      try { localStorage.setItem(hospitalTimerKey, String(endsAt)); } catch { /* storage may be unavailable */ }
-      window.dispatchEvent(new CustomEvent('polissia:hospital-treatment-started', { detail: endsAt }));
-    }
-    setHospitalTreatmentEndsAt(endsAt);
-    setHospitalNow(Date.now());
-  }, [activeId, hospitalTimerKey]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setHospitalNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
   const [cafeDialogues, setCafeDialogues] = useState<CafeDialogue[]>(() => {
     try {
       const saved = localStorage.getItem('wild-polissya-cafe-dialogues-v1');
@@ -410,21 +386,8 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               </div>
               <span className="rounded-md border border-[#b58e58]/40 bg-black/25 px-2 py-1 text-[9px] font-bold text-[#e7c994]">ЛІКУВАННЯ</span>
             </div>
-            <p className="mt-3 text-[13px] font-medium leading-relaxed sm:text-sm">Ти погано виглядаєш. Ми тебе пролікуємо.</p>
-            {hospitalTreatmentEndsAt > hospitalNow ? (
-              <div className="mt-3 rounded-xl border border-emerald-200/25 bg-emerald-950/45 p-3">
-                <p className="text-xs font-black text-emerald-100">ТРИВАЄ ЛІКУВАННЯ</p>
-                <p className="mt-1 text-lg font-black tabular-nums text-white">{Math.floor((hospitalTreatmentEndsAt - hospitalNow) / 3600000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 3600000) / 60000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 60000) / 1000).toString().padStart(2,'0')}</p>
-                <p className="mt-1 text-[10px] text-emerald-100/70">Лікування триває за реальним часом, навіть коли гра закрита. Поки таймер не завершиться, грати не можна.</p>
-              </div>
-            ) : hospitalTreatmentEndsAt > 0 ? (
-              <div className="mt-3 rounded-xl border border-emerald-200/30 bg-emerald-950/45 p-3">
-                <p className="text-sm font-black text-emerald-100">Лікування завершено</p>
-                <p className="mt-1 text-xs text-emerald-50/80">Ти одужав. Можеш повертатися до звичних справ.</p>
-              </div>
-            ) : (
-              <p className="mt-3 text-xs text-amber-100/80">Лікар готує все необхідне для лікування…</p>
-            )}
+            <p className="mt-3 text-[13px] font-medium leading-relaxed sm:text-sm">Лікарня Рокитного. Тут надають медичну допомогу після госпіталізації.</p>
+            <p className="mt-3 text-xs text-amber-100/80">Зараз лікування не призначене.</p>
           </div>
         </section>
       ) : activePlace?.id === 'police' ? (
