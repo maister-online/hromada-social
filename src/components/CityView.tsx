@@ -31,6 +31,7 @@ const CAFE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Cafe_interior_wit
 const RESTAURANT_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Two_men_inside_restaurant_interior_2d591076_2K.jpg`;
 const MARKET_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/markup_1000004758~2.jpg`;
 const POLICE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/police-station.jpg`;
+const RAILWAY_IMAGE_URL = 'https://raw.githubusercontent.com/maister-online/hromada-social/main/' + encodeURIComponent('Vintage_railway_station_interior_fec41c1d_2K.jpg');
 const HOSPITAL_IMAGE_URL = 'https://raw.githubusercontent.com/maister-online/hromada-social/main/file_00000000e0bc8210be7857438511370d.png';
 const CITY_IMAGE_URL =
   'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
@@ -74,6 +75,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [restaurantImageFailed, setRestaurantImageFailed] = useState(false);
   const [marketImageFailed, setMarketImageFailed] = useState(false);
   const [policeImageFailed, setPoliceImageFailed] = useState(false);
+  const [railwayImageFailed, setRailwayImageFailed] = useState(false);
   const [hospitalImageFailed, setHospitalImageFailed] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [places, setPlaces] = useState<CityPlace[]>(() => DEFAULT_PLACES.map((place) => ({ ...place })));
@@ -347,6 +349,37 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </button>
           </div>
         </section>
+      ) : activePlace?.id === 'railway' ? (
+        <section className="city-railway-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Залізничний вокзал Рокитного">
+          {!railwayImageFailed ? (
+            <img
+              src={RAILWAY_IMAGE_URL}
+              alt="Інтер'єр старовинного залізничного вокзалу Полісся: каса, карта, розклад і механічний пристрій секретного коду"
+              draggable={false}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setRailwayImageFailed(true)}
+              className="absolute inset-0 h-full w-full select-none object-cover object-center"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#17110c] p-6 text-center">
+              <div>
+                <p className="text-lg font-bold text-amber-100">Фото залізничного вокзалу не завантажилося</p>
+                <button type="button" onClick={() => setRailwayImageFailed(false)} className="mt-4 rounded-lg border border-amber-100/30 bg-black/40 px-4 py-2 text-xs font-bold text-amber-50">Спробувати ще раз</button>
+              </div>
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 bg-gradient-to-b from-black/75 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+            <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/70 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
+              <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
+              <h2 className="text-base font-black">Залізничний вокзал</h2>
+              <p className="mt-1 text-[10px] text-amber-100/80">Каса · Розклад · Таємний код</p>
+            </div>
+            <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </section>
       ) : activePlace?.id === 'hospital' ? (
         <section className="city-hospital-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#090b0d]" aria-label="Міська лікарня Рокитного">
           {!hospitalImageFailed ? (
@@ -435,7 +468,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <p className="mt-4 text-sm leading-relaxed text-white/75">{activePlace.description}</p>
         </section>
       )}
-      {activeId !== 'gameclub' && activeId !== 'cafe' && activeId !== 'market' && activeId !== 'restaurant' && activeId !== 'hospital' && <CityChat />}
+      {activeId !== 'gameclub' && activeId !== 'cafe' && activeId !== 'market' && activeId !== 'restaurant' && activeId !== 'hospital' && activeId !== 'railway' && <CityChat />}
     </main>
   );
 };
