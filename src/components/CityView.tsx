@@ -401,32 +401,14 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <div className="absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-[#9a7444] bg-[linear-gradient(145deg,rgba(28,29,27,.97),rgba(8,10,10,.97))] text-[#f7edda] shadow-[0_12px_42px_rgba(0,0,0,.75),inset_0_0_0_1px_rgba(255,226,166,.18)] sm:inset-x-auto sm:bottom-6">
-            <div className="absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-[#9a7444] bg-[linear-gradient(145deg,rgba(28,29,27,.97),rgba(8,10,10,.97))] p-4 text-[#f7edda] shadow-[0_12px_42px_rgba(0,0,0,.75),inset_0_0_0_1px_rgba(255,226,166,.18)] sm:bottom-6 sm:p-5">
+          <div className="absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-[#9a7444] bg-[linear-gradient(145deg,rgba(28,29,27,.97),rgba(8,10,10,.97))] p-4 text-[#f7edda] shadow-[0_12px_42px_rgba(0,0,0,.75),inset_0_0_0_1px_rgba(255,226,166,.18)] sm:bottom-6 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#c4a36d]/70 bg-[#30281e] text-2xl shadow-inner">✚</div>
               <div className="min-w-0 flex-1">
                 <p className="text-[9px] font-black tracking-[.2em] text-[#d8b77e]">ЛІКАР · МІСЬКА ЛІКАРНЯ</p>
                 <h3 className="text-sm font-black tracking-wide">Лікар Андрій Петрович</h3>
               </div>
-              <span className="rounded-md border border-[#b58e58]/40 bg-black/25 px-2 py-1 text-[9px] font-bold text-[#e7c994]">ЛІКУВАННЯ</span>
-            </div>
-            <p className="mt-3 text-[13px] font-medium leading-relaxed sm:text-sm">Ти погано виглядаєш. Ми тебе пролікуємо.</p>
-            {hospitalTreatmentEndsAt > hospitalNow ? (
-              <div className="mt-3 rounded-xl border border-emerald-200/25 bg-emerald-950/45 p-3">
-                <p className="text-xs font-black text-emerald-100">ТРИВАЄ ЛІКУВАННЯ</p>
-                <p className="mt-1 text-lg font-black tabular-nums text-white">{Math.floor((hospitalTreatmentEndsAt - hospitalNow) / 3600000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 3600000) / 60000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 60000) / 1000).toString().padStart(2,'0')}</p>
-                <p className="mt-1 text-[10px] text-emerald-100/70">Лікування триває за реальним часом, навіть коли гра закрита. Поки таймер не завершиться, грати не можна.</p>
-              </div>
-            ) : hospitalTreatmentEndsAt > 0 ? (
-              <div className="mt-3 rounded-xl border border-emerald-200/30 bg-emerald-950/45 p-3">
-                <p className="text-sm font-black text-emerald-100">Лікування завершено</p>
-                <p className="mt-1 text-xs text-emerald-50/80">Ти одужав. Можеш повертатися до звичних справ.</p>
-              </div>
-            ) : (
-              <p className="mt-3 text-xs text-amber-100/80">Лікар готує все необхідне для лікування…</p>
-            )}
-          </div>
+        </section>
       ) : activePlace?.id === 'police' ? (
         <section className="city-police-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Поліцейський відділок">
           {!policeImageFailed ? (
