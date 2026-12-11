@@ -377,7 +377,13 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
 export default function App() {
   const { user, displayName, saveGame, loadGame, getCloudRevision, saveStatus, signOutGame } = useOnlineGame();
   const hospitalTimerKey = `wild-polissya-hospital-treatment-v1-${user.uid}`;
-  const [hospitalTreatmentEndsAt, setHospitalTreatmentEndsAt] = useState<number>(0);
+  const hospitalLegacyResetKey = `${hospitalTimerKey}-legacy-reset-v1`;
+  const [hospitalTreatmentEndsAt, setHospitalTreatmentEndsAt] = useState<number>(() => {
+    try {
+      if (localStorage.getItem(hospitalLegacyResetKey) !== '1') return 0;
+      return Number(localStorage.getItem(hospitalTimerKey)) || 0;
+    } catch { return 0; }
+  });
   const [hospitalNow, setHospitalNow] = useState(() => Date.now());
   const [cloudSaveReady, setCloudSaveReady] = useState(false);
   const [hasCloudSave, setHasCloudSave] = useState(false);
@@ -416,9 +422,12 @@ export default function App() {
   // Старий таймер, помилково створений попередньою логікою, очищається один раз.
   useEffect(() => {
     try {
-      localStorage.removeItem(hospitalTimerKey);
+      if (localStorage.getItem(hospitalLegacyResetKey) !== '1') {
+        localStorage.removeItem(hospitalTimerKey);
+        localStorage.setItem(hospitalLegacyResetKey, '1');
+        setHospitalTreatmentEndsAt(0);
+      }
     } catch { /* storage may be unavailable */ }
-    setHospitalTreatmentEndsAt(0);
 
     const onHospitalizationRequested = () => {
       let existingEndsAt = 0;
@@ -440,7 +449,7 @@ export default function App() {
       window.removeEventListener('storage', onStorage);
       window.clearInterval(timer);
     };
-  }, [hospitalTimerKey]);
+  }, [hospitalTimerKey, hospitalLegacyResetKey]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
