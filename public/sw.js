@@ -73,12 +73,27 @@ self.addEventListener('activate', (event) => {
     const previousAssetCaches = names.filter((name) =>
       name.startsWith(CACHE_PREFIX + 'assets-') && name !== ASSET_CACHE
     );
+    // Keep migration inside the same storage limits as normal runtime caching.
+    const migratedKeys = await currentAssets.keys();
+    let migratedBytes = 0;
+    for (const key of migratedKeys) {
+      const cached = await currentAssets.match(key);
+      const bytes = Number(cached?.headers.get('content-length'));
+      if (Number.isFinite(bytes) && bytes > 0) migratedBytes += bytes;
+    }
+    let migratedEntries = migratedKeys.length;
+
     for (const cacheName of previousAssetCaches) {
       const previous = await caches.open(cacheName);
       for (const request of await previous.keys()) {
         if (!isContentHashedAsset(request.url) || await currentAssets.match(request)) continue;
         const response = await previous.match(request);
-        if (response) await currentAssets.put(request, response);
+        const bytes = Number(response?.headers.get('content-length'));
+        if (!response || !Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_ENTRY_BYTES) continue;
+        if (migratedEntries >= MAX_CACHE_ENTRIES || migratedBytes + bytes > MAX_CACHE_BYTES) continue;
+        await currentAssets.put(request, response);
+        migratedEntries += 1;
+        migratedBytes += bytes;
       }
     }
 
