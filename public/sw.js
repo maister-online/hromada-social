@@ -40,8 +40,17 @@ self.addEventListener('install', (event) => {
       }
     }
 
-    const assetsCache = await caches.open(ASSET_CACHE);
-    await Promise.allSettled(initialAssets.map((assetUrl) => assetsCache.add(assetUrl)));
+    // Use the same size limits for install-time assets as runtime downloads.
+    // Cache.add() bypasses our per-file and total-size checks.
+    await Promise.allSettled(initialAssets.map(async (assetUrl) => {
+      try {
+        const request = new Request(assetUrl);
+        const response = await fetch(request, { cache: 'no-store' });
+        await rememberAsset(request, response);
+      } catch {
+        // The app can fetch this asset normally after startup.
+      }
+    }));
 
     // Deliberately do not call skipWaiting(): an update must not replace the
     // worker underneath an active game session. It activates after old tabs close.
