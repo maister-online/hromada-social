@@ -258,7 +258,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </div>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              {keepnetDef.name} · Кредити {gameState.credits} · Бурштинові шматочки {gameState.amberShards ?? 0}
+              {keepnetDef.name} · Кредити {gameState.credits} · Бурштин {amberPieces.length} шт. · {amberWeightTotal.toFixed(1)} г
               {keepnetBonusKg > 0 ? ` (+${keepnetBonusKg} кг спорядження)` : ''} ·{' '}
               <span className="font-mono-num text-amber-300">
                 {keepnetWeight.toFixed(1)}/{totalKeepnetCap} кг
@@ -276,7 +276,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         </div>
 
         {/* Основні категорії рюкзака */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 px-3 sm:px-4 py-3 bg-[#060b09] border-b border-white/10 shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 px-3 sm:px-4 py-3 bg-[#060b09] border-b border-white/10 shrink-0">
           {([
             { id: 'fishing', label: 'Рибалка', tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
             { id: 'detector', label: 'Металопошук', tabs: ['gear'] },
