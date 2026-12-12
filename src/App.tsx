@@ -2278,7 +2278,25 @@ export default function App() {
       )}
 
       {screen === 'AMBER_BANYKY' && (
-        <AmberBanykyView onBack={() => setScreen('MAP')} />
+        <AmberBanykyView
+          gameState={gameState}
+          onBack={() => setScreen('MAP')}
+          onResolveSpot={(spotId, found) => setGameState((prev) => {
+            const locationId = 'amber-banyky-1';
+            const current = prev.amberFindsByLocation?.[locationId] ?? [];
+            if (current.includes(spotId)) return prev;
+            return {
+              ...prev,
+              amberFindsByLocation: { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
+              amberRawPieces: (prev.amberRawPieces ?? 0) + (found ? 1 : 0),
+            };
+          })}
+          onWashAmber={() => setGameState((prev) => {
+            const raw = prev.amberRawPieces ?? 0;
+            if (raw <= 0) return prev;
+            return { ...prev, amberRawPieces: 0, amberShards: (prev.amberShards ?? 0) + raw };
+          })}
+        />
       )}
 
       {screen === 'DETECTOR' && (
