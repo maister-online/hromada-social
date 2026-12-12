@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Clock3, Gem, Hammer, PackageCheck, RefreshCw } from 'lucide-react';
 import type { AmberFractionId, SaveState } from '../game/types';
-import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, AMBER_MARKET_UAH_PER_KG, AMBER_WORKSHOP_CAPACITY_G, AMBER_WORKSHOP_GRAMS_PER_HOUR, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberFinishedBatchValueUah, getAmberRawValueUah, getAmberCraftDurationMs, formatAmberCurrency } from '../game/amberEconomy';
+import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, AMBER_MARKET_UAH_PER_KG, AMBER_WORKSHOP_CAPACITY_G, AMBER_WORKSHOP_GRAMS_PER_HOUR, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberFinishedBatchValueUah, getAmberCraftDurationMs, formatAmberCurrency } from '../game/amberEconomy';
 
 type Props = {
   gameState: SaveState;
