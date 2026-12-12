@@ -286,13 +286,15 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
   const saveNickname = useCallback(async (name: string) => {
     const current = auth.currentUser;
     if (!current) throw new Error('Сесія завершилася. Увійди ще раз.');
-    await updateProfile(current, { displayName: name });
+    // Persist the nickname locally first so profile setup can finish offline.
     try { localStorage.setItem(`polissia_player_name_${current.uid}`, name); } catch { /* local profile cache is optional */ }
-    // Do not block nickname setup on a Firestore write while the device is offline.
+    void updateProfile(current, { displayName: name }).catch(() => {
+      // The local nickname remains available if Firebase Auth is temporarily offline.
+    });
     void setDoc(doc(db, 'players', current.uid), {
       displayName: name, email: current.email ?? '', lastSeenAt: serverTimestamp(),
     }, { merge: true }).catch(() => {
-      // The profile sync is best-effort; the nickname is already on the Auth user and device.
+      // The profile sync is best-effort and will be retried on a later session.
     });
     setDisplayName(name);
     setNeedsNickname(false);
