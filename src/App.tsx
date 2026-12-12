@@ -2217,6 +2217,7 @@ export default function App() {
           <video
             className="h-full w-full object-cover"
             autoPlay
+            muted={muted}
             playsInline
             preload="none"
             onEnded={() => setShowRiverIntro(false)}
