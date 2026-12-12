@@ -9,7 +9,27 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(SHELL_CACHE);
     try {
       const response = await fetch(BASE_PATH, { cache: 'reload' });
-      if (response.ok) await cache.put(BASE_PATH, response);
+      if (response.ok) {
+        await cache.put(BASE_PATH, response.clone());
+        const html = await response.text();
+        const initialAssets = [...html.matchAll(/(?:src|href)=["']([^"']+\\.(?:js|css)(?:\\?[^"']*)?)["']/g)]
+          .map((match) => new URL(match[1], self.registration.scope).href)
+          .filter((assetUrl) => assetUrl.startsWith(self.location.origin + BASE_PATH));
+        // The title screen is lazy-loaded by React; cache its small chunk too,
+        // so the game can at least open its start screen after the first visit.
+        const mainScript = initialAssets.find((assetUrl) => /\\.js(?:\\?|$)/.test(assetUrl));
+        if (mainScript) {
+          try {
+            const scriptResponse = await fetch(mainScript);
+            if (scriptResponse.ok) {
+              const scriptText = await scriptResponse.clone().text();
+              const titleChunk = scriptText.match(/TitleScreen-[A-Za-z0-9_-]+\\.js/);
+              if (titleChunk) initialAssets.push(new URL(titleChunk[0], mainScript).href);
+            }
+          } catch { /* Runtime caching will pick up the chunk when it is next used online. */ }
+        }
+        await Promise.allSettled(initialAssets.map((assetUrl) => cache.add(assetUrl)));
+      }
     } catch {
       // First install can finish even if the network briefly drops.
     }
