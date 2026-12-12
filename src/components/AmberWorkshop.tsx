@@ -36,7 +36,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
       fraction,
       count: pieces.length,
       weightG: pieces.reduce((sum, piece) => sum + piece.weightG, 0),
-      amount: Math.max(0, Number(amounts[fraction] ?? '20') || 0),
+      amount: Math.max(0, Number(amounts[fraction] ?? String(Math.min(20, pieces.reduce((sum, piece) => sum + piece.weightG, 0)))) || 0),
     };
   }), [raw, amounts]);
 
@@ -98,7 +98,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
                 <b className="text-xs text-amber-200">{money(getAmberRawValueUah({ fraction, weightG: group.weightG }))}</b>
               </div>
               <label className="mt-2 block text-[9px] text-white/55">Вага партії для операції (г)
-                <input type="number" min="0.1" max={group.weightG} step="0.1" value={amounts[fraction] ?? '20'} onChange={event => setAmounts(previous => ({ ...previous, [fraction]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200/20 bg-black/50 px-3 text-sm font-bold text-amber-100 outline-none focus:border-amber-300" />
+                <input type="number" min="0.1" max={group.weightG} step="0.1" value={amounts[fraction] ?? String(Math.min(20, group.weightG))} onChange={event => setAmounts(previous => ({ ...previous, [fraction]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200/20 bg-black/50 px-3 text-sm font-bold text-amber-100 outline-none focus:border-amber-300" />
               </label>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <button type="button" disabled={!validAmount} onClick={() => exchange(fraction, amount)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(currency)}</button>
