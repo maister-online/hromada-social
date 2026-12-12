@@ -373,7 +373,15 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
   const loadGame = useCallback(async (): Promise<SaveState | null> => {
     if (!auth.currentUser) return null;
     try {
-      const snapshot = await getDoc(doc(db, 'players', auth.currentUser.uid, 'saves', 'main'));
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const snapshot = await Promise.race([
+        getDoc(doc(db, 'players', auth.currentUser.uid, 'saves', 'main')),
+        new Promise<never>((_, reject) => {
+          timeoutId = setTimeout(() => reject(new Error('Cloud save lookup timed out')), 8000);
+        }),
+      ]).finally(() => {
+        if (timeoutId !== undefined) clearTimeout(timeoutId);
+      });
       if (!snapshot.exists()) {
         cloudRevisionRef.current = 0;
         return null;
