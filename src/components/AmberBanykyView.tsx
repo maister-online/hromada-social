@@ -4,7 +4,7 @@ interface AmberBanykyViewProps {
   onBack: () => void;
 }
 
-const AMBER_BANYKY_IMAGE = `${import.meta.env.BASE_URL}assets/${'encodeURIComponent('Приблизити_b6658126_2K.jpg')'}`;
+const AMBER_BANYKY_IMAGE = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Приблизити_b6658126_2K.jpg')}`;
 
 export const AmberBanykyView: React.FC<AmberBanykyViewProps> = ({ onBack }) => (
   <main className="fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-[#090b08] text-white">
