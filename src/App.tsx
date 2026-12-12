@@ -969,13 +969,24 @@ export default function App() {
     setGameState((prev) => {
       const locationId = 'amber-banyky-1';
       const current = prev.amberFindsByLocation?.[locationId] ?? [];
-      if (current.includes(spotId)) return prev;
-      const newPieces = pieces ?? [];
+      const isFreeShovelDig = spotId.includes('-dig-');
+      if (!isFreeShovelDig && current.includes(spotId)) return prev;
+
+      // Shovel digs are intentionally unlimited and have no map marker. Do not
+      // grow the per-location UV spot list with one new ID for every shovel tap.
+      const rawFinds = prev.amberRawFinds ?? [];
+      const washedFinds = prev.amberWashedFinds ?? [];
+      const knownUids = new Set([...rawFinds, ...washedFinds].map((piece) => piece.uid));
+      const newPieces = (pieces ?? []).filter((piece) => !knownUids.has(piece.uid));
+      if (newPieces.length === 0 && isFreeShovelDig) return prev;
+
       return {
         ...prev,
-        amberFindsByLocation: { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
+        amberFindsByLocation: isFreeShovelDig
+          ? (prev.amberFindsByLocation ?? {})
+          : { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
         amberRawPieces: (prev.amberRawPieces ?? 0) + newPieces.length,
-        amberRawFinds: [...(prev.amberRawFinds ?? []), ...newPieces],
+        amberRawFinds: [...rawFinds, ...newPieces],
       };
     });
   }, []);
