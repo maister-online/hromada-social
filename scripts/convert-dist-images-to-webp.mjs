@@ -18,13 +18,13 @@ async function walk(dir) {
 }
 
 const allFiles = await walk(root);
-const images = allFiles.filter((file) => imageExtensions.has(path.extname(file).toLowerCase()));
+const images = allFiles.filter((file) => imageExtensions.has(path.extname(file).toLowerCase()) || path.basename(file) === "file_00000000e0bc8210be7857438511370d.png");
 const replacements = new Map();
 let originalBytes = 0;
 let webpBytes = 0;
 
 for (const input of images) {
-  const output = input.replace(/\.(?:jpe?g)$/i, ".webp");
+  const output = input.replace(/\.(?:jpe?g|png)$/i, ".webp");
   const result = spawnSync("cwebp", ["-quiet", "-q", "90", "-m", "6", input, "-o", output], { encoding: "utf8" });
   if (result.status !== 0) {
     throw new Error(`WebP conversion failed for ${path.relative(root, input)}: ${result.stderr || result.error || result.status}`);
