@@ -721,9 +721,13 @@ export default function App() {
           setHasCloudSave(true);
           setCloudSaveMessage('Збережено в хмарі');
         } else {
+          // A false result may mean a revision conflict. Refresh the remote
+          // snapshot before the next retry instead of repeating a stale write.
+          setCloudSaveFailed(true);
           setCloudSaveMessage('Не вдалося зберегти в хмарі; локальний прогрес збережено');
         }
       } catch {
+        setCloudSaveFailed(true);
         setCloudSaveMessage('Помилка онлайн-збереження; локальний прогрес збережено');
       } finally {
         cloudSaveInFlightRef.current = false;
