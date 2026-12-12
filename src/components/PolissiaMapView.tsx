@@ -498,7 +498,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                 <button
                   key={loc.id}
                   type="button"
-                  onClick={() => { if (!mapEditMode && !dragStateRef.current.moved) { setAmberBanykySelected(false); onSelectDestination(loc.id); } }}
+                  onClick={() => { if (!mapEditMode && !dragStateRef.current.moved) { onSelectDestination(loc.id); } }}
                   onPointerDown={(e) => startMapPointDrag(e, loc.id)}
                   onPointerMove={(e) => moveMapPoint(e, loc.id)}
                   onPointerUp={endMapPointDrag}
