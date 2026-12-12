@@ -489,6 +489,7 @@ export default function App() {
           setCloudSaveMessage('Прогрес відновлено');
         } else {
           setHasCloudSave(Boolean(cloudSave));
+          setCloudSaveFailed(true);
           setCloudSaveMessage('Локальний прогрес збережено для повторної синхронізації');
         }
         setCloudSaveReady(true);
@@ -504,6 +505,7 @@ export default function App() {
           const migrated = await saveGame(existingSave);
           if (!active) return;
           setHasCloudSave(migrated);
+          if (!migrated) setCloudSaveFailed(true);
           setCloudSaveMessage(migrated ? 'Локальний прогрес синхронізовано' : 'Конфлікт версій: локальний прогрес залишився на пристрої');
         } else {
           setGameState(cloudSave);
@@ -516,6 +518,7 @@ export default function App() {
         if (!active) return;
         setGameState(existingSave);
         setHasCloudSave(migrated);
+        if (!migrated) setCloudSaveFailed(true);
         setCloudSaveMessage(migrated ? 'Старе збереження перенесено в акаунт' : 'Локальне збереження; хмара недоступна');
       } else {
         setCloudSaveMessage('Новий профіль гравця');
@@ -760,9 +763,11 @@ export default function App() {
           setHasCloudSave(true);
           setCloudSaveMessage('Збережено в хмарі');
         } else {
+          setCloudSaveFailed(true);
           setCloudSaveMessage('Не вдалося зберегти в хмарі; локальний прогрес збережено');
         }
       } catch {
+        setCloudSaveFailed(true);
         setCloudSaveMessage('Помилка онлайн-збереження; локальний прогрес збережено');
       } finally {
         cloudSaveInFlightRef.current = false;
