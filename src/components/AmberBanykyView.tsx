@@ -18,7 +18,9 @@ const FRACTIONS: FractionRule[] = [
  {id:'five',label:'П’ятірка',chance:3,min:5,max:9.99},
  {id:'ten',label:'Десятка',chance:1.5,min:10,max:19.99},
  {id:'twenty',label:'Двадцятка',chance:0.4,min:20,max:49.99},
- {id:'hundred',label:'Сотка',chance:0.1,min:100,max:200},
+ {id:'fifty',label:'П’ятдесятка',chance:0.08,min:50,max:99.99},
+ {id:'hundred',label:'Сотка',chance:0.015,min:100,max:199.99},
+ {id:'large',label:'Крупний камінь',chance:0.005,min:200,max:500},
 ];
 function makePiece(id: string, locationId: string, rule: FractionRule, index = 0): AmberPiece {
  const seed=Array.from(id).reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261);
@@ -41,7 +43,7 @@ function digPiecesFor(spotId: string, locationId: string): AmberPiece[] {
  else if(bonus>=95&&bonus<98) bonusRule=FRACTIONS[2];
  else if(bonus>=98) {
   const rare=Math.random()*100;
-  bonusRule=rare<75?FRACTIONS[3]:rare<95?FRACTIONS[4]:FRACTIONS[5];
+  bonusRule=rare<75?FRACTIONS[3]:rare<95?FRACTIONS[4]:rare<99?FRACTIONS[5]:rare<99.8?FRACTIONS[6]:FRACTIONS[7];
  }
  if(bonusRule) {
   const bonusCount=bonusRule.id==='two'?2:1;
