@@ -790,12 +790,13 @@ export default function App() {
       video.muted = true;
       void video.play().catch(() => finishGamePresentation());
     }
-    if (audio) {
+    if (audio && !muted) {
       audio.currentTime = 0;
       audio.volume = 1;
+      audio.muted = false;
       void audio.play().catch(() => {});
     }
-  }, [finishGamePresentation, closeGamePanels]);
+  }, [finishGamePresentation, closeGamePanels, muted]);
 
   const handleContinue = useCallback(() => {
     closeGamePanels();
