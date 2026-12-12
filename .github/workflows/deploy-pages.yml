@@ -2,7 +2,7 @@ name: Deploy Polissia Fishing to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/internet-optimization-audio-controls]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -98,7 +98,7 @@ jobs:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       pages: write
       id-token: write
