@@ -78,7 +78,7 @@ export const AmberBanykyView: React.FC<Props> = ({onBack,gameState,locationId='a
  const startBarrierDrawing=()=>{setDraft([]);setDraftCursor(null);setDrawing(true);setMessage('Малюй контур: торкайся карти в кожній точці. Потрібно щонайменше 3 точки.');};
  const finishBarrierDrawing=()=>{setDrawing(false);setDraftCursor(null);setMessage(draft.length>=3?'Контур готовий. Натисни «ЗБЕРЕГТИ».':'Додай ще точки — для перешкоди потрібно мінімум 3.');};
  const saveBarrier=()=>{if(draft.length<3){setMessage('Для контуру потрібно щонайменше три точки.');return;}const next=[...obstacles,{id:`amber-${Date.now()}`,points:draft}];try{localStorage.setItem(`amber-obstacles-v1-${locationId}`,JSON.stringify(next));setObstacles(next);setDraft([]);setDraftCursor(null);setDrawing(false);setEditing(false);setMessage('Перешкоду збережено для цієї локації.');}catch{setMessage('Не вдалося зберегти контур у пам’яті браузера.');}};
- return <main className="fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-[#090b08] text-white select-none">
+ return <main className="amber-banyky-screen fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-[#090b08] text-white select-none">
   <div ref={mapRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="absolute inset-0 overflow-hidden" style={{touchAction:'none'}}>
    {!imageFailed?<img src={imageUrl} alt={locationName} onError={()=>setImageFailed(true)} draggable={false} className="absolute inset-0 h-full w-full object-cover object-center"/>:<div className="absolute inset-0 flex items-center justify-center bg-[#151b14]">Не вдалося завантажити фото.</div>}
    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/45"/>
