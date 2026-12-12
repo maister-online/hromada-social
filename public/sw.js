@@ -54,9 +54,34 @@ self.addEventListener('message', (event) => {
   }
 });
 
+// Vite-generated assets include a content hash in their filename. Their URL
+// changes whenever their contents change, so they are safe to retain across
+// deployments and avoid downloading unchanged code/media again.
+function isContentHashedAsset(url) {
+  const pathname = new URL(url).pathname;
+  return /-[A-Za-z0-9_-]{8,}\\.(?:js|css|woff2?|webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm)$/i.test(pathname);
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
+    const currentAssets = await caches.open(ASSET_CACHE);
+
+    // Carry forward only content-addressed files. Public files with stable
+    // names are deliberately not migrated, so changed photos/audio/models are
+    // fetched from the current deployment instead of serving stale content.
+    const previousAssetCaches = names.filter((name) =>
+      name.startsWith(CACHE_PREFIX + 'assets-') && name !== ASSET_CACHE
+    );
+    for (const cacheName of previousAssetCaches) {
+      const previous = await caches.open(cacheName);
+      for (const request of await previous.keys()) {
+        if (!isContentHashedAsset(request.url) || await currentAssets.match(request)) continue;
+        const response = await previous.match(request);
+        if (response) await currentAssets.put(request, response);
+      }
+    }
+
     await Promise.all(names
       .filter((name) => name.startsWith(CACHE_PREFIX) && name !== SHELL_CACHE && name !== ASSET_CACHE)
       .map((name) => caches.delete(name)));
