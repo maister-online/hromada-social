@@ -106,7 +106,18 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     foundLoot: mergeFishByUid(local.foundLoot ?? [], cloud.foundLoot ?? []),
     homeStoredLoot: mergeFishByUid(local.homeStoredLoot ?? [], cloud.homeStoredLoot ?? []),
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
-    fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? []),
+    fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? []).slice(0, 200),
+    amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []),
+    amberWashedFinds: mergeFishByUid(local.amberWashedFinds ?? [], cloud.amberWashedFinds ?? []),
+    amberRawPieces: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).length,
+    amberFindsByLocation: Object.fromEntries(
+      [...new Set([...Object.keys(cloud.amberFindsByLocation ?? {}), ...Object.keys(local.amberFindsByLocation ?? {})])]
+        .map((locationId) => [locationId, [...new Set([
+          ...(cloud.amberFindsByLocation?.[locationId] ?? []),
+          ...(local.amberFindsByLocation?.[locationId] ?? []),
+        ])]])
+    ),
+    amberShards: Math.max(local.amberShards ?? 0, cloud.amberShards ?? 0),
     xp: Math.max(local.xp ?? 0, cloud.xp ?? 0),
     totalCaughtCount: Math.max(local.totalCaughtCount ?? 0, cloud.totalCaughtCount ?? 0),
     discovered: { ...(cloud.discovered ?? {}), ...(local.discovered ?? {}) },
