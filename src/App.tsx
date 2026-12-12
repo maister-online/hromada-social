@@ -675,7 +675,7 @@ export default function App() {
     if (!cloudSaveReady) return;
 
     const syncCloudIfDirty = async () => {
-      if (cloudSaveFailed || !navigator.onLine || !cloudSaveDirtyRef.current || cloudSaveInFlightRef.current) return;
+      if (!navigator.onLine || !cloudSaveDirtyRef.current || cloudSaveInFlightRef.current) return;
       const snapshot = stateRef.current;
       cloudSaveInFlightRef.current = true;
       let cloudWriteSucceeded = false;
