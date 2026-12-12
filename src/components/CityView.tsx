@@ -192,7 +192,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <p className="mt-1 text-[8px] font-bold tracking-[.16em] text-emerald-200/75">ПОЛІССЯ</p>
           </div>
         </div>
-        <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
+        <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[10px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[12px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
       </header>
 
       <section ref={mapRef} className={`absolute inset-0 z-10 ${editorOpen ? 'touch-none' : ''}`} aria-label="Заклади міста Рокитне">
