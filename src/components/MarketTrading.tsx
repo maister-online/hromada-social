@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Coins, MessageCircle, Move, Maximize2, ShoppingBag, X } from 'lucide-react';
 import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
+import { AMBER_FRACTION_LABELS } from '../game/amberEconomy';
 
 type Bubble = { id: 'buyer' | 'seller' | 'rumor'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
 type Props = {
@@ -300,7 +301,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       uid: product.uid,
       name: product.name,
       itemKind: 'amberProduct',
-      detail: `${product.category} · ${product.weightG.toFixed(2)} г · ${product.fraction}`,
+      detail: `${product.category} · ${product.weightG.toFixed(2)} г · ${AMBER_FRACTION_LABELS[product.fraction]}`,
       price: Math.max(1, Math.round(product.marketValueUah)),
       category: 'Бурштинові вироби',
       quantity: 1,
