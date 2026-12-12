@@ -56,7 +56,7 @@ import {
   ScreenMode,
   WeatherType,
 } from './game/types';
-import { getAmberCurrencyValue, getAmberCraftSpec, getAmberFinishedValueUah, getAmberRawValueUah } from './game/amberEconomy';
+import { AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberCurrencyValue, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
@@ -999,60 +999,63 @@ export default function App() {
     });
   }, []);
 
-  const handleExchangeAmberRaw = useCallback((pieceUid: string): boolean => {
+  const handleExchangeAmberRaw = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
     const current = stateRef.current;
-    const piece = (current.amberRawFinds ?? []).find(entry => entry.uid === pieceUid);
-    if (!piece || (current.amberConsumedRawUids ?? []).includes(pieceUid)) return false;
-    const earned = getAmberCurrencyValue(piece);
+    const rawFinds = current.amberRawFinds ?? [];
+    const batch = consumeAmberBatch(rawFinds, fraction, weightG);
+    if (!batch.consumedPieces.length) return false;
+    const earned = batch.consumedPieces.reduce((sum, piece) => sum + getAmberCurrencyValue(piece), 0);
     const nextState: SaveState = {
       ...current,
-      amberRawFinds: (current.amberRawFinds ?? []).filter(entry => entry.uid !== pieceUid),
-      amberRawPieces: Math.max(0, (current.amberRawPieces ?? (current.amberRawFinds ?? []).length) - 1),
+      amberRawFinds: batch.remainingPieces,
+      amberRawPieces: batch.remainingPieces.length,
       amberShards: Math.round(((current.amberShards ?? 0) + earned) * 1_000_000) / 1_000_000,
-      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), pieceUid])],
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), ...batch.consumedUids])],
     };
     stateRef.current = nextState;
     setGameState(nextState);
-    showToast(`Сирець обміняно: +${earned.toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину`);
+    showToast(`Обміняно ${batch.consumedWeightG.toFixed(2)} г сирцю: +${earned.toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину`);
     return true;
   }, [showToast]);
 
-  const handleStartAmberProduction = useCallback((pieceUid: string): boolean => {
+  const handleStartAmberProduction = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
     const current = stateRef.current;
     const jobs = current.amberWorkshopJobs ?? [];
-    if (jobs.length >= 2) return false;
-    const piece = (current.amberRawFinds ?? []).find(entry => entry.uid === pieceUid);
-    if (!piece || (current.amberConsumedRawUids ?? []).includes(pieceUid) || jobs.some(job => job.sourcePieceUid === pieceUid)) return false;
-    const spec = getAmberCraftSpec(piece);
+    const queuedWeight = jobs.reduce((sum, job) => sum + job.weightG, 0);
+    if (weightG <= 0 || queuedWeight + weightG > AMBER_WORKSHOP_CAPACITY_G) return false;
+    const rawFinds = current.amberRawFinds ?? [];
+    const batch = consumeAmberBatch(rawFinds, fraction, weightG);
+    if (!batch.consumedPieces.length) return false;
+    const spec = getAmberCraftSpec({ fraction });
     const now = Date.now();
     const sortedJobs = jobs.slice().sort((a, b) => a.completesAt - b.completesAt);
     const lastJob = sortedJobs[sortedJobs.length - 1];
     const startedAt = lastJob ? Math.max(now, lastJob.completesAt) : now;
     const jobUid = `amber-job-${now}-${Math.random().toString(36).slice(2, 8)}`;
-    const rawValueUah = getAmberRawValueUah(piece);
+    const rawValueUah = batch.consumedPieces.reduce((sum, piece) => sum + getAmberRawValueUah(piece), 0);
     const job = {
       uid: jobUid,
-      sourcePieceUid: piece.uid,
+      sourcePieceUid: `batch-${jobUid}`,
       recipeId: spec.recipeId,
       productName: spec.name,
       category: spec.category,
-      fraction: piece.fraction,
-      weightG: piece.weightG,
+      fraction,
+      weightG: batch.consumedWeightG,
       rawValueUah,
-      productValueUah: getAmberFinishedValueUah(piece),
+      productValueUah: getAmberFinishedBatchValueUah(fraction, batch.consumedWeightG),
       startedAt,
-      completesAt: startedAt + spec.durationMs,
+      completesAt: startedAt + getAmberCraftDurationMs(batch.consumedWeightG),
     };
     const nextState: SaveState = {
       ...current,
-      amberRawFinds: (current.amberRawFinds ?? []).filter(entry => entry.uid !== pieceUid),
-      amberRawPieces: Math.max(0, (current.amberRawPieces ?? (current.amberRawFinds ?? []).length) - 1),
-      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), pieceUid])],
+      amberRawFinds: batch.remainingPieces,
+      amberRawPieces: batch.remainingPieces.length,
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), ...batch.consumedUids])],
       amberWorkshopJobs: [...jobs, job],
     };
     stateRef.current = nextState;
     setGameState(nextState);
-    showToast(`Майстер узяв у роботу: ${spec.name}`);
+    showToast(`Майстер узяв ${batch.consumedWeightG.toFixed(2)} г у роботу: ${spec.name}`);
     return true;
   }, [showToast]);
 

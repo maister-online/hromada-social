@@ -1,17 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Clock3, Gem, Hammer, PackageCheck, RefreshCw } from 'lucide-react';
-import type { AmberPiece, SaveState } from '../game/types';
-import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, AMBER_MARKET_UAH_PER_KG, getAmberCurrencyValue, getAmberCraftSpec, getAmberFinishedValueUah, getAmberRawValueUah, formatAmberCurrency } from '../game/amberEconomy';
+import type { AmberFractionId, SaveState } from '../game/types';
+import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, AMBER_MARKET_UAH_PER_KG, AMBER_WORKSHOP_CAPACITY_G, AMBER_WORKSHOP_GRAMS_PER_HOUR, getAmberCurrencyValue, getAmberCraftSpec, getAmberFinishedBatchValueUah, getAmberRawValueUah, getAmberCraftDurationMs, formatAmberCurrency } from '../game/amberEconomy';
 
 type Props = {
   gameState: SaveState;
-  onExchangeRaw: (pieceUid: string) => boolean;
-  onStartProduction: (pieceUid: string) => boolean;
+  onExchangeRaw: (fraction: AmberFractionId, weightG: number) => boolean;
+  onStartProduction: (fraction: AmberFractionId, weightG: number) => boolean;
   onCollectProduct: (jobUid: string) => boolean;
   onClose: () => void;
 };
 
+const FRACTIONS: AmberFractionId[] = ['minus', 'two', 'five', 'ten', 'twenty', 'fifty', 'hundred', 'large'];
 const money = (value: number) => '₴ ' + Math.round(value).toLocaleString('uk-UA');
+const number = (value: number) => value.toLocaleString('uk-UA', { maximumFractionDigits: 2 });
 const remaining = (end: number, now: number) => {
   const ms = Math.max(0, end - now);
   const hours = Math.floor(ms / 3_600_000);
@@ -22,25 +24,34 @@ const remaining = (end: number, now: number) => {
 export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onStartProduction, onCollectProduct, onClose }) => {
   const [now, setNow] = useState(Date.now());
   const [notice, setNotice] = useState('');
-  const [confirmExchangeUid, setConfirmExchangeUid] = useState<string | null>(null);
+  const [amounts, setAmounts] = useState<Partial<Record<AmberFractionId, string>>>({});
   const raw = gameState.amberRawFinds ?? [];
   const jobs = gameState.amberWorkshopJobs ?? [];
   const products = gameState.amberProducts ?? [];
-  const queuedPieceIds = new Set(jobs.map(job => job.sourcePieceUid));
+  const queuedWeight = jobs.reduce((sum, job) => sum + job.weightG, 0);
+  const freeCapacity = Math.max(0, AMBER_WORKSHOP_CAPACITY_G - queuedWeight);
+  const grouped = useMemo(() => FRACTIONS.map(fraction => {
+    const pieces = raw.filter(piece => piece.fraction === fraction);
+    return {
+      fraction,
+      count: pieces.length,
+      weightG: pieces.reduce((sum, piece) => sum + piece.weightG, 0),
+      amount: Math.max(0, Number(amounts[fraction] ?? String(Math.min(20, pieces.reduce((sum, piece) => sum + piece.weightG, 0)))) || 0),
+    };
+  }), [raw, amounts]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 15_000);
     return () => window.clearInterval(id);
   }, []);
 
-  const exchange = (piece: AmberPiece) => {
-    const ok = onExchangeRaw(piece.uid);
-    setConfirmExchangeUid(null);
-    setNotice(ok ? `Сирець обміняно. Нараховано ${formatAmberCurrency(getAmberCurrencyValue(piece))} Бурштину.` : 'Не вдалося обміняти камінець. Онови дані та спробуй ще раз.');
+  const exchange = (fraction: AmberFractionId, weightG: number) => {
+    const ok = onExchangeRaw(fraction, weightG);
+    setNotice(ok ? `Обміняно ${number(weightG)} г сирцю на валюту «Бурштин».` : 'Недостатньо сирцю цієї фракції для такого обміну.');
   };
-  const start = (piece: AmberPiece) => {
-    const ok = onStartProduction(piece.uid);
-    setNotice(ok ? 'Майстер прийняв камінець у роботу. Замовлення збережене.' : 'Майстерня зайнята або камінець уже використано.');
+  const start = (fraction: AmberFractionId, weightG: number) => {
+    const ok = onStartProduction(fraction, weightG);
+    setNotice(ok ? `Майстер прийняв ${number(weightG)} г сировини. Час розраховано за вагою.` : 'Недостатньо сировини або майстерня заповнена за лімітом ваги.');
   };
   const collect = (jobUid: string) => {
     const ok = onCollectProduct(jobUid);
@@ -57,52 +68,56 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
         <section className="rounded-xl border border-amber-300/20 bg-amber-300/[.06] p-3">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2 text-xs"><Gem className="h-4 w-4 text-amber-300" /> Обмін сирцю на валюту</b><span className="text-[10px] text-amber-200">Баланс: {formatAmberCurrency(gameState.amberShards ?? 0)} Бурштину</span></div>
-          <p className="mt-1 text-[10px] leading-relaxed text-white/60">Майстер купує тільки фізичний сирець. Готові прикраси та вироби на валюту «Бурштин» не обмінюються.</p>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/60">Обмінюється тільки фізичний сирець. Готові вироби продаються окремо на базарі за гривні.</p>
         </section>
 
         <section className="rounded-xl border border-amber-100/15 bg-black/25 p-3">
           <b className="text-[10px] uppercase tracking-wider text-amber-200">Ринкова ставка за кілограм</b>
           <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {Object.entries(AMBER_MARKET_UAH_PER_KG).map(([fraction, rate]) => (
-              <div key={fraction} className="rounded-lg bg-white/[.04] px-2 py-1.5">
-                <span className="block text-[9px] text-white/55">{AMBER_FRACTION_LABELS[fraction as keyof typeof AMBER_FRACTION_LABELS]}</span>
-                <b className="text-[10px] text-amber-100">{money(rate)}/кг</b>
-              </div>
-            ))}
+            {FRACTIONS.map(fraction => <div key={fraction} className="rounded-lg bg-white/[.04] px-2 py-1.5">
+              <span className="block text-[9px] text-white/55">{AMBER_FRACTION_LABELS[fraction]}</span>
+              <b className="text-[10px] text-amber-100">{money(AMBER_MARKET_UAH_PER_KG[fraction])}/кг</b>
+            </div>)}
           </div>
         </section>
 
         <section className="space-y-2">
-          <div className="flex items-center justify-between"><b className="text-xs">Сирець у рюкзаку</b><span className="text-[10px] text-white/50">{raw.length} камінців</span></div>
-          {raw.length === 0 ? <p className="rounded-lg border border-white/10 p-4 text-center text-[11px] text-white/50">Сирцю поки немає. Знайди бурштин у «Бурштинових баньках».</p> : raw.slice().sort((a,b)=>b.weightG-a.weightG).map(piece => {
-            const spec = getAmberCraftSpec(piece);
-            const quote = getAmberRawValueUah(piece);
-            return <article key={piece.uid} className="rounded-xl border border-amber-100/15 bg-black/30 p-2.5">
-              <div className="flex items-start justify-between gap-2"><div><b className="text-xs">{AMBER_FRACTION_LABELS[piece.fraction]}</b><p className="text-[10px] text-white/55">{piece.weightG.toFixed(2)} г · {money(AMBER_MARKET_UAH_PER_KG[piece.fraction])}/кг</p></div><b className="text-xs text-amber-200">{money(quote)}</b></div>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                <button type="button" disabled={queuedPieceIds.has(piece.uid)} onClick={() => setConfirmExchangeUid(piece.uid)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(getAmberCurrencyValue(piece))}</button>
-                <button type="button" disabled={jobs.length >= 2 || queuedPieceIds.has(piece.uid)} onClick={() => start(piece)} className="rounded-lg border border-amber-200/30 bg-amber-100/10 px-2 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40"><Hammer className="mr-1 inline h-3 w-3" /> Виготовити</button>
+          <div className="flex items-center justify-between"><b className="text-xs">Сирець у рюкзаку</b><span className="text-[10px] text-white/50">{raw.length.toLocaleString('uk-UA')} камінців · {number(raw.reduce((sum,piece)=>sum+piece.weightG,0))} г</span></div>
+          {grouped.every(group => group.count === 0) ? <p className="rounded-lg border border-white/10 p-4 text-center text-[11px] text-white/50">Сирцю поки немає. Знайди бурштин у «Бурштинових баньках».</p> : grouped.filter(group => group.count > 0).map(group => {
+            const fraction = group.fraction;
+            const spec = getAmberCraftSpec({ fraction });
+            const amount = group.amount;
+            const validAmount = amount > 0 && amount <= group.weightG + 0.000001;
+            const quote = getAmberRawValueUah({ fraction, weightG: amount });
+            const currency = getAmberCurrencyValue({ fraction, weightG: amount });
+            const productValue = getAmberFinishedBatchValueUah(fraction, amount);
+            const duration = getAmberCraftDurationMs(amount);
+            return <article key={fraction} className="rounded-xl border border-amber-100/15 bg-black/30 p-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div><b className="text-xs">{AMBER_FRACTION_LABELS[fraction]}</b><p className="text-[10px] text-white/55">{group.count.toLocaleString('uk-UA')} шт. · {number(group.weightG)} г загалом · {money(AMBER_MARKET_UAH_PER_KG[fraction])}/кг</p></div>
+                <b className="text-xs text-amber-200">{money(getAmberRawValueUah({ fraction, weightG: group.weightG }))}</b>
               </div>
-              <p className="mt-1 text-[9px] text-white/45">Майстер зробить: {spec.name} · орієнтовна ціна виробу {money(getAmberFinishedValueUah(piece))}</p>
-              {confirmExchangeUid === piece.uid && <div className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/10 p-2">
-                <p className="text-[10px] text-amber-100">Підтвердити передачу цього сирцю майстру? Камінець буде вилучено з рюкзака, а нарахування становитиме {formatAmberCurrency(getAmberCurrencyValue(piece))} Бурштину ({money(AMBER_CURRENCY_UAH)} за 1 одиницю валюти).</p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => exchange(piece)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black">Так, обміняти</button>
-                  <button type="button" onClick={() => setConfirmExchangeUid(null)} className="rounded-lg border border-white/20 px-2 py-2 text-[10px] font-bold">Скасувати</button>
-                </div>
-              </div>}
+              <label className="mt-2 block text-[9px] text-white/55">Вага партії для операції (г)
+                <input type="number" min="0.1" max={group.weightG} step="0.1" value={amounts[fraction] ?? String(Math.min(20, group.weightG))} onChange={event => setAmounts(previous => ({ ...previous, [fraction]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200/20 bg-black/50 px-3 text-sm font-bold text-amber-100 outline-none focus:border-amber-300" />
+              </label>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button type="button" disabled={!validAmount} onClick={() => exchange(fraction, amount)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(currency)}</button>
+                <button type="button" disabled={!validAmount || amount > freeCapacity} onClick={() => start(fraction, amount)} className="rounded-lg border border-amber-200/30 bg-amber-100/10 px-2 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40"><Hammer className="mr-1 inline h-3 w-3" /> Виготовити</button>
+              </div>
+              <p className="mt-1 text-[9px] text-white/45">Виріб: {spec.name} · орієнтовно {money(productValue)} · робота {remaining(now + duration, now)} (20 г/год)</p>
+              {amount > freeCapacity && <p className="mt-1 text-[9px] text-rose-300">Перевищено вільну місткість майстерні: залишилось {number(freeCapacity)} г.</p>}
             </article>;
           })}
         </section>
 
         <section className="space-y-2">
-          <div className="flex items-center justify-between"><b className="flex items-center gap-2 text-xs"><Hammer className="h-4 w-4 text-amber-300" /> Виробництво майстра</b><span className="text-[10px] text-white/50">{jobs.length}/2 місця</span></div>
-          <p className="text-[10px] text-white/55">Майстер виконує одне замовлення й тримає лише одне наступне в черзі. Час і черга зберігаються, навіть коли гра закрита.</p>
+          <div className="flex items-center justify-between"><b className="flex items-center gap-2 text-xs"><Hammer className="h-4 w-4 text-amber-300" /> Виробництво майстра</b><span className="text-[10px] text-white/50">{number(queuedWeight)}/{AMBER_WORKSHOP_CAPACITY_G} г зайнято</span></div>
+          <p className="text-[10px] text-white/55">Майстер приймає не більше {AMBER_WORKSHOP_CAPACITY_G} г одночасно з урахуванням черги. Кожні {AMBER_WORKSHOP_GRAMS_PER_HOUR} г обробляються одну годину. Час і черга зберігаються, навіть коли гра закрита.</p>
           {jobs.length === 0 ? <p className="rounded-lg border border-white/10 p-3 text-center text-[10px] text-white/45">Замовлень немає.</p> : jobs.slice().sort((a,b)=>a.startedAt-b.startedAt).map(job => {
             const waiting = now < job.startedAt;
             const done = now >= job.completesAt;
             return <article key={job.uid} className="rounded-xl border border-amber-200/20 bg-black/35 p-3">
-              <div className="flex items-start justify-between gap-2"><div><b className="text-xs">{job.productName}</b><p className="mt-0.5 text-[10px] text-white/55">{AMBER_FRACTION_LABELS[job.fraction]} · {job.weightG.toFixed(2)} г</p></div><span className="shrink-0 rounded-md bg-amber-300/10 px-2 py-1 text-[9px] font-bold text-amber-200">{done ? 'Готово' : waiting ? 'У черзі' : 'В роботі'}</span></div>
+              <div className="flex items-start justify-between gap-2"><div><b className="text-xs">{job.productName}</b><p className="mt-0.5 text-[10px] text-white/55">{AMBER_FRACTION_LABELS[job.fraction]} · партія {number(job.weightG)} г</p></div><span className="shrink-0 rounded-md bg-amber-300/10 px-2 py-1 text-[9px] font-bold text-amber-200">{done ? 'Готово' : waiting ? 'У черзі' : 'В роботі'}</span></div>
               <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/60"><span className="flex items-center gap-1"><Clock3 className="h-3 w-3" />{done ? 'Можна забирати' : waiting ? `Старт через ${remaining(job.startedAt,now)}` : `Залишилось ${remaining(job.completesAt,now)}`}</span><b className="text-amber-200">{money(job.productValueUah)}</b></div>
               {done && <button type="button" onClick={() => collect(job.uid)} className="mt-2 w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black"><PackageCheck className="mr-1 inline h-3 w-3" /> Забрати до рюкзака</button>}
             </article>;
