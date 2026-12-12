@@ -9,6 +9,7 @@ import './classic-rpg-redesign.css';
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   let updatePromptShown = false;
   let updateAccepted = false;
+  let activeRegistration: ServiceWorkerRegistration | null = null;
 
   const showUpdatePrompt = (registration: ServiceWorkerRegistration) => {
     if (updatePromptShown || !navigator.serviceWorker.controller || !registration.waiting) return;
@@ -54,10 +55,19 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     document.body.appendChild(banner);
   };
 
+  const checkForWaitingUpdate = () => {
+    if (activeRegistration) showUpdatePrompt(activeRegistration);
+  };
+
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     // The first installation also triggers controllerchange; reload only after
     // the player explicitly accepts an update to an already-running game.
-    if (updateAccepted) window.location.reload();
+    if (updateAccepted) {
+      window.location.reload();
+      return;
+    }
+    // The controller can become available just after registration completes.
+    checkForWaitingUpdate();
   });
 
   window.addEventListener('load', () => {
@@ -66,17 +76,40 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register(serviceWorkerUrl, {
       scope: import.meta.env.BASE_URL,
       updateViaCache: 'none',
-    }).then((registration) => {
-      if (registration.waiting) showUpdatePrompt(registration);
+    }).then(async (registration) => {
+      activeRegistration = registration;
+
+      // Check immediately, and explicitly ask the browser to compare the worker
+      // script now instead of waiting for its next scheduled update check.
+      checkForWaitingUpdate();
       registration.addEventListener('updatefound', () => {
         const installing = registration.installing;
         installing?.addEventListener('statechange', () => {
-          if (installing.state === 'installed' && registration.waiting) {
-            showUpdatePrompt(registration);
+          if (installing.state === 'installed') {
+            // Give the browser a moment to expose the newly installed worker
+            // through registration.waiting before checking for the prompt.
+            window.setTimeout(checkForWaitingUpdate, 0);
           }
         });
       });
+
+      try {
+        await registration.update();
+      } catch (error) {
+        console.warn('Service worker update check failed:', error);
+      }
+      checkForWaitingUpdate();
     }).catch((error) => console.warn('Offline cache registration failed:', error));
+  });
+
+  // If the app was opened before the new worker finished installing, re-check
+  // when the player returns to the game.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && activeRegistration) {
+      activeRegistration.update()
+        .then(checkForWaitingUpdate)
+        .catch((error) => console.warn('Service worker update check failed:', error));
+    }
   });
 }
 
