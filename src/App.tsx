@@ -991,20 +991,6 @@ export default function App() {
     });
   }, []);
 
-  const handleWashAmber = useCallback(() => {
-    setGameState((prev) => {
-      const raw = prev.amberRawPieces ?? 0;
-      if (raw <= 0) return prev;
-      return {
-        ...prev,
-        amberRawPieces: 0,
-        amberRawFinds: [],
-        amberWashedFinds: [...(prev.amberWashedFinds ?? []), ...(prev.amberRawFinds ?? [])],
-        amberShards: (prev.amberShards ?? 0) + raw,
-      };
-    });
-  }, []);
-
   const handleDamageTackle = useCallback((deltas: Record<string, number>) => {
     setGameState((prev) => {
       const nextDur = { ...prev.itemDurability };
@@ -2369,7 +2355,6 @@ export default function App() {
           gameState={gameState}
           onBack={() => setScreen('MAP')}
           onResolveSpot={handleResolveAmberSpot}
-          onWashAmber={handleWashAmber}
         />
       )}
 
