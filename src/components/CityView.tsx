@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CityChat } from '../online/CityChat';
 import { GameClub } from './GameClub';
 import { MarketTrading } from './MarketTrading';
+import { AmberWorkshop } from './AmberWorkshop';
 import type { SaveState } from '../game/types';
 import { ArrowLeft, Coins, Gem, MapPin, X } from 'lucide-react';
 
@@ -65,12 +66,16 @@ interface CityViewProps {
   onSellMarketFish: (uid: string, finalPrice?: number) => void;
   onSellMarketLoot: (uid: string, finalPrice?: number) => void;
   onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
+  onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
+  onExchangeAmberRaw: (pieceUid: string) => boolean;
+  onStartAmberProduction: (pieceUid: string) => boolean;
+  onCollectAmberProduct: (jobUid: string) => boolean;
   onSellAllMarketGoods: (kind: 'fish' | 'loot') => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onBack, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onBack, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
@@ -262,7 +267,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onSellAllMarketGoods={onSellAllMarketGoods} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
+          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onSellAmberProduct={onSellAmberProduct} onSellAllMarketGoods={onSellAllMarketGoods} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
         </section>
       ) : activePlace?.id === 'shop' ? (
         <section className="city-shop-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Універсальний магазин Рокитного">
@@ -486,9 +491,13 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <div className="pointer-events-none absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-3xl rounded-xl border border-amber-100/25 bg-black/65 px-3 py-2 text-center text-[10px] font-bold leading-relaxed text-amber-50 shadow-xl backdrop-blur-md sm:text-xs">
-            Сирий бурштин · Шліфування й полірування · Намиста · Браслети · Каблучки · Кулони
-          </div>
+          <AmberWorkshop
+            gameState={gameState}
+            onExchangeRaw={onExchangeAmberRaw}
+            onStartProduction={onStartAmberProduction}
+            onCollectProduct={onCollectAmberProduct}
+            onClose={() => setActiveId(null)}
+          />
         </section>
       ) : activePlace?.id === 'warehouse' ? (
         <section className="city-warehouse-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Старий склад спорядження Дикого Полісся">
