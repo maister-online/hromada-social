@@ -2841,7 +2841,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               handleChangeFishingDepth(sonarDepthControlMax);
             }
           }}
-          className={`pointer-events-auto fixed right-0 top-1/2 z-[210] flex h-28 w-16 -translate-y-1/2 items-center justify-start ${rigStats.hasBottomRig ? "opacity-35" : "cursor-ns-resize"}`}
+          className={`pointer-events-auto fixed right-0 top-1/2 z-[180] flex h-28 w-16 -translate-y-1/2 items-center justify-start ${rigStats.hasBottomRig ? "opacity-35" : "cursor-ns-resize"}`}
           style={{ touchAction: "none", userSelect: "none" }}
         >
           <span className="absolute left-[14px] h-full w-[3px] rounded-full bg-white/45 shadow-[0_0_4px_rgba(0,0,0,.8)]" />

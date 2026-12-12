@@ -258,7 +258,7 @@ export function GarminSonarModel({ screen, visible = true }: Props) {
 
   return createPortal(
     <div
-      className="pointer-events-none fixed z-[200] select-none"
+      className="pointer-events-none fixed z-[180] select-none"
       style={{
         left: layout.left,
         top: layout.top,
