@@ -45,7 +45,7 @@ function digPiecesFor(spotId: string, locationId: string): AmberPiece[] {
  }
  if(bonusRule) {
   const bonusCount=bonusRule.id==='two'?2:1;
-  for(let i=0;i<bonusCount;i++) pieces.push(rollPiece(`${spotId}-bonus`,locationId,count+i));
+  for(let i=0;i<bonusCount;i++) pieces.push(makePiece(`${spotId}-bonus`,locationId,bonusRule,count+i));
  }
  return pieces;
 }
