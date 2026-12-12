@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Coins, MessageCircle, Move, Maximize2, ShoppingBag, X } from 'lucide-react';
 import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
 import type { SaveState } from '../game/types';
+import { AMBER_FRACTION_LABELS } from '../game/amberEconomy';
 
 type Bubble = { id: 'buyer' | 'seller' | 'rumor'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
   onSellFish: (uid: string, finalPrice?: number) => void;
   onSellLoot: (uid: string, finalPrice?: number) => void;
   onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
+  onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
   onSellAllMarketGoods: (kind: 'fish' | 'loot') => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
@@ -172,7 +174,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onSellAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
@@ -190,7 +192,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   const [drag, setDrag] = useState<{ id: Bubble['id']; mode: 'move' | 'resize'; x: number; y: number; box: Bubble } | null>(null);
   const [step, setStep] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot' | 'inventory'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string } | null>(null);
+  const [selected, setSelected] = useState<{ kind: 'fish' | 'loot' | 'inventory' | 'amberProduct'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string } | null>(null);
   const [saleQuantity, setSaleQuantity] = useState(1);
   const [offer, setOffer] = useState(0);
   const [status, setStatus] = useState('');
@@ -294,6 +296,16 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
           category: 'Витратні предмети', quantity: qty,
         }];
       });
+    const amberProducts = (gameState.amberProducts ?? []).map(product => ({
+      kind: 'amberProduct' as const,
+      uid: product.uid,
+      name: product.name,
+      itemKind: 'amberProduct',
+      detail: `${product.category} · ${product.weightG.toFixed(2)} г · ${AMBER_FRACTION_LABELS[product.fraction]}`,
+      price: Math.max(1, Math.round(product.marketValueUah)),
+      category: 'Бурштинові вироби',
+      quantity: 1,
+    }));
     const stockItems = [
       ...stock('bait', 'Наживки', BAITS, gameState.baitInventory),
       ...stock('flavoring', 'Ароматизатори', FLAVORINGS, gameState.flavoringInventory),
@@ -312,7 +324,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       ...owned('bottomRig', BOTTOM_RIGS, gameState.ownedBottomRigIds, [gameState.equippedBottomRigId]),
       ...owned('gear', GEAR_ITEMS, gameState.ownedGearIds, gameState.equippedGearIds),
     ];
-    return [...fish, ...loot, ...stockItems, ...gear];
+    return [...fish, ...loot, ...amberProducts, ...stockItems, ...gear];
   }, [gameState]);
   const goodsCount = goods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
 
@@ -353,6 +365,9 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
     if (!selected || offer <= 0 || offer > selected.price * saleQuantity * 1.5) return;
     if (selected.kind === 'fish') onSellFish(selected.uid, offer);
     else if (selected.kind === 'loot') onSellLoot(selected.uid, offer);
+    else if (selected.kind === 'amberProduct') {
+      if (!onSellAmberProduct(selected.uid, offer)) { setStatus('Цей бурштиновий виріб уже продано або його немає в рюкзаку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
+    }
     else if (!onSellInventory(selected.itemKind ?? '', selected.uid, offer, saleQuantity)) { setStatus('Цей товар уже відсутній або його не можна продати.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     setStatus(`Домовилися! «${selected.name}» продано за ₴ ${offer}.`);
     setLastPlayerLine(`Домовилися. «${selected.name}» за ₴ ${offer}.`); setSelected(null); setSaleQuantity(1); setStep(4);
@@ -427,6 +442,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
               {(() => {
                 const categoryDefs = [
                   { id: 'Риба', label: 'Риба', matches: (item: typeof goods[number]) => item.kind === 'fish' && item.category === 'Риба', bulk: 'fish' as const },
+                  { id: 'Бурштинові вироби', label: 'Готові бурштинові вироби', matches: (item: typeof goods[number]) => item.kind === 'amberProduct' },
                   { id: 'Предмети', label: 'Предмети та знахідки металошукачем', matches: (item: typeof goods[number]) => item.kind === 'loot' },
                   { id: 'Раки та живність', label: 'Раки та живність', matches: (item: typeof goods[number]) => item.category === 'Раки та живність' },
                   { id: 'Знахідки', label: 'Інші знахідки', matches: (item: typeof goods[number]) => item.category === 'Знахідки' || item.category === 'Артефакти' },

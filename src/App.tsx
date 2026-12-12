@@ -56,6 +56,7 @@ import {
   ScreenMode,
   WeatherType,
 } from './game/types';
+import { getAmberCurrencyValue, getAmberCraftSpec, getAmberFinishedValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
@@ -108,9 +109,16 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
     fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
       .sort((a, b) => (b.realTimestamp ?? 0) - (a.realTimestamp ?? 0)).slice(0, 200),
-    amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []),
+    // Amber inventory uses tombstones so a consumed stone, claimed job, or sold product
+    // cannot be resurrected by merging an older device snapshot.
+    amberConsumedRawUids: [...new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])])],
+    amberCompletedJobUids: [...new Set([...(cloud.amberCompletedJobUids ?? []), ...(local.amberCompletedJobUids ?? [])])],
+    amberSoldProductUids: [...new Set([...(cloud.amberSoldProductUids ?? []), ...(local.amberSoldProductUids ?? [])])],
+    amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).filter(piece => !new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])]).has(piece.uid)),
     amberWashedFinds: mergeFishByUid(local.amberWashedFinds ?? [], cloud.amberWashedFinds ?? []),
-    amberRawPieces: Math.max(local.amberRawPieces ?? 0, cloud.amberRawPieces ?? 0, mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).length),
+    amberRawPieces: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).filter(piece => !new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])]).has(piece.uid)).length,
+    amberWorkshopJobs: mergeFishByUid(local.amberWorkshopJobs ?? [], cloud.amberWorkshopJobs ?? []).filter(job => !new Set([...(cloud.amberCompletedJobUids ?? []), ...(local.amberCompletedJobUids ?? [])]).has(job.uid)),
+    amberProducts: mergeFishByUid(local.amberProducts ?? [], cloud.amberProducts ?? []).filter(product => !new Set([...(cloud.amberSoldProductUids ?? []), ...(local.amberSoldProductUids ?? [])]).has(product.uid)),
     amberFindsByLocation: Object.fromEntries(
       [...new Set([...Object.keys(cloud.amberFindsByLocation ?? {}), ...Object.keys(local.amberFindsByLocation ?? {})])]
         .map((locationId) => [locationId, [...new Set([
@@ -991,6 +999,110 @@ export default function App() {
     });
   }, []);
 
+  const handleExchangeAmberRaw = useCallback((pieceUid: string): boolean => {
+    const current = stateRef.current;
+    const piece = (current.amberRawFinds ?? []).find(entry => entry.uid === pieceUid);
+    if (!piece || (current.amberConsumedRawUids ?? []).includes(pieceUid)) return false;
+    const earned = getAmberCurrencyValue(piece);
+    const nextState: SaveState = {
+      ...current,
+      amberRawFinds: (current.amberRawFinds ?? []).filter(entry => entry.uid !== pieceUid),
+      amberRawPieces: Math.max(0, (current.amberRawPieces ?? (current.amberRawFinds ?? []).length) - 1),
+      amberShards: Math.round(((current.amberShards ?? 0) + earned) * 1_000_000) / 1_000_000,
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), pieceUid])],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    showToast(`Сирець обміняно: +${earned.toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину`);
+    return true;
+  }, [showToast]);
+
+  const handleStartAmberProduction = useCallback((pieceUid: string): boolean => {
+    const current = stateRef.current;
+    const jobs = current.amberWorkshopJobs ?? [];
+    if (jobs.length >= 2) return false;
+    const piece = (current.amberRawFinds ?? []).find(entry => entry.uid === pieceUid);
+    if (!piece || (current.amberConsumedRawUids ?? []).includes(pieceUid) || jobs.some(job => job.sourcePieceUid === pieceUid)) return false;
+    const spec = getAmberCraftSpec(piece);
+    const now = Date.now();
+    const sortedJobs = jobs.slice().sort((a, b) => a.completesAt - b.completesAt);
+    const lastJob = sortedJobs[sortedJobs.length - 1];
+    const startedAt = lastJob ? Math.max(now, lastJob.completesAt) : now;
+    const jobUid = `amber-job-${now}-${Math.random().toString(36).slice(2, 8)}`;
+    const rawValueUah = getAmberRawValueUah(piece);
+    const job = {
+      uid: jobUid,
+      sourcePieceUid: piece.uid,
+      recipeId: spec.recipeId,
+      productName: spec.name,
+      category: spec.category,
+      fraction: piece.fraction,
+      weightG: piece.weightG,
+      rawValueUah,
+      productValueUah: getAmberFinishedValueUah(piece),
+      startedAt,
+      completesAt: startedAt + spec.durationMs,
+    };
+    const nextState: SaveState = {
+      ...current,
+      amberRawFinds: (current.amberRawFinds ?? []).filter(entry => entry.uid !== pieceUid),
+      amberRawPieces: Math.max(0, (current.amberRawPieces ?? (current.amberRawFinds ?? []).length) - 1),
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), pieceUid])],
+      amberWorkshopJobs: [...jobs, job],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    showToast(`Майстер узяв у роботу: ${spec.name}`);
+    return true;
+  }, [showToast]);
+
+  const handleCollectAmberProduct = useCallback((jobUid: string): boolean => {
+    const current = stateRef.current;
+    const job = (current.amberWorkshopJobs ?? []).find(entry => entry.uid === jobUid);
+    if (!job || Date.now() < job.completesAt || (current.amberCompletedJobUids ?? []).includes(jobUid)) return false;
+    const productUid = `amber-product-${jobUid}`;
+    const product = {
+      uid: productUid,
+      recipeId: job.recipeId,
+      name: job.productName,
+      category: job.category,
+      fraction: job.fraction,
+      weightG: job.weightG,
+      rawValueUah: job.rawValueUah,
+      marketValueUah: job.productValueUah,
+      createdAt: Date.now(),
+    };
+    const nextState: SaveState = {
+      ...current,
+      amberWorkshopJobs: (current.amberWorkshopJobs ?? []).filter(entry => entry.uid !== jobUid),
+      amberCompletedJobUids: [...new Set([...(current.amberCompletedJobUids ?? []), jobUid])],
+      amberProducts: [...(current.amberProducts ?? []).filter(entry => entry.uid !== productUid), product],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    showToast(`Готовий виріб у рюкзаку: ${product.name}`);
+    return true;
+  }, [showToast]);
+
+  const handleSellAmberProduct = useCallback((productUid: string, finalPrice: number): boolean => {
+    const current = stateRef.current;
+    const product = (current.amberProducts ?? []).find(entry => entry.uid === productUid);
+    if (!product || !Number.isFinite(finalPrice) || finalPrice <= 0 || (current.amberSoldProductUids ?? []).includes(productUid)) return false;
+    const payout = Math.max(1, Math.round(finalPrice));
+    const nextState: SaveState = {
+      ...current,
+      amberProducts: (current.amberProducts ?? []).filter(entry => entry.uid !== productUid),
+      amberSoldProductUids: [...new Set([...(current.amberSoldProductUids ?? []), productUid])],
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast(`Бурштиновий виріб продано за ₴ ${payout.toLocaleString('uk-UA')}`);
+    return true;
+  }, [showToast]);
+
   const handleDamageTackle = useCallback((deltas: Record<string, number>) => {
     setGameState((prev) => {
       const nextDur = { ...prev.itemDurability };
@@ -1064,7 +1176,6 @@ export default function App() {
       );
       const earnedXp = released ? Math.round(baseXp * 1.45) : baseXp;
       const goldCoinDrop = fish.isMutant && Math.random() < (sp?.rarity === 'legendary' ? 0.28 : 0.12) ? 1 : 0;
-      const amberShardDrop = fish.isMutant && Math.random() < (sp?.rarity === 'legendary' ? 0.12 : 0.035) ? 1 : 0;
 
       const cur = stateRef.current;
       if ((cur.fishingJournal ?? []).some((entry) => entry.uid === fish.uid)) return;
@@ -1105,8 +1216,8 @@ export default function App() {
       const prevRecord = cur.personalRecords[fish.speciesId];
       const isRecord = !prevRecord || fish.weightKg > prevRecord.maxWeightKg;
 
-      if (goldCoinDrop || amberShardDrop) {
-        showToast(`Рідкісна здобич мутанта: ${goldCoinDrop ? '+1 золота монета ' : ''}${amberShardDrop ? '+1 шматочок бурштину' : ''}!`);
+      if (goldCoinDrop) {
+        showToast('Рідкісна здобич мутанта: +1 золота монета!');
       } else if (newlyReadyTitles.length > 0) {
         showToast(`Завдання «${newlyReadyTitles[0]}» готове до здачі в Бункері!`);
       } else if (!cur.discovered[fish.speciesId] && sp) {
@@ -1156,7 +1267,6 @@ export default function App() {
           level: calcLevel(nextXp),
           totalCaughtCount: prev.totalCaughtCount + 1,
           goldCoins: (prev.goldCoins ?? 0) + goldCoinDrop,
-          amberShards: (prev.amberShards ?? 0) + amberShardDrop,
           keepnet: released ? prev.keepnet : [...prev.keepnet, fish],
           discovered: {
             ...prev.discovered,
@@ -1200,21 +1310,14 @@ export default function App() {
         }
       }
 
-      const amberShardDrop = item.id === 'loot_amber'
-        ? 1 + (Math.random() < 0.2 ? 1 : 0)
-        : item.rarity === 'legendary' && Math.random() < 0.3
-          ? 1
-          : item.category === 'artifact' && item.rarity === 'rare' && Math.random() < 0.08
-            ? 1
-            : 0;
       const goldCoinDrop = (item.id === 'loot_coin' || item.id === 'loot_gold_chain') && Math.random() < 0.18
         ? 1
         : item.rarity === 'legendary' && Math.random() < 0.12
           ? 1
           : 0;
 
-      if (goldCoinDrop || amberShardDrop) {
-        showToast(`Рідкісна знахідка: ${goldCoinDrop ? '+1 золота монета ' : ''}${amberShardDrop ? `+${amberShardDrop} шмат. бурштину` : ''}!`);
+      if (goldCoinDrop) {
+        showToast('Рідкісна знахідка: +1 золота монета!');
       } else if (newlyReadyTitles.length > 0) {
         showToast(`Завдання «${newlyReadyTitles[0]}» готове до здачі Баризі!`);
       } else {
@@ -1239,7 +1342,6 @@ export default function App() {
           xp: nextXp,
           level: calcLevel(nextXp),
           goldCoins: (prev.goldCoins ?? 0) + goldCoinDrop,
-          amberShards: (prev.amberShards ?? 0) + amberShardDrop,
           foundLoot: [...prev.foundLoot, entry],
           questProgress: nextProgressMap,
         };
@@ -2038,7 +2140,8 @@ export default function App() {
       if ((cur.questProgress[questId] ?? 0) < q.targetCount) return;
 
       audioEngine.playCatch(false);
-      showToast(`Завдання «${q.title}» здано! +₴ ${q.rewardCredits} · +${q.rewardGoldCoins ?? 0} зол. · +${q.rewardAmberShards ?? 0} бурштину · +${q.rewardXp} XP`);
+      const legacyAmberRewardCredits = (q.rewardAmberShards ?? 0) * 10_000;
+      showToast(`Завдання «${q.title}» здано! +₴ ${(q.rewardCredits + legacyAmberRewardCredits).toLocaleString('uk-UA')} · +${q.rewardGoldCoins ?? 0} зол. · +${q.rewardXp} XP`);
 
       setGameState((prev) => {
         if (prev.completedQuestIds.includes(questId)) return prev;
@@ -2049,10 +2152,9 @@ export default function App() {
         }
         return {
           ...prev,
-          credits: prev.credits + q.rewardCredits,
-          totalEarnedCredits: prev.totalEarnedCredits + q.rewardCredits,
+          credits: prev.credits + q.rewardCredits + legacyAmberRewardCredits,
+          totalEarnedCredits: prev.totalEarnedCredits + q.rewardCredits + legacyAmberRewardCredits,
           goldCoins: (prev.goldCoins ?? 0) + (q.rewardGoldCoins ?? 0),
-          amberShards: (prev.amberShards ?? 0) + (q.rewardAmberShards ?? 0),
           xp: nextXp,
           level: calcLevel(nextXp),
           baitInventory: nextBaits,
@@ -2316,6 +2418,10 @@ export default function App() {
           onSellMarketFish={handleSellFish}
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
+          onSellAmberProduct={handleSellAmberProduct}
+          onExchangeAmberRaw={handleExchangeAmberRaw}
+          onStartAmberProduction={handleStartAmberProduction}
+          onCollectAmberProduct={handleCollectAmberProduct}
           onSellAllMarketGoods={handleSellAllMarketGoods}
           onBuyMarketLoot={handleBuyMarketLoot}
           onUpdateThiefDailyStock={handleUpdateThiefDailyStock}

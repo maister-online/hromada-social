@@ -457,6 +457,32 @@ export interface AmberPiece {
   foundAt: number;
 }
 
+export interface AmberWorkshopJob {
+  uid: string;
+  sourcePieceUid: string;
+  recipeId: string;
+  productName: string;
+  category: string;
+  fraction: AmberFractionId;
+  weightG: number;
+  rawValueUah: number;
+  productValueUah: number;
+  startedAt: number;
+  completesAt: number;
+}
+
+export interface AmberProduct {
+  uid: string;
+  recipeId: string;
+  name: string;
+  category: string;
+  fraction: AmberFractionId;
+  weightG: number;
+  rawValueUah: number;
+  marketValueUah: number;
+  createdAt: number;
+}
+
 export interface SaveState {
   day: number;
   timeOfDay: number; // 0..24
@@ -468,6 +494,11 @@ export interface SaveState {
   amberRawFinds?: AmberPiece[];
   amberWashedFinds?: AmberPiece[];
   amberFindsByLocation?: Record<string, string[]>;
+  amberWorkshopJobs?: AmberWorkshopJob[];
+  amberProducts?: AmberProduct[];
+  amberConsumedRawUids?: string[];
+  amberCompletedJobUids?: string[];
+  amberSoldProductUids?: string[];
   xp: number;
   level: number;
   stamina: number; // 0..100
