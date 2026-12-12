@@ -1,46 +1,111 @@
 const CACHE_PREFIX = 'dyke-polissia-';
-const CACHE_VERSION = 'v1';
+const requestedVersion = new URL(self.location.href).searchParams.get('v') || 'dev';
+const CACHE_VERSION = requestedVersion.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'dev';
 const SHELL_CACHE = CACHE_PREFIX + 'shell-' + CACHE_VERSION;
 const ASSET_CACHE = CACHE_PREFIX + 'assets-' + CACHE_VERSION;
 const BASE_PATH = new URL(self.registration.scope).pathname;
 
+// Keep offline storage useful without allowing large media files to fill the device.
+const MAX_CACHE_BYTES = 48 * 1024 * 1024;
+const MAX_ENTRY_BYTES = 8 * 1024 * 1024;
+const MAX_CACHE_ENTRIES = 100;
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
+    // A new worker is installed only after the latest app shell is reachable.
+    // The previous active worker and its cache remain available if this fails.
+    const response = await fetch(BASE_PATH, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not fetch the latest app shell');
+
     const cache = await caches.open(SHELL_CACHE);
-    try {
-      const response = await fetch(BASE_PATH, { cache: 'reload' });
-      if (response.ok) {
-        await cache.put(BASE_PATH, response.clone());
-        const html = await response.text();
-        const initialAssets = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
-          .map((match) => new URL(match[1], self.registration.scope).href)
-          .filter((assetUrl) => assetUrl.startsWith(self.location.origin + BASE_PATH));
-        // The title screen is lazy-loaded by React; cache its small chunk too,
-        // so the game can at least open its start screen after the first visit.
-        const mainScript = initialAssets.find((assetUrl) => /\.js(?:\?|$)/.test(assetUrl));
-        if (mainScript) {
-          try {
-            const scriptResponse = await fetch(mainScript);
-            if (scriptResponse.ok) {
-              const scriptText = await scriptResponse.clone().text();
-              const titleChunk = scriptText.match(/TitleScreen-[A-Za-z0-9_-]+\.js/);
-              if (titleChunk) initialAssets.push(new URL(titleChunk[0], mainScript).href);
-            }
-          } catch { /* Runtime caching will pick up the chunk when it is next used online. */ }
+    await cache.put(BASE_PATH, response.clone());
+
+    const html = await response.text();
+    const initialAssets = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
+      .map((match) => new URL(match[1], self.registration.scope).href)
+      .filter((assetUrl) => assetUrl.startsWith(self.location.origin + BASE_PATH));
+
+    // The title screen is lazy-loaded by React; precache its chunk when discoverable.
+    const mainScript = initialAssets.find((assetUrl) => /\.js(?:\?|$)/.test(assetUrl));
+    if (mainScript) {
+      try {
+        const scriptResponse = await fetch(mainScript, { cache: 'no-store' });
+        if (scriptResponse.ok) {
+          const scriptText = await scriptResponse.clone().text();
+          const titleChunk = scriptText.match(/TitleScreen-[A-Za-z0-9_-]+\.js/);
+          if (titleChunk) initialAssets.push(new URL(titleChunk[0], mainScript).href);
         }
-        const assetsCache = await caches.open(ASSET_CACHE);
-        await Promise.allSettled(initialAssets.map((assetUrl) => assetsCache.add(assetUrl)));
+      } catch {
+        // Runtime caching can fetch this chunk after the app starts.
       }
-    } catch {
-      // First install can finish even if the network briefly drops.
     }
-    await self.skipWaiting();
+
+    // Use the same size limits for install-time assets as runtime downloads.
+    // Cache.add() bypasses our per-file and total-size checks.
+    await Promise.allSettled(initialAssets.map(async (assetUrl) => {
+      try {
+        const request = new Request(assetUrl);
+        const response = await fetch(request, { cache: 'no-store' });
+        await rememberAsset(request, response);
+      } catch {
+        // The app can fetch this asset normally after startup.
+      }
+    }));
+
+    // Deliberately do not call skipWaiting(): an update must not replace the
+    // worker underneath an active game session. It activates after old tabs close.
   })());
 });
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// Vite-generated assets include a content hash in their filename. Their URL
+// changes whenever their contents change, so they are safe to retain across
+// deployments and avoid downloading unchanged code/media again.
+function isContentHashedAsset(url) {
+  const pathname = new URL(url).pathname;
+  return /-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2?|webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm)$/i.test(pathname);
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
+    const currentAssets = await caches.open(ASSET_CACHE);
+
+    // Carry forward only content-addressed files. Public files with stable
+    // names are deliberately not migrated, so changed photos/audio/models are
+    // fetched from the current deployment instead of serving stale content.
+    const previousAssetCaches = names.filter((name) =>
+      name.startsWith(CACHE_PREFIX + 'assets-') && name !== ASSET_CACHE
+    );
+    // Keep migration inside the same storage limits as normal runtime caching.
+    const migratedKeys = await currentAssets.keys();
+    let migratedBytes = 0;
+    for (const key of migratedKeys) {
+      const cached = await currentAssets.match(key);
+      const bytes = Number(cached?.headers.get('content-length'));
+      if (Number.isFinite(bytes) && bytes > 0) migratedBytes += bytes;
+    }
+    let migratedEntries = migratedKeys.length;
+
+    for (const cacheName of previousAssetCaches) {
+      const previous = await caches.open(cacheName);
+      for (const request of await previous.keys()) {
+        if (!isContentHashedAsset(request.url) || await currentAssets.match(request)) continue;
+        const response = await previous.match(request);
+        const bytes = Number(response?.headers.get('content-length'));
+        if (!response || !Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_ENTRY_BYTES) continue;
+        if (migratedEntries >= MAX_CACHE_ENTRIES || migratedBytes + bytes > MAX_CACHE_BYTES) continue;
+        await currentAssets.put(request, response);
+        migratedEntries += 1;
+        migratedBytes += bytes;
+      }
+    }
+
     await Promise.all(names
       .filter((name) => name.startsWith(CACHE_PREFIX) && name !== SHELL_CACHE && name !== ASSET_CACHE)
       .map((name) => caches.delete(name)));
@@ -49,31 +114,54 @@ self.addEventListener('activate', (event) => {
 });
 
 async function rememberAsset(request, response) {
-  if (!response || !response.ok || response.type === 'opaque') return;
+  if (!response || response.status !== 200 || response.type === 'opaque') return;
+
+  const size = Number(response.headers.get('content-length'));
+  // Skip unknown-size and oversized resources rather than risking unbounded storage.
+  if (!Number.isFinite(size) || size <= 0 || size > MAX_ENTRY_BYTES) return;
+
   const cache = await caches.open(ASSET_CACHE);
   await cache.put(request, response.clone());
+
   const keys = await cache.keys();
-  // Keep the cache bounded; older assets are the first candidates for eviction.
-  if (keys.length > 140) {
-    await Promise.all(keys.slice(0, keys.length - 140).map((key) => cache.delete(key)));
+  let totalBytes = 0;
+  const entries = [];
+  for (const key of keys) {
+    const cached = await cache.match(key);
+    const bytes = Number(cached?.headers.get('content-length'));
+    if (Number.isFinite(bytes) && bytes > 0) {
+      totalBytes += bytes;
+      entries.push({ key, bytes });
+    }
+  }
+
+  // Cache API preserves insertion order; evict oldest entries first.
+  while (entries.length > MAX_CACHE_ENTRIES || totalBytes > MAX_CACHE_BYTES) {
+    const oldest = entries.shift();
+    if (!oldest) break;
+    await cache.delete(oldest.key);
+    totalBytes -= oldest.bytes;
   }
 }
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(request);
+        const fresh = await fetch(request, { cache: 'no-store' });
         if (fresh.ok) {
           const cache = await caches.open(SHELL_CACHE);
           await cache.put(BASE_PATH, fresh.clone());
+          return fresh;
         }
-        return fresh;
+        const cached = await caches.match(BASE_PATH);
+        return cached || fresh;
       } catch {
         const cached = await caches.match(BASE_PATH);
         return cached || new Response('Гра ще не була завантажена на цьому пристрої. Підключись до інтернету та відкрий її один раз.', {
@@ -85,19 +173,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isStaticAsset = ['script', 'style', 'image', 'font', 'audio', 'video'].includes(request.destination)
-    || /\.(?:webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm|woff2?)$/i.test(url.pathname);
+  // Do not cache range/video requests: partial media responses cannot be stored
+  // safely and large videos should be streamed instead of filling offline storage.
+  if (request.headers.has('range') || request.destination === 'video') return;
+
+  const isStaticAsset = ['script', 'style', 'image', 'font', 'audio'].includes(request.destination)
+    || /\.(?:js|css|webp|png|jpe?g|svg|glb|gltf|mp3|woff2?)$/i.test(url.pathname);
   if (!isStaticAsset) return;
 
-  event.respondWith((async () => {
+  const cachePromise = (async () => {
     const cache = await caches.open(ASSET_CACHE);
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      event.waitUntil(rememberAsset(request, response));
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  })());});
+    return cache.match(request);
+  })();
+
+  // Create the network request lazily so a cache hit does not download the file again.
+  let networkPromise;
+  const getNetworkResponse = () => {
+    if (!networkPromise) networkPromise = fetch(request, { cache: 'reload' });
+    return networkPromise;
+  };
+
+  event.respondWith(cachePromise.then((cached) => cached || getNetworkResponse()));
+
+  // Extend the event only with a cache-miss download and its bounded cache write.
+  event.waitUntil(cachePromise.then(async (cached) => {
+    if (cached) return;
+    const response = await getNetworkResponse();
+    await rememberAsset(request, response);
+  }).catch(() => undefined));
+});

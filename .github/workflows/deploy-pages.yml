@@ -2,7 +2,7 @@ name: Deploy Polissia Fishing to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/isolated-internet-optimization]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -83,6 +83,8 @@ jobs:
           cp 'Зроби_мега_різкість_9392a4f5_2K.jpg' 'public/assets/city/Зроби_мега_різкість_9392a4f5_2K.jpg'
           cp 'file_00000000e0bc8210be7857438511370d.png' 'public/assets/hospital/file_00000000e0bc8210be7857438511370d.png'
       - name: Build main game
+        env:
+          VITE_BUILD_ID: ${{ github.sha }}
         run: npm run build
       - name: Install WebP encoder
         run: |
@@ -96,7 +98,7 @@ jobs:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       pages: write
       id-token: write
