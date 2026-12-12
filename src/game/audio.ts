@@ -48,7 +48,7 @@ class PolissiaAudioEngine {
     if (this.bgmAudio || typeof Audio === 'undefined') return;
     const audio = new Audio(BGM_TRACK_URL);
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = 'none';
     audio.volume = this.musicVolume;
     audio.muted = this.muted || !this.musicEnabled;
     this.bgmAudio = audio;
