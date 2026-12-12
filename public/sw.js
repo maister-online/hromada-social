@@ -59,7 +59,7 @@ self.addEventListener('message', (event) => {
 // deployments and avoid downloading unchanged code/media again.
 function isContentHashedAsset(url) {
   const pathname = new URL(url).pathname;
-  return /-[A-Za-z0-9_-]{8,}\\.(?:js|css|woff2?|webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm)$/i.test(pathname);
+  return /-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2?|webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm)$/i.test(pathname);
 }
 
 self.addEventListener('activate', (event) => {
