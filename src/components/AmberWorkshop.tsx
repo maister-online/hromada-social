@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Clock3, Gem, Hammer, PackageCheck, RefreshCw } from 'lucide-react';
 import type { AmberFractionId, SaveState } from '../game/types';
-import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, AMBER_MARKET_UAH_PER_KG, AMBER_WORKSHOP_CAPACITY_G, AMBER_WORKSHOP_GRAMS_PER_HOUR, getAmberCurrencyValue, getAmberCraftSpec, getAmberFinishedBatchValueUah, getAmberRawValueUah, getAmberCraftDurationMs, formatAmberCurrency } from '../game/amberEconomy';
+import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, AMBER_MARKET_UAH_PER_KG, AMBER_WORKSHOP_CAPACITY_G, AMBER_WORKSHOP_GRAMS_PER_HOUR, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberFinishedBatchValueUah, getAmberRawValueUah, getAmberCraftDurationMs, formatAmberCurrency } from '../game/amberEconomy';
 
 type Props = {
   gameState: SaveState;
@@ -46,6 +46,11 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
   }, []);
 
   const exchange = (fraction: AmberFractionId, weightG: number) => {
+    const quoteUah = getAmberBatchRawValueUah(fraction, weightG);
+    if (quoteUah < AMBER_CURRENCY_UAH) {
+      setNotice(`Партія коштує лише ${money(quoteUah)}. Мінімум для обміну — ${money(AMBER_CURRENCY_UAH)} (1 Бурштин). Сировина не списана.`);
+      return;
+    }
     const ok = onExchangeRaw(fraction, weightG);
     setNotice(ok ? `Обміняно ${number(weightG)} г сирцю на валюту «Бурштин».` : 'Недостатньо сирцю цієї фракції для такого обміну.');
   };
@@ -88,23 +93,25 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
             const spec = getAmberCraftSpec({ fraction });
             const amount = group.amount;
             const validAmount = amount > 0 && amount <= group.weightG + 0.000001;
-            const quote = getAmberRawValueUah({ fraction, weightG: amount });
-            const currency = getAmberCurrencyValue({ fraction, weightG: amount });
+            const quote = getAmberBatchRawValueUah(fraction, amount);
+            const currency = quote / AMBER_CURRENCY_UAH;
+            const canExchange = validAmount && quote >= AMBER_CURRENCY_UAH;
             const productValue = getAmberFinishedBatchValueUah(fraction, amount);
             const duration = getAmberCraftDurationMs(amount);
             return <article key={fraction} className="rounded-xl border border-amber-100/15 bg-black/30 p-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div><b className="text-xs">{AMBER_FRACTION_LABELS[fraction]}</b><p className="text-[10px] text-white/55">{group.count.toLocaleString('uk-UA')} шт. · {number(group.weightG)} г загалом · {money(AMBER_MARKET_UAH_PER_KG[fraction])}/кг</p></div>
-                <b className="text-xs text-amber-200">{money(getAmberRawValueUah({ fraction, weightG: group.weightG }))}</b>
+                <b className="text-xs text-amber-200">{money(getAmberBatchRawValueUah(fraction, group.weightG))}</b>
               </div>
               <label className="mt-2 block text-[9px] text-white/55">Вага партії для операції (г)
                 <input type="number" min="0.1" max={group.weightG} step="0.1" value={amounts[fraction] ?? String(Math.min(20, group.weightG))} onChange={event => setAmounts(previous => ({ ...previous, [fraction]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200/20 bg-black/50 px-3 text-sm font-bold text-amber-100 outline-none focus:border-amber-300" />
               </label>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <button type="button" disabled={!validAmount} onClick={() => exchange(fraction, amount)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(currency)}</button>
+                <button type="button" disabled={!canExchange} onClick={() => exchange(fraction, amount)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(currency)}</button>
                 <button type="button" disabled={!validAmount || amount > freeCapacity} onClick={() => start(fraction, amount)} className="rounded-lg border border-amber-200/30 bg-amber-100/10 px-2 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40"><Hammer className="mr-1 inline h-3 w-3" /> Виготовити</button>
               </div>
               <p className="mt-1 text-[9px] text-white/45">Виріб: {spec.name} · орієнтовно {money(productValue)} · робота {remaining(now + duration, now)} (20 г/год)</p>
+              {validAmount && quote < AMBER_CURRENCY_UAH && <p className="mt-1 text-[9px] text-amber-200/80">Для обміну потрібно не менше {money(AMBER_CURRENCY_UAH)} (1 Бурштин). Ця партія: {money(quote)}.</p>}
               {amount > freeCapacity && <p className="mt-1 text-[9px] text-rose-300">Перевищено вільну місткість майстерні: залишилось {number(freeCapacity)} г.</p>}
             </article>;
           })}
