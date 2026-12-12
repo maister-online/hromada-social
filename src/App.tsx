@@ -1025,7 +1025,8 @@ export default function App() {
     if (!piece || (current.amberConsumedRawUids ?? []).includes(pieceUid) || jobs.some(job => job.sourcePieceUid === pieceUid)) return false;
     const spec = getAmberCraftSpec(piece);
     const now = Date.now();
-    const lastJob = jobs.slice().sort((a, b) => a.completesAt - b.completesAt).at(-1);
+    const sortedJobs = jobs.slice().sort((a, b) => a.completesAt - b.completesAt);
+    const lastJob = sortedJobs[sortedJobs.length - 1];
     const startedAt = lastJob ? Math.max(now, lastJob.completesAt) : now;
     const jobUid = `amber-job-${now}-${Math.random().toString(36).slice(2, 8)}`;
     const rawValueUah = getAmberRawValueUah(piece);
@@ -2427,6 +2428,10 @@ export default function App() {
           onSellMarketFish={handleSellFish}
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
+          onSellAmberProduct={handleSellAmberProduct}
+          onExchangeAmberRaw={handleExchangeAmberRaw}
+          onStartAmberProduction={handleStartAmberProduction}
+          onCollectAmberProduct={handleCollectAmberProduct}
           onSellAllMarketGoods={handleSellAllMarketGoods}
           onBuyMarketLoot={handleBuyMarketLoot}
           onUpdateThiefDailyStock={handleUpdateThiefDailyStock}
