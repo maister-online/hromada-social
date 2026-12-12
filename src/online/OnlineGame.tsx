@@ -289,8 +289,8 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
             return { saved: false as const, revision: remoteRevision };
           }
 
-          // A conflict can only be overwritten when the player explicitly confirmed
-          // restoring the preserved local snapshot in the recovery dialog.
+          // Every write, including recovery, must match the latest revision read
+          // by this session. A second device saving now causes a safe retry, not overwrite.
           const nextRevision = remoteRevision + 1;
           transaction.set(saveRef, {
             state,
