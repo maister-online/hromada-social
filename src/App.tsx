@@ -56,7 +56,7 @@ import {
   ScreenMode,
   WeatherType,
 } from './game/types';
-import { AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberCurrencyValue, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
+import { AMBER_CURRENCY_UAH, AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
@@ -1004,7 +1004,10 @@ export default function App() {
     const rawFinds = current.amberRawFinds ?? [];
     const batch = consumeAmberBatch(rawFinds, fraction, weightG);
     if (!batch.consumedPieces.length) return false;
-    const earned = batch.consumedPieces.reduce((sum, piece) => sum + getAmberCurrencyValue(piece), 0);
+    const batchValueUah = getAmberBatchRawValueUah(fraction, batch.consumedWeightG);
+    // Не витрачаємо каміння, доки вся вибрана партія не коштує щонайменше 1 Бурштин.
+    if (batchValueUah < AMBER_CURRENCY_UAH) return false;
+    const earned = Math.round((batchValueUah / AMBER_CURRENCY_UAH) * 1_000_000) / 1_000_000;
     const nextState: SaveState = {
       ...current,
       amberRawFinds: batch.remainingPieces,
