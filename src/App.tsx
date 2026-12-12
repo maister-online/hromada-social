@@ -418,6 +418,7 @@ export default function App() {
   const stateRef = useRef(gameState);
   const cloudSaveDirtyRef = useRef(false);
   const cloudSaveInFlightRef = useRef(false);
+  const cloudReconnectInFlightRef = useRef(false);
   const conflictRecoveryPendingRef = useRef(false);
   stateRef.current = gameState;
   const toastTimerRef = useRef<number>(0);
@@ -531,6 +532,70 @@ export default function App() {
     return () => { active = false; };
   }, [user.uid, loadGame, saveGame, existingSave]);
 
+  // When the network returns after an offline launch, reconcile the device
+  // snapshot with the latest cloud revision before resuming cloud autosaves.
+  useEffect(() => {
+    if (!cloudSaveReady || !cloudSaveFailed) return;
+    let active = true;
+
+    const reconnectAndSync = async () => {
+      if (!navigator.onLine || cloudReconnectInFlightRef.current) return;
+      cloudReconnectInFlightRef.current = true;
+      setCloudSaveMessage('Інтернет відновлено. Перевіряємо збереження…');
+
+      try {
+        const cloudSave = await loadGame();
+        if (!active) return;
+
+        const localSnapshot = stateRef.current;
+        const localRevision = getLocalSaveCloudRevision();
+        const remoteRevision = getCloudRevision();
+        const pendingConflict = readConflictSave(user.uid);
+
+        let snapshotToSync = localSnapshot;
+        if (pendingConflict) {
+          snapshotToSync = mergeRecoveredSave(pendingConflict.state, cloudSave ?? localSnapshot);
+        } else if (cloudSave && localRevision < remoteRevision) {
+          // Keep offline progress while carrying forward cloud-only records.
+          snapshotToSync = mergeRecoveredSave(localSnapshot, cloudSave);
+        }
+
+        setGameState(snapshotToSync);
+        persistLocalSave(snapshotToSync, remoteRevision);
+        cloudSaveDirtyRef.current = true;
+        const saved = await saveGame(snapshotToSync);
+        if (!active) return;
+
+        if (saved) {
+          try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
+          conflictRecoveryPendingRef.current = false;
+          cloudSaveDirtyRef.current = false;
+          persistLocalSave(snapshotToSync, getCloudRevision());
+          setHasCloudSave(true);
+          setCloudSaveFailed(false);
+          setCloudSaveMessage('Прогрес синхронізовано після відновлення інтернету');
+        } else {
+          // saveGame stores the rejected snapshot separately. Keep autosave
+          // paused until the next safe reconciliation instead of retrying blindly.
+          setCloudSaveMessage('Є конфлікт збережень. Локальний прогрес збережено для відновлення.');
+        }
+      } catch (error) {
+        console.warn('Cloud reconnection sync failed:', error);
+        if (active) setCloudSaveMessage('Не вдалося синхронізувати. Прогрес залишається на пристрої.');
+      } finally {
+        cloudReconnectInFlightRef.current = false;
+      }
+    };
+
+    window.addEventListener('online', reconnectAndSync);
+    window.addEventListener('focus', reconnectAndSync);
+    if (navigator.onLine) void reconnectAndSync();
+    return () => {
+      active = false;
+      window.removeEventListener('online', reconnectAndSync);
+      window.removeEventListener('focus', reconnectAndSync);
+    };
+  }, [cloudSaveReady, cloudSaveFailed, user.uid, loadGame, saveGame, getCloudRevision]);
 
   useEffect(() => {
     audioEngine.setMusicEnabled(false);
