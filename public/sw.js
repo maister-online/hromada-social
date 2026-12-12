@@ -131,13 +131,19 @@ self.addEventListener('fetch', (event) => {
     return cache.match(request);
   })();
 
-  const networkPromise = fetch(request, { cache: 'reload' });
-  event.respondWith((async () => {
-    const cached = await cachePromise;
-    if (cached) return cached;
+  // Create the network request lazily so a cache hit does not download the file again.
+  let networkPromise;
+  const getNetworkResponse = () => {
+    if (!networkPromise) networkPromise = fetch(request, { cache: 'reload' });
     return networkPromise;
-  })());
+  };
 
-  // Register the cache write synchronously while the fetch event is dispatching.
-  event.waitUntil(networkPromise.then((response) => rememberAsset(request, response)).catch(() => undefined));
+  event.respondWith(cachePromise.then((cached) => cached || getNetworkResponse()));
+
+  // Extend the event only with a cache-miss download and its bounded cache write.
+  event.waitUntil(cachePromise.then(async (cached) => {
+    if (cached) return;
+    const response = await getNetworkResponse();
+    await rememberAsset(request, response);
+  }).catch(() => undefined));
 });
