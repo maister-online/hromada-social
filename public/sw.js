@@ -70,17 +70,13 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(ASSET_CACHE);
-    const isHashedBuildAsset = /-[A-Za-z0-9_-]{8,}\\.(?:js|css|webp|png|jpe?g|svg|woff2?)$/i.test(url.pathname);
     const cached = await cache.match(request);
-    if (cached && isHashedBuildAsset) return cached;
-
+    if (cached) return cached;
     try {
       const response = await fetch(request);
       event.waitUntil(rememberAsset(request, response));
       return response;
     } catch (error) {
-      if (cached) return cached;
       throw error;
     }
-  })());
-});
+  })());});
