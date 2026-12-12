@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Backpack, ChevronDown, ChevronUp, Coins, Gem, Map, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Backpack, ChevronDown, ChevronUp, Coins, Gem, Map as MapIcon, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
 const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
 const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
 const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
@@ -2712,7 +2712,7 @@ export default function App() {
                 {screen !== 'HOME' && <button type="button" onClick={() => window.dispatchEvent(new Event('polissia:open-chat'))} aria-label="Чат" title="Чат" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-emerald-100 active:bg-white/10"><MessageCircle className="h-4 w-4" /></button>}
                 <button type="button" onClick={openInventory} aria-label="Рюкзак" title="Рюкзак" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-emerald-100 active:bg-white/10"><Backpack className="h-4 w-4" /></button>
                 <button type="button" onClick={openProfile} aria-label="Акаунт" title="Акаунт" className="flex h-8 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md text-emerald-100 active:bg-white/10">{user.photoURL ? <img src={user.photoURL} alt="" className="h-4 w-4 rounded-full object-cover" /> : <UserRound className="h-4 w-4" />}</button>
-                <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} aria-label="Карта" title="Карта" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-emerald-100 active:bg-white/10"><Map className="h-4 w-4" /></button>
+                <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} aria-label="Карта" title="Карта" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-emerald-100 active:bg-white/10"><MapIcon className="h-4 w-4" /></button>
               </div>
             )}
             <span aria-label="Ігровий час" title={`День ${gameState.day}`} className="flex shrink-0 items-center rounded-md bg-white/5 px-1.5 py-1 text-[10px] font-black tabular-nums text-sky-100">{formatClock(gameState.timeOfDay).clock}</span>
