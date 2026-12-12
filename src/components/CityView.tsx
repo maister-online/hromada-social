@@ -184,7 +184,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
         )}
       </div>
 
-      <header className="pointer-events-none absolute inset-x-0 top-[48px] z-30 flex items-start justify-between gap-2 px-2.5 pt-[max(9px,env(safe-area-inset-top))] sm:px-4 sm:pt-4">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-2.5 pt-[max(9px,env(safe-area-inset-top))] sm:px-4 sm:pt-4">
         <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-emerald-200/30 bg-[#07130e]/85 px-3 py-1.5 shadow-[0_5px_22px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.1)] backdrop-blur-xl">
           <span className="flex h-6 w-6 items-center justify-center rounded-full border border-emerald-200/35 bg-emerald-400/15 text-emerald-200"><MapPin className="h-3.5 w-3.5" /></span>
           <div className="leading-none">
