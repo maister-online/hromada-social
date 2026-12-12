@@ -106,7 +106,8 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     foundLoot: mergeFishByUid(local.foundLoot ?? [], cloud.foundLoot ?? []),
     homeStoredLoot: mergeFishByUid(local.homeStoredLoot ?? [], cloud.homeStoredLoot ?? []),
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
-    fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? []).slice(0, 200),
+    fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
+      .sort((a, b) => (b.realTimestamp ?? 0) - (a.realTimestamp ?? 0)).slice(0, 200),
     amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []),
     amberWashedFinds: mergeFishByUid(local.amberWashedFinds ?? [], cloud.amberWashedFinds ?? []),
     amberRawPieces: Math.max(local.amberRawPieces ?? 0, cloud.amberRawPieces ?? 0, mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).length),
