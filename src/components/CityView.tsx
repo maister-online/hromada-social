@@ -36,10 +36,8 @@ const RAILWAY_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Створит
 const TRADE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg`;
 const WAREHOUSE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Old_industrial_warehouse_with_eq…_1a84f008_2K.jpg`;
 const AMBER_WORKSHOP_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Master_carving_amber_in_workshop_63564050_2K.jpg`;
-const HOSPITAL_IMAGE_URL = 'https://raw.githubusercontent.com/maister-online/hromada-social/main/file_00000000e0bc8210be7857438511370d.png';
-const CITY_IMAGE_URL =
-  'https://raw.githubusercontent.com/maister-online/hromada-social/main/' +
-  encodeURIComponent('Зроби_мега_різкість_9392a4f5_2K.jpg');
+const HOSPITAL_IMAGE_URL = `${import.meta.env.BASE_URL}assets/hospital/file_00000000e0bc8210be7857438511370d.png`;
+const CITY_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Зроби_мега_різкість_9392a4f5_2K.jpg`;
 const DEFAULT_PLACES: CityPlace[] = [
   { id: 'market', title: 'Центральний ринок', subtitle: 'Торгівля та продукти', description: 'Міський ринок Рокитного — місце зустрічі місцевих торговців і мандрівників.', x: 45.19, y: 59.05, size: 0.8 },
   { id: 'shop', title: 'Універсальний магазин', subtitle: 'Спорядження та товари', description: 'Магазин повсякденних товарів і спорядження для подорожей Поліссям.', x: 88.89, y: 43.91, size: 0.75 },
