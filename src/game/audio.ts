@@ -48,7 +48,7 @@ class PolissiaAudioEngine {
     if (this.bgmAudio || typeof Audio === 'undefined') return;
     const audio = new Audio(BGM_TRACK_URL);
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = 'none';
     audio.volume = this.musicVolume;
     audio.muted = this.muted || !this.musicEnabled;
     this.bgmAudio = audio;
@@ -244,7 +244,7 @@ class PolissiaAudioEngine {
     if (this.muted || typeof Audio === 'undefined') return;
     if (!this.waterEntryAudio) {
       this.waterEntryAudio = new Audio('https://sfxmint.com/dl/water-plop-03.mp3');
-      this.waterEntryAudio.preload = 'auto';
+      this.waterEntryAudio.preload = 'none';
       this.waterEntryAudio.volume = 0.08;
     }
     this.waterEntryAudio.muted = this.muted;
@@ -262,7 +262,7 @@ class PolissiaAudioEngine {
     if (this.muted || typeof Audio === 'undefined') return;
     if (!this.biteWaterAudio) {
       this.biteWaterAudio = new Audio('https://sfxmint.com/dl/water-plop-01.mp3');
-      this.biteWaterAudio.preload = 'auto';
+      this.biteWaterAudio.preload = 'none';
       this.biteWaterAudio.volume = 0.035;
     }
     this.biteWaterAudio.muted = this.muted;
@@ -280,7 +280,7 @@ class PolissiaAudioEngine {
     if (this.muted || typeof Audio === 'undefined') return;
     if (!this.hookSetAudio) {
       this.hookSetAudio = new Audio('https://sfxmint.com/dl/fishing-reel-03.mp3');
-      this.hookSetAudio.preload = 'auto';
+      this.hookSetAudio.preload = 'none';
       this.hookSetAudio.volume = 0.055;
     }
     this.hookSetAudio.muted = this.muted;

@@ -18,14 +18,14 @@ async function walk(dir) {
 }
 
 const allFiles = await walk(root);
-const images = allFiles.filter((file) => imageExtensions.has(path.extname(file).toLowerCase()));
+const images = allFiles.filter((file) => imageExtensions.has(path.extname(file).toLowerCase()) || path.basename(file) === "file_00000000e0bc8210be7857438511370d.png");
 const replacements = new Map();
 let originalBytes = 0;
 let webpBytes = 0;
 
 for (const input of images) {
-  const output = input.replace(/\.(?:jpe?g)$/i, ".webp");
-  const result = spawnSync("cwebp", ["-quiet", "-q", "100", "-m", "6", input, "-o", output], { encoding: "utf8" });
+  const output = input.replace(/\.(?:jpe?g|png)$/i, ".webp");
+  const result = spawnSync("cwebp", ["-quiet", "-q", "90", "-m", "6", input, "-o", output], { encoding: "utf8" });
   if (result.status !== 0) {
     throw new Error(`WebP conversion failed for ${path.relative(root, input)}: ${result.stderr || result.error || result.status}`);
   }
@@ -67,6 +67,6 @@ for (const file of textFiles) {
 for (const input of images) await unlink(input);
 
 const mb = (bytes) => (bytes / 1024 / 1024).toFixed(2);
-console.log(`Converted ${images.length} JPEG files to WebP (quality 100).`);
+console.log(`Converted ${images.length} JPEG files to WebP (quality 90, high visual quality).`);
 console.log(`Image payload: ${mb(originalBytes)} MB -> ${mb(webpBytes)} MB (${mb(originalBytes - webpBytes)} MB saved).`);
 console.log("Original JPEGs were removed from dist only; repository source images remain unchanged.");

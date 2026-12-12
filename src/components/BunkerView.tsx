@@ -277,10 +277,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
             <button type="button" onClick={onOpenMap} aria-label="Відкрити карту" className="btn-tactile min-h-10 inline-flex items-center gap-1.5 rounded-md border border-emerald-300/35 bg-[#080d0b]/85 px-2.5 text-[11px] font-semibold text-emerald-100 backdrop-blur-md">
               <Map className="w-4 h-4" /> Карта
             </button>
-            <button type="button" onClick={onToggleMute} className="btn-tactile min-h-10 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#080d0b]/85 px-2.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-              {muted ? 'Звук вимкнено' : 'Звук'}
-            </button>
           </div>
         </div>
 

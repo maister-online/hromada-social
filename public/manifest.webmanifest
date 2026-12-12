@@ -1,0 +1,20 @@
+{
+  "id": "/hromada-social/",
+  "name": "Дике Полісся",
+  "short_name": "Дике Полісся",
+  "description": "Досліджуй Полісся, шукай скарби та відкривай нові локації.",
+  "lang": "uk",
+  "start_url": "/hromada-social/",
+  "scope": "/hromada-social/",
+  "display": "standalone",
+  "background_color": "#060a08",
+  "theme_color": "#171b13",
+  "icons": [
+    {
+      "src": "/hromada-social/polissia-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
