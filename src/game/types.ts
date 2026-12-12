@@ -454,6 +454,8 @@ export interface SaveState {
   credits: number; // ordinary hryvnias (UAH)
   goldCoins: number;
   amberShards: number;
+  amberRawPieces?: number;
+  amberFindsByLocation?: Record<string, string[]>;
   xp: number;
   level: number;
   stamina: number; // 0..100
