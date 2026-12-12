@@ -265,6 +265,12 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
         } catch { /* Offline profile lookup is non-blocking. */ }
 
         if (!active || requestId !== authRequest) return;
+        // A nickname entered while this background lookup was pending is newer
+        // than the profile response, so never replace it with stale server data.
+        try {
+          const latestLocalName = localStorage.getItem(localNameKey)?.trim() || '';
+          if (latestLocalName && latestLocalName !== initialName) resolvedName = latestLocalName;
+        } catch { /* optional local profile cache */ }
         if (resolvedName && resolvedName.toLowerCase() !== emailName.toLowerCase()) {
           setDisplayName(resolvedName);
           setNeedsNickname(false);
