@@ -184,7 +184,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
         )}
       </div>
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-2.5 pt-[max(9px,env(safe-area-inset-top))] sm:px-4 sm:pt-4">
+      <header className="pointer-events-none absolute inset-x-0 top-[48px] z-30 flex items-start justify-between gap-2 px-2.5 pt-[max(9px,env(safe-area-inset-top))] sm:px-4 sm:pt-4">
         <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-emerald-200/30 bg-[#07130e]/85 px-3 py-1.5 shadow-[0_5px_22px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.1)] backdrop-blur-xl">
           <span className="flex h-6 w-6 items-center justify-center rounded-full border border-emerald-200/35 bg-emerald-400/15 text-emerald-200"><MapPin className="h-3.5 w-3.5" /></span>
           <div className="leading-none">
@@ -192,12 +192,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <p className="mt-1 text-[8px] font-bold tracking-[.16em] text-emerald-200/75">ПОЛІССЯ</p>
           </div>
         </div>
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-amber-100/20 bg-[#090d0b]/90 p-1 shadow-[0_5px_22px_rgba(0,0,0,.6)] backdrop-blur-xl sm:gap-1.5 sm:p-1.5">
-          <span title="Гроші" className="flex min-w-0 items-center gap-1 rounded-full border border-amber-300/20 bg-amber-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-amber-100 sm:px-2.5 sm:text-xs"><Coins className="h-3.5 w-3.5 shrink-0 text-amber-300" />{credits}</span>
-          <span title="Золото" className="flex min-w-0 items-center gap-1 rounded-full border border-yellow-200/20 bg-yellow-200/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-yellow-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-yellow-300" />{goldCoins}</span>
-          <span title="Бурштин" className="flex min-w-0 items-center gap-1 rounded-full border border-orange-200/20 bg-orange-300/10 px-2 py-1.5 text-[10px] font-extrabold tabular-nums text-orange-100 sm:px-2.5 sm:text-xs"><Gem className="h-3.5 w-3.5 shrink-0 text-orange-300" />{amberShards}</span>
-        </div>
-        <button type="button" onClick={onBack} aria-label="Повернутися до карти" className="pointer-events-auto absolute left-2 top-[58px] inline-flex min-h-9 items-center gap-1.5 rounded-full border border-emerald-200/30 bg-[#07130e]/90 px-3 py-1.5 text-[10px] font-black text-emerald-50 shadow-lg backdrop-blur sm:left-4 sm:top-[70px]"><ArrowLeft className="h-3.5 w-3.5" /> До карти</button>
         <button type="button" onClick={() => { setEditorOpen((open) => !open); setDraggingId(null); setActiveId(null); }} className="pointer-events-auto absolute right-2 top-[58px] rounded-full border border-amber-200/30 bg-[#09120d]/90 px-3 py-1.5 text-[10px] font-black text-amber-100 shadow-lg backdrop-blur sm:right-4 sm:top-[70px]">{editorOpen ? 'Завершити' : 'Редагувати місто'}</button>
       </header>
 
