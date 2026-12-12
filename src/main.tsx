@@ -8,6 +8,7 @@ import './classic-rpg-redesign.css';
 // interfere with HMR and make local code changes appear stale.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   let updatePromptShown = false;
+  let updateAccepted = false;
 
   const showUpdatePrompt = (registration: ServiceWorkerRegistration) => {
     if (updatePromptShown || !navigator.serviceWorker.controller || !registration.waiting) return;
@@ -42,6 +43,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     button.style.cssText = 'flex:none;border:0;border-radius:10px;padding:10px 14px;background:#d7a84b;color:#17231f;font-weight:700;font-size:14px;';
 
     button.addEventListener('click', () => {
+      updateAccepted = true;
       button.disabled = true;
       button.textContent = 'Оновлення…';
       button.style.opacity = '0.7';
@@ -53,8 +55,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   };
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    // Reload only after the player explicitly accepts the available update.
-    window.location.reload();
+    // The first installation also triggers controllerchange; reload only after
+    // the player explicitly accepts an update to an already-running game.
+    if (updateAccepted) window.location.reload();
   });
 
   window.addEventListener('load', () => {
