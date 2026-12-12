@@ -56,6 +56,7 @@ import {
   ScreenMode,
   WeatherType,
 } from './game/types';
+import { getAmberCurrencyValue, getAmberCraftSpec, getAmberFinishedValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
@@ -108,9 +109,16 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
     fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
       .sort((a, b) => (b.realTimestamp ?? 0) - (a.realTimestamp ?? 0)).slice(0, 200),
-    amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []),
+    // Amber inventory uses tombstones so a consumed stone, claimed job, or sold product
+    // cannot be resurrected by merging an older device snapshot.
+    amberConsumedRawUids: [...new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])])],
+    amberCompletedJobUids: [...new Set([...(cloud.amberCompletedJobUids ?? []), ...(local.amberCompletedJobUids ?? [])])],
+    amberSoldProductUids: [...new Set([...(cloud.amberSoldProductUids ?? []), ...(local.amberSoldProductUids ?? [])])],
+    amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).filter(piece => !new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])]).has(piece.uid)),
     amberWashedFinds: mergeFishByUid(local.amberWashedFinds ?? [], cloud.amberWashedFinds ?? []),
-    amberRawPieces: Math.max(local.amberRawPieces ?? 0, cloud.amberRawPieces ?? 0, mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).length),
+    amberRawPieces: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).filter(piece => !new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])]).has(piece.uid)).length,
+    amberWorkshopJobs: mergeFishByUid(local.amberWorkshopJobs ?? [], cloud.amberWorkshopJobs ?? []).filter(job => !new Set([...(cloud.amberCompletedJobUids ?? []), ...(local.amberCompletedJobUids ?? [])]).has(job.uid)),
+    amberProducts: mergeFishByUid(local.amberProducts ?? [], cloud.amberProducts ?? []).filter(product => !new Set([...(cloud.amberSoldProductUids ?? []), ...(local.amberSoldProductUids ?? [])]).has(product.uid)),
     amberFindsByLocation: Object.fromEntries(
       [...new Set([...Object.keys(cloud.amberFindsByLocation ?? {}), ...Object.keys(local.amberFindsByLocation ?? {})])]
         .map((locationId) => [locationId, [...new Set([
@@ -990,6 +998,109 @@ export default function App() {
       };
     });
   }, []);
+
+  const handleExchangeAmberRaw = useCallback((pieceUid: string): boolean => {
+    const current = stateRef.current;
+    const piece = (current.amberRawFinds ?? []).find(entry => entry.uid === pieceUid);
+    if (!piece || (current.amberConsumedRawUids ?? []).includes(pieceUid)) return false;
+    const earned = getAmberCurrencyValue(piece);
+    const nextState: SaveState = {
+      ...current,
+      amberRawFinds: (current.amberRawFinds ?? []).filter(entry => entry.uid !== pieceUid),
+      amberRawPieces: Math.max(0, (current.amberRawPieces ?? (current.amberRawFinds ?? []).length) - 1),
+      amberShards: Math.round(((current.amberShards ?? 0) + earned) * 1_000_000) / 1_000_000,
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), pieceUid])],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    showToast(`Сирець обміняно: +${earned.toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину`);
+    return true;
+  }, [showToast]);
+
+  const handleStartAmberProduction = useCallback((pieceUid: string): boolean => {
+    const current = stateRef.current;
+    const jobs = current.amberWorkshopJobs ?? [];
+    if (jobs.length >= 2) return false;
+    const piece = (current.amberRawFinds ?? []).find(entry => entry.uid === pieceUid);
+    if (!piece || (current.amberConsumedRawUids ?? []).includes(pieceUid) || jobs.some(job => job.sourcePieceUid === pieceUid)) return false;
+    const spec = getAmberCraftSpec(piece);
+    const now = Date.now();
+    const lastJob = jobs.slice().sort((a, b) => a.completesAt - b.completesAt).at(-1);
+    const startedAt = lastJob ? Math.max(now, lastJob.completesAt) : now;
+    const jobUid = `amber-job-${now}-${Math.random().toString(36).slice(2, 8)}`;
+    const rawValueUah = getAmberRawValueUah(piece);
+    const job = {
+      uid: jobUid,
+      sourcePieceUid: piece.uid,
+      recipeId: spec.recipeId,
+      productName: spec.name,
+      category: spec.category,
+      fraction: piece.fraction,
+      weightG: piece.weightG,
+      rawValueUah,
+      productValueUah: getAmberFinishedValueUah(piece),
+      startedAt,
+      completesAt: startedAt + spec.durationMs,
+    };
+    const nextState: SaveState = {
+      ...current,
+      amberRawFinds: (current.amberRawFinds ?? []).filter(entry => entry.uid !== pieceUid),
+      amberRawPieces: Math.max(0, (current.amberRawPieces ?? (current.amberRawFinds ?? []).length) - 1),
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), pieceUid])],
+      amberWorkshopJobs: [...jobs, job],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    showToast(`Майстер узяв у роботу: ${spec.name}`);
+    return true;
+  }, [showToast]);
+
+  const handleCollectAmberProduct = useCallback((jobUid: string): boolean => {
+    const current = stateRef.current;
+    const job = (current.amberWorkshopJobs ?? []).find(entry => entry.uid === jobUid);
+    if (!job || Date.now() < job.completesAt || (current.amberCompletedJobUids ?? []).includes(jobUid)) return false;
+    const productUid = `amber-product-${jobUid}`;
+    const product = {
+      uid: productUid,
+      recipeId: job.recipeId,
+      name: job.productName,
+      category: job.category,
+      fraction: job.fraction,
+      weightG: job.weightG,
+      rawValueUah: job.rawValueUah,
+      marketValueUah: job.productValueUah,
+      createdAt: Date.now(),
+    };
+    const nextState: SaveState = {
+      ...current,
+      amberWorkshopJobs: (current.amberWorkshopJobs ?? []).filter(entry => entry.uid !== jobUid),
+      amberCompletedJobUids: [...new Set([...(current.amberCompletedJobUids ?? []), jobUid])],
+      amberProducts: [...(current.amberProducts ?? []).filter(entry => entry.uid !== productUid), product],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    showToast(`Готовий виріб у рюкзаку: ${product.name}`);
+    return true;
+  }, [showToast]);
+
+  const handleSellAmberProduct = useCallback((productUid: string, finalPrice: number): boolean => {
+    const current = stateRef.current;
+    const product = (current.amberProducts ?? []).find(entry => entry.uid === productUid);
+    if (!product || !Number.isFinite(finalPrice) || finalPrice <= 0 || (current.amberSoldProductUids ?? []).includes(productUid)) return false;
+    const payout = Math.max(1, Math.round(finalPrice));
+    const nextState: SaveState = {
+      ...current,
+      amberProducts: (current.amberProducts ?? []).filter(entry => entry.uid !== productUid),
+      amberSoldProductUids: [...new Set([...(current.amberSoldProductUids ?? []), productUid])],
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast(`Бурштиновий виріб продано за ₴ ${payout.toLocaleString('uk-UA')}`);
+    return true;
+  }, [showToast]);
 
   const handleDamageTackle = useCallback((deltas: Record<string, number>) => {
     setGameState((prev) => {
