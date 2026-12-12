@@ -38,6 +38,7 @@ interface PolissiaMapViewProps {
   activeGroundbaitLocs: LocationId[];
   muted: boolean;
   onSelectDestination: (locId: LocationId) => void;
+  onOpenAmberBanyky: () => void;
   onOpenHome: () => void;
   onClose?: () => void;
   compact?: boolean;
@@ -73,6 +74,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   activeGroundbaitLocs,
   muted,
   onSelectDestination,
+  onOpenAmberBanyky,
   onOpenHome,
   onClose,
   compact = false,
@@ -612,8 +614,8 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
           {/* Floating Quick Enter Action on Mobile/Touch */}
           <div className="absolute bottom-4 right-4 z-30 lg:hidden">
             {amberBanykySelected ? (
-              <button type="button" disabled className="map-hud-action min-h-[48px] rounded-xl border border-red-400/40 bg-[#260909]/90 px-5 py-3 text-xs font-bold text-red-100 opacity-90">
-                Буршинові баньки · Локація готується
+              <button type="button" onClick={onOpenAmberBanyky} className="map-hud-action btn-tactile min-h-[48px] rounded-xl border border-red-400/60 bg-[#260909]/95 px-5 py-3 text-xs font-bold text-red-100 shadow-lg">
+                Увійти в Буршинові баньки · Відкрити
               </button>
             ) : (
             <button

@@ -10,6 +10,7 @@ import { QuestsModal } from './components/QuestsModal';
 import { TitleScreen } from './components/TitleScreen';
 import { HomeView } from './components/HomeView';
 import { CityView } from './components/CityView';
+import { AmberBanykyView } from './components/AmberBanykyView';
 import { PlayerProfileModal } from './online/PlayerProfileModal';
 import { CityChat } from './online/CityChat';
 import { WindowSystem } from './online/WindowSystem';
@@ -2269,10 +2270,15 @@ export default function App() {
           activeGroundbaitLocs={activeGroundbaitLocs}
           muted={muted}
           onSelectDestination={handleSelectDestination}
+          onOpenAmberBanyky={() => setScreen('AMBER_BANYKY')}
           onOpenHome={() => setScreen('HOME')}
           onOpenQuests={openQuests}
           onToggleMute={handleToggleMute}
         />
+      )}
+
+      {screen === 'AMBER_BANYKY' && (
+        <AmberBanykyView onBack={() => setScreen('MAP')} />
       )}
 
       {screen === 'DETECTOR' && (
@@ -2377,6 +2383,7 @@ export default function App() {
           keepnetCapacityKg={keepnetCap} readyQuestsCount={readyQuestsCount}
           visitedLocationIds={gameState.visitedLocationIds} activeGroundbaitLocs={activeGroundbaitLocs}
           onSelectDestination={handleSelectDestination}
+          onOpenAmberBanyky={() => setScreen('AMBER_BANYKY')}
           muted={muted} onToggleMute={handleToggleMute}
           onOpenHome={() => { setShowBunkerMap(false); setScreen('HOME'); }}
           onClose={() => setShowBunkerMap(false)}
