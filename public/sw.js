@@ -114,6 +114,9 @@ self.addEventListener('activate', (event) => {
 });
 
 async function getAssetSize(response) {
+  const recordedSize = Number(response.headers.get('x-dyke-cache-size'));
+  if (Number.isFinite(recordedSize) && recordedSize > 0) return recordedSize;
+
   const headerSize = Number(response.headers.get('content-length'));
   if (Number.isFinite(headerSize) && headerSize > 0) return headerSize;
 
@@ -133,7 +136,16 @@ async function rememberAsset(request, response) {
   if (!Number.isFinite(size) || size <= 0 || size > MAX_ENTRY_BYTES) return;
 
   const cache = await caches.open(ASSET_CACHE);
-  await cache.put(request, response.clone());
+  // Record the measured size with the cached response so later limit checks
+  // do not need to read every cached image body again.
+  const storedHeaders = new Headers(response.headers);
+  storedHeaders.set('x-dyke-cache-size', String(size));
+  const storedResponse = new Response(response.clone().body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: storedHeaders,
+  });
+  await cache.put(request, storedResponse);
 
   const keys = await cache.keys();
   let totalBytes = 0;
