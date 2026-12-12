@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-type Stalker3DProps = { walking: boolean; facing: number; searching?: boolean };
+type Stalker3DProps = { walking: boolean; facing: number; searching?: boolean; amberMode?: boolean };
 const MODEL_URL = `${import.meta.env.BASE_URL}assets/treasure_hunter_rigged.glb`;
 const TARGET_HEIGHT = 1.5;
 
@@ -27,7 +27,7 @@ function makeMaterialsVisible(root: THREE.Object3D) {
   });
 }
 
-export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing, searching = false }) => {
+export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing, searching = false, amberMode = false }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const walkingRef = useRef(walking);
   const searchingRef = useRef(searching);
@@ -92,6 +92,12 @@ export const Stalker3D: React.FC<Stalker3DProps> = ({ walking, facing, searching
         if (disposed) return;
         const model = gltf.scene as THREE.Group;
         makeMaterialsVisible(model);
+        if (amberMode) {
+          const detector = model.getObjectByName('MetalDetector');
+          if (detector) detector.visible = false;
+          const shovel = model.getObjectByName('FieldShovel');
+          if (shovel) shovel.visible = true;
+        }
         model.updateMatrixWorld(true);
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
