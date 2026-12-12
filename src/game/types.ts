@@ -467,7 +467,7 @@ export interface SaveState {
   amberRawPieces?: number;
   amberRawFinds?: AmberPiece[];
   amberWashedFinds?: AmberPiece[];
-  amberFindsByLocation?: Record<string, string[]>;
+  amberFindsByLocation?: Record<string, string[]>;\n  amberWorkshopJobs?: AmberWorkshopJob[];\n  amberProducts?: AmberProduct[];\n  amberConsumedRawUids?: string[];\n  amberCompletedJobUids?: string[];\n  amberSoldProductUids?: string[];
   xp: number;
   level: number;
   stamina: number; // 0..100
