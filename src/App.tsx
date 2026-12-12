@@ -1176,7 +1176,6 @@ export default function App() {
       );
       const earnedXp = released ? Math.round(baseXp * 1.45) : baseXp;
       const goldCoinDrop = fish.isMutant && Math.random() < (sp?.rarity === 'legendary' ? 0.28 : 0.12) ? 1 : 0;
-      const amberShardDrop = fish.isMutant && Math.random() < (sp?.rarity === 'legendary' ? 0.12 : 0.035) ? 1 : 0;
 
       const cur = stateRef.current;
       if ((cur.fishingJournal ?? []).some((entry) => entry.uid === fish.uid)) return;
@@ -1217,8 +1216,8 @@ export default function App() {
       const prevRecord = cur.personalRecords[fish.speciesId];
       const isRecord = !prevRecord || fish.weightKg > prevRecord.maxWeightKg;
 
-      if (goldCoinDrop || amberShardDrop) {
-        showToast(`Рідкісна здобич мутанта: ${goldCoinDrop ? '+1 золота монета ' : ''}${amberShardDrop ? '+1 шматочок бурштину' : ''}!`);
+      if (goldCoinDrop) {
+        showToast('Рідкісна здобич мутанта: +1 золота монета!');
       } else if (newlyReadyTitles.length > 0) {
         showToast(`Завдання «${newlyReadyTitles[0]}» готове до здачі в Бункері!`);
       } else if (!cur.discovered[fish.speciesId] && sp) {
@@ -1268,7 +1267,6 @@ export default function App() {
           level: calcLevel(nextXp),
           totalCaughtCount: prev.totalCaughtCount + 1,
           goldCoins: (prev.goldCoins ?? 0) + goldCoinDrop,
-          amberShards: (prev.amberShards ?? 0) + amberShardDrop,
           keepnet: released ? prev.keepnet : [...prev.keepnet, fish],
           discovered: {
             ...prev.discovered,
@@ -1312,21 +1310,14 @@ export default function App() {
         }
       }
 
-      const amberShardDrop = item.id === 'loot_amber'
-        ? 1 + (Math.random() < 0.2 ? 1 : 0)
-        : item.rarity === 'legendary' && Math.random() < 0.3
-          ? 1
-          : item.category === 'artifact' && item.rarity === 'rare' && Math.random() < 0.08
-            ? 1
-            : 0;
       const goldCoinDrop = (item.id === 'loot_coin' || item.id === 'loot_gold_chain') && Math.random() < 0.18
         ? 1
         : item.rarity === 'legendary' && Math.random() < 0.12
           ? 1
           : 0;
 
-      if (goldCoinDrop || amberShardDrop) {
-        showToast(`Рідкісна знахідка: ${goldCoinDrop ? '+1 золота монета ' : ''}${amberShardDrop ? `+${amberShardDrop} шмат. бурштину` : ''}!`);
+      if (goldCoinDrop) {
+        showToast('Рідкісна знахідка: +1 золота монета!');
       } else if (newlyReadyTitles.length > 0) {
         showToast(`Завдання «${newlyReadyTitles[0]}» готове до здачі Баризі!`);
       } else {
@@ -1351,7 +1342,6 @@ export default function App() {
           xp: nextXp,
           level: calcLevel(nextXp),
           goldCoins: (prev.goldCoins ?? 0) + goldCoinDrop,
-          amberShards: (prev.amberShards ?? 0) + amberShardDrop,
           foundLoot: [...prev.foundLoot, entry],
           questProgress: nextProgressMap,
         };
@@ -2150,7 +2140,8 @@ export default function App() {
       if ((cur.questProgress[questId] ?? 0) < q.targetCount) return;
 
       audioEngine.playCatch(false);
-      showToast(`Завдання «${q.title}» здано! +₴ ${q.rewardCredits} · +${q.rewardGoldCoins ?? 0} зол. · +${q.rewardAmberShards ?? 0} бурштину · +${q.rewardXp} XP`);
+      const legacyAmberRewardCredits = (q.rewardAmberShards ?? 0) * 10_000;
+      showToast(`Завдання «${q.title}» здано! +₴ ${(q.rewardCredits + legacyAmberRewardCredits).toLocaleString('uk-UA')} · +${q.rewardGoldCoins ?? 0} зол. · +${q.rewardXp} XP`);
 
       setGameState((prev) => {
         if (prev.completedQuestIds.includes(questId)) return prev;
@@ -2161,10 +2152,9 @@ export default function App() {
         }
         return {
           ...prev,
-          credits: prev.credits + q.rewardCredits,
-          totalEarnedCredits: prev.totalEarnedCredits + q.rewardCredits,
+          credits: prev.credits + q.rewardCredits + legacyAmberRewardCredits,
+          totalEarnedCredits: prev.totalEarnedCredits + q.rewardCredits + legacyAmberRewardCredits,
           goldCoins: (prev.goldCoins ?? 0) + (q.rewardGoldCoins ?? 0),
-          amberShards: (prev.amberShards ?? 0) + (q.rewardAmberShards ?? 0),
           xp: nextXp,
           level: calcLevel(nextXp),
           baitInventory: nextBaits,
