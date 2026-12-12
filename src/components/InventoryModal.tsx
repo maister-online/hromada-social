@@ -111,7 +111,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
   const amberPieces = gameState.amberRawFinds ?? [];
   const amberWeightTotal = amberPieces.reduce((sum, piece) => sum + (Number(piece.weightG) || 0), 0);
-  const amberSorted = [...amberPieces].sort((a, b) => b.weightG - a.weightG);
   const amberProducts = gameState.amberProducts ?? [];
   const keepnetDef = KEEPNET_UPGRADES[gameState.keepnetLevel - 1] ?? KEEPNET_UPGRADES[0];
   const consumables = LOOT_ITEMS.filter((i) => i.category === 'consumable');
@@ -1144,57 +1143,36 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-black text-amber-100">СИРИЙ БУРШТИН</h3>
-                    <p className="mt-1 text-[11px] text-amber-100/65">Сирець, готові вироби та валюта «Бурштин» — три окремі категорії. Обмін валюти доступний тільки для сирцю.</p>
+                    <p className="mt-1 text-[11px] text-amber-100/65">Сирець обліковується партіями за фракціями. Кількість показана у штуках, загальна маса — у грамах. Обмін валюти доступний тільки для сирцю.</p>
                     <p className="mt-1 text-[10px] font-bold text-amber-300">Баланс валюти: {(gameState.amberShards ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину</p>
                   </div>
                   <div className="text-right">
-                    <div className="text-xl font-black tabular-nums text-amber-200">{amberPieces.length} шт.</div>
+                    <div className="text-xl font-black tabular-nums text-amber-200">{amberPieces.length.toLocaleString('uk-UA')} шт.</div>
                     <div className="text-[10px] text-amber-100/65">{amberWeightTotal.toFixed(2)} г загалом</div>
                   </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {([
-                  ['minus','Мінус','0,1–1,99 г'],
-                  ['two','Двоєчка','2–4,99 г'],
-                  ['five','П’ятірка','5–9,99 г'],
-                  ['ten','Десятка','10–19,99 г'],
-                  ['twenty','Двадцятка','20–49,99 г'],
-                  ['fifty','П’ятдесятка','50–99,99 г'],
-                  ['hundred','Сотка','100–199,99 г'],
-                  ['large','Крупний камінь','200–500 г'],
+                  ['minus','Мінус','до 2 г'],
+                  ['two','Двоєчка','2–5 г'],
+                  ['five','П’ятірка','5–10 г'],
+                  ['ten','Десятка','10–20 г'],
+                  ['twenty','Двадцятка','20–50 г'],
+                  ['fifty','П’ятдесятка','50–100 г'],
+                  ['hundred','Сотка','100–200 г'],
+                  ['large','Крупний камінь','від 200 г'],
                 ] as const).map(([id,label,range]) => {
                   const pieces = amberPieces.filter(piece => piece.fraction === id);
                   const weight = pieces.reduce((sum,piece) => sum + piece.weightG,0);
                   return <div key={id} className="rounded-lg border border-amber-200/15 bg-black/35 p-2.5">
                     <div className="text-[10px] font-bold text-amber-100">{label}</div>
                     <div className="mt-0.5 text-[9px] text-white/45">{range}</div>
-                    <div className="mt-1 text-sm font-black text-amber-200">{pieces.length} шт.</div>
+                    <div className="mt-1 text-sm font-black text-amber-200">{pieces.length.toLocaleString('uk-UA')} шт.</div>
                     <div className="text-[10px] text-white/65">{weight.toFixed(2)} г</div>
                   </div>;
                 })}
               </div>
-              {amberSorted.length === 0 ? (
-                <div className="rounded-xl border border-white/10 bg-black/20 p-8 text-center text-xs text-slate-400">Поки що бурштину немає. Вирушай до «Бурштинових баньок», шукай світні точки або копай лопатою.</div>
-              ) : (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <h4 className="font-bold text-slate-200">Окремі камінці</h4>
-                    <span className="text-slate-500">Найважчі першими · показано до 100</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {amberSorted.slice(0,100).map((piece,index) => (
-                      <div key={piece.uid} className="flex items-center justify-between gap-3 rounded-lg border border-amber-200/15 bg-[#0b0b08] px-3 py-2">
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-amber-100">{({minus:'Мінус',two:'Двоєчка',five:'П’ятірка',ten:'Десятка',twenty:'Двадцятка',fifty:'П’ятдесятка',hundred:'Сотка',large:'Крупний камінь'} as Record<string,string>)[piece.fraction] ?? 'Бурштин'}</div>
-                          <div className="text-[9px] text-slate-500">Знахідка №{index+1} · {new Date(piece.foundAt).toLocaleDateString('uk-UA')}</div>
-                        </div>
-                        <div className="shrink-0 text-sm font-black tabular-nums text-amber-200">{piece.weightG.toFixed(2)} г</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
               <section className="space-y-2 rounded-xl border border-amber-200/20 bg-[#171006] p-3">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-xs font-black text-amber-100">ГОТОВІ БУРШТИНОВІ ВИРОБИ</h4>
