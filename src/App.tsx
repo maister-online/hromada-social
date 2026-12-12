@@ -712,12 +712,15 @@ export default function App() {
       if (document.visibilityState === 'hidden') void syncCloudIfDirty();
     };
     const onPageHide = () => { void syncCloudIfDirty(); };
+    const onOnline = () => { void syncCloudIfDirty(); };
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('online', onOnline);
     return () => {
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('online', onOnline);
     };
   }, [cloudSaveReady, cloudSaveFailed, saveGame, getCloudRevision]);
 
