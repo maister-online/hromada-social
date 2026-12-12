@@ -2698,7 +2698,7 @@ export default function App() {
       {screen !== 'TITLE' && !showProfile && !showInventory && !showJournal && !showQuests && (
         <header aria-label="Панель гри" className="fixed inset-x-0 top-0 z-[190] h-[calc(48px+env(safe-area-inset-top))] border-b border-emerald-100/15 bg-[#07100c]/[.98] px-1 pt-[env(safe-area-inset-top)] shadow-[0_3px_14px_rgba(0,0,0,.55)] backdrop-blur-md">
           <div className="flex h-12 w-full items-center gap-1 overflow-hidden whitespace-nowrap">
-            <button type="button" onClick={() => { closeGamePanels(); if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : 'FISHING'); else if (screen === 'HOME') setScreen('MAP'); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-emerald-100 active:scale-95">
+            <button type="button" onClick={() => { closeGamePanels(); if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : 'FISHING'); else if (screen === 'BUNKER' && showBunkerMap) setShowBunkerMap(false); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-emerald-100 active:scale-95">
               <ArrowLeft className="h-4 w-4" />
             </button>
             <div aria-label="Баланс гравця" className="flex min-w-0 flex-1 items-center justify-start gap-1 overflow-hidden">
