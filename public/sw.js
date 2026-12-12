@@ -87,7 +87,7 @@ self.addEventListener('activate', (event) => {
     let migratedBytes = 0;
     for (const key of migratedKeys) {
       const cached = await currentAssets.match(key);
-      const bytes = Number(cached?.headers.get('content-length'));
+      const bytes = cached ? await getAssetSize(cached) : 0;
       if (Number.isFinite(bytes) && bytes > 0) migratedBytes += bytes;
     }
     let migratedEntries = migratedKeys.length;
@@ -97,7 +97,7 @@ self.addEventListener('activate', (event) => {
       for (const request of await previous.keys()) {
         if (!isContentHashedAsset(request.url) || await currentAssets.match(request)) continue;
         const response = await previous.match(request);
-        const bytes = Number(response?.headers.get('content-length'));
+        const bytes = response ? await getAssetSize(response) : 0;
         if (!response || !Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_ENTRY_BYTES) continue;
         if (migratedEntries >= MAX_CACHE_ENTRIES || migratedBytes + bytes > MAX_CACHE_BYTES) continue;
         await currentAssets.put(request, response);

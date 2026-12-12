@@ -32,6 +32,7 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   const [clockNow, setClockNow] = useState(() => Date.now());
   const listRef = useRef<HTMLDivElement | null>(null);
   const lastShowcaseAt = useRef(0);
+  const lastMessageAttemptAt = useRef(0);
 
   useEffect(() => {
     if (embedded) return;
@@ -41,9 +42,13 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   }, [embedded]);
 
   useEffect(() => {
-    const clock = window.setInterval(() => setClockNow(Date.now()), 1000);
+    if (!open || hidden) return;
+    setClockNow(Date.now());
+    // Message expiry is shown in whole minutes; a 15-second refresh is
+    // sufficient and avoids waking the closed chat every second.
+    const clock = window.setInterval(() => setClockNow(Date.now()), 15_000);
     return () => window.clearInterval(clock);
-  }, []);
+  }, [open, hidden]);
 
   // Firebase слухає чат лише тоді, коли вікно відкрите і не перекрите іншим меню.
   // Завантажуємо останні 30 повідомлень замість 60.
@@ -108,6 +113,12 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
     event.preventDefault();
     const text = draft.trim().slice(0, 500);
     if (!text || sending) return;
+    const attemptAt = Date.now();
+    if (attemptAt - lastMessageAttemptAt.current < 2_000) {
+      setError('Зачекай дві секунди перед наступним повідомленням.');
+      return;
+    }
+    lastMessageAttemptAt.current = attemptAt;
     setSending(true);
     setError('');
     try {

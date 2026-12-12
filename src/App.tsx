@@ -106,7 +106,19 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     foundLoot: mergeFishByUid(local.foundLoot ?? [], cloud.foundLoot ?? []),
     homeStoredLoot: mergeFishByUid(local.homeStoredLoot ?? [], cloud.homeStoredLoot ?? []),
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
-    fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? []),
+    fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
+      .sort((a, b) => (b.realTimestamp ?? 0) - (a.realTimestamp ?? 0)).slice(0, 200),
+    amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []),
+    amberWashedFinds: mergeFishByUid(local.amberWashedFinds ?? [], cloud.amberWashedFinds ?? []),
+    amberRawPieces: Math.max(local.amberRawPieces ?? 0, cloud.amberRawPieces ?? 0, mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).length),
+    amberFindsByLocation: Object.fromEntries(
+      [...new Set([...Object.keys(cloud.amberFindsByLocation ?? {}), ...Object.keys(local.amberFindsByLocation ?? {})])]
+        .map((locationId) => [locationId, [...new Set([
+          ...(cloud.amberFindsByLocation?.[locationId] ?? []),
+          ...(local.amberFindsByLocation?.[locationId] ?? []),
+        ])]] as const)
+    ),
+    amberShards: Math.max(local.amberShards ?? 0, cloud.amberShards ?? 0),
     xp: Math.max(local.xp ?? 0, cloud.xp ?? 0),
     totalCaughtCount: Math.max(local.totalCaughtCount ?? 0, cloud.totalCaughtCount ?? 0),
     discovered: { ...(cloud.discovered ?? {}), ...(local.discovered ?? {}) },
@@ -477,7 +489,7 @@ export default function App() {
         setGameState(recovered);
         persistLocalSave(recovered, getCloudRevision());
         cloudSaveDirtyRef.current = true;
-        const restored = await saveGame(recovered, { overwriteConflict: true });
+        const restored = await saveGame(recovered);
         if (!active) return;
         if (restored) {
           try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
@@ -487,6 +499,7 @@ export default function App() {
           setHasCloudSave(true);
           setCloudSaveMessage('Прогрес відновлено');
         } else {
+          setCloudSaveFailed(true);
           setHasCloudSave(Boolean(cloudSave));
           setCloudSaveMessage('Локальний прогрес збережено для повторної синхронізації');
         }
@@ -515,6 +528,7 @@ export default function App() {
         if (!active) return;
         setGameState(existingSave);
         setHasCloudSave(migrated);
+        if (!migrated) setCloudSaveFailed(true);
         setCloudSaveMessage(migrated ? 'Старе збереження перенесено в акаунт' : 'Локальне збереження; хмара недоступна');
       } else {
         setCloudSaveMessage('Новий профіль гравця');
@@ -675,11 +689,26 @@ export default function App() {
     if (!cloudSaveReady) return;
 
     const syncCloudIfDirty = async () => {
-      if (cloudSaveFailed || !navigator.onLine || !cloudSaveDirtyRef.current || cloudSaveInFlightRef.current) return;
-      const snapshot = stateRef.current;
+      if (!navigator.onLine || !cloudSaveDirtyRef.current || cloudSaveInFlightRef.current) return;
       cloudSaveInFlightRef.current = true;
+      let snapshot = stateRef.current;
       let cloudWriteSucceeded = false;
       try {
+        // If the first cloud read failed, refresh the remote revision before
+        // retrying. Never write with the default revision while a cloud copy
+        // may already exist on another device.
+        if (cloudSaveFailed) {
+          const remoteSave = await loadGame();
+          if (remoteSave) {
+            snapshot = mergeRecoveredSave(stateRef.current, remoteSave);
+            stateRef.current = snapshot;
+            setGameState(snapshot);
+            persistLocalSave(snapshot, getCloudRevision());
+          }
+          conflictRecoveryPendingRef.current =
+            conflictRecoveryPendingRef.current || Boolean(readConflictSave(user.uid));
+          setCloudSaveFailed(false);
+        }
         const saved = await saveGame(snapshot);
         if (saved) {
           cloudWriteSucceeded = true;
@@ -694,9 +723,13 @@ export default function App() {
           setHasCloudSave(true);
           setCloudSaveMessage('Збережено в хмарі');
         } else {
+          // A false result may mean a revision conflict. Refresh the remote
+          // snapshot before the next retry instead of repeating a stale write.
+          setCloudSaveFailed(true);
           setCloudSaveMessage('Не вдалося зберегти в хмарі; локальний прогрес збережено');
         }
       } catch {
+        setCloudSaveFailed(true);
         setCloudSaveMessage('Помилка онлайн-збереження; локальний прогрес збережено');
       } finally {
         cloudSaveInFlightRef.current = false;
@@ -722,7 +755,7 @@ export default function App() {
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('online', onOnline);
     };
-  }, [cloudSaveReady, cloudSaveFailed, saveGame, getCloudRevision]);
+  }, [cloudSaveReady, cloudSaveFailed, saveGame, loadGame, getCloudRevision, user.uid]);
 
   const handleToggleMute = useCallback(() => {
     audioEngine.init();
@@ -936,13 +969,24 @@ export default function App() {
     setGameState((prev) => {
       const locationId = 'amber-banyky-1';
       const current = prev.amberFindsByLocation?.[locationId] ?? [];
-      if (current.includes(spotId)) return prev;
-      const newPieces = pieces ?? [];
+      const isFreeShovelDig = spotId.includes('-dig-');
+      if (!isFreeShovelDig && current.includes(spotId)) return prev;
+
+      // Shovel digs are intentionally unlimited and have no map marker. Do not
+      // grow the per-location UV spot list with one new ID for every shovel tap.
+      const rawFinds = prev.amberRawFinds ?? [];
+      const washedFinds = prev.amberWashedFinds ?? [];
+      const knownUids = new Set([...rawFinds, ...washedFinds].map((piece) => piece.uid));
+      const newPieces = (pieces ?? []).filter((piece) => !knownUids.has(piece.uid));
+      if (newPieces.length === 0 && isFreeShovelDig) return prev;
+
       return {
         ...prev,
-        amberFindsByLocation: { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
+        amberFindsByLocation: isFreeShovelDig
+          ? (prev.amberFindsByLocation ?? {})
+          : { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
         amberRawPieces: (prev.amberRawPieces ?? 0) + newPieces.length,
-        amberRawFinds: [...(prev.amberRawFinds ?? []), ...newPieces],
+        amberRawFinds: [...rawFinds, ...newPieces],
       };
     });
   }, []);
@@ -1037,6 +1081,7 @@ export default function App() {
       const amberShardDrop = fish.isMutant && Math.random() < (sp?.rarity === 'legendary' ? 0.12 : 0.035) ? 1 : 0;
 
       const cur = stateRef.current;
+      if ((cur.fishingJournal ?? []).some((entry) => entry.uid === fish.uid)) return;
       const nextProgressMap: Record<string, number> = { ...cur.questProgress };
       const newlyReadyTitles: string[] = [];
 
@@ -1085,6 +1130,9 @@ export default function App() {
       }
 
       setGameState((prev) => {
+        // Ignore a repeated catch callback so one fish UID cannot award XP,
+        // increase totals, or create duplicate journal entries twice.
+        if ((prev.fishingJournal ?? []).some((entry) => entry.uid === fish.uid)) return prev;
         const nextXp = prev.xp + earnedXp;
         const prevRec = prev.discovered[fish.speciesId];
         const prevPersonal = prev.personalRecords[fish.speciesId];
