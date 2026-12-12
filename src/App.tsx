@@ -688,10 +688,25 @@ export default function App() {
 
     const syncCloudIfDirty = async () => {
       if (!navigator.onLine || !cloudSaveDirtyRef.current || cloudSaveInFlightRef.current) return;
-      const snapshot = stateRef.current;
       cloudSaveInFlightRef.current = true;
+      let snapshot = stateRef.current;
       let cloudWriteSucceeded = false;
       try {
+        // If the first cloud read failed, refresh the remote revision before
+        // retrying. Never write with the default revision while a cloud copy
+        // may already exist on another device.
+        if (cloudSaveFailed) {
+          const remoteSave = await loadGame();
+          if (remoteSave) {
+            snapshot = mergeRecoveredSave(stateRef.current, remoteSave);
+            stateRef.current = snapshot;
+            setGameState(snapshot);
+            persistLocalSave(snapshot, getCloudRevision());
+          }
+          conflictRecoveryPendingRef.current =
+            conflictRecoveryPendingRef.current || Boolean(readConflictSave(user.uid));
+          setCloudSaveFailed(false);
+        }
         const saved = await saveGame(snapshot);
         if (saved) {
           cloudWriteSucceeded = true;
