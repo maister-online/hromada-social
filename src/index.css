@@ -3459,29 +3459,3 @@ html, body, #root {
 }
 
 
-/* Reserve a real layout strip for the shared top game bar: scenes begin below it. */
-@supports (height: 100dvh) {
-  #root > .game-viewport > .city-location-screen,
-  #root > .game-viewport > .polissia-map-interface,
-  #root > .game-viewport > .detector-game-screen,
-  #root > .game-viewport > .bunker-scene,
-  #root > .game-viewport > .home-egypt-screen,
-  #root > .game-viewport > .amber-banyky-screen,
-  #root > .game-viewport > .game-viewport {
-    top: calc(48px + env(safe-area-inset-top)) !important;
-    height: calc(100dvh - 48px - env(safe-area-inset-top)) !important;
-    max-height: calc(100dvh - 48px - env(safe-area-inset-top)) !important;
-  }
-  #root .city-location-screen .city-market-photo-scene,
-  #root .city-location-screen .city-shop-photo-scene,
-  #root .city-location-screen .city-cafe-photo-scene,
-  #root .city-location-screen .city-restaurant-photo-scene,
-  #root .city-location-screen .city-railway-photo-scene,
-  #root .city-location-screen .city-trade-photo-scene,
-  #root .city-location-screen .city-amber-workshop-photo-scene,
-  #root .city-location-screen .city-warehouse-photo-scene,
-  #root .city-location-screen .city-hospital-photo-scene {
-    top: calc(48px + env(safe-area-inset-top)) !important;
-    height: calc(100dvh - 48px - env(safe-area-inset-top)) !important;
-  }
-}
