@@ -82,6 +82,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const [selectedId, setSelectedId] = useState<LocationId>(
     currentLocationId === 'rokitne_bunker' || currentLocationId === 'rokitne_city' ? 'tomashgorod' : currentLocationId
   );
+  const [amberBanykySelected, setAmberBanykySelected] = useState(false);
   const [mapImgErr, setMapImgErr] = useState(false);
   const isMapAdmin = userId === 'hopzl7sDg6RIIXXZw8hXIoyxbX93';
   const [mapEditMode, setMapEditMode] = useState(false);
@@ -129,6 +130,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const copyMapPositions = async () => {
     const completePositions = Object.fromEntries([
       ['home', getMapPosition('home', 48.7, 48.4)],
+      ['amber_banyky', getMapPosition('amber_banyky', 65.5, 60.5)],
       ...Object.values(LOCATIONS).map((loc) => [loc.id, getMapPosition(loc.id, loc.mapX, loc.mapY)]),
     ]);
     const config = JSON.stringify({ version: 1, map: 'polissia-world-map', positions: completePositions }, null, 2);
@@ -425,7 +427,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
 
             <button
               type="button"
-              onClick={() => { if (!mapEditMode && !dragStateRef.current.moved) onOpenHome(); }}
+              onClick={() => { if (!mapEditMode && !dragStateRef.current.moved) { setAmberBanykySelected(false); onOpenHome(); } }}
               onPointerDown={(e) => startMapPointDrag(e, 'home')}
               onPointerMove={(e) => moveMapPoint(e, 'home')}
               onPointerUp={endMapPointDrag}
@@ -439,6 +441,35 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                 <span className="w-3.5 h-3.5 rounded-full border-2 shadow-[0_0_8px_rgba(0,0,0,0.95)] transition-transform bg-amber-400 border-amber-100 group-hover:scale-115" />
               </span>
               <span className="text-[9px] font-medium lowercase leading-none text-amber-100/90 drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">дім</span>
+            </button>
+
+            {/* Amber mining location: separate red map marker, independent from fishing locations. */}
+            <button
+              type="button"
+              onClick={() => { if (!mapEditMode && !dragStateRef.current.moved) setAmberBanykySelected(true); }}
+              onPointerDown={(e) => startMapPointDrag(e, 'amber_banyky')}
+              onPointerMove={(e) => moveMapPoint(e, 'amber_banyky')}
+              onPointerUp={endMapPointDrag}
+              onPointerCancel={endMapPointDrag}
+              style={{
+                left: `${getMapPosition('amber_banyky', 65.5, 60.5).x}%`,
+                top: `${getMapPosition('amber_banyky', 65.5, 60.5).y}%`,
+                transform: `translate(-50%, -50%) scale(${1 / Math.max(1, Math.pow(zoom, 0.52))})`,
+                touchAction: 'none',
+              }}
+              className={`absolute min-w-[48px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 bg-transparent cursor-pointer group z-20 ${mapEditMode ? 'cursor-move' : ''}`}
+              aria-label="Буршинові баньки"
+              title="Буршинові баньки"
+            >
+              <span className="relative flex items-center justify-center">
+                {amberBanykySelected && <span className="absolute h-8 w-8 rounded-full border-2 border-red-300/90 shadow-[0_0_12px_rgba(239,68,68,.75)]" />}
+                <span className="h-3.5 w-3.5 rounded-full border-2 border-red-100 bg-red-600 shadow-[0_0_10px_rgba(239,68,68,.95)] transition-transform group-hover:scale-125" />
+              </span>
+              {amberBanykySelected && (
+                <span className="absolute bottom-[calc(100%+7px)] left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-md border border-red-300/70 bg-[#260909]/95 px-2 py-1 text-[10px] font-bold leading-tight text-red-100 shadow-xl backdrop-blur-sm">
+                  Буршинові баньки
+                </span>
+              )}
             </button>
 
             {/* Cartographic Settlement Markers (no boxed windows — authentic map points + direct settlement text) */}
@@ -472,7 +503,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                 <button
                   key={loc.id}
                   type="button"
-                  onClick={() => { if (!mapEditMode && !dragStateRef.current.moved) onSelectDestination(loc.id); }}
+                  onClick={() => { if (!mapEditMode && !dragStateRef.current.moved) { setAmberBanykySelected(false); onSelectDestination(loc.id); } }}
                   onPointerDown={(e) => startMapPointDrag(e, loc.id)}
                   onPointerMove={(e) => moveMapPoint(e, loc.id)}
                   onPointerUp={endMapPointDrag}
@@ -580,6 +611,11 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
 
           {/* Floating Quick Enter Action on Mobile/Touch */}
           <div className="absolute bottom-4 right-4 z-30 lg:hidden">
+            {amberBanykySelected ? (
+              <button type="button" disabled className="map-hud-action min-h-[48px] rounded-xl border border-red-400/40 bg-[#260909]/90 px-5 py-3 text-xs font-bold text-red-100 opacity-90">
+                Буршинові баньки · Локація готується
+              </button>
+            ) : (
             <button
               type="button"
               onClick={() => onSelectDestination(selectedLoc.id)}
@@ -590,6 +626,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
               {selectedLoc.isCity ? <House className="w-4 h-4" /> : selectedLoc.isBunker ? <Warehouse className="w-4 h-4" /> : <Navigation className="w-4 h-4" />}
               {selectedLoc.isCity ? 'Увійти в Рокитне' : selectedLoc.name.split('·').slice(1).join('·').trim() || selectedLoc.name} · Відкрити
             </button>
+            )}
           </div>
         </div>
 
