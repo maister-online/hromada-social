@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { Coins, Gem, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
 const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
 const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
 const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
@@ -56,7 +56,7 @@ import {
   ScreenMode,
   WeatherType,
 } from './game/types';
-import { AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberCurrencyValue, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
+import { AMBER_CURRENCY_UAH, AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
@@ -1004,7 +1004,10 @@ export default function App() {
     const rawFinds = current.amberRawFinds ?? [];
     const batch = consumeAmberBatch(rawFinds, fraction, weightG);
     if (!batch.consumedPieces.length) return false;
-    const earned = batch.consumedPieces.reduce((sum, piece) => sum + getAmberCurrencyValue(piece), 0);
+    const batchValueUah = getAmberBatchRawValueUah(fraction, batch.consumedWeightG);
+    // Не витрачаємо каміння, доки вся вибрана партія не коштує щонайменше 1 Бурштин.
+    if (batchValueUah < AMBER_CURRENCY_UAH) return false;
+    const earned = Math.round((batchValueUah / AMBER_CURRENCY_UAH) * 1_000_000) / 1_000_000;
     const nextState: SaveState = {
       ...current,
       amberRawFinds: batch.remainingPieces,
@@ -1015,6 +1018,27 @@ export default function App() {
     stateRef.current = nextState;
     setGameState(nextState);
     showToast(`Обміняно ${batch.consumedWeightG.toFixed(2)} г сирцю: +${earned.toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину`);
+    return true;
+  }, [showToast]);
+
+  const handleSellAmberRaw = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
+    const current = stateRef.current;
+    const batch = consumeAmberBatch(current.amberRawFinds ?? [], fraction, weightG);
+    if (!batch.consumedPieces.length) return false;
+    const payout = Math.round(getAmberBatchRawValueUah(fraction, batch.consumedWeightG));
+    if (!Number.isFinite(payout) || payout <= 0) return false;
+    const nextState: SaveState = {
+      ...current,
+      amberRawFinds: batch.remainingPieces,
+      amberRawPieces: batch.remainingPieces.length,
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), ...batch.consumedUids])],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast(`Сирець продано: ${batch.consumedWeightG.toFixed(2)} г · +₴ ${payout.toLocaleString('uk-UA')}`);
     return true;
   }, [showToast]);
 
@@ -2422,6 +2446,7 @@ export default function App() {
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
           onSellAmberProduct={handleSellAmberProduct}
+          onSellAmberRaw={handleSellAmberRaw}
           onExchangeAmberRaw={handleExchangeAmberRaw}
           onStartAmberProduction={handleStartAmberProduction}
           onCollectAmberProduct={handleCollectAmberProduct}
@@ -2694,13 +2719,20 @@ export default function App() {
         </section>
       )}
       </Suspense>
+      {screen !== 'TITLE' && screen !== 'CITY' && (
+        <div aria-label="Баланс гравця" className="pointer-events-none fixed left-2 top-[max(10px,env(safe-area-inset-top))] z-[175] flex max-w-[calc(100vw-64px)] items-center gap-1 rounded-full border border-white/15 bg-[#07110d]/90 px-1.5 py-1 shadow-lg backdrop-blur-md">
+          <span title="Гривні" className="flex items-center gap-1 rounded-full bg-amber-300/10 px-1.5 py-1 text-[10px] font-extrabold tabular-nums text-amber-100"><Coins className="h-3 w-3 shrink-0 text-amber-300" />{Math.floor(gameState.credits).toLocaleString('uk-UA')}</span>
+          <span title="Золото" className="flex items-center gap-1 rounded-full bg-yellow-200/10 px-1.5 py-1 text-[10px] font-extrabold tabular-nums text-yellow-100"><Gem className="h-3 w-3 shrink-0 text-yellow-300" />{(gameState.goldCoins ?? 0).toLocaleString('uk-UA')}</span>
+          <span title="Бурштин" className="flex items-center gap-1 rounded-full bg-orange-300/10 px-1.5 py-1 text-[10px] font-extrabold tabular-nums text-orange-100"><Gem className="h-3 w-3 shrink-0 text-orange-300" />{(gameState.amberShards ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 3 })}</span>
+        </div>
+      )}
       <button
         type="button"
         onClick={handleToggleMute}
         aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
         aria-pressed={!muted}
         title={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
-        className="fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-[180] flex h-11 w-11 items-center justify-center rounded-full border border-amber-200/45 bg-[#101711]/90 text-amber-100 shadow-lg backdrop-blur-md active:scale-95"
+        className="fixed right-3 top-[max(32px,calc(env(safe-area-inset-top)+20px))] z-[180] flex h-11 w-11 items-center justify-center rounded-full border border-amber-200/45 bg-[#101711]/90 text-amber-100 shadow-lg backdrop-blur-md active:scale-95"
       >
         {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
       </button>

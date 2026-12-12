@@ -52,6 +52,12 @@ export function getAmberRawValueUah(piece: Pick<AmberPiece, 'fraction' | 'weight
   return Math.max(0.01, Math.round((weight / 1000) * AMBER_MARKET_UAH_PER_KG[piece.fraction] * 100) / 100);
 }
 
+export function getAmberBatchRawValueUah(fraction: AmberFractionId, weightG: number): number {
+  const weight = Number(weightG);
+  if (!Number.isFinite(weight) || weight <= 0) return 0;
+  return Math.round((weight / 1000) * AMBER_MARKET_UAH_PER_KG[fraction] * 100) / 100;
+}
+
 export function getAmberCurrencyValue(piece: Pick<AmberPiece, 'fraction' | 'weightG'>): number {
   return Math.round((getAmberRawValueUah(piece) / AMBER_CURRENCY_UAH) * 1_000_000) / 1_000_000;
 }

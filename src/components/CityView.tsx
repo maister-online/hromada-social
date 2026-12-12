@@ -67,6 +67,7 @@ interface CityViewProps {
   onSellMarketLoot: (uid: string, finalPrice?: number) => void;
   onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
+  onSellAmberRaw: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
   onExchangeAmberRaw: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
   onStartAmberProduction: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
   onCollectAmberProduct: (jobUid: string) => boolean;
@@ -75,7 +76,7 @@ interface CityViewProps {
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onBack, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onBack, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
@@ -493,6 +494,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           </div>
           <AmberWorkshop
             gameState={gameState}
+            onSellRaw={onSellAmberRaw}
             onExchangeRaw={onExchangeAmberRaw}
             onStartProduction={onStartAmberProduction}
             onCollectProduct={onCollectAmberProduct}
