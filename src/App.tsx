@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Coins, Gem, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Backpack, ChevronDown, ChevronUp, Coins, Gem, Map, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
 const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
 const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
 const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
@@ -426,6 +426,8 @@ export default function App() {
   const snovydovychiMusicRef = useRef<HTMLAudioElement | null>(null);
   const wasSnovydovychiAreaRef = useRef(false);
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem('polissia_audio_muted_v1') === 'true'; } catch { return false; } });
+  const [topPanelExpanded, setTopPanelExpanded] = useState(() => { try { return localStorage.getItem('polissia_top_panel_expanded_v1') !== 'false'; } catch { return true; } });
+  const toggleTopPanel = () => setTopPanelExpanded((expanded) => { const next = !expanded; try { localStorage.setItem('polissia_top_panel_expanded_v1', String(next)); } catch { /* panel state is optional */ } return next; });
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
   const [showInventory, setShowInventory] = useState(false);
   const [inventoryInitialTab, setInventoryInitialTab] = useState<'equipment' | 'finds'>('equipment');
@@ -2601,34 +2603,7 @@ export default function App() {
           onOpenQuests={openQuests}
         />
       )}
-
-
-      {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && (
-        <nav aria-label="Навігація гри" className="game-primary-dock fixed z-[130]" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
-            className="game-dock-button" aria-label="Відкрити чат" title="Чат">
-            <MessageCircle className="h-7 w-7" />
-          </button>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); openInventory(); }}
-            className="game-dock-button" aria-label="Відкрити рюкзак" title="Рюкзак">
-            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-9 w-9 rounded-full object-contain" />
-          </button>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); openProfile(); }}
-            className="game-dock-button" aria-label="Мій акаунт" title="Мій акаунт">
-            {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <UserRound className="h-7 w-7" />}
-          </button>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
-            className="game-dock-button" aria-label="Відкрити карту" title="Карта">
-            <img src={MAP_IMAGE_URL} alt="" className="h-9 w-9 rounded-full object-cover" />
-          </button>
-        </nav>
-      )}
-
-      {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat externalTrigger hidden={showProfile || showInventory || showJournal || showQuests} />}
+{screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat externalTrigger hidden={showProfile || showInventory || showJournal || showQuests} />}
 
       {showProfile && (
         <PlayerProfileModal
@@ -2719,23 +2694,34 @@ export default function App() {
         </section>
       )}
       </Suspense>
-      {screen !== 'TITLE' && screen !== 'CITY' && (
-        <div aria-label="Баланс гравця" className="pointer-events-none fixed left-2 top-[max(10px,env(safe-area-inset-top))] z-[175] flex max-w-[calc(100vw-64px)] items-center gap-1 rounded-full border border-white/15 bg-[#07110d]/90 px-1.5 py-1 shadow-lg backdrop-blur-md">
-          <span title="Гривні" className="flex items-center gap-1 rounded-full bg-amber-300/10 px-1.5 py-1 text-[10px] font-extrabold tabular-nums text-amber-100"><Coins className="h-3 w-3 shrink-0 text-amber-300" />{Math.floor(gameState.credits).toLocaleString('uk-UA')}</span>
-          <span title="Золото" className="flex items-center gap-1 rounded-full bg-yellow-200/10 px-1.5 py-1 text-[10px] font-extrabold tabular-nums text-yellow-100"><Gem className="h-3 w-3 shrink-0 text-yellow-300" />{(gameState.goldCoins ?? 0).toLocaleString('uk-UA')}</span>
-          <span title="Бурштин" className="flex items-center gap-1 rounded-full bg-orange-300/10 px-1.5 py-1 text-[10px] font-extrabold tabular-nums text-orange-100"><Gem className="h-3 w-3 shrink-0 text-orange-300" />{(gameState.amberShards ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 3 })}</span>
-        </div>
+
+      {screen !== 'TITLE' && !showProfile && !showInventory && !showJournal && !showQuests && (
+        <header aria-label="Панель гри" className="fixed inset-x-0 top-0 z-[190] h-[calc(48px+env(safe-area-inset-top))] border-b border-emerald-100/15 bg-[#07100c]/[.98] px-1 pt-[env(safe-area-inset-top)] shadow-[0_3px_14px_rgba(0,0,0,.55)] backdrop-blur-md">
+          <div className="flex h-12 w-full items-center gap-1 overflow-hidden whitespace-nowrap">
+            <button type="button" onClick={() => { closeGamePanels(); if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : 'FISHING'); else if (screen === 'HOME') setScreen('MAP'); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-emerald-100 active:scale-95">
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <div aria-label="Баланс гравця" className="flex min-w-0 flex-1 items-center justify-start gap-1 overflow-hidden">
+              <span title="Гривні" className="flex min-w-0 items-center gap-0.5 rounded-md bg-amber-300/10 px-1 py-1 text-[9px] font-extrabold tabular-nums text-amber-100"><Coins className="h-3 w-3 shrink-0 text-amber-300" /><span className="truncate">{Math.floor(gameState.credits).toLocaleString('uk-UA')}</span></span>
+              <span title="Золото" className="flex min-w-0 items-center gap-0.5 rounded-md bg-yellow-200/10 px-1 py-1 text-[9px] font-extrabold tabular-nums text-yellow-100"><Gem className="h-3 w-3 shrink-0 text-yellow-300" /><span className="truncate">{(gameState.goldCoins ?? 0).toLocaleString('uk-UA')}</span></span>
+              <span title="Бурштин" className="flex min-w-0 items-center gap-0.5 rounded-md bg-orange-300/10 px-1 py-1 text-[9px] font-extrabold tabular-nums text-orange-100"><Gem className="h-3 w-3 shrink-0 text-orange-300" /><span className="truncate">{(gameState.amberShards ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 3 })}</span></span>
+            </div>
+            {topPanelExpanded && (
+              <div className="flex shrink-0 items-center gap-0.5">
+                <button type="button" onClick={handleToggleMute} aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'} aria-pressed={!muted} title={muted ? 'Увімкнути звук' : 'Вимкнути звук'} className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-amber-100 active:bg-white/10">{muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</button>
+                <button type="button" onClick={() => window.dispatchEvent(new Event('polissia:open-chat'))} aria-label="Чат" title="Чат" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-emerald-100 active:bg-white/10"><MessageCircle className="h-4 w-4" /></button>
+                <button type="button" onClick={openInventory} aria-label="Рюкзак" title="Рюкзак" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-emerald-100 active:bg-white/10"><Backpack className="h-4 w-4" /></button>
+                <button type="button" onClick={openProfile} aria-label="Акаунт" title="Акаунт" className="flex h-8 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md text-emerald-100 active:bg-white/10">{user.photoURL ? <img src={user.photoURL} alt="" className="h-4 w-4 rounded-full object-cover" /> : <UserRound className="h-4 w-4" />}</button>
+                <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} aria-label="Карта" title="Карта" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-emerald-100 active:bg-white/10"><Map className="h-4 w-4" /></button>
+              </div>
+            )}
+            <span aria-label="Ігровий час" title={`День ${gameState.day}`} className="flex shrink-0 items-center rounded-md bg-white/5 px-1.5 py-1 text-[10px] font-black tabular-nums text-sky-100">{formatClock(gameState.timeOfDay).clock}</span>
+            <button type="button" onClick={toggleTopPanel} aria-label={topPanelExpanded ? 'Згорнути панель' : 'Розгорнути панель'} aria-expanded={topPanelExpanded} title={topPanelExpanded ? 'Згорнути панель' : 'Розгорнути панель'} className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 text-emerald-100 active:scale-95">
+              {topPanelExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </button>
+          </div>
+        </header>
       )}
-      <button
-        type="button"
-        onClick={handleToggleMute}
-        aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
-        aria-pressed={!muted}
-        title={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
-        className="fixed right-3 top-[max(32px,calc(env(safe-area-inset-top)+20px))] z-[180] flex h-11 w-11 items-center justify-center rounded-full border border-amber-200/45 bg-[#101711]/90 text-amber-100 shadow-lg backdrop-blur-md active:scale-95"
-      >
-        {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
-      </button>
     </div>
   );
 }
