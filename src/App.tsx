@@ -499,6 +499,7 @@ export default function App() {
           setHasCloudSave(true);
           setCloudSaveMessage('Прогрес відновлено');
         } else {
+          setCloudSaveFailed(true);
           setHasCloudSave(Boolean(cloudSave));
           setCloudSaveMessage('Локальний прогрес збережено для повторної синхронізації');
         }
@@ -527,6 +528,7 @@ export default function App() {
         if (!active) return;
         setGameState(existingSave);
         setHasCloudSave(migrated);
+        if (!migrated) setCloudSaveFailed(true);
         setCloudSaveMessage(migrated ? 'Старе збереження перенесено в акаунт' : 'Локальне збереження; хмара недоступна');
       } else {
         setCloudSaveMessage('Новий профіль гравця');
