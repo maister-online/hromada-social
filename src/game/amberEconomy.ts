@@ -60,9 +60,56 @@ export function getAmberCraftSpec(piece: Pick<AmberPiece, 'fraction'>): AmberCra
   return AMBER_CRAFT_SPECS[piece.fraction] ?? AMBER_CRAFT_SPECS.minus;
 }
 
+export const AMBER_WORKSHOP_CAPACITY_G = 100;
+export const AMBER_WORKSHOP_GRAMS_PER_HOUR = 20;
+
+export function getAmberCraftDurationMs(weightG: number): number {
+  const safeWeight = Math.max(0, Number(weightG) || 0);
+  return Math.ceil((safeWeight / AMBER_WORKSHOP_GRAMS_PER_HOUR) * 60 * 60_000);
+}
+
 export function getAmberFinishedValueUah(piece: Pick<AmberPiece, 'fraction' | 'weightG'>): number {
   const spec = getAmberCraftSpec(piece);
   return Math.max(1, Math.round(getAmberRawValueUah(piece) * spec.valueMultiplier));
+}
+
+export function getAmberFinishedBatchValueUah(fraction: AmberFractionId, weightG: number): number {
+  return getAmberFinishedValueUah({ fraction, weightG });
+}
+
+export function consumeAmberBatch(
+  pieces: AmberPiece[],
+  fraction: AmberFractionId,
+  requestedWeightG: number,
+): { remainingPieces: AmberPiece[]; consumedPieces: AmberPiece[]; consumedUids: string[]; consumedWeightG: number } {
+  const requested = Math.max(0, Number(requestedWeightG) || 0);
+  const available = pieces.filter(piece => piece.fraction === fraction).reduce((sum, piece) => sum + Math.max(0, piece.weightG), 0);
+  if (requested <= 0 || requested > available + 0.000001) {
+    return { remainingPieces: pieces, consumedPieces: [], consumedUids: [], consumedWeightG: 0 };
+  }
+  let left = requested;
+  const remainingPieces: AmberPiece[] = [];
+  const consumedPieces: AmberPiece[] = [];
+  const consumedUids: string[] = [];
+  for (const piece of pieces) {
+    if (piece.fraction !== fraction || left <= 0.000001) {
+      remainingPieces.push(piece);
+      continue;
+    }
+    const take = Math.min(piece.weightG, left);
+    if (take > 0.000001) {
+      consumedPieces.push({ ...piece, weightG: take });
+      consumedUids.push(piece.uid);
+      left -= take;
+    }
+    const remainder = piece.weightG - take;
+    if (remainder > 0.000001) {
+      remainingPieces.push({ ...piece, uid: `${piece.uid}-rem-${Date.now()}-${Math.random().toString(36).slice(2,7)}`, weightG: remainder });
+    }
+  }
+  const consumedWeightG = consumedPieces.reduce((sum, piece) => sum + piece.weightG, 0);
+  if (left > 0.0001) return { remainingPieces: pieces, consumedPieces: [], consumedUids: [], consumedWeightG: 0 };
+  return { remainingPieces, consumedPieces, consumedUids, consumedWeightG };
 }
 
 export function formatAmberCurrency(value: number): string {
