@@ -45,6 +45,7 @@ import {
   formatClock,
 } from './game/data';
 import {
+  AmberPiece,
   CaughtFish,
   FishingJournalEntry,
   FoundLootEntry,
@@ -927,15 +928,17 @@ export default function App() {
     [showToast]
   );
 
-  const handleResolveAmberSpot = useCallback((spotId: string, found: boolean) => {
+  const handleResolveAmberSpot = useCallback((spotId: string, pieces: AmberPiece[] | null) => {
     setGameState((prev) => {
       const locationId = 'amber-banyky-1';
       const current = prev.amberFindsByLocation?.[locationId] ?? [];
       if (current.includes(spotId)) return prev;
+      const newPieces = pieces ?? [];
       return {
         ...prev,
         amberFindsByLocation: { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
-        amberRawPieces: (prev.amberRawPieces ?? 0) + (found ? 1 : 0),
+        amberRawPieces: (prev.amberRawPieces ?? 0) + newPieces.length,
+        amberRawFinds: [...(prev.amberRawFinds ?? []), ...newPieces],
       };
     });
   }, []);
@@ -944,7 +947,13 @@ export default function App() {
     setGameState((prev) => {
       const raw = prev.amberRawPieces ?? 0;
       if (raw <= 0) return prev;
-      return { ...prev, amberRawPieces: 0, amberShards: (prev.amberShards ?? 0) + raw };
+      return {
+        ...prev,
+        amberRawPieces: 0,
+        amberRawFinds: [],
+        amberWashedFinds: [...(prev.amberWashedFinds ?? []), ...(prev.amberRawFinds ?? [])],
+        amberShards: (prev.amberShards ?? 0) + raw,
+      };
     });
   }, []);
 

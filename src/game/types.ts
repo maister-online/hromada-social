@@ -447,6 +447,16 @@ export interface SavedTackleSet {
   equippedGearIds: string[];
 }
 
+export type AmberFractionId = 'minus' | 'two' | 'five' | 'ten' | 'twenty' | 'fifty' | 'hundred' | 'large';
+
+export interface AmberPiece {
+  uid: string;
+  weightG: number;
+  fraction: AmberFractionId;
+  locationId: string;
+  foundAt: number;
+}
+
 export interface SaveState {
   day: number;
   timeOfDay: number; // 0..24
@@ -455,6 +465,8 @@ export interface SaveState {
   goldCoins: number;
   amberShards: number;
   amberRawPieces?: number;
+  amberRawFinds?: AmberPiece[];
+  amberWashedFinds?: AmberPiece[];
   amberFindsByLocation?: Record<string, string[]>;
   xp: number;
   level: number;
