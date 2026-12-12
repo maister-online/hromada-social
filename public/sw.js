@@ -5,11 +5,16 @@ const SHELL_CACHE = CACHE_PREFIX + 'shell-' + CACHE_VERSION;
 const ASSET_CACHE = CACHE_PREFIX + 'assets-' + CACHE_VERSION;
 const BASE_PATH = new URL(self.registration.scope).pathname;
 
+// Keep offline storage useful without allowing large media files to fill the device.
+const MAX_CACHE_BYTES = 48 * 1024 * 1024;
+const MAX_ENTRY_BYTES = 8 * 1024 * 1024;
+const MAX_CACHE_ENTRIES = 100;
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    // Do not activate a new worker unless it has successfully saved the new app shell.
-    // This keeps the previous working cache intact when an update is attempted offline.
-    const response = await fetch(BASE_PATH, { cache: 'reload' });
+    // A new worker is installed only after the latest app shell is reachable.
+    // The previous active worker and its cache remain available if this fails.
+    const response = await fetch(BASE_PATH, { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not fetch the latest app shell');
 
     const cache = await caches.open(SHELL_CACHE);
@@ -20,24 +25,26 @@ self.addEventListener('install', (event) => {
       .map((match) => new URL(match[1], self.registration.scope).href)
       .filter((assetUrl) => assetUrl.startsWith(self.location.origin + BASE_PATH));
 
-    // The title screen is lazy-loaded by React; cache its chunk for repeat/offline starts.
+    // The title screen is lazy-loaded by React; precache its chunk when discoverable.
     const mainScript = initialAssets.find((assetUrl) => /\.js(?:\?|$)/.test(assetUrl));
     if (mainScript) {
       try {
-        const scriptResponse = await fetch(mainScript, { cache: 'reload' });
+        const scriptResponse = await fetch(mainScript, { cache: 'no-store' });
         if (scriptResponse.ok) {
           const scriptText = await scriptResponse.clone().text();
           const titleChunk = scriptText.match(/TitleScreen-[A-Za-z0-9_-]+\.js/);
           if (titleChunk) initialAssets.push(new URL(titleChunk[0], mainScript).href);
         }
       } catch {
-        // The app shell is already safe to activate; runtime caching can fetch this chunk later.
+        // Runtime caching can fetch this chunk after the app starts.
       }
     }
 
     const assetsCache = await caches.open(ASSET_CACHE);
     await Promise.allSettled(initialAssets.map((assetUrl) => assetsCache.add(assetUrl)));
-    await self.skipWaiting();
+
+    // Deliberately do not call skipWaiting(): an update must not replace the
+    // worker underneath an active game session. It activates after old tabs close.
   })());
 });
 
@@ -52,13 +59,33 @@ self.addEventListener('activate', (event) => {
 });
 
 async function rememberAsset(request, response) {
-  if (!response || !response.ok || response.type === 'opaque') return;
+  if (!response || response.status !== 200 || response.type === 'opaque') return;
+
+  const size = Number(response.headers.get('content-length'));
+  // Skip unknown-size and oversized resources rather than risking unbounded storage.
+  if (!Number.isFinite(size) || size <= 0 || size > MAX_ENTRY_BYTES) return;
+
   const cache = await caches.open(ASSET_CACHE);
   await cache.put(request, response.clone());
+
   const keys = await cache.keys();
-  // Keep the runtime cache bounded by entry count; build-versioned caches prevent stale files.
-  if (keys.length > 100) {
-    await Promise.all(keys.slice(0, keys.length - 100).map((key) => cache.delete(key)));
+  let totalBytes = 0;
+  const entries = [];
+  for (const key of keys) {
+    const cached = await cache.match(key);
+    const bytes = Number(cached?.headers.get('content-length'));
+    if (Number.isFinite(bytes) && bytes > 0) {
+      totalBytes += bytes;
+      entries.push({ key, bytes });
+    }
+  }
+
+  // Cache API preserves insertion order; evict oldest entries first.
+  while (entries.length > MAX_CACHE_ENTRIES || totalBytes > MAX_CACHE_BYTES) {
+    const oldest = entries.shift();
+    if (!oldest) break;
+    await cache.delete(oldest.key);
+    totalBytes -= oldest.bytes;
   }
 }
 
@@ -72,13 +99,14 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        // Always ask Pages for the current HTML so new deployments are not hidden by browser HTTP cache.
         const fresh = await fetch(request, { cache: 'no-store' });
         if (fresh.ok) {
           const cache = await caches.open(SHELL_CACHE);
           await cache.put(BASE_PATH, fresh.clone());
+          return fresh;
         }
-        return fresh;
+        const cached = await caches.match(BASE_PATH);
+        return cached || fresh;
       } catch {
         const cached = await caches.match(BASE_PATH);
         return cached || new Response('Гра ще не була завантажена на цьому пристрої. Підключись до інтернету та відкрий її один раз.', {
@@ -90,18 +118,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isStaticAsset = ['script', 'style', 'image', 'font', 'audio', 'video'].includes(request.destination)
-    || /\.(?:webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm|woff2?)$/i.test(url.pathname);
+  // Do not cache range/video requests: partial media responses cannot be stored
+  // safely and large videos should be streamed instead of filling offline storage.
+  if (request.headers.has('range') || request.destination === 'video') return;
+
+  const isStaticAsset = ['script', 'style', 'image', 'font', 'audio'].includes(request.destination)
+    || /\.(?:js|css|webp|png|jpe?g|svg|glb|gltf|mp3|woff2?)$/i.test(url.pathname);
   if (!isStaticAsset) return;
 
-  event.respondWith((async () => {
+  const cachePromise = (async () => {
     const cache = await caches.open(ASSET_CACHE);
-    const cached = await cache.match(request);
-    if (cached) return cached;
+    return cache.match(request);
+  })();
 
-    // Bypass the browser's old HTTP cache on a cache miss; save the current response below.
-    const response = await fetch(request, { cache: 'reload' });
-    event.waitUntil(rememberAsset(request, response));
-    return response;
+  const networkPromise = fetch(request, { cache: 'reload' });
+  event.respondWith((async () => {
+    const cached = await cachePromise;
+    if (cached) return cached;
+    return networkPromise;
   })());
+
+  // Register the cache write synchronously while the fetch event is dispatching.
+  event.waitUntil(networkPromise.then((response) => rememberAsset(request, response)).catch(() => undefined));
 });
