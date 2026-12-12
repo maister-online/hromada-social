@@ -6,7 +6,9 @@ import './classic-rpg-redesign.css';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+    const buildId = import.meta.env.VITE_BUILD_ID || 'dev';
+    const serviceWorkerUrl = `${import.meta.env.BASE_URL}sw.js?v=${encodeURIComponent(buildId)}`;
+    navigator.serviceWorker.register(serviceWorkerUrl, { scope: import.meta.env.BASE_URL })
       .catch((error) => console.warn('Offline cache registration failed:', error));
   });
 }
