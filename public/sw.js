@@ -28,7 +28,8 @@ self.addEventListener('install', (event) => {
             }
           } catch { /* Runtime caching will pick up the chunk when it is next used online. */ }
         }
-        await Promise.allSettled(initialAssets.map((assetUrl) => cache.add(assetUrl)));
+        const assetsCache = await caches.open(ASSET_CACHE);
+        await Promise.allSettled(initialAssets.map((assetUrl) => assetsCache.add(assetUrl)));
       }
     } catch {
       // First install can finish even if the network briefly drops.
