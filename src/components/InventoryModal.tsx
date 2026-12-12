@@ -25,6 +25,7 @@ import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
+import { AMBER_FRACTION_LABELS } from '../game/amberEconomy';
 
 export type InventoryTabId =
   | 'equipment'
@@ -111,6 +112,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const amberPieces = gameState.amberRawFinds ?? [];
   const amberWeightTotal = amberPieces.reduce((sum, piece) => sum + (Number(piece.weightG) || 0), 0);
   const amberSorted = [...amberPieces].sort((a, b) => b.weightG - a.weightG);
+  const amberProducts = gameState.amberProducts ?? [];
   const keepnetDef = KEEPNET_UPGRADES[gameState.keepnetLevel - 1] ?? KEEPNET_UPGRADES[0];
   const consumables = LOOT_ITEMS.filter((i) => i.category === 'consumable');
   const miscConsumables = consumables.filter((i) => i.id !== 'mdx_treasure_map');
@@ -1142,7 +1144,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-black text-amber-100">СИРИЙ БУРШТИН</h3>
-                    <p className="mt-1 text-[11px] text-amber-100/65">Кожен знайдений камінець зберігається окремо зі своєю вагою та фракцією. Промивання не потрібне.</p>
+                    <p className="mt-1 text-[11px] text-amber-100/65">Сирець, готові вироби та валюта «Бурштин» — три окремі категорії. Обмін валюти доступний тільки для сирцю.</p>
+                    <p className="mt-1 text-[10px] font-bold text-amber-300">Баланс валюти: {(gameState.amberShards ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину</p>
                   </div>
                   <div className="text-right">
                     <div className="text-xl font-black tabular-nums text-amber-200">{amberPieces.length} шт.</div>
@@ -1192,6 +1195,23 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   </div>
                 </div>
               )}
+              <section className="space-y-2 rounded-xl border border-amber-200/20 bg-[#171006] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-black text-amber-100">ГОТОВІ БУРШТИНОВІ ВИРОБИ</h4>
+                  <span className="text-[10px] text-amber-200">{amberProducts.length} шт.</span>
+                </div>
+                <p className="text-[10px] text-white/55">Це окремі предмети. Їх можна продати на центральному базарі за гривні, але не обміняти на валюту «Бурштин».</p>
+                {amberProducts.length === 0 ? <p className="rounded-lg border border-white/10 p-3 text-center text-[10px] text-white/45">Готових виробів поки немає. Забери їх у майстерні після завершення роботи.</p> : (
+                  <div className="space-y-2">
+                    {amberProducts.map(product => (
+                      <article key={product.uid} className="flex items-center justify-between gap-3 rounded-lg border border-amber-200/15 bg-black/30 px-3 py-2">
+                        <div className="min-w-0"><b className="block text-xs text-amber-100">{product.name}</b><span className="text-[9px] text-white/50">{product.category} · {AMBER_FRACTION_LABELS[product.fraction]} · {product.weightG.toFixed(2)} г</span></div>
+                        <b className="shrink-0 text-xs text-amber-200">₴ {Math.round(product.marketValueUah).toLocaleString('uk-UA')}</b>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
             </section>
           )}
 
