@@ -2383,6 +2383,7 @@ export default function App() {
           keepnetCapacityKg={keepnetCap} readyQuestsCount={readyQuestsCount}
           visitedLocationIds={gameState.visitedLocationIds} activeGroundbaitLocs={activeGroundbaitLocs}
           onSelectDestination={handleSelectDestination}
+          onOpenAmberBanyky={() => setScreen('AMBER_BANYKY')}
           muted={muted} onToggleMute={handleToggleMute}
           onOpenHome={() => { setShowBunkerMap(false); setScreen('HOME'); }}
           onClose={() => setShowBunkerMap(false)}
