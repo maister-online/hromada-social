@@ -554,7 +554,8 @@ export default function App() {
 
         let snapshotToSync = localSnapshot;
         if (pendingConflict) {
-          snapshotToSync = mergeRecoveredSave(pendingConflict.state, cloudSave ?? localSnapshot);
+          const conflictBase = mergeRecoveredSave(pendingConflict.state, cloudSave ?? localSnapshot);
+          snapshotToSync = mergeRecoveredSave(localSnapshot, conflictBase);
         } else if (cloudSave && localRevision < remoteRevision) {
           // Keep offline progress while carrying forward cloud-only records.
           snapshotToSync = mergeRecoveredSave(localSnapshot, cloudSave);
