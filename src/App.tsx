@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageCircle, UserRound } from 'lucide-react';
-import { BunkerView } from './components/BunkerView';
-import { DetectorBunkerView } from './components/DetectorBunkerView';
-import { FishingView } from './components/FishingView';
-import { InventoryModal } from './components/InventoryModal';
-import { JournalModal } from './components/JournalModal';
-import { PolissiaMapView } from './components/PolissiaMapView';
-import { QuestsModal } from './components/QuestsModal';
-import { TitleScreen } from './components/TitleScreen';
-import { HomeView } from './components/HomeView';
-import { CityView } from './components/CityView';
-import { AmberBanykyView } from './components/AmberBanykyView';
-import { PlayerProfileModal } from './online/PlayerProfileModal';
-import { CityChat } from './online/CityChat';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
+const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
+const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
+const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
+const InventoryModal = lazy(() => import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal })));
+const JournalModal = lazy(() => import('./components/JournalModal').then((m) => ({ default: m.JournalModal })));
+const PolissiaMapView = lazy(() => import('./components/PolissiaMapView').then((m) => ({ default: m.PolissiaMapView })));
+const QuestsModal = lazy(() => import('./components/QuestsModal').then((m) => ({ default: m.QuestsModal })));
+const TitleScreen = lazy(() => import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen })));
+const HomeView = lazy(() => import('./components/HomeView').then((m) => ({ default: m.HomeView })));
+const CityView = lazy(() => import('./components/CityView').then((m) => ({ default: m.CityView })));
+const AmberBanykyView = lazy(() => import('./components/AmberBanykyView').then((m) => ({ default: m.AmberBanykyView })));
+const PlayerProfileModal = lazy(() => import('./online/PlayerProfileModal').then((m) => ({ default: m.PlayerProfileModal })));
+const CityChat = lazy(() => import('./online/CityChat').then((m) => ({ default: m.CityChat })));
 import { WindowSystem } from './online/WindowSystem';
 import { audioEngine } from './game/audio';
 import { useOnlineGame } from './online/OnlineGame';
@@ -405,7 +405,7 @@ export default function App() {
   const mapMusicRef = useRef<HTMLAudioElement | null>(null);
   const snovydovychiMusicRef = useRef<HTMLAudioElement | null>(null);
   const wasSnovydovychiAreaRef = useRef(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => { try { return localStorage.getItem('polissia_audio_muted_v1') === 'true'; } catch { return false; } });
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
   const [showInventory, setShowInventory] = useState(false);
   const [inventoryInitialTab, setInventoryInitialTab] = useState<'equipment' | 'finds'>('equipment');
@@ -534,8 +534,10 @@ export default function App() {
 
   useEffect(() => {
     audioEngine.setMusicEnabled(false);
+    audioEngine.setMuted(muted);
+    try { localStorage.setItem('polissia_audio_muted_v1', String(muted)); } catch { /* Audio preference is optional. */ }
     return audioEngine.installUnlockListener();
-  }, []);
+  }, [muted]);
 
   useEffect(() => {
     if (!gameClubOpen && screen === 'BUNKER' && !showBunkerMap) {
@@ -571,7 +573,7 @@ export default function App() {
     if (!mapMusicRef.current) {
       const audio = new Audio(MAP_BGM_TRACK_URL);
       audio.loop = true;
-      audio.preload = 'auto';
+      audio.preload = 'none';
       audio.volume = 0.42;
       mapMusicRef.current = audio;
     }
@@ -603,7 +605,7 @@ export default function App() {
     if (!snovydovychiMusicRef.current) {
       const audio = new Audio(SNOVIDOVYCHI_BGM_TRACK_URL);
       audio.loop = true;
-      audio.preload = 'auto';
+      audio.preload = 'none';
       audio.volume = 0.38;
       snovydovychiMusicRef.current = audio;
     }
@@ -2194,6 +2196,7 @@ export default function App() {
     <div
       className="game-viewport relative w-screen h-screen overflow-hidden bg-[#060a08]"
     >
+      <Suspense fallback={<div className="fixed inset-0 z-[145] flex items-center justify-center bg-[#060a08] text-xs font-semibold text-emerald-100">Завантаження локації…</div>}>
       {!cloudSaveReady && screen === 'TITLE' && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 text-sm font-bold text-emerald-100 backdrop-blur-sm">Завантаження профілю та збереження…</div>
       )}
@@ -2203,7 +2206,7 @@ export default function App() {
         className={showGamePresentation ? "presentation-video-enter fixed inset-0 z-[100] h-full w-full object-cover bg-black" : "hidden"}
         muted
         playsInline
-        preload="auto"
+        preload="none"
         onEnded={finishGamePresentation}
         onError={finishGamePresentation}
         src={`${import.meta.env.BASE_URL}Presentation_and_promo_video_340f25b1.mp4`}
@@ -2214,7 +2217,7 @@ export default function App() {
             className="h-full w-full object-cover"
             autoPlay
             playsInline
-            preload="auto"
+            preload="none"
             onEnded={() => setShowRiverIntro(false)}
             onError={() => setShowRiverIntro(false)}
             src="https://raw.githubusercontent.com/maister-online/hromada-social/main/public/assets/aistudio/Stalker_goes_fishing_93c283a9.mp4"
@@ -2223,7 +2226,8 @@ export default function App() {
       )}
       <audio
         ref={presentationAudioRef}
-        preload="auto"
+        preload="none"
+        muted={muted}
         src={`${import.meta.env.BASE_URL}${encodeURIComponent('Полісся на заставку_2026_11_25_18_24_12.mp3')}`}
       />
       {screen === 'TITLE' && (
@@ -2544,6 +2548,17 @@ export default function App() {
           </div>
         </section>
       )}
+      </Suspense>
+      <button
+        type="button"
+        onClick={handleToggleMute}
+        aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
+        aria-pressed={!muted}
+        title={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
+        className="fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-[180] flex h-11 w-11 items-center justify-center rounded-full border border-amber-200/45 bg-[#101711]/90 text-amber-100 shadow-lg backdrop-blur-md active:scale-95"
+      >
+        {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
+      </button>
     </div>
   );
 }
