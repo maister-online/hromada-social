@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Clock3, Gem, Hammer, PackageCheck, RefreshCw } from 'lucide-react';
 import type { AmberPiece, SaveState } from '../game/types';
+import { AMBER_MARKET_UAH_PER_KG } from '../game/amberEconomy';
 import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, getAmberCurrencyValue, getAmberCraftSpec, getAmberFinishedValueUah, getAmberRawValueUah, formatAmberCurrency } from '../game/amberEconomy';
 
 type Props = {
@@ -22,6 +23,7 @@ const remaining = (end: number, now: number) => {
 export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onStartProduction, onCollectProduct, onClose }) => {
   const [now, setNow] = useState(Date.now());
   const [notice, setNotice] = useState('');
+  const [confirmExchangeUid, setConfirmExchangeUid] = useState<string | null>(null);
   const raw = gameState.amberRawFinds ?? [];
   const jobs = gameState.amberWorkshopJobs ?? [];
   const products = gameState.amberProducts ?? [];
@@ -34,6 +36,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
 
   const exchange = (piece: AmberPiece) => {
     const ok = onExchangeRaw(piece.uid);
+    setConfirmExchangeUid(null);
     setNotice(ok ? `Сирець обміняно. Нараховано ${formatAmberCurrency(getAmberCurrencyValue(piece))} Бурштину.` : 'Не вдалося обміняти камінець. Онови дані та спробуй ще раз.');
   };
   const start = (piece: AmberPiece) => {
@@ -58,18 +61,37 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
           <p className="mt-1 text-[10px] leading-relaxed text-white/60">Майстер купує тільки фізичний сирець. Готові прикраси та вироби на валюту «Бурштин» не обмінюються.</p>
         </section>
 
+        <section className="rounded-xl border border-amber-100/15 bg-black/25 p-3">
+          <b className="text-[10px] uppercase tracking-wider text-amber-200">Ринкова ставка за кілограм</b>
+          <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            {Object.entries(AMBER_MARKET_UAH_PER_KG).map(([fraction, rate]) => (
+              <div key={fraction} className="rounded-lg bg-white/[.04] px-2 py-1.5">
+                <span className="block text-[9px] text-white/55">{AMBER_FRACTION_LABELS[fraction as keyof typeof AMBER_FRACTION_LABELS]}</span>
+                <b className="text-[10px] text-amber-100">{money(rate)}/кг</b>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="space-y-2">
           <div className="flex items-center justify-between"><b className="text-xs">Сирець у рюкзаку</b><span className="text-[10px] text-white/50">{raw.length} камінців</span></div>
           {raw.length === 0 ? <p className="rounded-lg border border-white/10 p-4 text-center text-[11px] text-white/50">Сирцю поки немає. Знайди бурштин у «Бурштинових баньках».</p> : raw.slice().sort((a,b)=>b.weightG-a.weightG).map(piece => {
             const spec = getAmberCraftSpec(piece);
             const quote = getAmberRawValueUah(piece);
             return <article key={piece.uid} className="rounded-xl border border-amber-100/15 bg-black/30 p-2.5">
-              <div className="flex items-start justify-between gap-2"><div><b className="text-xs">{AMBER_FRACTION_LABELS[piece.fraction]}</b><p className="text-[10px] text-white/55">{piece.weightG.toFixed(2)} г · {money(AMBER_MARKET_LABEL(piece.fraction))}/кг</p></div><b className="text-xs text-amber-200">{money(quote)}</b></div>
+              <div className="flex items-start justify-between gap-2"><div><b className="text-xs">{AMBER_FRACTION_LABELS[piece.fraction]}</b><p className="text-[10px] text-white/55">{piece.weightG.toFixed(2)} г · {money(AMBER_MARKET_UAH_PER_KG[piece.fraction])}/кг</p></div><b className="text-xs text-amber-200">{money(quote)}</b></div>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <button type="button" disabled={queuedPieceIds.has(piece.uid)} onClick={() => exchange(piece)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(getAmberCurrencyValue(piece))}</button>
+                <button type="button" disabled={queuedPieceIds.has(piece.uid)} onClick={() => setConfirmExchangeUid(piece.uid)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(getAmberCurrencyValue(piece))}</button>
                 <button type="button" disabled={jobs.length >= 2 || queuedPieceIds.has(piece.uid)} onClick={() => start(piece)} className="rounded-lg border border-amber-200/30 bg-amber-100/10 px-2 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40"><Hammer className="mr-1 inline h-3 w-3" /> Виготовити</button>
               </div>
               <p className="mt-1 text-[9px] text-white/45">Майстер зробить: {spec.name} · орієнтовна ціна виробу {money(getAmberFinishedValueUah(piece))}</p>
+              {confirmExchangeUid === piece.uid && <div className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/10 p-2">
+                <p className="text-[10px] text-amber-100">Підтвердити передачу цього сирцю майстру? Камінець буде вилучено з рюкзака, а нарахування становитиме {formatAmberCurrency(getAmberCurrencyValue(piece))} Бурштину ({money(AMBER_CURRENCY_UAH)} за 1 одиницю валюти).</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => exchange(piece)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black">Так, обміняти</button>
+                  <button type="button" onClick={() => setConfirmExchangeUid(null)} className="rounded-lg border border-white/20 px-2 py-2 text-[10px] font-bold">Скасувати</button>
+                </div>
+              </div>}
             </article>;
           })}
         </section>
@@ -96,8 +118,3 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onExchangeRaw, onSta
     </div>
   );
 };
-
-import { AMBER_MARKET_UAH_PER_KG } from '../game/amberEconomy';
-function AMBER_MARKET_LABEL(fraction: AmberPiece['fraction']): number {
-  return AMBER_MARKET_UAH_PER_KG[fraction];
-}
