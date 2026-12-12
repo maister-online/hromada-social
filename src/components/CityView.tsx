@@ -67,8 +67,8 @@ interface CityViewProps {
   onSellMarketLoot: (uid: string, finalPrice?: number) => void;
   onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
-  onExchangeAmberRaw: (pieceUid: string) => boolean;
-  onStartAmberProduction: (pieceUid: string) => boolean;
+  onExchangeAmberRaw: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
+  onStartAmberProduction: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
   onCollectAmberProduct: (jobUid: string) => boolean;
   onSellAllMarketGoods: (kind: 'fish' | 'loot') => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
