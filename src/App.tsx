@@ -2221,7 +2221,7 @@ export default function App() {
             preload="none"
             onEnded={() => setShowRiverIntro(false)}
             onError={() => setShowRiverIntro(false)}
-            src="https://raw.githubusercontent.com/maister-online/hromada-social/main/public/assets/aistudio/Stalker_goes_fishing_93c283a9.mp4"
+            src={`${import.meta.env.BASE_URL}assets/aistudio/Stalker_goes_fishing_93c283a9.mp4`}
           />
         </div>
       )}
@@ -2532,7 +2532,7 @@ export default function App() {
       {hospitalTreatmentEndsAt > hospitalNow && screen !== 'TITLE' && (
         <section role="alert" aria-live="assertive" className="fixed inset-0 z-[500] flex items-end justify-center overflow-hidden bg-black text-white">
           <img
-            src="https://raw.githubusercontent.com/maister-online/hromada-social/main/file_00000000e0bc8210be7857438511370d.png"
+            src={`${import.meta.env.BASE_URL}assets/hospital/file_00000000e0bc8210be7857438511370d.png`}
             alt="Лікарняна палата та лікар"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
