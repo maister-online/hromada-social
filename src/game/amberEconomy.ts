@@ -36,14 +36,14 @@ export type AmberCraftSpec = {
 };
 
 export const AMBER_CRAFT_SPECS: Record<AmberFractionId, AmberCraftSpec> = {
-  minus: { recipeId: 'amber_mosaic', name: 'Бурштиновий мозаїчний сувенір', category: 'Сувеніри', durationMs: 30 * 60_000, valueMultiplier: 3 },
-  two: { recipeId: 'amber_bracelet', name: 'Браслет із поліського бурштину', category: 'Прикраси', durationMs: 60 * 60_000, valueMultiplier: 3.1 },
-  five: { recipeId: 'amber_pendant', name: 'Бурштиновий кулон', category: 'Прикраси', durationMs: 2 * 60 * 60_000, valueMultiplier: 3.2 },
-  ten: { recipeId: 'amber_necklace', name: 'Намисто з добірного бурштину', category: 'Прикраси', durationMs: 4 * 60 * 60_000, valueMultiplier: 3.35 },
-  twenty: { recipeId: 'amber_figurine', name: 'Різьблена бурштинова фігурка', category: 'Авторські вироби', durationMs: 8 * 60 * 60_000, valueMultiplier: 3.5 },
-  fifty: { recipeId: 'amber_exclusive', name: 'Ексклюзивна бурштинова прикраса', category: 'Ексклюзив', durationMs: 12 * 60 * 60_000, valueMultiplier: 3.65 },
-  hundred: { recipeId: 'amber_vip', name: 'Колекційна бурштинова скульптура', category: 'Колекційні вироби', durationMs: 24 * 60 * 60_000, valueMultiplier: 3.8 },
-  large: { recipeId: 'amber_unique', name: 'Унікальна авторська скульптура', category: 'Колекційні вироби', durationMs: 48 * 60 * 60_000, valueMultiplier: 4 },
+  minus: { recipeId: 'amber_mosaic', name: 'Бурштиновий мозаїчний сувенір', category: 'Сувеніри', durationMs: 30 * 60_000, valueMultiplier: 10 },
+  two: { recipeId: 'amber_bracelet', name: 'Браслет із поліського бурштину', category: 'Прикраси', durationMs: 60 * 60_000, valueMultiplier: 12 },
+  five: { recipeId: 'amber_pendant', name: 'Бурштиновий кулон', category: 'Прикраси', durationMs: 2 * 60 * 60_000, valueMultiplier: 15 },
+  ten: { recipeId: 'amber_necklace', name: 'Намисто з добірного бурштину', category: 'Прикраси', durationMs: 4 * 60 * 60_000, valueMultiplier: 18 },
+  twenty: { recipeId: 'amber_figurine', name: 'Різьблена бурштинова фігурка', category: 'Авторські вироби', durationMs: 8 * 60 * 60_000, valueMultiplier: 22 },
+  fifty: { recipeId: 'amber_exclusive', name: 'Ексклюзивна бурштинова прикраса', category: 'Ексклюзив', durationMs: 12 * 60 * 60_000, valueMultiplier: 26 },
+  hundred: { recipeId: 'amber_vip', name: 'Колекційна бурштинова скульптура', category: 'Колекційні вироби', durationMs: 24 * 60 * 60_000, valueMultiplier: 32 },
+  large: { recipeId: 'amber_unique', name: 'Унікальна авторська скульптура', category: 'Колекційні вироби', durationMs: 48 * 60 * 60_000, valueMultiplier: 40 },
 };
 
 export function getAmberRawValueUah(piece: Pick<AmberPiece, 'fraction' | 'weightG'>): number {
