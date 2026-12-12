@@ -1021,6 +1021,27 @@ export default function App() {
     return true;
   }, [showToast]);
 
+  const handleSellAmberRaw = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
+    const current = stateRef.current;
+    const batch = consumeAmberBatch(current.amberRawFinds ?? [], fraction, weightG);
+    if (!batch.consumedPieces.length) return false;
+    const payout = Math.round(getAmberBatchRawValueUah(fraction, batch.consumedWeightG));
+    if (!Number.isFinite(payout) || payout <= 0) return false;
+    const nextState: SaveState = {
+      ...current,
+      amberRawFinds: batch.remainingPieces,
+      amberRawPieces: batch.remainingPieces.length,
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), ...batch.consumedUids])],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast(`Сирець продано: ${batch.consumedWeightG.toFixed(2)} г · +₴ ${payout.toLocaleString('uk-UA')}`);
+    return true;
+  }, [showToast]);
+
   const handleStartAmberProduction = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
     const current = stateRef.current;
     const jobs = current.amberWorkshopJobs ?? [];
@@ -2425,6 +2446,7 @@ export default function App() {
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
           onSellAmberProduct={handleSellAmberProduct}
+          onSellAmberRaw={handleSellAmberRaw}
           onExchangeAmberRaw={handleExchangeAmberRaw}
           onStartAmberProduction={handleStartAmberProduction}
           onCollectAmberProduct={handleCollectAmberProduct}
