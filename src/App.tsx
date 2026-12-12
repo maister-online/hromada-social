@@ -109,7 +109,7 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? []).slice(0, 200),
     amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []),
     amberWashedFinds: mergeFishByUid(local.amberWashedFinds ?? [], cloud.amberWashedFinds ?? []),
-    amberRawPieces: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).length,
+    amberRawPieces: Math.max(local.amberRawPieces ?? 0, cloud.amberRawPieces ?? 0, mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).length),
     amberFindsByLocation: Object.fromEntries(
       [...new Set([...Object.keys(cloud.amberFindsByLocation ?? {}), ...Object.keys(local.amberFindsByLocation ?? {})])]
         .map((locationId) => [locationId, [...new Set([
