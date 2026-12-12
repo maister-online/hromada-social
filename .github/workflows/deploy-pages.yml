@@ -78,6 +78,10 @@ jobs:
           cp Vintage_railway_station_interior_fec41c1d_2K.jpg public/assets/city/Vintage_railway_station_interior_fec41c1d_2K.jpg
           cp 'Створити_сталкерську_атмосферу_к…_6c0fdb45_2K.jpg' 'public/assets/city/Створити_сталкерську_атмосферу_к…_6c0fdb45_2K.jpg'
           cp 'Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg' 'public/assets/city/Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg'
+          mkdir -p public/assets/home public/assets/hospital
+          cp '1111_напиши_чіткіше_у_книзі_a9b756a9_2K.jpg' 'public/assets/home/1111_напиши_чіткіше_у_книзі_a9b756a9_2K.jpg'
+          cp 'Зроби_мега_різкість_9392a4f5_2K.jpg' 'public/assets/city/Зроби_мега_різкість_9392a4f5_2K.jpg'
+          cp 'file_00000000e0bc8210be7857438511370d.png' 'public/assets/hospital/file_00000000e0bc8210be7857438511370d.png'
       - name: Build main game
         run: npm run build
       - name: Install WebP encoder
