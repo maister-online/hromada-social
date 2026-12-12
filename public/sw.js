@@ -113,23 +113,48 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+async function getAssetSize(response) {
+  const recordedSize = Number(response.headers.get('x-dyke-cache-size'));
+  if (Number.isFinite(recordedSize) && recordedSize > 0) return recordedSize;
+
+  const headerSize = Number(response.headers.get('content-length'));
+  if (Number.isFinite(headerSize) && headerSize > 0) return headerSize;
+
+  // GitHub Pages/CDN responses may omit Content-Length. Measure the body instead
+  // of silently skipping the cache entry and downloading the same photo again.
+  try {
+    return (await response.clone().blob()).size;
+  } catch {
+    return 0;
+  }
+}
+
 async function rememberAsset(request, response) {
   if (!response || response.status !== 200 || response.type === 'opaque') return;
 
-  const size = Number(response.headers.get('content-length'));
-  // Skip unknown-size and oversized resources rather than risking unbounded storage.
+  const size = await getAssetSize(response);
   if (!Number.isFinite(size) || size <= 0 || size > MAX_ENTRY_BYTES) return;
 
   const cache = await caches.open(ASSET_CACHE);
-  await cache.put(request, response.clone());
+  // Record the measured size with the cached response so later limit checks
+  // do not need to read every cached image body again.
+  const storedHeaders = new Headers(response.headers);
+  storedHeaders.set('x-dyke-cache-size', String(size));
+  const storedResponse = new Response(response.clone().body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: storedHeaders,
+  });
+  await cache.put(request, storedResponse);
 
   const keys = await cache.keys();
   let totalBytes = 0;
   const entries = [];
   for (const key of keys) {
     const cached = await cache.match(key);
-    const bytes = Number(cached?.headers.get('content-length'));
-    if (Number.isFinite(bytes) && bytes > 0) {
+    if (!cached) continue;
+    const bytes = await getAssetSize(cached);
+    if (bytes > 0) {
       totalBytes += bytes;
       entries.push({ key, bytes });
     }
@@ -181,24 +206,23 @@ self.addEventListener('fetch', (event) => {
     || /\.(?:js|css|webp|png|jpe?g|svg|glb|gltf|mp3|woff2?)$/i.test(url.pathname);
   if (!isStaticAsset) return;
 
-  const cachePromise = (async () => {
+  const isImageAsset = request.destination === 'image'
+    || /\.(?:webp|png|jpe?g|svg)$/i.test(url.pathname);
+  // Public photo URLs can carry changing query strings without changing the
+  // actual file. Use one stable cache key so revisiting a location reuses it.
+  const cacheKey = isImageAsset
+    ? new Request(url.origin + url.pathname, { method: 'GET' })
+    : request;
+
+  event.respondWith((async () => {
     const cache = await caches.open(ASSET_CACHE);
-    return cache.match(request);
-  })();
+    const cached = await cache.match(cacheKey, { ignoreSearch: true, ignoreVary: true });
+    if (cached) return cached;
 
-  // Create the network request lazily so a cache hit does not download the file again.
-  let networkPromise;
-  const getNetworkResponse = () => {
-    if (!networkPromise) networkPromise = fetch(request, { cache: 'reload' });
-    return networkPromise;
-  };
-
-  event.respondWith(cachePromise.then((cached) => cached || getNetworkResponse()));
-
-  // Extend the event only with a cache-miss download and its bounded cache write.
-  event.waitUntil(cachePromise.then(async (cached) => {
-    if (cached) return;
-    const response = await getNetworkResponse();
-    await rememberAsset(request, response);
-  }).catch(() => undefined));
+    const response = await fetch(request);
+    // Cache writes continue after the response is returned; waitUntil keeps the
+    // service worker alive until the downloaded photo has actually been stored.
+    event.waitUntil(rememberAsset(cacheKey, response).catch(() => undefined));
+    return response;
+  })());
 });
