@@ -749,7 +749,7 @@ export default function App() {
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('online', onOnline);
     };
-  }, [cloudSaveReady, cloudSaveFailed, saveGame, getCloudRevision]);
+  }, [cloudSaveReady, cloudSaveFailed, saveGame, loadGame, getCloudRevision, user.uid]);
 
   const handleToggleMute = useCallback(() => {
     audioEngine.init();
