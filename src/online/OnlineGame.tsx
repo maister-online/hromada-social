@@ -223,7 +223,9 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
 
   useEffect(() => {
     let active = true;
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+    let authRequest = 0;
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      const requestId = ++authRequest;
       if (!nextUser) {
         if (!active) return;
         setUser(null);
@@ -233,26 +235,50 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
         return;
       }
 
-      let name = nextUser.displayName?.trim() || '';
-      try {
-        const profile = await getDoc(doc(db, 'players', nextUser.uid));
-        const savedName = profile.exists() && typeof profile.data().displayName === 'string'
-          ? profile.data().displayName.trim() : '';
-        if (savedName && savedName.toLowerCase() !== (nextUser.email?.split('@')[0] || '').toLowerCase()) name = savedName;
-      } catch { /* Profile read can fail temporarily; auth remains valid. */ }
+      // Let a previously authenticated player enter immediately. A Firestore
+      // profile lookup must never hold the whole game behind a network request.
+      const localNameKey = `polissia_player_name_${nextUser.uid}`;
+      let cachedName = '';
+      try { cachedName = localStorage.getItem(localNameKey)?.trim() || ''; } catch { /* storage may be unavailable */ }
+      const authName = nextUser.displayName?.trim() || '';
+      const emailName = nextUser.email?.split('@')[0] || '';
+      const initialName = authName || cachedName;
+      const hasNickname = Boolean(initialName && initialName.toLowerCase() !== emailName.toLowerCase());
 
       if (!active) return;
-      const profileName = name || nextUser.email?.split('@')[0] || 'Гравець';
-      try {
-        await setDoc(doc(db, 'players', nextUser.uid), {
+      setUser(nextUser);
+      setDisplayName(initialName);
+      setNeedsNickname(!hasNickname);
+      setAuthResolved(true);
+
+      // Profile reads/writes are background best-effort work. The game can
+      // continue from local storage if Firestore is offline or temporarily slow.
+      void (async () => {
+        let resolvedName = initialName;
+        try {
+          const profile = await getDoc(doc(db, 'players', nextUser.uid));
+          const savedName = profile.exists() && typeof profile.data().displayName === 'string'
+            ? profile.data().displayName.trim() : '';
+          if (savedName && savedName.toLowerCase() !== emailName.toLowerCase()) {
+            resolvedName = savedName;
+          }
+        } catch { /* Offline profile lookup is non-blocking. */ }
+
+        if (!active || requestId !== authRequest) return;
+        if (resolvedName && resolvedName.toLowerCase() !== emailName.toLowerCase()) {
+          setDisplayName(resolvedName);
+          setNeedsNickname(false);
+          try { localStorage.setItem(localNameKey, resolvedName); } catch { /* optional local profile cache */ }
+        }
+
+        const profileName = resolvedName || emailName || 'Гравець';
+        void setDoc(doc(db, 'players', nextUser.uid), {
           displayName: profileName, email: nextUser.email ?? '',
           photoURL: nextUser.photoURL ?? '', lastSeenAt: serverTimestamp(),
-        }, { merge: true });
-      } catch { /* Profile sync is best-effort; authentication can still continue. */ }
-      setUser(nextUser);
-      setDisplayName(name);
-      setNeedsNickname(!name || name.toLowerCase() === (nextUser.email?.split('@')[0] || '').toLowerCase());
-      setAuthResolved(true);
+        }, { merge: true }).catch(() => {
+          // Profile sync will be retried on a later authenticated session.
+        });
+      })();
     });
     return () => { active = false; unsubscribe(); };
   }, []);
@@ -261,9 +287,13 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
     const current = auth.currentUser;
     if (!current) throw new Error('Сесія завершилася. Увійди ще раз.');
     await updateProfile(current, { displayName: name });
-    await setDoc(doc(db, 'players', current.uid), {
+    try { localStorage.setItem(`polissia_player_name_${current.uid}`, name); } catch { /* local profile cache is optional */ }
+    // Do not block nickname setup on a Firestore write while the device is offline.
+    void setDoc(doc(db, 'players', current.uid), {
       displayName: name, email: current.email ?? '', lastSeenAt: serverTimestamp(),
-    }, { merge: true });
+    }, { merge: true }).catch(() => {
+      // The profile sync is best-effort; the nickname is already on the Auth user and device.
+    });
     setDisplayName(name);
     setNeedsNickname(false);
   }, []);
