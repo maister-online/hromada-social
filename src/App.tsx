@@ -1085,6 +1085,9 @@ export default function App() {
       }
 
       setGameState((prev) => {
+        // Ignore a repeated catch callback so one fish UID cannot award XP,
+        // increase totals, or create duplicate journal entries twice.
+        if (prev.fishingJournal.some((entry) => entry.uid === fish.uid)) return prev;
         const nextXp = prev.xp + earnedXp;
         const prevRec = prev.discovered[fish.speciesId];
         const prevPersonal = prev.personalRecords[fish.speciesId];
