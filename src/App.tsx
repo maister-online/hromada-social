@@ -115,7 +115,7 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
         .map((locationId) => [locationId, [...new Set([
           ...(cloud.amberFindsByLocation?.[locationId] ?? []),
           ...(local.amberFindsByLocation?.[locationId] ?? []),
-        ])]])
+        ])]] as const)
     ),
     amberShards: Math.max(local.amberShards ?? 0, cloud.amberShards ?? 0),
     xp: Math.max(local.xp ?? 0, cloud.xp ?? 0),
