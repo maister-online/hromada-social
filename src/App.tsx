@@ -2715,6 +2715,7 @@ export default function App() {
                   <button type="button" onClick={openProfile} aria-label="Акаунт" title="Акаунт" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-300/10 text-emerald-100 active:bg-white/10">{user.photoURL ? <img src={user.photoURL} alt="" className="h-5 w-5 rounded-full object-cover" /> : <UserRound className="h-5 w-5" />}</button>
                   <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} aria-label="Карта" title="Карта" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-300/10 text-emerald-100 active:bg-white/10"><MapIcon className="h-5 w-5" /></button>
                 </div>
+                <span aria-label="Ігровий час" title={`День ${gameState.day}`} className="flex shrink-0 items-center rounded-lg border border-sky-200/15 bg-sky-300/10 px-1.5 py-1 text-[9px] font-black tabular-nums text-sky-100">{formatClock(gameState.timeOfDay).clock}</span>
                 <button type="button" onClick={toggleTopPanel} aria-label="Сховати всю панель" title="Сховати всю панель" aria-expanded="true" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-black/35 text-white shadow-md active:scale-95">
                   <ChevronUp className="h-5 w-5" strokeWidth={2.5} />
                 </button>
