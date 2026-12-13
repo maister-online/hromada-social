@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DetectorBunkerView } from './DetectorBunkerView';
+import { Box, X } from 'lucide-react';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
 import blackSwampPhoto from '../../Зроби_мега_чітке_фото_7daaab95_2K.jpg';
@@ -42,6 +43,7 @@ interface MysticLocationsMapProps {
 export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, gameState, muted, onFindLoot, onRecordMiss, onDamageTackle, onConsumeTreasureMap }) => {
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
   const [activeZone, setActiveZone] = useState<Zone | null>(null);
+  const [showChapel3D, setShowChapel3D] = useState(false);
   useEffect(() => {
     let active = true;
     fetch(FIRESTORE_URL)
@@ -107,6 +109,48 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
           onConsumeTreasureMap={onConsumeTreasureMap}
           onBack={() => setActiveZone(null)}
         />
+      )}
+
+      {activeZone?.id === 4 && !showChapel3D && (
+        <button
+          type="button"
+          onClick={() => setShowChapel3D(true)}
+          aria-label="Перейти до 3D-локації Забута каплиця"
+          title="Відкрити 3D-локацію"
+          className="fixed right-3 top-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] z-[160] flex h-11 w-11 items-center justify-center rounded-full border border-amber-200/70 bg-[#211607]/90 text-amber-100 shadow-[0_4px_18px_rgba(0,0,0,.65)] backdrop-blur active:scale-95"
+        >
+          <Box className="h-5 w-5" />
+        </button>
+      )}
+
+      {activeZone?.id === 4 && showChapel3D && (
+        <div className="fixed inset-0 z-[220] bg-[#0e1410]">
+          <iframe
+            title="Забута каплиця — 3D-локація"
+            src={`${import.meta.env.BASE_URL}assets/forgotten-chapel/dist/index.html`}
+            className="absolute inset-0 h-[100dvh] w-screen border-0 bg-[#0e1410]"
+            allow="autoplay; fullscreen"
+            referrerPolicy="same-origin"
+            onLoad={(event) => {
+              const relicIds = gameState.foundLoot
+                .filter((entry) => entry.uid.startsWith('forgotten-chapel:'))
+                .map((entry) => entry.uid.slice('forgotten-chapel:'.length));
+              event.currentTarget.contentWindow?.postMessage(
+                { type: 'polissia:chapel-sync-found', relicIds },
+                window.location.origin
+              );
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => setShowChapel3D(false)}
+            aria-label="Повернутися до 2D-карти каплиці"
+            title="Назад до 2D"
+            className="fixed right-3 top-[max(12px,env(safe-area-inset-top))] z-[230] flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-xl backdrop-blur"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       )}
 
       {!activeZone && (
