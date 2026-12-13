@@ -49,6 +49,9 @@ export default function App() {
       viewportRef.current?.configureFinds(lootItems, ids);
     };
     window.addEventListener('message', handleHostSync);
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'polissia:chapel-ready' }, window.location.origin);
+    }
     return () => window.removeEventListener('message', handleHostSync);
   }, []);
 
