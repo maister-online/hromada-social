@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Package, Sparkles, X, Share2 } from 'lucide-react';
+import { Check, Package, Sparkles, X, Share2, ShieldCheck, ScanSearch, Fish, Gem, Search, Anchor, Map, PackageOpen, Wrench, Utensils, FlaskConical } from 'lucide-react';
 import {
   ACCESSORIES,
   BAITS,
@@ -42,6 +42,7 @@ export type InventoryTabId =
   | 'wildlife'
   | 'gear'
   | 'amber'
+  | 'amber-products'
   | 'finds'
   | 'artifacts'
   | 'misc'
@@ -86,6 +87,7 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'artifacts', label: 'Аномальні артефакти' },
   { id: 'misc', label: 'Різне' },
   { id: 'valuable', label: 'Карти й особливі речі' },
+  { id: 'amber-products', label: 'Готові бурштинові вироби' },
 ];
 
 export const InventoryModal: React.FC<InventoryModalProps> = ({
@@ -108,6 +110,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState<InventoryTabId>(initialTab);
+  const [findsFilter, setFindsFilter] = useState<'all' | 'scrap' | 'coins' | 'jewelry' | 'relics'>('all');
 
   const amberPieces = gameState.amberRawFinds ?? [];
   const amberWeightTotal = amberPieces.reduce((sum, piece) => sum + (Number(piece.weightG) || 0), 0);
@@ -169,6 +172,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       gameState.foundLoot.filter((e) => LOOT_MAP[e.itemId]?.category === 'artifact'),
     [gameState.foundLoot]
   );
+  const filteredRelicsLoot = useMemo(
+    () => findsFilter === 'all' ? relicsLoot : relicsLoot.filter((entry) => (LOOT_MAP[entry.itemId]?.marketGroup ?? 'relics') === findsFilter),
+    [relicsLoot, findsFilter]
+  );
 
   const durText = (id: string) => {
     const val = Math.round(gameState.itemDurability[id] ?? 100);
@@ -220,6 +227,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         return gameState.ownedGearIds.filter((id) => id === 'gear_metal_detector' || id === 'gear_magnet_fishing').length;
       case 'amber':
         return amberPieces.length;
+      case 'amber-products':
+        return amberProducts.length;
       case 'misc':
         return otherGearItems.length + miscConsumables.reduce((sum, item) => sum + (gameState.consumableInventory[item.id] ?? 0), 0);
       case 'valuable':
@@ -239,7 +248,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl max-h-[92vh] panel-window inventory-modal-window rounded-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-6xl max-h-[94dvh] panel-window inventory-modal-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -247,15 +256,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           <div>
             <div className="flex items-center gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}assets/backpack-photo.svg`}
-                alt="Рюкзак сталкера"
-                className="h-20 w-14 shrink-0 rounded-xl border border-emerald-400/25 bg-[#07100c] object-cover shadow-lg"
+                src={`${import.meta.env.BASE_URL}assets/backpack-stalker.svg`}
+                alt="Польовий рюкзак сталкера"
+                className="inventory-backpack-mark h-16 w-16 shrink-0 object-contain"
               />
               <div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
-                  Рюкзак
-                </h2>
-                <p className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">Особистий інвентар сталкера</p>
+                <h2 className="font-display text-xl sm:text-2xl font-black text-slate-100">ПОЛЬОВИЙ РЮКЗАК</h2>
+                <p className="inventory-header-kicker mt-1 text-[9px] uppercase tracking-[0.18em]">СПОРЯДЖЕННЯ · ЗАПАСИ · ЗНАХІДКИ</p>
               </div>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -277,75 +284,61 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         </div>
 
         {/* Основні категорії рюкзака */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 px-3 sm:px-4 py-3 bg-[#060b09] border-b border-white/10 shrink-0">
+        <div className="inventory-category-grid grid grid-cols-2 sm:grid-cols-4 gap-2 px-3 sm:px-4 py-3 shrink-0">
           {([
-            { id: 'fishing', label: 'Рибалка', tabs: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
-            { id: 'detector', label: 'Металопошук', tabs: ['gear'] },
-            { id: 'amber', label: 'Бурштин', tabs: ['amber'] },
-            { id: 'finds', label: 'Знахідки', tabs: ['finds', 'artifacts'] },
-            { id: 'catch', label: 'Улов', tabs: ['fish', 'wildlife'] },
-            { id: 'misc', label: 'Різне', tabs: ['misc'] },
-            { id: 'valuable', label: 'Цінні предмети', tabs: ['valuable'] },
+            { id: 'equipment', label: 'Екіпірування', icon: ShieldCheck, tabs: ['equipment'] },
+            { id: 'detector', label: 'Металопошук', icon: ScanSearch, tabs: ['gear'] },
+            { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
+            { id: 'amber', label: 'Бурштин', icon: Gem, tabs: ['amber', 'amber-products'] },
+            { id: 'finds', label: 'Знахідки', icon: Search, tabs: ['finds', 'artifacts'] },
+            { id: 'catch', label: 'Улов', icon: Anchor, tabs: ['fish', 'wildlife'] },
+            { id: 'misc', label: 'Різне', icon: PackageOpen, tabs: ['misc', 'valuable'] },
           ] as const).map((group) => {
             const active = (group.tabs as readonly string[]).includes(tab);
             const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
+            const Icon = group.icon;
             return (
-              <button
-                key={group.id}
-                type="button"
-                onClick={() => setTab(group.tabs[0] as InventoryTabId)}
-                className={`min-h-[48px] rounded-xl border px-2 py-2 text-center text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                  active
-                    ? 'border-emerald-400/60 bg-emerald-950/70 text-emerald-100 shadow-inner'
-                    : 'border-white/10 bg-[#0a120e] text-slate-300 hover:border-white/25'
-                }`}
-              >
-                <span className="block">{group.label}</span>
-                <span className={`mt-0.5 block text-[10px] font-mono-num ${active ? 'text-emerald-300' : 'text-slate-500'}`}>
-                  {total} предметів
+              <button key={group.id} type="button" onClick={() => setTab(group.tabs[0] as InventoryTabId)} aria-pressed={active}
+                className={`inventory-category-tile flex min-h-[62px] items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${active ? 'is-active' : ''}`}>
+                <span className="inventory-category-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"><Icon className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11px] sm:text-xs font-black leading-tight">{group.label}</span>
+                  <span className="mt-1 block text-[9px] font-mono-num opacity-70">{total} предметів</span>
                 </span>
+                <span className="inventory-category-arrow text-xs opacity-45">›</span>
               </button>
             );
           })}
         </div>
 
         {/* Підкатегорії вибраного розділу */}
-        <div className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-[#080e0b] border-b border-white/10 overflow-x-auto custom-scroll shrink-0">
+        <div className="inventory-subcategory-rail flex items-center gap-2 px-3 sm:px-4 py-2 overflow-x-auto custom-scroll shrink-0">
           {TABS.filter((item) => {
             const groups: Record<string, string[]> = {
-              fishing: ['equipment', 'rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'],
-              detector: ['gear'],
-              amber: ['amber'],
-              finds: ['finds', 'artifacts'],
-              catch: ['fish', 'wildlife'],
-              misc: ['misc'],
-              valuable: ['valuable'],
+              equipment: ['equipment'], detector: ['gear'],
+              fishing: ['rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'],
+              amber: ['amber', 'amber-products'], finds: ['finds', 'artifacts'],
+              catch: ['fish', 'wildlife'], misc: ['misc', 'valuable'],
             };
             const activeGroup = Object.keys(groups).find((groupId) => groups[groupId].includes(tab));
             return activeGroup ? groups[activeGroup].includes(item.id) : false;
           }).map((item) => {
             const active = tab === item.id;
             const cnt = countBadge(item.id);
+            const Icon = item.id === 'equipment' ? ShieldCheck : item.id === 'gear' ? ScanSearch : item.id === 'amber' || item.id === 'amber-products' ? Gem : item.id === 'finds' ? Search : item.id === 'artifacts' ? Sparkles : item.id === 'fish' || item.id === 'wildlife' ? Fish : item.id === 'valuable' ? Map : item.id === 'misc' ? FlaskConical : item.id === 'baits' || item.id === 'lures' ? Utensils : item.id === 'rods' ? Anchor : Wrench;
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  active
-                    ? 'border-emerald-400/45 bg-emerald-400/15 text-emerald-200'
-                    : 'border-white/10 bg-black/20 text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <span>{item.label}</span>
-                {cnt !== null && <span className="font-mono-num opacity-75">({cnt})</span>}
+              <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={active}
+                className={`inventory-subcategory-chip min-h-[39px] inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-[10px] font-black whitespace-nowrap shrink-0 transition-all cursor-pointer ${active ? 'is-active' : ''}`}>
+                <Icon className="h-3.5 w-3.5" />
+                <span>{item.id === 'amber-products' ? 'Вироби' : item.label}</span>
+                {cnt !== null && <span className="font-mono-num opacity-70">({cnt})</span>}
               </button>
             );
           })}
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto custom-scroll p-5 space-y-5">
+        <div className="inventory-content flex-1 overflow-y-auto custom-scroll p-3 sm:p-5 space-y-5">
           {tab === 'equipment' && (
             <section className="space-y-5">
               <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/25 p-4">
@@ -1173,23 +1166,15 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   </div>;
                 })}
               </div>
-              <section className="space-y-2 rounded-xl border border-amber-200/20 bg-[#171006] p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs font-black text-amber-100">ГОТОВІ БУРШТИНОВІ ВИРОБИ</h4>
-                  <span className="text-[10px] text-amber-200">{amberProducts.length} шт.</span>
-                </div>
-                <p className="text-[10px] text-white/55">Це окремі предмети. Їх можна продати на центральному базарі за гривні, але не обміняти на валюту «Бурштин».</p>
-                {amberProducts.length === 0 ? <p className="rounded-lg border border-white/10 p-3 text-center text-[10px] text-white/45">Готових виробів поки немає. Забери їх у майстерні після завершення роботи.</p> : (
-                  <div className="space-y-2">
-                    {amberProducts.map(product => (
-                      <article key={product.uid} className="flex items-center justify-between gap-3 rounded-lg border border-amber-200/15 bg-black/30 px-3 py-2">
-                        <div className="min-w-0"><b className="block text-xs text-amber-100">{product.name}</b><span className="text-[9px] text-white/50">{product.category} · {AMBER_FRACTION_LABELS[product.fraction]} · {product.weightG.toFixed(2)} г</span></div>
-                        <b className="shrink-0 text-xs text-amber-200">₴ {Math.round(product.marketValueUah).toLocaleString('uk-UA')}</b>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </section>
+
+            </section>
+          )}
+
+          {tab === 'amber-products' && (
+            <section className="space-y-4">
+              <div className="inventory-section-heading flex items-center justify-between gap-3"><div><div className="text-[9px] font-black uppercase tracking-[0.2em]">МАЙСТЕРНЯ · ГОТОВА ПРОДУКЦІЯ</div><h3 className="mt-1 text-base font-black">Бурштинові прикраси та вироби</h3></div><Gem className="h-7 w-7 text-amber-300" /></div>
+              <p className="text-[11px] text-slate-400">Готові вироби — окремі предмети інвентарю. Їх можна продати на центральному базарі за гривні; це не валюта «Бурштин».</p>
+              {amberProducts.length === 0 ? <div className="inventory-empty-state"><Gem className="mx-auto mb-2 h-9 w-9" /><b>Готових виробів поки немає</b><p>Забери їх у майстерні після завершення роботи.</p></div> : <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{amberProducts.map(product => <article key={product.uid} className="inventory-item-card flex items-center justify-between gap-3 rounded-xl border px-3 py-3"><div className="flex min-w-0 items-center gap-3"><div className="inventory-item-art flex h-14 w-14 shrink-0 items-center justify-center rounded-lg"><Gem className="h-8 w-8 text-amber-300" /></div><div className="min-w-0"><b className="block truncate text-xs">{product.name}</b><span className="mt-1 block text-[10px] text-slate-400">{product.category} · {AMBER_FRACTION_LABELS[product.fraction]} · {product.weightG.toFixed(2)} г</span></div></div><b className="shrink-0 text-xs text-amber-200">₴ {Math.round(product.marketValueUah).toLocaleString('uk-UA')}</b></article>)}</div>}
             </section>
           )}
 
@@ -1217,20 +1202,21 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 </section>
               )}
               <section className="space-y-3">
+                <div className="inventory-find-filters flex flex-wrap gap-2">{([{id:'all',label:'Усі'},{id:'scrap',label:'Брухт'},{id:'coins',label:'Монети'},{id:'jewelry',label:'Прикраси'},{id:'relics',label:'Реліквії'}] as const).map(filter => <button key={filter.id} type="button" onClick={() => setFindsFilter(filter.id)} className={`inventory-filter-chip rounded-lg border px-3 py-2 text-[10px] font-black ${findsFilter === filter.id ? 'is-active' : ''}`}>{filter.label}</button>)}</div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
                     <Package className="w-4 h-4 text-amber-300" />
-                    Донні знахідки ({relicsLoot.length})
+                    Знахідки ({filteredRelicsLoot.length})
                   </span>
                   <span className="text-slate-400">Продаються Баризі на Ринку в Бункері</span>
                 </div>
-                {relicsLoot.length === 0 ? (
+                {filteredRelicsLoot.length === 0 ? (
                   <div className="p-8 text-center text-xs text-slate-400 bg-[#070d0a] border border-white/10 rounded-xl">
-                    Донних знахідок поки немає. Закидайте снасть на дно водойм!
+                    У цій підкатегорії поки немає предметів.
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {relicsLoot.map((entry) => {
+                    {filteredRelicsLoot.map((entry) => {
                       const def = LOOT_MAP[entry.itemId];
                       if (!def) return null;
                       return (
