@@ -11,7 +11,7 @@ type Props = { onBack: () => void; gameState: SaveState; locationId?: string; lo
 const PHOTO = `${import.meta.env.BASE_URL}assets/${encodeURIComponent('Приблизити_b6658126_2K.jpg')}`;
 const START = { x: 50, y: 78 };
 const rand = (seed: number) => () => { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-function spotsFor(id: string): Spot[] { const seed = Array.from(id).reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261); const r=rand(seed); return Array.from({length:48},(_,i)=>{const col=i%8,row=Math.floor(i/8);return{id:`${id}-amber-${i+1}`,x:9+col*11.7+(r()-.5)*2.4,y:15+row*13.8+(r()-.5)*2.4};}); }
+function spotsFor(id: string): Spot[] { const seed = Array.from(id).reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261); const r=rand(seed); return Array.from({length:240},(_,i)=>{const col=i%15,row=Math.floor(i/15);return{id:`${id}-amber-${i+1}`,x:5+col*(90/14)+(r()-.5)*1.4,y:7+row*(86/15)+(r()-.5)*1.4};}); }
 const FRACTIONS: FractionRule[] = [
  {id:'minus',label:'Мінус',chance:90,min:0.1,max:1.99},
  {id:'two',label:'Двоєчка',chance:5,min:2,max:4.99},
