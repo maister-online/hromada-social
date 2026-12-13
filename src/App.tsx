@@ -1535,11 +1535,11 @@ export default function App() {
 
   const handleBuyVehicle = useCallback((vehicleId: string): boolean => {
     const vehicles = {
-      scooter: { name: 'Скутер', currency: 'credits' as const, priceUah: 50_000 },
-      motorcycle: { name: 'Мотоцикл', currency: 'credits' as const, priceUah: 70_000 },
-      quad_bike: { name: 'Квадроцикл', currency: 'amber' as const, priceUah: 350_000 },
-      uaz: { name: 'УАЗ', currency: 'amber' as const, priceUah: 450_000 },
-      land_rover_defender: { name: 'Land Rover Defender', currency: 'gold' as const, priceGold: 20 },
+      scooter: { name: 'Скутер', currency: 'credits' as const, priceUah: 50_000, priceGold: 0 },
+      motorcycle: { name: 'Мотоцикл', currency: 'credits' as const, priceUah: 70_000, priceGold: 0 },
+      quad_bike: { name: 'Квадроцикл', currency: 'amber' as const, priceUah: 350_000, priceGold: 0 },
+      uaz: { name: 'УАЗ', currency: 'amber' as const, priceUah: 450_000, priceGold: 0 },
+      land_rover_defender: { name: 'Land Rover Defender', currency: 'gold' as const, priceUah: 0, priceGold: 20 },
     };
     const vehicle = vehicles[vehicleId as keyof typeof vehicles];
     const current = stateRef.current;
