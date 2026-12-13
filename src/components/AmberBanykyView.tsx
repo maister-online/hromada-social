@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Flashlight, Shovel, MapPinned, Play, Check, Undo2, X } from 'lucide-react';
+import { Flashlight, Shovel, MapPinned, Play, Check, Undo2, X, Trash2 } from 'lucide-react';
 import type { AmberFractionId, AmberPiece, SaveState } from '../game/types';
 import { Stalker3D } from './Stalker3D';
 
@@ -78,6 +78,8 @@ export const AmberBanykyView: React.FC<Props> = ({onBack,gameState,locationId='a
  const startBarrierDrawing=()=>{setDraft([]);setDraftCursor(null);setDrawing(true);setMessage('Малюй контур: торкайся карти в кожній точці. Потрібно щонайменше 3 точки.');};
  const finishBarrierDrawing=()=>{setDrawing(false);setDraftCursor(null);setMessage(draft.length>=3?'Контур готовий. Натисни «ЗБЕРЕГТИ».':'Додай ще точки — для перешкоди потрібно мінімум 3.');};
  const saveBarrier=()=>{if(draft.length<3){setMessage('Для контуру потрібно щонайменше три точки.');return;}const next=[...obstacles,{id:`amber-${Date.now()}`,points:draft}];try{localStorage.setItem(`amber-obstacles-v1-${locationId}`,JSON.stringify(next));setObstacles(next);setDraft([]);setDraftCursor(null);setDrawing(false);setEditing(false);setMessage('Перешкоду збережено для цієї локації.');}catch{setMessage('Не вдалося зберегти контур у пам’яті браузера.');}};
+ const removeBarrier=(id:string)=>{const next=obstacles.filter(poly=>poly.id!==id);try{localStorage.setItem(`amber-obstacles-v1-${locationId}`,JSON.stringify(next));setObstacles(next);setMessage('Перешкоду видалено. Прохід у цьому місці вільний.');}catch{setMessage('Не вдалося оновити перешкоди в пам’яті браузера.');}};
+ const removeAllBarriers=()=>{try{localStorage.removeItem(`amber-obstacles-v1-${locationId}`);setObstacles([]);setMessage('Усі перешкоди цієї локації видалено.');}catch{setMessage('Не вдалося видалити перешкоди з пам’яті браузера.');}};
  return <main className="amber-banyky-screen fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-[#090b08] text-white select-none">
   <div ref={mapRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="absolute inset-0 overflow-hidden" style={{touchAction:'none'}}>
    {!imageFailed?<img src={imageUrl} alt={locationName} onError={()=>setImageFailed(true)} draggable={false} className="absolute inset-0 h-full w-full object-cover object-center"/>:<div className="absolute inset-0 flex items-center justify-center bg-[#151b14]">Не вдалося завантажити фото.</div>}
@@ -101,6 +103,8 @@ export const AmberBanykyView: React.FC<Props> = ({onBack,gameState,locationId='a
       {!drawing&&<button onClick={startBarrierDrawing} className="flex min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-emerald-500 px-2 text-[10px] font-black text-black"><Play size={14}/> ПОЧАТИ МАЛЮВАТИ</button>}
       {drawing&&<button onClick={finishBarrierDrawing} className="flex min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-sky-400 px-2 text-[10px] font-black text-black"><Check size={14}/> ЗАВЕРШИТИ КОНТУР</button>}
       <div className="my-1 text-center text-[9px] text-white/80">Точок: {draft.length} · мінімум 3</div>
+      {obstacles.length>0&&<div className="mt-2 max-h-32 space-y-1 overflow-y-auto rounded-lg border border-white/10 p-1"><div className="px-1 text-[9px] font-bold text-amber-200">НАЯВНІ ПЕРЕШКОДИ</div>{obstacles.map((poly,index)=><div key={poly.id} className="flex items-center justify-between gap-2 rounded bg-white/10 px-2 py-1"><span className="text-[9px]">Контур {index+1} · {poly.points.length} точок</span><button type="button" onClick={()=>removeBarrier(poly.id)} className="flex min-h-8 shrink-0 items-center gap-1 rounded bg-rose-700 px-2 text-[9px] font-black"><Trash2 size={12}/> ВИДАЛИТИ</button></div>)}</div>}
+      {obstacles.length>1&&<button type="button" onClick={removeAllBarriers} className="min-h-9 w-full rounded-lg border border-rose-400/50 bg-rose-950/70 px-2 text-[9px] font-black text-rose-100">ВИДАЛИТИ ВСІ ПЕРЕШКОДИ</button>}
       <button onClick={()=>setDraft(d=>d.slice(0,-1))} disabled={!draft.length} className="mb-1 flex min-h-9 w-full items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 text-[9px] font-bold disabled:opacity-30"><Undo2 size={13}/> СКАСУВАТИ ТОЧКУ</button>
       <button onClick={saveBarrier} disabled={drawing||draft.length<3} className="mb-1 min-h-10 w-full rounded-lg bg-amber-400 px-2 text-[10px] font-black text-black disabled:opacity-30">ЗБЕРЕГТИ ПЕРЕШКОДУ</button>
       <button onClick={()=>{setDraft([]);setDraftCursor(null);setDrawing(false);}} className="min-h-8 w-full rounded-lg border border-white/15 text-[9px] font-bold">ОЧИСТИТИ ЧЕРНЕТКУ</button>
