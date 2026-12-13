@@ -207,7 +207,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const countBadge = (id: InventoryTabId) => {
     switch (id) {
       case 'equipment':
-        return equipmentSlots.length + gameState.equippedAccessoryIds.length;
+        return gameState.equippedGearIds.length + gameState.equippedAccessoryIds.length;
       case 'rods':
         return gameState.ownedRodIds.length;
       case 'reels':
@@ -221,7 +221,11 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'sinkers':
         return gameState.ownedSinkerIds.length;
       case 'rigs':
-        return gameState.ownedBottomRigIds.filter((x) => x !== 'brig_none').length;
+        return gameState.ownedBottomRigIds.filter((x) => x !== 'brig_none').length + gameState.ownedFeederIds.length + gameState.ownedAccessoryIds.length;
+      case 'baits':
+        return Object.values(gameState.baitInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.flavoringInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.groundbaitInventory).reduce((sum, qty) => sum + qty, 0);
+      case 'lures':
+        return BAITS.filter((bait) => bait.category === 'lure').reduce((sum, bait) => sum + (gameState.baitInventory[bait.id] ?? 0), 0);
       case 'fish':
         return fishInKeepnet.length;
       case 'wildlife':
