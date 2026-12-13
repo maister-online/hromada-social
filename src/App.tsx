@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Backpack, ChevronDown, ChevronUp, Coins, Gem, Map as MapIcon, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Coins, Gem, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
 const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
 const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
 const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
@@ -2603,6 +2603,31 @@ export default function App() {
           onOpenQuests={openQuests}
         />
       )}
+      {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && (
+        <nav aria-label="Навігація гри" className="game-primary-dock fixed z-[140]" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
+            className="game-dock-button" aria-label="Відкрити чат" title="Чат">
+            <MessageCircle className="h-7 w-7" />
+          </button>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); openInventory(); }}
+            className="game-dock-button" aria-label="Відкрити рюкзак" title="Рюкзак">
+            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-9 w-9 rounded-full object-contain" />
+          </button>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); openProfile(); }}
+            className="game-dock-button" aria-label="Мій акаунт" title="Мій акаунт">
+            {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <UserRound className="h-7 w-7" />}
+          </button>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
+            className="game-dock-button" aria-label="Відкрити карту" title="Карта">
+            <img src={MAP_IMAGE_URL} alt="" className="h-9 w-9 rounded-full object-cover" />
+          </button>
+        </nav>
+      )}
+
 {screen !== 'TITLE' && screen !== 'HOME' && cloudSaveReady && <CityChat externalTrigger hidden={showProfile || showInventory || showJournal || showQuests} />}
 
       {showProfile && (
@@ -2710,10 +2735,6 @@ export default function App() {
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5">
                   <button type="button" onClick={handleToggleMute} aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'} aria-pressed={!muted} title={muted ? 'Увімкнути звук' : 'Вимкнути звук'} className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-200/15 bg-amber-300/10 text-amber-100 active:bg-white/10">{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
-                  {screen !== 'HOME' && <button type="button" onClick={() => window.dispatchEvent(new Event('polissia:open-chat'))} aria-label="Чат" title="Чат" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-300/10 text-emerald-100 active:bg-white/10"><MessageCircle className="h-5 w-5" /></button>}
-                  <button type="button" onClick={openInventory} aria-label="Рюкзак" title="Рюкзак" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-300/10 text-emerald-100 active:bg-white/10"><Backpack className="h-5 w-5" /></button>
-                  <button type="button" onClick={openProfile} aria-label="Акаунт" title="Акаунт" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-300/10 text-emerald-100 active:bg-white/10">{user.photoURL ? <img src={user.photoURL} alt="" className="h-5 w-5 rounded-full object-cover" /> : <UserRound className="h-5 w-5" />}</button>
-                  <button type="button" onClick={() => { closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }} aria-label="Карта" title="Карта" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-200/15 bg-emerald-300/10 text-emerald-100 active:bg-white/10"><MapIcon className="h-5 w-5" /></button>
                 </div>
                 <span aria-label="Ігровий час" title={`День ${gameState.day}`} className="flex shrink-0 items-center rounded-lg border border-sky-200/15 bg-sky-300/10 px-1.5 py-1 text-[9px] font-black tabular-nums text-sky-100">{formatClock(gameState.timeOfDay).clock}</span>
                 <button type="button" onClick={toggleTopPanel} aria-label="Сховати всю панель" title="Сховати всю панель" aria-expanded="true" className="flex h-9 w-7 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-black/35 text-white shadow-md active:scale-95">
