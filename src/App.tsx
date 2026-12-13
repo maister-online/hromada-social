@@ -1014,7 +1014,7 @@ export default function App() {
         ? (prev.amberSpotCooldownsByLocation ?? {})
         : {
             ...(prev.amberSpotCooldownsByLocation ?? {}),
-            [locationId]: { ...currentCooldowns, [spotId]: now + 30 * 60 * 1000 },
+            [locationId]: { ...currentCooldowns, [spotId]: now + 5 * 60 * 1000 },
           },
       amberRawPieces: rawFinds.length + newPieces.length,
       amberRawFinds: [...rawFinds, ...newPieces],
