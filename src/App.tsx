@@ -541,7 +541,7 @@ export default function App() {
         id, name, category, rarity, sellValue, description, accentColor, iconKey, marketGroup,
       }));
     chapelGameFrameRef.current?.contentWindow?.postMessage(
-      { type: 'polissia:chapel-sync-found', relicIds, lootItems },
+      { type: 'polissia:chapel-sync-found', relicIds, lootItems, detectorLevel: current.detectorLevel },
       window.location.origin
     );
   }, []);
