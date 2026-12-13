@@ -2624,6 +2624,15 @@ export default function App() {
           className="fixed inset-0 z-[1] h-[100dvh] w-screen border-0 bg-[#0e1410]"
           allow="autoplay; fullscreen"
           referrerPolicy="same-origin"
+          onLoad={(event) => {
+            const relicIds = stateRef.current.foundLoot
+              .filter((entry) => entry.locationId === 'forgotten_chapel' && entry.uid.startsWith('forgotten-chapel:'))
+              .map((entry) => entry.uid.slice('forgotten-chapel:'.length));
+            event.currentTarget.contentWindow?.postMessage(
+              { type: 'polissia:chapel-sync-found', relicIds },
+              window.location.origin
+            );
+          }}
         />
       )}
 
