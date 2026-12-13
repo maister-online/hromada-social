@@ -111,10 +111,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 }) => {
   const [tab, setTab] = useState<InventoryTabId>(initialTab);
   const [findsFilter, setFindsFilter] = useState<'all' | 'scrap' | 'coins' | 'jewelry' | 'relics'>('all');
+  const [gearFilter, setGearFilter] = useState<'all' | 'detector' | 'magnet'>('all');
 
   const amberPieces = gameState.amberRawFinds ?? [];
   const amberWeightTotal = amberPieces.reduce((sum, piece) => sum + (Number(piece.weightG) || 0), 0);
   const amberProducts = gameState.amberProducts ?? [];
+  const detectorTools = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing'));
+  const visibleDetectorTools = detectorTools.filter((g) => gearFilter === 'all' || (gearFilter === 'detector' ? g.id === 'gear_metal_detector' : g.id === 'gear_magnet_fishing'));
   const keepnetDef = KEEPNET_UPGRADES[gameState.keepnetLevel - 1] ?? KEEPNET_UPGRADES[0];
   const consumables = LOOT_ITEMS.filter((i) => i.category === 'consumable');
   const miscConsumables = consumables.filter((i) => i.id !== 'mdx_treasure_map');
@@ -1006,16 +1009,15 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
           {tab === 'gear' && (
             <section className="space-y-4">
-              <h3 className="text-xs font-semibold text-slate-300">
-                Металошукач і магніт — у рюкзаку можуть бути обидва, але оснастити можна тільки один
-              </h3>
-              {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).length === 0 ? (
+              <div className="inventory-section-heading flex items-center justify-between gap-3"><div><div className="text-[9px] font-black uppercase tracking-[0.2em]">ПОШУКОВЕ СПОРЯДЖЕННЯ</div><h3 className="mt-1 text-base font-black">Металопошук</h3><p className="mt-1 text-[10px] text-slate-400">Металошукач і магніт — різні інструменти. Одночасно можна оснастити тільки один.</p></div><ScanSearch className="h-7 w-7 text-amber-200" /></div>
+              <div className="inventory-find-filters flex flex-wrap gap-2">{([{id:'all',label:'Усе спорядження',count:detectorTools.length},{id:'detector',label:'Металошукач',count:detectorTools.filter(g=>g.id==='gear_metal_detector').length},{id:'magnet',label:'Магніт',count:detectorTools.filter(g=>g.id==='gear_magnet_fishing').length}] as const).map(filter => <button key={filter.id} type="button" onClick={() => setGearFilter(filter.id)} className={\`inventory-filter-chip rounded-lg border px-3 py-2 text-[10px] font-black \${gearFilter === filter.id ? 'is-active' : ''}\`}>{filter.label} ({filter.count})</button>)}</div>
+              {detectorTools.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-400 bg-[#070d0a] border border-white/10 rounded-xl">
                   Металошукач і пошуковий магніт поки не додані до спорядження.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && (g.id === 'gear_metal_detector' || g.id === 'gear_magnet_fishing')).map((g) => {
+                  {visibleDetectorTools.map((g) => {
                     const active = gameState.equippedGearIds.includes(g.id);
                     const otherToolActive = gameState.equippedGearIds.some((id) => (id === 'gear_metal_detector' || id === 'gear_magnet_fishing') && id !== g.id);
                     return (
