@@ -3503,6 +3503,36 @@ const EXTRA_ROWS = [
     "weight": 0.004,
     "color": "#fbbf24",
     "icon": "scrap"
+  },
+  {
+    "id": "chapel_relic_common",
+    "name": "Реліквія Забутої каплиці",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "common",
+    "base": 65,
+    "weight": 0.025,
+    "color": "#a8a29e",
+    "icon": "scrap"
+  },
+  {
+    "id": "chapel_relic_rare",
+    "name": "Старовинна реліквія Забутої каплиці",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "rare",
+    "base": 280,
+    "weight": 0.018,
+    "color": "#c084fc",
+    "icon": "scrap"
+  },
+  {
+    "id": "chapel_relic_legendary",
+    "name": "Священна реліквія Забутої каплиці",
+    "group": "Легендарні коштовності",
+    "rarity": "legendary",
+    "base": 1250,
+    "weight": 0.012,
+    "color": "#fbbf24",
+    "icon": "scrap"
   }
 ] as const;
 
