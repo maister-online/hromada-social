@@ -82,7 +82,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   onToggleMute,
 }) => {
   const [selectedId, setSelectedId] = useState<LocationId>(
-    currentLocationId === 'rokitne_bunker' || currentLocationId === 'rokitne_city' ? 'tomashgorod' : currentLocationId
+    currentLocationId === 'rokitne_bunker' || currentLocationId === 'rokitne_city' ? 'tomashgorod' : currentLocationId === 'forgotten_chapel' ? 'snovydovychi' : currentLocationId
   );
   const [mapImgErr, setMapImgErr] = useState(false);
   const isMapAdmin = userId === 'hopzl7sDg6RIIXXZw8hXIoyxbX93';
@@ -559,7 +559,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
 
             {/* Player stalker: compact animated 3D actor anchored to the current map location. */}
             {(() => {
-              const playerLoc = LOCATIONS[currentLocationId] ?? selectedLoc;
+              const playerLoc = currentLocationId === 'forgotten_chapel' ? LOCATIONS.snovydovychi : LOCATIONS[currentLocationId] ?? selectedLoc;
               const playerPos = getMapPosition(playerLoc.id, playerLoc.mapX, playerLoc.mapY);
               const invScale = 1 / Math.max(1, Math.pow(zoom, 0.52));
               return (
