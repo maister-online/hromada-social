@@ -4,7 +4,7 @@ import { groundHeightAt } from './terrain';
 export type RelicMetalType = 'Залізо' | 'Мідь / Бронза' | 'Срібло' | 'Золото';
 export type RelicRarity = 'common' | 'rare' | 'legendary';
 
-export interface RelicDefinition {
+export interface RelicSpotDefinition {
   id: string;
   name: string;
   era: string;
@@ -29,21 +29,6 @@ export interface ChapelLootItem {
   accentColor: string;
   iconKey: string;
   marketGroup?: string;
-}
-
-export interface RelicSpotDefinition {
-  id: string;
-  name: string;
-  era: string;
-  metal: RelicMetalType;
-  vdi: number;
-  depthCm: number;
-  valuePts: number;
-  rarity: RelicRarity;
-  description: string;
-  x: number;
-  z: number;
-  shape: 'coin' | 'cross' | 'pipe' | 'horseshoe' | 'key' | 'ring' | 'fibula' | 'pot' | 'button' | 'bell' | 'spear';
 }
 
 export interface RelicDefinition extends RelicSpotDefinition {
