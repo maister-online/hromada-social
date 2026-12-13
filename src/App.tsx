@@ -2843,7 +2843,7 @@ export default function App() {
           {topPanelExpanded ? (
             <header aria-label="Панель гри" className="fixed inset-x-0 top-0 z-[190] border-b border-emerald-100/20 bg-gradient-to-b from-[#101c16]/95 to-[#07100c]/90 px-1 pt-[env(safe-area-inset-top)] shadow-[0_4px_18px_rgba(0,0,0,.48)] backdrop-blur-lg">
               <div className="flex h-12 w-full items-center gap-1 overflow-hidden whitespace-nowrap">
-                <button type="button" onClick={() => { closeGamePanels(); if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : 'FISHING'); else if (screen === 'BUNKER' && showBunkerMap) setShowBunkerMap(false); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-9 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-100/25 bg-emerald-950/55 text-emerald-100 shadow-inner active:scale-95">
+                <button type="button" onClick={() => { closeGamePanels(); if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : currentLoc.is3D ? 'CHAPEL_3D' : 'FISHING'); else if (screen === 'BUNKER' && showBunkerMap) setShowBunkerMap(false); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-9 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-100/25 bg-emerald-950/55 text-emerald-100 shadow-inner active:scale-95">
                   <ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
                 </button>
                 <div aria-label="Баланс гравця" className="flex min-w-0 flex-1 items-center justify-start gap-1 overflow-hidden">
