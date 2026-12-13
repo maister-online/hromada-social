@@ -101,18 +101,17 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapAc
   const epicPool = detectorItems.filter((item) => item.rarity === 'epic');
   const legendaryPool = detectorItems.filter((item) => item.rarity === 'legendary');
 
-  // Порожня яма — 28%: частіше знаходимо звичайний металобрухт.
-  // На кожному рівні сума категорій знахідок дорівнює 72%; рідкісні
-  // предмети залишаються рідкісними, а апгрейд поступово покращує шанси.
-  const EMPTY_PIT_CHANCE = 28;
-  // Shared detector balance for every 2D location and the 3D Forgotten Chapel.
-  // The 28% empty-pit chance stays unchanged; Rare+ rises gradually with detector level.
+  // 20% — порожній сигнал. Решта 80% розподіляється так само,
+  // як у 3D-каплиці: менше брухту, більше шансів на цінні знахідки.
+  const EMPTY_PIT_CHANCE = 20;
+  // Одна таблиця шансів для всіх 2D-локацій і 3D «Забутої каплиці».
+  // Покращення приладу поступово зміщує випадання від брухту до рідкісних речей.
   const chancesByLevel = [
-    { junk: 52, common: 11, rare: 6, epic: 2, legendary: 1 },
-    { junk: 51, common: 11.5, rare: 6.2, epic: 2.1, legendary: 1.2 },
-    { junk: 50, common: 12, rare: 6.5, epic: 2.2, legendary: 1.3 },
-    { junk: 48.5, common: 12.5, rare: 7, epic: 2.5, legendary: 1.5 },
-    { junk: 47, common: 13, rare: 7.5, epic: 2.8, legendary: 1.7 },
+    { junk: 55, common: 12, rare: 8, epic: 3, legendary: 2 },
+    { junk: 53, common: 12, rare: 10, epic: 3, legendary: 2 },
+    { junk: 51, common: 13, rare: 11, epic: 3, legendary: 2 },
+    { junk: 49, common: 13, rare: 12, epic: 4, legendary: 2 },
+    { junk: 47, common: 14, rare: 13, epic: 4, legendary: 2 },
   ];
   const baseChances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
   const baseNormal = baseChances.common + baseChances.rare + baseChances.epic + baseChances.legendary;
@@ -882,7 +881,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
         seededRandom((cycleNow * 7919 + spotIndex + locationSeed) ^ 73021),
         detectorLevel,
         Boolean(gameState.treasureMapActive),
-        target.siteType !== 'field'
+        false
       );
       if (gameState.treasureMapActive) onConsumeTreasureMap();
       if (!item) {
