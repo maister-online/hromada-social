@@ -1,4 +1,4 @@
-export type ScreenMode = 'TITLE' | 'MAP' | 'FISHING' | 'BUNKER' | 'HOME' | 'CITY' | 'DETECTOR' | 'AMBER_BANYKY';
+export type ScreenMode = 'TITLE' | 'MAP' | 'FISHING' | 'BUNKER' | 'HOME' | 'CITY' | 'DETECTOR' | 'AMBER_BANYKY' | 'CHAPEL_3D';
 
 export type WaterType = 'river' | 'lake' | 'swamp' | 'anomaly_lake';
 
@@ -16,7 +16,8 @@ export type LocationId =
   | 'kysorychi'
   | 'karpylivka'
   | 'borove'
-  | 'rivnensky_reserve';
+  | 'rivnensky_reserve'
+  | 'forgotten_chapel';
 
 export type CharacterId = 'taras' | 'baryga' | 'oleg' | 'velychko';
 
@@ -59,6 +60,7 @@ export interface LocationDef {
   regionLabel: string;
   isBunker?: boolean;
   isCity?: boolean;
+  is3D?: boolean;
   backdropPhotoUrl?: string;
   depthRangeM: [number, number];
   waterType: WaterType;
