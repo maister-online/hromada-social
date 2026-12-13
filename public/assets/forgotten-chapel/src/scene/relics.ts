@@ -509,7 +509,7 @@ export class RelicsManager {
       const rarity = rarityForItem(item);
       const def: RelicDefinition = {
         ...spot,
-        id: `chapel_spot_${String(index + 1).padStart(2, '0')}`,
+        id: spot.id,
         itemId: item.id,
         name: item.name,
         era: 'Знахідка металошукача · Полісся',
@@ -537,15 +537,14 @@ export class RelicsManager {
 
   public restoreFoundIds(ids: string[]): void {
     const foundIds = new Set(ids);
-    this.relics.forEach((relic, index) => {
-      // Keep old save IDs valid when migrating from the previous chapel relic list.
-      const legacyId = POLISSYA_RELICS[index]?.id;
-      if ((!foundIds.has(relic.id) && (!legacyId || !foundIds.has(legacyId))) || relic.found) return;
+    for (const relic of this.relics) {
+      // Keep the original saved spot IDs so older saves never rediscover the same find.
+      if (!foundIds.has(relic.id) || relic.found) continue;
       relic.found = true;
       relic.revealProgress = 1;
       relic.mesh.visible = true;
       relic.mesh.position.y = relic.worldPos.y + 0.46;
-    });
+    }
   }
 
   public getNearestSignal(coilX: number, coilZ: number): {
