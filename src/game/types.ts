@@ -494,6 +494,7 @@ export interface SaveState {
   amberRawFinds?: AmberPiece[];
   amberWashedFinds?: AmberPiece[];
   amberFindsByLocation?: Record<string, string[]>;
+  amberSpotCooldownsByLocation?: Record<string, Record<string, number>>;
   amberWorkshopJobs?: AmberWorkshopJob[];
   amberProducts?: AmberProduct[];
   amberConsumedRawUids?: string[];
