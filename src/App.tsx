@@ -65,6 +65,19 @@ const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
 const SAVE_META_KEY = `${SAVE_KEY}_meta`;
 const SAVE_BACKUP_META_KEY = `${SAVE_KEY}_backup_meta`;
 
+function rollChapelContainerContents(item: LootItemDef): { itemId: string; count: number }[] {
+  const available = [...(item.containerContents ?? [])];
+  if (!available.length) return [];
+  const wanted = Math.min(available.length, 2 + Math.floor(Math.random() * 4));
+  const contents: { itemId: string; count: number }[] = [];
+  while (contents.length < wanted && available.length) {
+    const index = Math.floor(Math.random() * available.length);
+    const [itemId] = available.splice(index, 1);
+    contents.push({ itemId, count: 1 + Math.floor(Math.random() * 3) });
+  }
+  return contents;
+}
+
 function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
   try {
     const current = localStorage.getItem(SAVE_KEY);
@@ -1461,6 +1474,7 @@ export default function App() {
       if (!item || item.category === 'consumable') return;
 
       processedChapelRelicsRef.current.add(uid);
+      const contents = rollChapelContainerContents(item);
       handleFindLoot(item, {
         uid,
         itemId,
@@ -1469,6 +1483,7 @@ export default function App() {
         value: item.sellValue,
         depthLayer: 'bottom',
         conditionPct: 100,
+        ...(contents.length ? { contents } : {}),
       });
     };
 
