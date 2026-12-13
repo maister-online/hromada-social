@@ -105,12 +105,14 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapAc
   // На кожному рівні сума категорій знахідок дорівнює 72%; рідкісні
   // предмети залишаються рідкісними, а апгрейд поступово покращує шанси.
   const EMPTY_PIT_CHANCE = 28;
+  // Shared detector balance for every 2D location and the 3D Forgotten Chapel.
+  // The 28% empty-pit chance stays unchanged; Rare+ rises gradually with detector level.
   const chancesByLevel = [
-    { junk: 64.5, common: 6, rare: 1.1, epic: 0.3, legendary: 0.1 },
-    { junk: 63, common: 7, rare: 1.5, epic: 0.4, legendary: 0.1 },
-    { junk: 60.5, common: 8.5, rare: 2.2, epic: 0.6, legendary: 0.2 },
-    { junk: 57.5, common: 10, rare: 3.2, epic: 0.9, legendary: 0.4 },
-    { junk: 55, common: 11, rare: 4, epic: 1.4, legendary: 0.6 },
+    { junk: 52, common: 11, rare: 6, epic: 2, legendary: 1 },
+    { junk: 51, common: 11.5, rare: 6.2, epic: 2.1, legendary: 1.2 },
+    { junk: 50, common: 12, rare: 6.5, epic: 2.2, legendary: 1.3 },
+    { junk: 48.5, common: 12.5, rare: 7, epic: 2.5, legendary: 1.5 },
+    { junk: 47, common: 13, rare: 7.5, epic: 2.8, legendary: 1.7 },
   ];
   const baseChances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
   const baseNormal = baseChances.common + baseChances.rare + baseChances.epic + baseChances.legendary;
@@ -285,7 +287,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const [result, setResult] = useState<{ item: LootItemDef | null; message: string; value?: number; conditionPct?: number } | null>(null);
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
-  const detectorLevel = 1;
+  const detectorLevel = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
   const detectorStats = { range: 27, maxDepth: 1, precision: 0.82 };
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
   const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
