@@ -17,6 +17,7 @@ const INITIAL_DETECTOR: DetectorHudState = {
   camHeadingDeg: 352,
   nearestBearingDeg: null,
   nearestSignalMeters: null,
+  depthCm: null,
 };
 
 export default function App() {

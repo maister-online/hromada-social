@@ -43,6 +43,7 @@ export interface DetectorHudState {
   camHeadingDeg: number;
   nearestBearingDeg: number | null;
   nearestSignalMeters: number | null;
+  depthCm: number | null;
 }
 
 export interface DiscoveredRelicInfo {
@@ -860,6 +861,7 @@ export const PolissyaViewport = forwardRef<PolissyaViewportHandle, PolissyaViewp
                 camHeadingDeg,
                 nearestBearingDeg,
                 nearestSignalMeters,
+                depthCm: relic && signal > 0.14 ? relic.depthCm : null,
               });
             }
           } else {

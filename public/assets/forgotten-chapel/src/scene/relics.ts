@@ -535,11 +535,32 @@ function relicShapeForItem(item: ChapelLootItem, fallback: RelicSpotDefinition['
 }
 
 function metalForItem(item: ChapelLootItem): RelicMetalType {
-  if (item.marketGroup === 'jewelry' || item.marketGroup === 'coins') {
-    return item.rarity === 'legendary' || item.rarity === 'epic' ? 'Золото' : 'Срібло';
-  }
+  if (item.marketGroup === 'scrap') return 'Залізо';
+  if (item.marketGroup === 'coins') return item.rarity === 'legendary' ? 'Золото' : 'Срібло';
+  if (item.marketGroup === 'jewelry') return item.rarity === 'epic' || item.rarity === 'legendary' ? 'Золото' : 'Срібло';
   if (item.marketGroup === 'relics' || item.marketGroup === 'artifacts') return 'Мідь / Бронза';
   return 'Залізо';
+}
+
+function detectorVdiForItem(item: ChapelLootItem): number {
+  const groupBase: Record<string, number> = {
+    scrap: 22,
+    relics: 48,
+    jewelry: 66,
+    coins: 78,
+    artifacts: 84,
+  };
+  const rarityOffset: Record<string, number> = {
+    common: -5,
+    uncommon: 0,
+    rare: 4,
+    epic: 7,
+    legendary: 9,
+  };
+  const seed = [...item.id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+  const stableVariation = (seed % 13) - 6;
+  const base = groupBase[item.marketGroup ?? 'relics'] ?? 48;
+  return THREE.MathUtils.clamp(base + (rarityOffset[item.rarity] ?? 0) + stableVariation, 1, 99);
 }
 
 function rarityForItem(item: ChapelLootItem): RelicRarity {
@@ -588,8 +609,8 @@ export class RelicsManager {
         name: item.name,
         era: 'Знахідка металошукача · Полісся',
         metal: metalForItem(item),
-        vdi: item.rarity === 'legendary' ? 96 : item.rarity === 'epic' ? 89 : item.rarity === 'rare' ? 78 : item.rarity === 'uncommon' ? 57 : 34,
-        depthCm: 9 + ((index * 7) % 21),
+        vdi: detectorVdiForItem(item),
+        depthCm: spot.depthCm,
         valuePts: item.sellValue,
         rarity,
         description: item.description,

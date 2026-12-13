@@ -12,6 +12,7 @@ const TitleScreen = lazy(() => import('./components/TitleScreen').then((m) => ({
 const HomeView = lazy(() => import('./components/HomeView').then((m) => ({ default: m.HomeView })));
 const CityView = lazy(() => import('./components/CityView').then((m) => ({ default: m.CityView })));
 const AmberBanykyView = lazy(() => import('./components/AmberBanykyView').then((m) => ({ default: m.AmberBanykyView })));
+import { ChapelDiscoveryModal } from './components/ChapelDiscoveryModal';
 const PlayerProfileModal = lazy(() => import('./online/PlayerProfileModal').then((m) => ({ default: m.PlayerProfileModal })));
 const CityChat = lazy(() => import('./online/CityChat').then((m) => ({ default: m.CityChat })));
 import { WindowSystem } from './online/WindowSystem';
@@ -463,6 +464,7 @@ export default function App() {
   const [showQuests, setShowQuests] = useState(false);
   const [showJournal, setShowJournal] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [chapelDiscovery, setChapelDiscovery] = useState<{ itemId: string; vdi: number; metal: string; depthCm: number } | null>(null);
   const [showBunkerMap, setShowBunkerMap] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -1462,10 +1464,13 @@ export default function App() {
   useEffect(() => {
     const handleChapelRelicMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      const message = event.data as { type?: string; relic?: { id?: unknown; itemId?: unknown } } | null;
+      const message = event.data as { type?: string; relic?: { id?: unknown; itemId?: unknown; vdi?: unknown; metal?: unknown; depthCm?: unknown } } | null;
       if (message?.type !== 'polissia:chapel-relic-found' || !message.relic) return;
       const spotId = typeof message.relic.id === 'string' ? message.relic.id : '';
       const itemId = typeof message.relic.itemId === 'string' ? message.relic.itemId : '';
+      const vdi = typeof message.relic.vdi === 'number' ? Math.round(message.relic.vdi) : 0;
+      const metal = typeof message.relic.metal === 'string' ? message.relic.metal : 'Невідомий метал';
+      const depthCm = typeof message.relic.depthCm === 'number' ? Math.round(message.relic.depthCm) : 0;
       if (!spotId || !/^(md_|mdx_)/.test(itemId)) return;
 
       const uid = `forgotten-chapel:${spotId}`;
@@ -1474,6 +1479,7 @@ export default function App() {
       if (!item || item.category === 'consumable') return;
 
       processedChapelRelicsRef.current.add(uid);
+      setChapelDiscovery({ itemId, vdi, metal, depthCm });
       const contents = rollChapelContainerContents(item);
       handleFindLoot(item, {
         uid,
@@ -2844,6 +2850,10 @@ export default function App() {
           onUseConsumable={handleUseConsumable}
           onClose={closeGamePanels}
         />
+      )}
+
+      {chapelDiscovery && (
+        <ChapelDiscoveryModal itemId={chapelDiscovery.itemId} vdi={chapelDiscovery.vdi} metal={chapelDiscovery.metal} depthCm={chapelDiscovery.depthCm} onClose={() => setChapelDiscovery(null)} />
       )}
 
       {showJournal && (
