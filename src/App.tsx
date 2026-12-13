@@ -455,8 +455,16 @@ export default function App() {
   const snovydovychiMusicRef = useRef<HTMLAudioElement | null>(null);
   const wasSnovydovychiAreaRef = useRef(false);
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem('polissia_audio_muted_v1') === 'true'; } catch { return false; } });
-  const [topPanelExpanded, setTopPanelExpanded] = useState(() => { try { return localStorage.getItem('polissia_top_panel_expanded_v1') !== 'false'; } catch { return true; } });
-  const toggleTopPanel = () => setTopPanelExpanded((expanded) => { const next = !expanded; try { localStorage.setItem('polissia_top_panel_expanded_v1', String(next)); } catch { /* panel state is optional */ } return next; });
+  // Кожна нова локація починається зі згорнутої верхньої панелі.
+  // Гравець відкриває її вручну кнопкою; старе збережене значення не повинно
+  // автоматично розкривати меню під час наступного входу в зону.
+  const [topPanelExpanded, setTopPanelExpanded] = useState(false);
+  const toggleTopPanel = () => setTopPanelExpanded((expanded) => !expanded);
+
+  useEffect(() => {
+    setTopPanelExpanded(false);
+    try { localStorage.setItem('polissia_top_panel_expanded_v1', 'false'); } catch { /* optional preference */ }
+  }, [screen, gameState.currentLocationId]);
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
   const [showInventory, setShowInventory] = useState(false);
   const [inventoryInitialTab, setInventoryInitialTab] = useState<'equipment' | 'finds'>('equipment');
