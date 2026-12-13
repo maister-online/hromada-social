@@ -428,6 +428,7 @@ export default function App() {
   const [existingSave] = useState<SaveState | null>(() => loadSavedGame());
   const [gameState, setGameState] = useState<SaveState>(() => existingSave ?? createFreshSave());
   const [screen, setScreen] = useState<ScreenMode>('TITLE');
+  const processedChapelRelicsRef = useRef<Set<string>>(new Set());
   const [showGamePresentation, setShowGamePresentation] = useState(false);
   const [showRiverIntro, setShowRiverIntro] = useState(false);
   const [showBunkerIntro, setShowBunkerIntro] = useState(false);
@@ -857,7 +858,7 @@ export default function App() {
   const handleContinue = useCallback(() => {
     closeGamePanels();
     const loc = stateRef.current.currentLocationId;
-    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : 'FISHING');
+    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : loc === 'forgotten_chapel' ? 'CHAPEL_3D' : 'FISHING');
   }, [closeGamePanels]);
 
   const openDestinationNow = useCallback(
@@ -877,7 +878,11 @@ export default function App() {
           : [...prev.visitedLocationIds, locId],
       }));
 
-      if (target.isCity) {
+      if (target.is3D) {
+        setShowRiverIntro(false);
+        setScreen('CHAPEL_3D');
+        if (isNew) showToast(`Відкрито локацію: ${target.name}!`);
+      } else if (target.isCity) {
         setShowRiverIntro(false);
         setScreen('CITY');
         showToast('Ви прибули до Рокитного.');
@@ -1402,6 +1407,40 @@ export default function App() {
     },
     [showToast]
   );
+
+  useEffect(() => {
+    const handleChapelRelicMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const message = event.data as { type?: string; relic?: { id?: unknown; rarity?: unknown } } | null;
+      if (message?.type !== 'polissia:chapel-relic-found' || !message.relic) return;
+      const relicId = typeof message.relic.id === 'string' ? message.relic.id : '';
+      if (!relicId) return;
+
+      const uid = `forgotten-chapel:${relicId}`;
+      if (processedChapelRelicsRef.current.has(uid) || stateRef.current.foundLoot.some((entry) => entry.uid === uid)) return;
+      const rarity = message.relic.rarity;
+      const itemId = rarity === 'legendary'
+        ? 'chapel_relic_legendary'
+        : rarity === 'rare'
+          ? 'chapel_relic_rare'
+          : 'chapel_relic_common';
+      const item = LOOT_MAP[itemId];
+      if (!item) return;
+
+      processedChapelRelicsRef.current.add(uid);
+      handleFindLoot(item, {
+        uid,
+        itemId,
+        locationId: 'forgotten_chapel',
+        foundDay: stateRef.current.day,
+        value: item.sellValue,
+        depthLayer: 'bottom',
+      });
+    };
+
+    window.addEventListener('message', handleChapelRelicMessage);
+    return () => window.removeEventListener('message', handleChapelRelicMessage);
+  }, [handleFindLoot]);
 
   const handleUseConsumable = useCallback(
     (itemId: string) => {
@@ -2578,7 +2617,17 @@ export default function App() {
         />
       )}
 
-      {screen === 'FISHING' && !currentLoc.isBunker && !currentLoc.isCity && (
+      {screen === 'CHAPEL_3D' && gameState.currentLocationId === 'forgotten_chapel' && (
+        <iframe
+          title="Забута каплиця — 3D-локація"
+          src={`${import.meta.env.BASE_URL}assets/forgotten-chapel/dist/index.html`}
+          className="fixed inset-0 z-[1] h-[100dvh] w-screen border-0 bg-[#0e1410]"
+          allow="autoplay; fullscreen"
+          referrerPolicy="same-origin"
+        />
+      )}
+
+      {screen === 'FISHING' && !currentLoc.isBunker && !currentLoc.isCity && !currentLoc.is3D && (
         <FishingView
           key={currentLoc.id}
           location={currentLoc}
