@@ -490,6 +490,7 @@ export interface SaveState {
   credits: number; // ordinary hryvnias (UAH)
   goldCoins: number;
   amberShards: number;
+  ownedVehicleIds?: string[];
   amberRawPieces?: number;
   amberRawFinds?: AmberPiece[];
   amberWashedFinds?: AmberPiece[];
