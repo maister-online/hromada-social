@@ -1535,8 +1535,11 @@ export default function App() {
 
   const handleBuyVehicle = useCallback((vehicleId: string): boolean => {
     const vehicles = {
-      uaz: { name: 'УАЗ', currency: 'amber' as const, price: 450000 },
-      land_rover_defender: { name: 'Land Rover Defender', currency: 'gold' as const, price: 20 },
+      scooter: { name: 'Скутер', currency: 'credits' as const, priceUah: 50_000, priceGold: 0 },
+      motorcycle: { name: 'Мотоцикл', currency: 'credits' as const, priceUah: 70_000, priceGold: 0 },
+      quad_bike: { name: 'Квадроцикл', currency: 'amber' as const, priceUah: 350_000, priceGold: 0 },
+      uaz: { name: 'УАЗ', currency: 'amber' as const, priceUah: 450_000, priceGold: 0 },
+      land_rover_defender: { name: 'Land Rover Defender', currency: 'gold' as const, priceUah: 0, priceGold: 20 },
     };
     const vehicle = vehicles[vehicleId as keyof typeof vehicles];
     const current = stateRef.current;
@@ -1545,18 +1548,26 @@ export default function App() {
       showToast('Цей транспорт уже придбано або він недоступний.');
       return false;
     }
-    if (vehicle.currency === 'amber' && (current.amberShards ?? 0) < vehicle.price) {
-      showToast('Недостатньо бурштинової валюти для купівлі УАЗ.');
+    const amberCost = vehicle.currency === 'amber'
+      ? Math.round((vehicle.priceUah / AMBER_CURRENCY_UAH) * 1_000_000)
+      : 0;
+    if (vehicle.currency === 'credits' && current.credits < vehicle.priceUah) {
+      showToast('Недостатньо гривень для купівлі ' + vehicle.name + '.');
       return false;
     }
-    if (vehicle.currency === 'gold' && (current.goldCoins ?? 0) < vehicle.price) {
+    if (vehicle.currency === 'amber' && (current.amberShards ?? 0) < amberCost) {
+      showToast('Недостатньо бурштинової валюти для купівлі ' + vehicle.name + '.');
+      return false;
+    }
+    if (vehicle.currency === 'gold' && (current.goldCoins ?? 0) < vehicle.priceGold) {
       showToast('Недостатньо золотих монет для купівлі експедиційного автомобіля.');
       return false;
     }
     const nextState: SaveState = {
       ...current,
-      amberShards: vehicle.currency === 'amber' ? current.amberShards - vehicle.price : current.amberShards,
-      goldCoins: vehicle.currency === 'gold' ? current.goldCoins - vehicle.price : current.goldCoins,
+      credits: vehicle.currency === 'credits' ? current.credits - vehicle.priceUah : current.credits,
+      amberShards: vehicle.currency === 'amber' ? (current.amberShards ?? 0) - amberCost : current.amberShards,
+      goldCoins: vehicle.currency === 'gold' ? (current.goldCoins ?? 0) - vehicle.priceGold : current.goldCoins,
       ownedVehicleIds: [...owned, vehicleId],
     };
     stateRef.current = nextState;
