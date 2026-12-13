@@ -574,31 +574,42 @@ export const PolissyaViewport = forwardRef<PolissyaViewportHandle, PolissyaViewp
         performDig,
       };
 
-      // Multi-touch & mouse drag-to-look on canvas in Game Mode
+      // Invisible full-screen touch controls: drag on the left to walk,
+      // drag on the right to look around. No visible joystick/sensor.
       const canvas = renderer.domElement;
-      let lookPointerId: number | null = null;
-      let lastLookX = 0;
-      let lastLookY = 0;
+      const lookPointers = new Map<number, { x: number; y: number }>();
+      const movePointers = new Map<number, { x: number; y: number }>();
+      const moveRadius = 58;
 
       const onPointerDown = (e: PointerEvent) => {
         audio.unlock();
         if (stateRef.current?.playMode !== 'game') return;
-        if (lookPointerId === null) {
-          lookPointerId = e.pointerId;
-          lastLookX = e.clientX;
-          lastLookY = e.clientY;
-          canvas.setPointerCapture(e.pointerId);
+        canvas.setPointerCapture(e.pointerId);
+        if (e.pointerType !== 'mouse' && e.clientX < window.innerWidth * 0.52) {
+          movePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          stateRef.current.joy = { dx: 0, dz: 0 };
+        } else {
+          lookPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }
       };
 
       const onPointerMove = (e: PointerEvent) => {
         const s = stateRef.current;
-        if (!s || s.playMode !== 'game' || e.pointerId !== lookPointerId) return;
-        const dx = e.clientX - lastLookX;
-        const dy = e.clientY - lastLookY;
-        lastLookX = e.clientX;
-        lastLookY = e.clientY;
-
+        if (!s || s.playMode !== 'game') return;
+        const moveOrigin = movePointers.get(e.pointerId);
+        if (moveOrigin) {
+          const dx = e.clientX - moveOrigin.x;
+          const dy = e.clientY - moveOrigin.y;
+          const distance = Math.hypot(dx, dy);
+          const scale = distance > moveRadius ? moveRadius / distance : 1;
+          s.joy = { dx: (dx * scale) / moveRadius, dz: (dy * scale) / moveRadius };
+          return;
+        }
+        const previous = lookPointers.get(e.pointerId);
+        if (!previous) return;
+        const dx = e.clientX - previous.x;
+        const dy = e.clientY - previous.y;
+        lookPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         const sens = 0.0044;
         s.camYaw -= dx * sens;
         const minPitch = s.perspective === 'third' ? -0.82 : -1.05;
@@ -607,12 +618,11 @@ export const PolissyaViewport = forwardRef<PolissyaViewportHandle, PolissyaViewp
       };
 
       const onPointerUp = (e: PointerEvent) => {
-        if (e.pointerId === lookPointerId) {
-          lookPointerId = null;
-          if (canvas.hasPointerCapture(e.pointerId)) {
-            canvas.releasePointerCapture(e.pointerId);
-          }
+        if (movePointers.delete(e.pointerId) && stateRef.current) {
+          stateRef.current.joy = { dx: 0, dz: 0 };
         }
+        lookPointers.delete(e.pointerId);
+        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       };
 
       const onWheel = (e: WheelEvent) => {
