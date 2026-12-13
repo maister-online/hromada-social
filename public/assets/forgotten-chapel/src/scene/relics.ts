@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { groundHeightAt, streamFactorAt } from './terrain';
 
 export type RelicMetalType = 'Залізо' | 'Мідь / Бронза' | 'Срібло' | 'Золото';
-export type RelicRarity = 'common' | 'rare' | 'legendary';
+export type RelicRarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export interface RelicSpotDefinition {
   id: string;
@@ -446,37 +446,65 @@ function seededSpotRandom(seed: number): () => number {
   };
 }
 
-function pickLootForSpot(items: ChapelLootItem[], spotIndex: number): ChapelLootItem | null {
+const DETECTOR_JUNK_IDS = new Set([
+  'md_nail','md_screw','md_beercap','md_milkfoil','md_wire','md_can_tab','md_button',
+  'md_bullet_case','md_can','md_pipe','md_plate','md_chain','md_hinge','md_poker',
+  'md_stove_frame','md_rail','md_stove_door','md_bearing','md_spade_piece','md_iron_weight',
+  'md_brass_shell','md_rail_spike','md_bullet_belt','md_pipe_wrench','md_mil_radio_part',
+  'md_mil_shovel_head','md_mil_shell_casing_large','md_house_padlock',
+]);
+
+function weightedDetectorPick(pool: ChapelLootItem[], random: () => number, historicSite = true): ChapelLootItem | null {
+  if (!pool.length) return null;
+  const weight = (item: ChapelLootItem) => {
+    const id = item.id;
+    if (id === 'mdx_treasure_map') return historicSite ? 4.2 : 1.4;
+    if (['md_nail','md_screw','md_beercap','md_milkfoil','md_can_tab','md_button'].includes(id)) return 6.5;
+    if (['md_wire','md_bullet_case','md_spoon','md_key'].includes(id)) return 2.2;
+    if (id === 'md_ussr_silver_ruble') return 1.2;
+    if (id.includes('ussr') || id.includes('mil_')) return 2.4;
+    if (id.includes('poland') || id.includes('polish')) return 1.6;
+    if (id.includes('imperial') || id.includes('catherine')) return 1.2;
+    if (id.includes('roman')) return 0.18;
+    if (id.includes('ukraine')) return 0.35;
+    if (['md_stove_frame','md_rail','md_stove_door','md_poker','md_spade_piece','md_iron_weight'].includes(id)) return 0.22;
+    return 0.7;
+  };
+  const total = pool.reduce((sum, item) => sum + weight(item), 0);
+  let roll = random() * total;
+  for (const item of pool) {
+    roll -= weight(item);
+    if (roll <= 0) return item;
+  }
+  return pool[pool.length - 1] ?? null;
+}
+
+function pickLootForSpot(items: ChapelLootItem[], spotIndex: number, detectorLevel = 1): ChapelLootItem | null {
   if (!items.length) return null;
-  const junkIds = new Set(['md_nail', 'md_screw', 'md_beercap', 'md_milkfoil', 'md_can_tab', 'md_button']);
-  const isJunk = (item: ChapelLootItem) =>
-    item.id.startsWith('mdx_junk_') || junkIds.has(item.id);
-  const junk = items.filter(isJunk);
-  const usable = items.filter((item) => !isJunk(item));
+  const isJunk = (item: ChapelLootItem) => item.id.startsWith('mdx_junk_') || DETECTOR_JUNK_IDS.has(item.id);
+  const junkPool = items.filter(isJunk);
+  const commonPool = items.filter((item) => !isJunk(item) && (item.rarity === 'common' || item.rarity === 'uncommon'));
+  const rarePool = items.filter((item) => item.rarity === 'rare');
+  const epicPool = items.filter((item) => item.rarity === 'epic');
+  const legendaryPool = items.filter((item) => item.rarity === 'legendary');
   const rng = seededSpotRandom(73021 + spotIndex * 7919);
-
-  // Keep junk as occasional detector clutter instead of letting a large junk catalog
-  // dominate every roll. Most digs now produce a usable find.
-  if (junk.length && (!usable.length || rng() < 0.18)) {
-    return junk[Math.floor(rng() * junk.length)] ?? null;
-  }
-
-  const weighted = usable.map((item) => ({
-    item,
-    weight: item.rarity === 'common' ? 1.8
-      : item.rarity === 'uncommon' ? 1.25
-      : item.rarity === 'rare' ? 0.7
-      : item.rarity === 'epic' ? 0.25
-      : 0.08,
-  }));
-  if (!weighted.length) return junk[Math.floor(rng() * junk.length)] ?? null;
-  const total = weighted.reduce((sum, entry) => sum + entry.weight, 0);
-  let roll = rng() * total;
-  for (const entry of weighted) {
-    roll -= entry.weight;
-    if (roll <= 0) return entry.item;
-  }
-  return weighted[weighted.length - 1]?.item ?? null;
+  const chancesByLevel = [
+    { junk: 52, common: 11, rare: 6, epic: 2, legendary: 1 },
+    { junk: 51, common: 11.5, rare: 6.2, epic: 2.1, legendary: 1.2 },
+    { junk: 50, common: 12, rare: 6.5, epic: 2.2, legendary: 1.3 },
+    { junk: 48.5, common: 12.5, rare: 7, epic: 2.5, legendary: 1.5 },
+    { junk: 47, common: 13, rare: 7.5, epic: 2.8, legendary: 1.7 },
+  ];
+  const chances = chancesByLevel[Math.max(1, Math.min(5, Math.floor(detectorLevel))) - 1];
+  const roll = rng() * 100;
+  if (roll < 28) return null;
+  const findRoll = roll - 28;
+  const pool = findRoll < chances.junk ? junkPool
+    : findRoll < chances.junk + chances.common ? commonPool
+    : findRoll < chances.junk + chances.common + chances.rare ? rarePool
+    : findRoll < chances.junk + chances.common + chances.rare + chances.epic ? epicPool
+    : legendaryPool;
+  return weightedDetectorPick(pool.length ? pool : (junkPool.length ? junkPool : commonPool), rng, true);
 }
 
 const FIELD_RELIC_COUNT = 100;
@@ -564,7 +592,8 @@ function detectorVdiForItem(item: ChapelLootItem): number {
 }
 
 function rarityForItem(item: ChapelLootItem): RelicRarity {
-  if (item.rarity === 'legendary' || item.rarity === 'epic') return 'legendary';
+  if (item.rarity === 'legendary') return 'legendary';
+  if (item.rarity === 'epic') return 'epic';
   if (item.rarity === 'rare') return 'rare';
   return 'common';
 }
@@ -573,6 +602,7 @@ export class RelicsManager {
   public readonly group = new THREE.Group();
   public readonly relics: RelicRuntime[] = [];
   private lootCatalog: ChapelLootItem[] = [];
+  private detectorLevel = 1;
   private dirtParticles: Array<{ mesh: THREE.Mesh; vel: THREE.Vector3; life: number }> = [];
   private dirtGeo = new THREE.DodecahedronGeometry(0.05, 0);
   private dirtMat = new THREE.MeshStandardMaterial({ color: '#3b2b1a', roughness: 0.95 });
@@ -581,7 +611,8 @@ export class RelicsManager {
     this.group.name = 'Gameplay_Relics';
   }
 
-  public configureLootCatalog(items: ChapelLootItem[]): void {
+  public configureLootCatalog(items: ChapelLootItem[], detectorLevel = 1): void {
+    this.detectorLevel = Math.max(1, Math.min(5, Math.floor(detectorLevel)));
     this.lootCatalog = items.filter((item) =>
       (item.id.startsWith('md_') || item.id.startsWith('mdx_')) &&
       Number.isFinite(item.sellValue)
@@ -599,7 +630,7 @@ export class RelicsManager {
 
     const allSpots = [...POLISSYA_RELICS, ...generateFieldRelicSpots()];
     allSpots.forEach((spot, index) => {
-      const item = pickLootForSpot(this.lootCatalog, index);
+      const item = pickLootForSpot(this.lootCatalog, index, this.detectorLevel);
       if (!item) return;
       const rarity = rarityForItem(item);
       const def: RelicDefinition = {
