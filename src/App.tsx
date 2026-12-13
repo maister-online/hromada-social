@@ -126,6 +126,18 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
           ...(local.amberFindsByLocation?.[locationId] ?? []),
         ])]] as const)
     ),
+    amberSpotCooldownsByLocation: Object.fromEntries(
+      [...new Set([...Object.keys(cloud.amberSpotCooldownsByLocation ?? {}), ...Object.keys(local.amberSpotCooldownsByLocation ?? {})])]
+        .map((locationId) => [locationId, Object.fromEntries(
+          [...new Set([
+            ...Object.keys(cloud.amberSpotCooldownsByLocation?.[locationId] ?? {}),
+            ...Object.keys(local.amberSpotCooldownsByLocation?.[locationId] ?? {}),
+          ])].map((spotId) => [spotId, Math.max(
+            cloud.amberSpotCooldownsByLocation?.[locationId]?.[spotId] ?? 0,
+            local.amberSpotCooldownsByLocation?.[locationId]?.[spotId] ?? 0,
+          )])
+        )] as const)
+    ),
     amberShards: Math.max(local.amberShards ?? 0, cloud.amberShards ?? 0),
     xp: Math.max(local.xp ?? 0, cloud.xp ?? 0),
     totalCaughtCount: Math.max(local.totalCaughtCount ?? 0, cloud.totalCaughtCount ?? 0),
@@ -980,7 +992,9 @@ export default function App() {
     const locationId = 'amber-banyky-1';
     const current = prev.amberFindsByLocation?.[locationId] ?? [];
     const isFreeShovelDig = spotId.includes('-dig-');
-    if (!isFreeShovelDig && current.includes(spotId)) return;
+    const currentCooldowns = prev.amberSpotCooldownsByLocation?.[locationId] ?? {};
+    const now = Date.now();
+    if (!isFreeShovelDig && (currentCooldowns[spotId] ?? 0) > now) return;
 
     // Commit the find synchronously to the device before React's next render.
     // This prevents a just-found stone from being lost if the player closes the
@@ -995,7 +1009,13 @@ export default function App() {
       ...prev,
       amberFindsByLocation: isFreeShovelDig
         ? (prev.amberFindsByLocation ?? {})
-        : { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
+        : { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...new Set([...current, spotId])] },
+      amberSpotCooldownsByLocation: isFreeShovelDig
+        ? (prev.amberSpotCooldownsByLocation ?? {})
+        : {
+            ...(prev.amberSpotCooldownsByLocation ?? {}),
+            [locationId]: { ...currentCooldowns, [spotId]: now + 5 * 60 * 1000 },
+          },
       amberRawPieces: rawFinds.length + newPieces.length,
       amberRawFinds: [...rawFinds, ...newPieces],
     };
