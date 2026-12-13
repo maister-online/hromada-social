@@ -1533,6 +1533,39 @@ export default function App() {
     });
   }, []);
 
+  const handleBuyVehicle = useCallback((vehicleId: string): boolean => {
+    const vehicles = {
+      uaz: { name: 'УАЗ', currency: 'amber' as const, price: 450000 },
+      land_rover_defender: { name: 'Land Rover Defender', currency: 'gold' as const, price: 20 },
+    };
+    const vehicle = vehicles[vehicleId as keyof typeof vehicles];
+    const current = stateRef.current;
+    const owned = current.ownedVehicleIds ?? [];
+    if (!vehicle || owned.includes(vehicleId)) {
+      showToast('Цей транспорт уже придбано або він недоступний.');
+      return false;
+    }
+    if (vehicle.currency === 'amber' && (current.amberShards ?? 0) < vehicle.price) {
+      showToast('Недостатньо бурштинової валюти для купівлі УАЗ.');
+      return false;
+    }
+    if (vehicle.currency === 'gold' && (current.goldCoins ?? 0) < vehicle.price) {
+      showToast('Недостатньо золотих монет для купівлі експедиційного автомобіля.');
+      return false;
+    }
+    const nextState: SaveState = {
+      ...current,
+      amberShards: vehicle.currency === 'amber' ? current.amberShards - vehicle.price : current.amberShards,
+      goldCoins: vehicle.currency === 'gold' ? current.goldCoins - vehicle.price : current.goldCoins,
+      ownedVehicleIds: [...owned, vehicleId],
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast('Придбано: ' + vehicle.name + '. Транспорт додано до вашої власності.');
+    return true;
+  }, [showToast]);
+
   const handleBuyMarketLoot = useCallback((itemId: string, offeredPrice: number): boolean => {
     const def = LOOT_MAP[itemId];
     if (!def || !['rare', 'epic', 'legendary'].includes(def.rarity) ||
@@ -2479,6 +2512,7 @@ export default function App() {
           onSellAllMarketGoods={handleSellAllMarketGoods}
           onBuyMarketLoot={handleBuyMarketLoot}
           onUpdateThiefDailyStock={handleUpdateThiefDailyStock}
+          onBuyVehicle={handleBuyVehicle}
           onBack={() => setScreen('MAP')}
           onChangeCredits={(delta) => setGameState((current) => ({ ...current, credits: Math.max(0, current.credits + delta) }))}
         />
