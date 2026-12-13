@@ -36,6 +36,7 @@ import {
   LINES,
   LOCATIONS,
   LOOT_MAP,
+  LOOT_ITEMS,
   MAP_IMAGE_URL,
   MARKET_BUNDLES,
   QUESTS,
@@ -430,6 +431,7 @@ export default function App() {
   const [gameState, setGameState] = useState<SaveState>(() => existingSave ?? createFreshSave());
   const [screen, setScreen] = useState<ScreenMode>('TITLE');
   const processedChapelRelicsRef = useRef<Set<string>>(new Set());
+  const chapelGameFrameRef = useRef<HTMLIFrameElement | null>(null);
   const [showGamePresentation, setShowGamePresentation] = useState(false);
   const [showRiverIntro, setShowRiverIntro] = useState(false);
   const [showBunkerIntro, setShowBunkerIntro] = useState(false);
@@ -496,6 +498,41 @@ export default function App() {
     window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3800);
   }, []);
+
+  const sendChapelGameSync = useCallback(() => {
+    const current = stateRef.current;
+    const savedChapelLoot = [
+      ...current.foundLoot,
+      ...current.homeStoredLoot,
+      ...current.homeTrophyLoot,
+    ];
+    const relicIds = [...new Set(savedChapelLoot
+      .filter((entry) => entry.locationId === 'forgotten_chapel' && entry.uid.startsWith('forgotten-chapel:'))
+      .map((entry) => entry.uid.slice('forgotten-chapel:'.length)))];
+    const lootItems = LOOT_ITEMS
+      .filter((item) =>
+        (item.id.startsWith('md_') || item.id.startsWith('mdx_')) &&
+        item.category !== 'consumable'
+      )
+      .map(({ id, name, category, rarity, sellValue, description, accentColor, iconKey, marketGroup }) => ({
+        id, name, category, rarity, sellValue, description, accentColor, iconKey, marketGroup,
+      }));
+    chapelGameFrameRef.current?.contentWindow?.postMessage(
+      { type: 'polissia:chapel-sync-found', relicIds, lootItems },
+      window.location.origin
+    );
+  }, []);
+
+  useEffect(() => {
+    if (screen !== 'CHAPEL_3D') return;
+    const handleChapelReady = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== chapelGameFrameRef.current?.contentWindow) return;
+      const message = event.data as { type?: string } | null;
+      if (message?.type === 'polissia:chapel-ready') sendChapelGameSync();
+    };
+    window.addEventListener('message', handleChapelReady);
+    return () => window.removeEventListener('message', handleChapelReady);
+  }, [screen, sendChapelGameSync]);
 
   useEffect(() => {
     let active = true;
@@ -2628,15 +2665,8 @@ export default function App() {
           className="fixed inset-0 z-[1] h-[100dvh] w-screen border-0 bg-[#0e1410]"
           allow="autoplay; fullscreen"
           referrerPolicy="same-origin"
-          onLoad={(event) => {
-            const relicIds = stateRef.current.foundLoot
-              .filter((entry) => entry.locationId === 'forgotten_chapel' && entry.uid.startsWith('forgotten-chapel:'))
-              .map((entry) => entry.uid.slice('forgotten-chapel:'.length));
-            event.currentTarget.contentWindow?.postMessage(
-              { type: 'polissia:chapel-sync-found', relicIds },
-              window.location.origin
-            );
-          }}
+          ref={chapelGameFrameRef}
+          onLoad={() => sendChapelGameSync()}
         />
       )}
 
