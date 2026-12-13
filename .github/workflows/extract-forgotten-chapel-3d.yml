@@ -1,0 +1,57 @@
+name: Extract Forgotten Chapel 3D Scene
+
+on:
+  push:
+    branches:
+      - feat/forgotten-chapel-3d
+    paths:
+      - "дике-полісся-—-3d-локація.zip"
+      - ".github/workflows/extract-forgotten-chapel-3d.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-scene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/forgotten-chapel-3d
+          fetch-depth: 0
+
+      - name: Extract uploaded scene archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="дике-полісся-—-3d-локація.zip"
+          test -s "$archive"
+          rm -rf /tmp/forgotten-chapel-scene
+          mkdir -p /tmp/forgotten-chapel-scene
+          unzip -q "$archive" -d /tmp/forgotten-chapel-scene
+          mkdir -p public/assets/forgotten-chapel
+          mapfile -t roots < <(find /tmp/forgotten-chapel-scene -mindepth 1 -maxdepth 1 -type d)
+          if [ "${#roots[@]}" -eq 1 ] && [ "$(find /tmp/forgotten-chapel-scene -mindepth 1 -maxdepth 1 ! -type d | wc -l)" -eq 0 ]; then
+            cp -a "${roots[0]}"/. public/assets/forgotten-chapel/
+          else
+            cp -a /tmp/forgotten-chapel-scene/. public/assets/forgotten-chapel/
+          fi
+          echo "=== Extracted scene files ==="
+          find public/assets/forgotten-chapel -type f -printf '%P (%s bytes)\n' | sort
+          test -n "$(find public/assets/forgotten-chapel -type f -print -quit)"
+
+      - name: Commit extracted 3D scene assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/forgotten-chapel
+          if git diff --cached --quiet; then
+            echo "No extracted scene changes"
+          else
+            git commit -m "Extract Forgotten Chapel 3D scene assets"
+            git push origin HEAD:feat/forgotten-chapel-3d
+          fi
