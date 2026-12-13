@@ -60,16 +60,19 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
         {(['epic', 'legendary'] as string[]).includes(item.rarity) && (
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: {
-              itemId: item.id,
-              itemName: item.name,
-              rarity: item.rarity,
-              value: item.sellValue,
-              weightKg: item.weightKg,
-              conditionPct: 100,
-              foundDay,
-              category: item.marketGroup ?? 'Знахідка',
-            } }))}
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: {
+                itemId: item.id,
+                itemName: item.name,
+                rarity: item.rarity,
+                value: item.sellValue,
+                weightKg: item.weightKg,
+                conditionPct: 100,
+                foundDay,
+                category: item.marketGroup ?? 'Знахідка',
+              } }));
+              onClose();
+            }}
             className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-fuchsia-200/40 bg-fuchsia-500/15 px-4 text-sm font-extrabold text-fuchsia-100 active:scale-[.98]"
           >
             <Trophy className="h-4 w-4" /> ПОХВАЛИТИСЯ У ЧАТІ
