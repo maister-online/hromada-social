@@ -21,7 +21,7 @@ import { buildInstancedFoliageGroup, buildTreesGroups } from '../scene/foliage';
 import { createPolissyaLighting, type PolissyaLightingRig } from '../scene/lighting';
 import { computeSceneStats, exportObjectToGltf, type SceneStats } from '../scene/exporter';
 import { PolissyaAudioEngine } from '../scene/audio';
-import { RelicsManager, type RelicMetalType, type RelicRuntime } from '../scene/relics';
+import { RelicsManager, type ChapelLootItem, type RelicMetalType, type RelicRuntime } from '../scene/relics';
 import {
   ExplorerCharacterRig,
   FirstPersonViewRig,
@@ -71,6 +71,7 @@ export interface PolissyaViewportHandle {
   triggerDig: () => void;
   resetRelics: () => void;
   restoreFoundRelics: (ids: string[]) => void;
+  configureFinds: (items: ChapelLootItem[], foundIds: string[]) => void;
 }
 
 interface PolissyaViewportProps {
@@ -164,6 +165,7 @@ function shortestAngleDiff(current: number, target: number): number {
 function toDiscoveredInfo(r: RelicRuntime): DiscoveredRelicInfo {
   return {
     id: r.id,
+    itemId: r.itemId,
     name: r.name,
     era: r.era,
     metal: r.metal,
@@ -328,6 +330,12 @@ export const PolissyaViewport = forwardRef<PolissyaViewportHandle, PolissyaViewp
       },
       restoreFoundRelics: (ids) => {
         stateRef.current?.relics.restoreFoundIds(ids);
+      },
+      configureFinds: (items, foundIds) => {
+        const state = stateRef.current;
+        if (!state) return;
+        state.relics.configureLootCatalog(items);
+        state.relics.restoreFoundIds(foundIds);
       },
     }));
 
