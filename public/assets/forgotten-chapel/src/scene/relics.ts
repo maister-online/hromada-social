@@ -492,11 +492,11 @@ function pickLootForSpot(items: ChapelLootItem[], spotIndex: number, detectorLev
   // 2D keeps a separate 28% empty-pit roll; 3D spots represent real signals,
   // so normalize over the 72% that remains for actual finds.
   const chancesByLevel = [
-    { junk: 52, common: 11, rare: 6, epic: 2, legendary: 1 },
-    { junk: 51, common: 11.5, rare: 6.2, epic: 2.1, legendary: 1.2 },
-    { junk: 50, common: 12, rare: 6.5, epic: 2.2, legendary: 1.3 },
-    { junk: 48.5, common: 12.5, rare: 7, epic: 2.5, legendary: 1.5 },
-    { junk: 47, common: 13, rare: 7.5, epic: 2.8, legendary: 1.7 },
+    { junk: 55, common: 12, rare: 8, epic: 3, legendary: 2 },
+    { junk: 53, common: 12, rare: 10, epic: 3, legendary: 2 },
+    { junk: 51, common: 13, rare: 11, epic: 3, legendary: 2 },
+    { junk: 49, common: 13, rare: 12, epic: 4, legendary: 2 },
+    { junk: 47, common: 14, rare: 13, epic: 4, legendary: 2 },
   ];
   const chances = chancesByLevel[Math.max(1, Math.min(5, Math.floor(detectorLevel))) - 1];
   const totalChance = chances.junk + chances.common + chances.rare + chances.epic + chances.legendary;
