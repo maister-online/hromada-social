@@ -3626,7 +3626,7 @@ html, body, #root {
   }
   .inventory-modal-window::before { inset: 5px; border-radius: 10px; }
   .inventory-modal-window > div:first-child { padding: 9px 11px !important; gap: 8px; }
-  .inventory-backpack-mark { width: 52px; height: 52px; }
+  .inventory-backpack-mark { width: 42px; height: 62px; }
   .inventory-category-grid { gap: 6px; padding: 8px 9px; }
   .inventory-category-tile { min-height: 55px; gap: 7px; padding: 6px 7px; }
   .inventory-category-icon { width: 33px; height: 33px; border-radius: 8px; }
