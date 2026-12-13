@@ -489,8 +489,8 @@ function pickLootForSpot(items: ChapelLootItem[], spotIndex: number, detectorLev
   const legendaryPool = items.filter((item) => item.rarity === 'legendary');
   const rng = seededSpotRandom(73021 + spotIndex * 7919);
   // Match the 2D detector's item distribution exactly.
-  // 2D keeps a separate 28% empty-pit roll; 3D spots represent real signals,
-  // so normalize over the 72% that remains for actual finds.
+  // 2D keeps a separate 20% empty-pit roll; 3D spots represent real signals,
+  // so normalize over the 80% that remains for actual finds.
   const chancesByLevel = [
     { junk: 55, common: 12, rare: 8, epic: 3, legendary: 2 },
     { junk: 53, common: 12, rare: 10, epic: 3, legendary: 2 },
