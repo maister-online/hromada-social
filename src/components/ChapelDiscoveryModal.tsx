@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Radar, PackageCheck } from 'lucide-react';
+import { X, Radar, PackageCheck, Trophy } from 'lucide-react';
 import { LOOT_MAP } from '../game/data';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
 import { CatalogPhoto } from './CatalogPhoto';
@@ -9,10 +9,11 @@ interface ChapelDiscoveryModalProps {
   vdi: number;
   metal: string;
   depthCm: number;
+  foundDay?: number;
   onClose: () => void;
 }
 
-export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ itemId, vdi, metal, depthCm, onClose }) => {
+export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ itemId, vdi, metal, depthCm, foundDay = 1, onClose }) => {
   const item = LOOT_MAP[itemId];
   if (!item) return null;
   const photo = detectorPhotoSearch(item.id, item.name);
@@ -56,6 +57,24 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
           <div className="rounded-lg bg-white/5 p-2">Глибина: <b>{depthCm} см</b></div>
           <div className="rounded-lg bg-white/5 p-2">Скупка: <b className="text-amber-200">₴ {item.sellValue.toLocaleString('uk-UA')}</b></div>
         </div>
+        {(['epic', 'legendary'] as string[]).includes(item.rarity) && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: {
+              itemId: item.id,
+              itemName: item.name,
+              rarity: item.rarity,
+              value: item.sellValue,
+              weightKg: item.weightKg,
+              conditionPct: 100,
+              foundDay,
+              category: item.marketGroup ?? 'Знахідка',
+            } }))}
+            className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-fuchsia-200/40 bg-fuchsia-500/15 px-4 text-sm font-extrabold text-fuchsia-100 active:scale-[.98]"
+          >
+            <Trophy className="h-4 w-4" /> ПОХВАЛИТИСЯ У ЧАТІ
+          </button>
+        )}
         <button type="button" onClick={onClose} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">
           <PackageCheck className="h-4 w-4" /> ДО РЮКЗАКА
         </button>

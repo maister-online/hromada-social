@@ -488,23 +488,26 @@ function pickLootForSpot(items: ChapelLootItem[], spotIndex: number, detectorLev
   const epicPool = items.filter((item) => item.rarity === 'epic');
   const legendaryPool = items.filter((item) => item.rarity === 'legendary');
   const rng = seededSpotRandom(73021 + spotIndex * 7919);
-  // 3D spots are already detector signals, so there is no invisible 28% empty-pit category.
-  // Keep the same Rare+ chance per dig as 2D while retaining a modest junk share.
+  // Match the 2D detector's item distribution exactly.
+  // 2D keeps a separate 28% empty-pit roll; 3D spots represent real signals,
+  // so normalize over the 72% that remains for actual finds.
   const chancesByLevel = [
-    { junk: 18, common: 73, rare: 6, epic: 2, legendary: 1 },
-    { junk: 18, common: 72.5, rare: 6.2, epic: 2.1, legendary: 1.2 },
-    { junk: 18, common: 72, rare: 6.5, epic: 2.2, legendary: 1.3 },
-    { junk: 18, common: 71, rare: 7, epic: 2.5, legendary: 1.5 },
-    { junk: 18, common: 70, rare: 7.5, epic: 2.8, legendary: 1.7 },
+    { junk: 52, common: 11, rare: 6, epic: 2, legendary: 1 },
+    { junk: 51, common: 11.5, rare: 6.2, epic: 2.1, legendary: 1.2 },
+    { junk: 50, common: 12, rare: 6.5, epic: 2.2, legendary: 1.3 },
+    { junk: 48.5, common: 12.5, rare: 7, epic: 2.5, legendary: 1.5 },
+    { junk: 47, common: 13, rare: 7.5, epic: 2.8, legendary: 1.7 },
   ];
   const chances = chancesByLevel[Math.max(1, Math.min(5, Math.floor(detectorLevel))) - 1];
-  const roll = rng() * 100;
+  const totalChance = chances.junk + chances.common + chances.rare + chances.epic + chances.legendary;
+  const roll = rng() * totalChance;
   const pool = roll < chances.junk ? junkPool
     : roll < chances.junk + chances.common ? commonPool
     : roll < chances.junk + chances.common + chances.rare ? rarePool
     : roll < chances.junk + chances.common + chances.rare + chances.epic ? epicPool
     : legendaryPool;
-  return weightedDetectorPick(pool.length ? pool : (junkPool.length ? junkPool : commonPool), rng, true);
+  // 2D's detectorLootForSpot uses the default historicSite=false; keep the same item weights here.
+  return weightedDetectorPick(pool.length ? pool : (junkPool.length ? junkPool : commonPool), rng, false);
 }
 
 const FIELD_RELIC_COUNT = 100;
