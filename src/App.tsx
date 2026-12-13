@@ -1412,21 +1412,16 @@ export default function App() {
   useEffect(() => {
     const handleChapelRelicMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      const message = event.data as { type?: string; relic?: { id?: unknown; rarity?: unknown } } | null;
+      const message = event.data as { type?: string; relic?: { id?: unknown; itemId?: unknown } } | null;
       if (message?.type !== 'polissia:chapel-relic-found' || !message.relic) return;
-      const relicId = typeof message.relic.id === 'string' ? message.relic.id : '';
-      if (!relicId) return;
+      const spotId = typeof message.relic.id === 'string' ? message.relic.id : '';
+      const itemId = typeof message.relic.itemId === 'string' ? message.relic.itemId : '';
+      if (!spotId || !/^(md_|mdx_)/.test(itemId)) return;
 
-      const uid = `forgotten-chapel:${relicId}`;
+      const uid = `forgotten-chapel:${spotId}`;
       if (processedChapelRelicsRef.current.has(uid) || stateRef.current.foundLoot.some((entry) => entry.uid === uid)) return;
-      const rarity = message.relic.rarity;
-      const itemId = rarity === 'legendary'
-        ? 'chapel_relic_legendary'
-        : rarity === 'rare'
-          ? 'chapel_relic_rare'
-          : 'chapel_relic_common';
       const item = LOOT_MAP[itemId];
-      if (!item) return;
+      if (!item || item.category === 'consumable') return;
 
       processedChapelRelicsRef.current.add(uid);
       handleFindLoot(item, {
@@ -1436,6 +1431,7 @@ export default function App() {
         foundDay: stateRef.current.day,
         value: item.sellValue,
         depthLayer: 'bottom',
+        conditionPct: 100,
       });
     };
 
