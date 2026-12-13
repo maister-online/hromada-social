@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { DetectorBunkerView } from './DetectorBunkerView';
 import { Box, X } from 'lucide-react';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
+import { LOOT_ITEMS } from '../game/data';
 import mysticLocationsMap from '../../Placing_mystic_locations_on_map_43be5d85_2K.jpg';
 import blackSwampPhoto from '../../Зроби_мега_чітке_фото_7daaab95_2K.jpg';
 import triznaRiverPhoto from '../../Зроби_ігрову_якість_і_кольори_5af0e7e7_2K.jpg';
@@ -44,6 +45,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
   const [zones, setZones] = useState<Zone[]>(DEFAULT_ZONES);
   const [activeZone, setActiveZone] = useState<Zone | null>(null);
   const [showChapel3D, setShowChapel3D] = useState(false);
+  const chapelFrameRef = useRef<HTMLIFrameElement | null>(null);
   useEffect(() => {
     let active = true;
     fetch(FIRESTORE_URL)
@@ -65,6 +67,40 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       .catch((error) => console.error('Не вдалося завантажити збережені координати карти:', error));
     return () => { active = false; };
   }, []);
+
+  const sendChapelSync = useCallback(() => {
+    const chapelLootEntries = [
+      ...gameState.foundLoot,
+      ...gameState.homeStoredLoot,
+      ...gameState.homeTrophyLoot,
+    ];
+    const relicIds = [...new Set(chapelLootEntries
+      .filter((entry) => entry.uid.startsWith('forgotten-chapel:'))
+      .map((entry) => entry.uid.slice('forgotten-chapel:'.length)))];
+    const lootItems = LOOT_ITEMS
+      .filter((item) =>
+        (item.id.startsWith('md_') || item.id.startsWith('mdx_')) &&
+        item.category !== 'consumable'
+      )
+      .map(({ id, name, category, rarity, sellValue, description, accentColor, iconKey, marketGroup }) => ({
+        id, name, category, rarity, sellValue, description, accentColor, iconKey, marketGroup,
+      }));
+    chapelFrameRef.current?.contentWindow?.postMessage(
+      { type: 'polissia:chapel-sync-found', relicIds, lootItems },
+      window.location.origin
+    );
+  }, [gameState.foundLoot, gameState.homeStoredLoot, gameState.homeTrophyLoot]);
+
+  useEffect(() => {
+    if (!showChapel3D) return;
+    const handleChapelReady = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== chapelFrameRef.current?.contentWindow) return;
+      const message = event.data as { type?: string } | null;
+      if (message?.type === 'polissia:chapel-ready') sendChapelSync();
+    };
+    window.addEventListener('message', handleChapelReady);
+    return () => window.removeEventListener('message', handleChapelReady);
+  }, [showChapel3D, sendChapelSync]);
 
   return (
     <div className="mystic-location-interface fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
@@ -131,15 +167,8 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
             className="absolute inset-0 h-[100dvh] w-screen border-0 bg-[#0e1410]"
             allow="autoplay; fullscreen"
             referrerPolicy="same-origin"
-            onLoad={(event) => {
-              const relicIds = gameState.foundLoot
-                .filter((entry) => entry.uid.startsWith('forgotten-chapel:'))
-                .map((entry) => entry.uid.slice('forgotten-chapel:'.length));
-              event.currentTarget.contentWindow?.postMessage(
-                { type: 'polissia:chapel-sync-found', relicIds },
-                window.location.origin
-              );
-            }}
+            ref={chapelFrameRef}
+            onLoad={() => sendChapelSync()}
           />
           <button
             type="button"

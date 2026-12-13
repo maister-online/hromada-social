@@ -6,7 +6,7 @@ import {
   type PolissyaViewportHandle,
 } from './components/PolissyaViewport';
 import { ControlOverlay } from './components/ControlOverlay';
-import { POLISSYA_RELICS } from './scene/relics';
+import type { ChapelLootItem } from './scene/relics';
 
 const INITIAL_DETECTOR: DetectorHudState = {
   signal: 0,
@@ -24,25 +24,34 @@ export default function App() {
   const [mobileQuality] = useState(() => /Android|iPhone|iPad/i.test(navigator.userAgent));
   const [contextError, setContextError] = useState(false);
   const [detector, setDetector] = useState<DetectorHudState>(INITIAL_DETECTOR);
-  const [foundRelics, setFoundRelics] = useState<DiscoveredRelicInfo[]>([]);
   const [emptyDigNotice, setEmptyDigNotice] = useState(false);
 
   useEffect(() => {
     const handleHostSync = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      const message = event.data as { type?: string; relicIds?: unknown } | null;
-      if (message?.type !== 'polissia:chapel-sync-found' || !Array.isArray(message.relicIds)) return;
+      const message = event.data as { type?: string; relicIds?: unknown; lootItems?: unknown } | null;
+      if (message?.type !== 'polissia:chapel-sync-found' || !Array.isArray(message.relicIds) || !Array.isArray(message.lootItems)) return;
       const ids = message.relicIds.filter((id): id is string => typeof id === 'string');
-      viewportRef.current?.restoreFoundRelics(ids);
-      setFoundRelics(
-        POLISSYA_RELICS
-          .filter((relic) => ids.includes(relic.id))
-          .map(({ id, name, era, metal, vdi, depthCm, valuePts, rarity, description }) => ({
-            id, name, era, metal, vdi, depthCm, valuePts, rarity, description,
-          }))
-      );
+      const lootItems = message.lootItems.filter((entry): entry is ChapelLootItem => {
+        if (!entry || typeof entry !== 'object') return false;
+        const item = entry as Record<string, unknown>;
+        return typeof item.id === 'string' &&
+          (item.id.startsWith('md_') || item.id.startsWith('mdx_')) &&
+          typeof item.name === 'string' &&
+          (item.category === 'relic' || item.category === 'artifact') &&
+          ['common', 'uncommon', 'rare', 'epic', 'legendary'].includes(String(item.rarity)) &&
+          typeof item.sellValue === 'number' &&
+          typeof item.description === 'string' &&
+          typeof item.accentColor === 'string' &&
+          typeof item.iconKey === 'string' &&
+          (item.marketGroup === undefined || typeof item.marketGroup === 'string');
+      });
+      viewportRef.current?.configureFinds(lootItems, ids);
     };
     window.addEventListener('message', handleHostSync);
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'polissia:chapel-ready' }, window.location.origin);
+    }
     return () => window.removeEventListener('message', handleHostSync);
   }, []);
 
@@ -61,7 +70,6 @@ export default function App() {
   }, []);
 
   const handleRelicFound = useCallback((relic: DiscoveredRelicInfo) => {
-    setFoundRelics((current) => current.some((item) => item.id === relic.id) ? current : [...current, relic]);
     setEmptyDigNotice(false);
     if (window.parent !== window) {
       window.parent.postMessage({ type: 'polissia:chapel-relic-found', relic }, window.location.origin);

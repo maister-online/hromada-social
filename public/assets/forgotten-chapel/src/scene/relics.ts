@@ -4,7 +4,7 @@ import { groundHeightAt } from './terrain';
 export type RelicMetalType = 'Залізо' | 'Мідь / Бронза' | 'Срібло' | 'Золото';
 export type RelicRarity = 'common' | 'rare' | 'legendary';
 
-export interface RelicDefinition {
+export interface RelicSpotDefinition {
   id: string;
   name: string;
   era: string;
@@ -19,15 +19,30 @@ export interface RelicDefinition {
   shape: 'coin' | 'cross' | 'pipe' | 'horseshoe' | 'key' | 'ring' | 'fibula' | 'pot' | 'button' | 'bell' | 'spear';
 }
 
+export interface ChapelLootItem {
+  id: string;
+  name: string;
+  category: 'relic' | 'artifact';
+  rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+  sellValue: number;
+  description: string;
+  accentColor: string;
+  iconKey: string;
+  marketGroup?: string;
+}
+
+export interface RelicDefinition extends RelicSpotDefinition {
+  itemId: string;
+}
+
 export interface RelicRuntime extends RelicDefinition {
   found: boolean;
   revealProgress: number;
   mesh: THREE.Group;
-  holeMesh: THREE.Group | null;
   worldPos: THREE.Vector3;
 }
 
-export const POLISSYA_RELICS: RelicDefinition[] = [
+export const POLISSYA_RELICS: RelicSpotDefinition[] = [
   {
     id: 'silver_thaler',
     name: 'Срібний талер XVII ст.',
@@ -403,47 +418,81 @@ function createRelicMesh(def: RelicDefinition): THREE.Group {
   return grp;
 }
 
-function createDugHoleMesh(x: number, z: number): THREE.Group {
-  const hole = new THREE.Group();
-  const y = groundHeightAt(x, z);
-  hole.position.set(x, y, z);
+function seededSpotRandom(seed: number): () => number {
+  let value = seed >>> 0;
+  return () => {
+    value += 0x6d2b79f5;
+    let t = value;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-  const soilDarkMat = new THREE.MeshStandardMaterial({
-    color: '#261c12',
-    roughness: 0.98,
-    metalness: 0.0,
+function pickLootForSpot(items: ChapelLootItem[], spotIndex: number): ChapelLootItem | null {
+  if (!items.length) return null;
+  const junkIds = new Set(['md_nail', 'md_screw', 'md_beercap', 'md_milkfoil', 'md_can_tab', 'md_button']);
+  const weighted = items.map((item) => {
+    let weight = item.rarity === 'common' ? 1.2
+      : item.rarity === 'uncommon' ? 0.85
+      : item.rarity === 'rare' ? 0.38
+      : item.rarity === 'epic' ? 0.14
+      : 0.055;
+    if (item.id.startsWith('mdx_junk_') || junkIds.has(item.id)) weight = 6.5;
+    else if (['md_wire', 'md_bullet_case', 'md_spoon', 'md_key'].includes(item.id)) weight = 2.2;
+    return { item, weight };
   });
-  const soilMoundMat = new THREE.MeshStandardMaterial({
-    color: '#4a3622',
-    roughness: 0.95,
-    metalness: 0.0,
-  });
+  const total = weighted.reduce((sum, entry) => sum + entry.weight, 0);
+  let roll = seededSpotRandom(73021 + spotIndex * 7919)() * total;
+  for (const entry of weighted) {
+    roll -= entry.weight;
+    if (roll <= 0) return entry.item;
+  }
+  return weighted[weighted.length - 1]?.item ?? null;
+}
 
-  const pit = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.28, 0.12, 14), soilDarkMat);
-  pit.position.y = -0.02;
-  pit.receiveShadow = true;
-  hole.add(pit);
+function relicShapeForItem(item: ChapelLootItem, fallback: RelicSpotDefinition['shape']): RelicSpotDefinition['shape'] {
+  const icon = item.iconKey.toLowerCase();
+  if (icon.includes('coin')) return 'coin';
+  if (icon.includes('chain') || icon.includes('ring') || icon.includes('watch') || icon.includes('jewel')) return 'ring';
+  if (icon.includes('weapon')) return 'spear';
+  if (icon.includes('scrap')) return 'button';
+  if (icon.includes('artifact') || icon.includes('pot')) return 'pot';
+  if (icon.includes('cross')) return 'cross';
+  return fallback;
+}
 
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.12, 7, 16), soilMoundMat);
-  rim.rotation.x = Math.PI / 2;
-  rim.scale.set(1, 1, 0.45);
-  rim.position.y = 0.03;
-  rim.castShadow = true;
-  rim.receiveShadow = true;
-  hole.add(rim);
+function metalForItem(item: ChapelLootItem): RelicMetalType {
+  if (item.marketGroup === 'jewelry' || item.marketGroup === 'coins') {
+    return item.rarity === 'legendary' || item.rarity === 'epic' ? 'Золото' : 'Срібло';
+  }
+  if (item.marketGroup === 'relics' || item.marketGroup === 'artifacts') return 'Мідь / Бронза';
+  return 'Залізо';
+}
 
-  return hole;
+function rarityForItem(item: ChapelLootItem): RelicRarity {
+  if (item.rarity === 'legendary' || item.rarity === 'epic') return 'legendary';
+  if (item.rarity === 'rare') return 'rare';
+  return 'common';
 }
 
 export class RelicsManager {
   public readonly group = new THREE.Group();
   public readonly relics: RelicRuntime[] = [];
+  private lootCatalog: ChapelLootItem[] = [];
   private dirtParticles: Array<{ mesh: THREE.Mesh; vel: THREE.Vector3; life: number }> = [];
   private dirtGeo = new THREE.DodecahedronGeometry(0.05, 0);
   private dirtMat = new THREE.MeshStandardMaterial({ color: '#3b2b1a', roughness: 0.95 });
 
   constructor() {
     this.group.name = 'Gameplay_Relics';
+  }
+
+  public configureLootCatalog(items: ChapelLootItem[]): void {
+    this.lootCatalog = items.filter((item) =>
+      (item.id.startsWith('md_') || item.id.startsWith('mdx_')) &&
+      Number.isFinite(item.sellValue)
+    );
     this.resetAll();
   }
 
@@ -452,35 +501,49 @@ export class RelicsManager {
       this.group.remove(this.group.children[0]);
     }
     this.relics.length = 0;
+    if (!this.lootCatalog.length) return;
 
-    for (const def of POLISSYA_RELICS) {
+    POLISSYA_RELICS.forEach((spot, index) => {
+      const item = pickLootForSpot(this.lootCatalog, index);
+      if (!item) return;
+      const rarity = rarityForItem(item);
+      const def: RelicDefinition = {
+        ...spot,
+        id: spot.id,
+        itemId: item.id,
+        name: item.name,
+        era: 'Знахідка металошукача · Полісся',
+        metal: metalForItem(item),
+        vdi: item.rarity === 'legendary' ? 96 : item.rarity === 'epic' ? 89 : item.rarity === 'rare' ? 78 : item.rarity === 'uncommon' ? 57 : 34,
+        depthCm: 9 + ((index * 7) % 21),
+        valuePts: item.sellValue,
+        rarity,
+        description: item.description,
+        shape: relicShapeForItem(item, spot.shape),
+      };
       const y = groundHeightAt(def.x, def.z);
       const mesh = createRelicMesh(def);
       mesh.position.set(def.x, y - 0.15, def.z);
       this.group.add(mesh);
-
       this.relics.push({
         ...def,
         found: false,
         revealProgress: 0,
         mesh,
-        holeMesh: null,
         worldPos: new THREE.Vector3(def.x, y, def.z),
       });
-    }
+    });
   }
 
   public restoreFoundIds(ids: string[]): void {
     const foundIds = new Set(ids);
     for (const relic of this.relics) {
+      // Keep the original saved spot IDs so older saves never rediscover the same find.
       if (!foundIds.has(relic.id) || relic.found) continue;
       relic.found = true;
       relic.revealProgress = 1;
       relic.mesh.visible = true;
       relic.mesh.position.y = relic.worldPos.y + 0.46;
-      const hole = createDugHoleMesh(relic.x, relic.z);
-      relic.holeMesh = hole;
-      this.group.add(hole);
     }
   }
 
@@ -491,7 +554,6 @@ export class RelicsManager {
   } {
     let bestRelic: RelicRuntime | null = null;
     let bestDist = Infinity;
-
     for (const r of this.relics) {
       if (r.found) continue;
       const d = Math.hypot(coilX - r.x, coilZ - r.z);
@@ -500,32 +562,22 @@ export class RelicsManager {
         bestRelic = r;
       }
     }
-
     if (!bestRelic || bestDist > 5.4) {
       return { relic: null, signal: 0, distance: bestDist };
     }
-
     const norm = Math.max(0, 1 - bestDist / 5.4);
-    const signal = Math.pow(norm, 1.45);
-    return { relic: bestRelic, signal, distance: bestDist };
+    return { relic: bestRelic, signal: Math.pow(norm, 1.45), distance: bestDist };
   }
 
   public digAt(x: number, z: number): RelicRuntime | null {
     const { relic, distance } = this.getNearestSignal(x, z);
     this.spawnDirtBurst(x, groundHeightAt(x, z), z);
-
     if (relic && distance <= 1.45) {
       relic.found = true;
       relic.revealProgress = 0.001;
       relic.mesh.visible = true;
-      const hole = createDugHoleMesh(relic.x, relic.z);
-      relic.holeMesh = hole;
-      this.group.add(hole);
       return relic;
     }
-
-    const emptyHole = createDugHoleMesh(x, z);
-    this.group.add(emptyHole);
     return null;
   }
 
