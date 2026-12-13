@@ -3,7 +3,6 @@ import { X, Radar, PackageCheck } from 'lucide-react';
 import { LOOT_MAP } from '../game/data';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
 import { CatalogPhoto } from './CatalogPhoto';
-import { ItemIllustration } from './ItemIllustration';
 
 interface ChapelDiscoveryModalProps {
   itemId: string;
@@ -43,13 +42,7 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
           <Radar className="h-9 w-9 text-emerald-200" />
         </div>
         <div className="mx-auto mb-3 h-36 w-full max-w-[260px] overflow-hidden rounded-xl border border-emerald-200/25 bg-black/40 shadow-lg">
-          {photo.src ? (
-            <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={item.name} className="h-full w-full rounded-md" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#18231b] to-[#050906]">
-              <ItemIllustration item={item} className="h-28 w-36" />
-            </div>
-          )}
+          <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={item.name} className="h-full w-full rounded-md" />
         </div>
         <h2 id="chapel-discovery-title" className="text-xl font-black text-emerald-200">{item.name}</h2>
         <p className="mt-1 text-xs text-slate-300">{item.description}</p>
