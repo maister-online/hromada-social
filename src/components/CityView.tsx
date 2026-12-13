@@ -74,9 +74,10 @@ interface CityViewProps {
   onSellAllMarketGoods: (kind: 'fish' | 'loot') => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
+  onBuyVehicle: (vehicleId: string) => boolean;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onBuyVehicle }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
@@ -525,8 +526,40 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <div className="pointer-events-none absolute inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-3xl rounded-xl border border-amber-100/25 bg-black/65 px-3 py-2 text-center text-[10px] font-bold leading-relaxed text-amber-50 shadow-xl backdrop-blur-md sm:text-xs">
-            Автомобілі · Квадроцикли · Мотоцикли · Мотопомпи · Шланги · Тички для миття бурштину · Підсаки · УФ-ліхтарі · Лопати
+          <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 mx-auto max-h-[58dvh] max-w-3xl overflow-y-auto rounded-2xl border border-amber-100/30 bg-[#100d09]/90 p-3 text-amber-50 shadow-2xl backdrop-blur-md sm:p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[9px] font-black tracking-[.2em] text-amber-300/80">СТАРИЙ СКЛАД · ПРОДАЖ ТРАНСПОРТУ</p>
+                <h3 className="text-base font-black sm:text-lg">Транспорт</h3>
+              </div>
+              <span className="shrink-0 rounded-lg border border-amber-100/20 bg-black/30 px-2 py-1 text-[10px] font-bold">Ваш гараж: {(gameState.ownedVehicleIds ?? []).length}</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {[
+                { id: 'uaz', name: 'УАЗ', description: 'Позашляховик для пересування поліськими локаціями.', price: '450 000', currency: 'бурштину', icon: '🚙' },
+                { id: 'land_rover_defender', name: 'Land Rover Defender', description: 'Експедиційний автомобіль для далеких поїздок та інших карт, зокрема Чорнобиля.', price: '20', currency: 'золотих', icon: '🚘' },
+              ].map((vehicle) => {
+                const owned = (gameState.ownedVehicleIds ?? []).includes(vehicle.id);
+                return (
+                  <article key={vehicle.id} className="rounded-xl border border-amber-100/20 bg-black/35 p-3">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg border border-amber-100/15 bg-[#352719] text-3xl">{vehicle.icon}</div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-black">{vehicle.name}</h4>
+                        <p className="mt-1 text-[10px] leading-relaxed text-amber-50/70">{vehicle.description}</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <p className="text-xs font-black text-amber-200">{vehicle.price} {vehicle.currency}</p>
+                      <button type="button" disabled={owned} onClick={() => onBuyVehicle(vehicle.id)} className="rounded-lg border border-amber-200/35 bg-amber-500/15 px-3 py-2 text-[10px] font-black text-amber-50 disabled:cursor-default disabled:opacity-60">
+                        {owned ? 'У ВЛАСНОСТІ' : 'КУПИТИ'}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-center text-[9px] leading-relaxed text-amber-100/55">Придбаний транспорт зберігається у вашій власності. Валюта списується лише після успішної купівлі.</p>
           </div>
         </section>
       ) : activePlace?.id === 'hospital' ? (
