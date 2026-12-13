@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { DetectorBunkerView } from './DetectorBunkerView';
 import { Box, X } from 'lucide-react';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
@@ -68,7 +68,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
     return () => { active = false; };
   }, []);
 
-  const sendChapelSync = () => {
+  const sendChapelSync = useCallback(() => {
     const relicIds = gameState.foundLoot
       .filter((entry) => entry.uid.startsWith('forgotten-chapel:'))
       .map((entry) => entry.uid.slice('forgotten-chapel:'.length));
@@ -84,7 +84,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       { type: 'polissia:chapel-sync-found', relicIds, lootItems },
       window.location.origin
     );
-  };
+  }, [gameState.foundLoot]);
 
   useEffect(() => {
     if (!showChapel3D) return;
@@ -95,7 +95,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
     };
     window.addEventListener('message', handleChapelReady);
     return () => window.removeEventListener('message', handleChapelReady);
-  }, [showChapel3D, gameState.foundLoot]);
+  }, [showChapel3D, sendChapelSync]);
 
   return (
     <div className="mystic-location-interface fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
