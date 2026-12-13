@@ -11,6 +11,7 @@ import {
 } from './components/PolissyaViewport';
 import { ControlOverlay } from './components/ControlOverlay';
 import type { SceneStats } from './scene/exporter';
+import { POLISSYA_RELICS } from './scene/relics';
 
 const INITIAL_DETECTOR: DetectorHudState = {
   signal: 0,
@@ -45,6 +46,24 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [pinpoint, setPinpoint] = useState(false);
   const [sprinting, setSprinting] = useState(false);
+
+  useEffect(() => {
+    const handleHostSync = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const message = event.data as { type?: string; relicIds?: unknown } | null;
+      if (message?.type !== 'polissia:chapel-sync-found' || !Array.isArray(message.relicIds)) return;
+      const ids = message.relicIds.filter((id): id is string => typeof id === 'string');
+      viewportRef.current?.restoreFoundRelics(ids);
+      const restored = POLISSYA_RELICS
+        .filter((relic) => ids.includes(relic.id))
+        .map(({ id, name, era, metal, vdi, depthCm, valuePts, rarity, description }) => ({
+          id, name, era, metal, vdi, depthCm, valuePts, rarity, description,
+        }));
+      setFoundRelics(restored);
+    };
+    window.addEventListener('message', handleHostSync);
+    return () => window.removeEventListener('message', handleHostSync);
+  }, []);
 
   useEffect(() => {
     if (!lastFound) return;
