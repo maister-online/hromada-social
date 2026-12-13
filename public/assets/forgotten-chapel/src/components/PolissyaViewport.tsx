@@ -47,6 +47,7 @@ export interface DetectorHudState {
 
 export interface DiscoveredRelicInfo {
   id: string;
+  itemId: string;
   name: string;
   era: string;
   metal: RelicMetalType;
