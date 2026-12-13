@@ -70,6 +70,7 @@ export interface PolissyaViewportHandle {
   setMuted: (muted: boolean) => void;
   triggerDig: () => void;
   resetRelics: () => void;
+  restoreFoundRelics: (ids: string[]) => void;
 }
 
 interface PolissyaViewportProps {
@@ -324,6 +325,9 @@ export const PolissyaViewport = forwardRef<PolissyaViewportHandle, PolissyaViewp
       },
       resetRelics: () => {
         stateRef.current?.relics.resetAll();
+      },
+      restoreFoundRelics: (ids) => {
+        stateRef.current?.relics.restoreFoundIds(ids);
       },
     }));
 
