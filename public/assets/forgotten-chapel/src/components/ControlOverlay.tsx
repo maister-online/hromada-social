@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import type { DetectorHudState } from './PolissyaViewport';
 import { TouchJoystick } from './TouchJoystick';
 
@@ -16,17 +15,6 @@ export function ControlOverlay({
   onDig,
 }: ControlOverlayProps) {
   const signalPct = Math.max(0, Math.min(100, Math.round(detector.signal * 100)));
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.code === 'KeyE' || event.code === 'Space') && !event.repeat) {
-        event.preventDefault();
-        onDig();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onDig]);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 select-none">
