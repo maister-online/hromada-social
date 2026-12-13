@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Backpack, ChevronDown, ChevronUp, Coins, Gem, Map as MapIcon, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Coins, Gem, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
 const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
 const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
 const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
