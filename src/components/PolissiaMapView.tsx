@@ -376,7 +376,8 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   };
 
   const selectedLoc: LocationDef = LOCATIONS[selectedId];
-  const allLocations = Object.values(LOCATIONS);
+  // «Забута каплиця» відкривається лише як зона №4 всередині Сновидовичів.
+  const allLocations = Object.values(LOCATIONS).filter((location) => location.id !== 'forgotten_chapel');
   const fishingLocations = allLocations.filter((l) => !l.isBunker && !l.isCity);
   const { clock, phaseLabel } = formatClock(timeOfDay);
 
