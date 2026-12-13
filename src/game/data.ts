@@ -484,11 +484,34 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
       'crucian_glow',
     ],
   },
+  forgotten_chapel: {
+    id: 'forgotten_chapel',
+    name: 'Забута каплиця',
+    regionLabel: 'Стара лісова каплиця · пошук реліквій',
+    is3D: true,
+    depthRangeM: [0, 0],
+    waterType: 'lake',
+    waterLabel: 'Суха лісова локація',
+    mapX: 73.2,
+    mapY: 53.4,
+    pinTheme: 'anomaly',
+    anomalyActivity: 32,
+    dangerRating: 'Помірна',
+    maxCastDistanceM: 0,
+    currentSpeed: 0,
+    waterColorDeep: '#101b20',
+    waterColorShallow: '#1c3038',
+    fogColor: '#172018',
+    glowColor: '#d6a84f',
+    description: 'Забута каплиця серед поліського лісу. Досліджуй руїни, старий цвинтар і навколишні споруди, шукай металошукачем історичні реліквії.',
+    bestTimeHint: 'Пошук реліквій · металошукач · розкопування',
+    speciesIds: [],
+  },
 };
 
 export const LOCATIONS: Record<LocationId, LocationDef> = Object.fromEntries(
   Object.entries(RAW_LOCATIONS).map(([id, loc]) => {
-    if (loc.isBunker || loc.isCity) return [id, loc];
+    if (loc.isBunker || loc.isCity || loc.is3D) return [id, loc];
     const extras = getExtraSpeciesIdsForLocation(
       loc.id,
       loc.waterType,
