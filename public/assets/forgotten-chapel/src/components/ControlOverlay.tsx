@@ -1,5 +1,6 @@
+import { useRef } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { DetectorHudState } from './PolissyaViewport';
-import { TouchJoystick } from './TouchJoystick';
 
 interface ControlOverlayProps {
   detector: DetectorHudState;
@@ -9,11 +10,53 @@ interface ControlOverlayProps {
 }
 
 export function ControlOverlay({ detector, emptyDigNotice, onJoystickChange, onDig }: ControlOverlayProps) {
+  const movePointerId = useRef<number | null>(null);
+  const moveOrigin = useRef({ x: 0, y: 0 });
   const signalPct = Math.max(0, Math.min(100, Math.round(detector.signal * 100)));
   const hasTarget = detector.signal > 0.08 && detector.vdi > 0;
+  const moveRadius = 58;
+
+  const updateMovement = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const dx = event.clientX - moveOrigin.current.x;
+    const dy = event.clientY - moveOrigin.current.y;
+    const distance = Math.hypot(dx, dy);
+    const scale = distance > moveRadius ? moveRadius / distance : 1;
+    onJoystickChange((dx * scale) / moveRadius, (dy * scale) / moveRadius);
+  };
+
+  const stopMovement = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (movePointerId.current !== event.pointerId) return;
+    movePointerId.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    onJoystickChange(0, 0);
+  };
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 select-none">
+      <div
+        className="pointer-events-auto absolute inset-y-0 left-0 w-[52%] touch-none"
+        aria-label="Сенсорне керування рухом: проведіть пальцем у потрібному напрямку"
+        onPointerDown={(event) => {
+          if (event.pointerType !== 'touch' || movePointerId.current !== null) return;
+          event.preventDefault();
+          event.stopPropagation();
+          movePointerId.current = event.pointerId;
+          moveOrigin.current = { x: event.clientX, y: event.clientY };
+          event.currentTarget.setPointerCapture(event.pointerId);
+          onJoystickChange(0, 0);
+        }}
+        onPointerMove={(event) => {
+          if (movePointerId.current !== event.pointerId) return;
+          event.preventDefault();
+          event.stopPropagation();
+          updateMovement(event);
+        }}
+        onPointerUp={stopMovement}
+        onPointerCancel={stopMovement}
+      />
+
       <div className="absolute right-[max(14px,env(safe-area-inset-right))] top-[max(76px,calc(env(safe-area-inset-top)+68px))] w-[126px] rounded-xl border border-emerald-300/25 bg-[#06110c]/90 p-2.5 text-emerald-100 shadow-xl backdrop-blur-sm">
         <div className="flex items-center justify-between gap-2 border-b border-emerald-200/15 pb-1.5">
           <span className="text-[8px] font-black tracking-[.16em] text-emerald-300">DETECTOR</span>
@@ -40,8 +83,7 @@ export function ControlOverlay({ detector, emptyDigNotice, onJoystickChange, onD
         <div className="absolute bottom-0 left-0 w-full rounded-full transition-[height] duration-100" style={{ height: signalPct + '%', background: detector.canDig ? '#f2c963' : detector.signal > 0.45 ? '#8cf075' : '#5c9466' }} />
       </div>
 
-      <div className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-3 right-4 flex items-end justify-between">
-        <div className="pointer-events-auto"><TouchJoystick onChange={onJoystickChange} /></div>
+      <div className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] right-4 flex items-end justify-end">
         <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onDig}
           className={"pointer-events-auto flex h-[68px] w-[68px] items-center justify-center rounded-full border text-[11px] font-black tracking-wide shadow-xl active:scale-95 " + (detector.canDig ? 'border-amber-100 bg-amber-400 text-[#1b170c]' : 'border-white/30 bg-[#111713]/75 text-white backdrop-blur-sm')}
           aria-label="Копати">КОПАТИ</button>
