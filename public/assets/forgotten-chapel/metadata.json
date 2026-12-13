@@ -1,0 +1,6 @@
+{
+  "name": "Дике Полісся — 3D-локація",
+  "description": "Повноцінна реалістична тривимірна ігрова локація українського Полісся з PBR-матеріалами, реальним масштабом у метрах та експортом у GLB/GLTF для ПК та Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
