@@ -522,6 +522,15 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3800);
   }, []);
 
+  useEffect(() => {
+    const onShowcaseResult = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      if (detail?.message) showToast(detail.message);
+    };
+    window.addEventListener('polissia:showcase-result', onShowcaseResult);
+    return () => window.removeEventListener('polissia:showcase-result', onShowcaseResult);
+  }, [showToast]);
+
   const sendChapelGameSync = useCallback(() => {
     const current = stateRef.current;
     const savedChapelLoot = [

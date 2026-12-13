@@ -82,12 +82,25 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   useEffect(() => {
     const publishShowcase = async (event: Event) => {
       const detail = (event as CustomEvent<ChatMessage['showcase']>).detail;
-      if (!detail || !['epic', 'legendary'].includes(detail.rarity) || !user?.uid) return;
-      if (Date.now() - lastShowcaseAt.current < 30_000) { setError('Похвалитися знахідкою можна раз на 30 секунд.'); return; }
+      if (!detail || !['epic', 'legendary'].includes(detail.rarity)) return;
+      if (!user?.uid) {
+        setError('Увійди в акаунт, щоб похвалитися знахідкою.');
+        setOpen(true);
+        window.dispatchEvent(new CustomEvent('polissia:showcase-result', { detail: { ok: false, message: 'Увійди в акаунт, щоб опублікувати знахідку.' } }));
+        return;
+      }
+      if (Date.now() - lastShowcaseAt.current < 30_000) {
+        setError('Похвалитися знахідкою можна раз на 30 секунд.');
+        setOpen(true);
+        window.dispatchEvent(new CustomEvent('polissia:showcase-result', { detail: { ok: false, message: 'Почекай 30 секунд перед наступною публікацією.' } }));
+        return;
+      }
       lastShowcaseAt.current = Date.now();
       setError('');
+      setOpen(true);
       try {
-        const safeName = (displayName || user.displayName || user.email?.split('@')[0] || 'Гравець').trim().replace(/\s+/g, ' ').slice(0, 24) || 'Гравець';
+        const candidateName = (displayName || user.displayName || user.email?.split('@')[0] || 'Гравець').trim().replace(/\s+/g, ' ').slice(0, 24);
+        const safeName = candidateName.length >= 2 ? candidateName : 'Гравець';
         const now = Timestamp.now();
         await addDoc(collection(db, 'cityChat'), {
           uid: user.uid, name: safeName, photoURL: user.photoURL ?? '',
@@ -95,10 +108,16 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
           type: 'showcase', showcase: detail, createdAt: now,
           expiresAt: Timestamp.fromMillis(now.toMillis() + CHAT_LIFETIME_MS),
         });
-        setOpen(true);
+        setError('Знахідку опубліковано в загальному чаті.');
+        window.dispatchEvent(new CustomEvent('polissia:showcase-result', { detail: { ok: true, message: 'Знахідку опубліковано в загальному чаті!' } }));
       } catch (reason) {
         console.error('Chat showcase:', reason);
-        setError('Не вдалося показати знахідку в чаті. Перевір доступ до Firestore.');
+        const code = (reason as { code?: string })?.code ?? 'unknown';
+        const message = code === 'permission-denied'
+          ? 'Firestore заборонив публікацію (permission-denied). Перевір, чи актуальні правила cityChat опубліковані у Firebase.'
+          : `Не вдалося опублікувати [${code}]: ${reason instanceof Error ? reason.message : String(reason)}`;
+        setError(message);
+        window.dispatchEvent(new CustomEvent('polissia:showcase-result', { detail: { ok: false, message } }));
       }
     };
     window.addEventListener('polissia:showcase-loot', publishShowcase);

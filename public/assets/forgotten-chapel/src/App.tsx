@@ -65,10 +65,6 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [emptyDigNotice]);
 
-  const handleJoystickChange = useCallback((dx: number, dz: number) => {
-    viewportRef.current?.setJoystickInput(dx, dz);
-  }, []);
-
   const handleDig = useCallback(() => {
     viewportRef.current?.triggerDig();
   }, []);
@@ -102,7 +98,6 @@ export default function App() {
           <ControlOverlay
             detector={detector}
             emptyDigNotice={emptyDigNotice}
-            onJoystickChange={handleJoystickChange}
             onDig={handleDig}
           />
         </>

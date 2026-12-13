@@ -108,11 +108,11 @@ function rollDetectorLoot(random: () => number, detectorLevel = 1, treasureMapAc
   // Shared detector balance for every 2D location and the 3D Forgotten Chapel.
   // The 28% empty-pit chance stays unchanged; Rare+ rises gradually with detector level.
   const chancesByLevel = [
-    { junk: 52, common: 11, rare: 6, epic: 2, legendary: 1 },
-    { junk: 51, common: 11.5, rare: 6.2, epic: 2.1, legendary: 1.2 },
-    { junk: 50, common: 12, rare: 6.5, epic: 2.2, legendary: 1.3 },
-    { junk: 48.5, common: 12.5, rare: 7, epic: 2.5, legendary: 1.5 },
-    { junk: 47, common: 13, rare: 7.5, epic: 2.8, legendary: 1.7 },
+    { junk: 46, common: 12, rare: 9, epic: 3.5, legendary: 1.5 },
+    { junk: 44, common: 12.5, rare: 10, epic: 4, legendary: 1.5 },
+    { junk: 42, common: 13, rare: 11, epic: 4.5, legendary: 1.5 },
+    { junk: 40, common: 13.5, rare: 12, epic: 5, legendary: 1.5 },
+    { junk: 38, common: 14, rare: 13, epic: 5.5, legendary: 1.5 },
   ];
   const baseChances = chancesByLevel[Math.max(1, Math.min(5, detectorLevel)) - 1];
   const baseNormal = baseChances.common + baseChances.rare + baseChances.epic + baseChances.legendary;
