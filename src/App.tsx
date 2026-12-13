@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronDown, ChevronUp, Coins, Gem, MessageCircle, UserRound
 const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
 const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
 const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
+const ForgottenChapel2DView = lazy(() => import('./components/ForgottenChapel2DView').then((m) => ({ default: m.ForgottenChapel2DView })));
 const InventoryModal = lazy(() => import('./components/InventoryModal').then((m) => ({ default: m.InventoryModal })));
 const JournalModal = lazy(() => import('./components/JournalModal').then((m) => ({ default: m.JournalModal })));
 const PolissiaMapView = lazy(() => import('./components/PolissiaMapView').then((m) => ({ default: m.PolissiaMapView })));
@@ -858,7 +859,7 @@ export default function App() {
   const handleContinue = useCallback(() => {
     closeGamePanels();
     const loc = stateRef.current.currentLocationId;
-    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : loc === 'forgotten_chapel' ? 'CHAPEL_3D' : 'FISHING');
+    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : loc === 'forgotten_chapel' ? 'CHAPEL_2D' : 'FISHING');
   }, [closeGamePanels]);
 
   const openDestinationNow = useCallback(
@@ -880,7 +881,7 @@ export default function App() {
 
       if (target.is3D) {
         setShowRiverIntro(false);
-        setScreen('CHAPEL_3D');
+        setScreen('CHAPEL_2D');
         if (isNew) showToast(`Відкрито локацію: ${target.name}!`);
       } else if (target.isCity) {
         setShowRiverIntro(false);
@@ -2617,6 +2618,13 @@ export default function App() {
         />
       )}
 
+      {screen === 'CHAPEL_2D' && gameState.currentLocationId === 'forgotten_chapel' && (
+        <ForgottenChapel2DView
+          onBack={() => setScreen('MAP')}
+          onEnter3D={() => setScreen('CHAPEL_3D')}
+        />
+      )}
+
       {screen === 'CHAPEL_3D' && gameState.currentLocationId === 'forgotten_chapel' && (
         <iframe
           title="Забута каплиця — 3D-локація"
@@ -2852,7 +2860,7 @@ export default function App() {
           {topPanelExpanded ? (
             <header aria-label="Панель гри" className="fixed inset-x-0 top-0 z-[190] border-b border-emerald-100/20 bg-gradient-to-b from-[#101c16]/95 to-[#07100c]/90 px-1 pt-[env(safe-area-inset-top)] shadow-[0_4px_18px_rgba(0,0,0,.48)] backdrop-blur-lg">
               <div className="flex h-12 w-full items-center gap-1 overflow-hidden whitespace-nowrap">
-                <button type="button" onClick={() => { closeGamePanels(); if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : currentLoc.is3D ? 'CHAPEL_3D' : 'FISHING'); else if (screen === 'BUNKER' && showBunkerMap) setShowBunkerMap(false); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-9 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-100/25 bg-emerald-950/55 text-emerald-100 shadow-inner active:scale-95">
+                <button type="button" onClick={() => { closeGamePanels(); if (screen === 'CHAPEL_3D') setScreen('CHAPEL_2D'); else if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : currentLoc.is3D ? 'CHAPEL_2D' : 'FISHING'); else if (screen === 'BUNKER' && showBunkerMap) setShowBunkerMap(false); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-9 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-100/25 bg-emerald-950/55 text-emerald-100 shadow-inner active:scale-95">
                   <ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
                 </button>
                 <div aria-label="Баланс гравця" className="flex min-w-0 flex-1 items-center justify-start gap-1 overflow-hidden">
