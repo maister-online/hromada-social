@@ -82,12 +82,26 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   useEffect(() => {
     const publishShowcase = async (event: Event) => {
       const detail = (event as CustomEvent<ChatMessage['showcase']>).detail;
-      if (!detail || !['epic', 'legendary'].includes(detail.rarity) || !user?.uid) return;
-      if (Date.now() - lastShowcaseAt.current < 30_000) { setError('Похвалитися знахідкою можна раз на 30 секунд.'); return; }
+      // Відкриваємо чат одразу: картка знахідки має вищий z-index інакше
+      // перекриває чат, через що натискання виглядає так, ніби нічого не сталося.
+      setOpen(true);
+      if (!detail || !['epic', 'legendary'].includes(detail.rarity)) {
+        setError('Цю знахідку не можна опублікувати в чаті.');
+        return;
+      }
+      if (!user?.uid) {
+        setError('Для публікації знахідки потрібно увійти в ігровий акаунт.');
+        return;
+      }
+      if (Date.now() - lastShowcaseAt.current < 30_000) {
+        setError('Похвалитися знахідкою можна раз на 30 секунд.');
+        return;
+      }
       lastShowcaseAt.current = Date.now();
       setError('');
       try {
-        const safeName = (displayName || user.displayName || user.email?.split('@')[0] || 'Гравець').trim().replace(/\s+/g, ' ').slice(0, 24) || 'Гравець';
+        const candidateName = (displayName || user.displayName || user.email?.split('@')[0] || 'Гравець').trim().replace(/\s+/g, ' ').slice(0, 24);
+        const safeName = candidateName.length >= 2 ? candidateName : 'Гравець';
         const now = Timestamp.now();
         await addDoc(collection(db, 'cityChat'), {
           uid: user.uid, name: safeName, photoURL: user.photoURL ?? '',

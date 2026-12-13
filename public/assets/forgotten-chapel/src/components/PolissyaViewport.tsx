@@ -574,44 +574,67 @@ export const PolissyaViewport = forwardRef<PolissyaViewportHandle, PolissyaViewp
         performDig,
       };
 
-      // Multi-touch & mouse drag-to-look on canvas in Game Mode
+      // Invisible touch controls: drag on the left half to walk, on the right
+      // half to rotate the camera. A second finger can do both simultaneously.
       const canvas = renderer.domElement;
-      let lookPointerId: number | null = null;
-      let lastLookX = 0;
-      let lastLookY = 0;
+      canvas.style.touchAction = 'none';
+      const activePointers = new Map<number, {
+        mode: 'move' | 'look';
+        startX: number;
+        startY: number;
+        lastX: number;
+        lastY: number;
+      }>();
 
       const onPointerDown = (e: PointerEvent) => {
         audio.unlock();
-        if (stateRef.current?.playMode !== 'game') return;
-        if (lookPointerId === null) {
-          lookPointerId = e.pointerId;
-          lastLookX = e.clientX;
-          lastLookY = e.clientY;
-          canvas.setPointerCapture(e.pointerId);
+        const s = stateRef.current;
+        if (s?.playMode !== 'game') return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const mode = e.clientX < rect.left + rect.width * 0.5 ? 'move' : 'look';
+        activePointers.set(e.pointerId, {
+          mode, startX: e.clientX, startY: e.clientY,
+          lastX: e.clientX, lastY: e.clientY,
+        });
+        canvas.setPointerCapture(e.pointerId);
+        if (mode === 'move') {
+          s.joy.dx = 0;
+          s.joy.dz = 0;
         }
       };
 
       const onPointerMove = (e: PointerEvent) => {
         const s = stateRef.current;
-        if (!s || s.playMode !== 'game' || e.pointerId !== lookPointerId) return;
-        const dx = e.clientX - lastLookX;
-        const dy = e.clientY - lastLookY;
-        lastLookX = e.clientX;
-        lastLookY = e.clientY;
-
-        const sens = 0.0044;
-        s.camYaw -= dx * sens;
-        const minPitch = s.perspective === 'third' ? -0.82 : -1.05;
-        const maxPitch = s.perspective === 'third' ? 0.34 : 0.95;
-        s.camPitch = THREE.MathUtils.clamp(s.camPitch - dy * sens, minPitch, maxPitch);
+        const pointer = activePointers.get(e.pointerId);
+        if (!s || s.playMode !== 'game' || !pointer) return;
+        e.preventDefault();
+        if (pointer.mode === 'move') {
+          const radius = 58;
+          s.joy.dx = THREE.MathUtils.clamp((e.clientX - pointer.startX) / radius, -1, 1);
+          s.joy.dz = THREE.MathUtils.clamp((e.clientY - pointer.startY) / radius, -1, 1);
+        } else {
+          const dx = e.clientX - pointer.lastX;
+          const dy = e.clientY - pointer.lastY;
+          const sens = 0.0044;
+          s.camYaw -= dx * sens;
+          const minPitch = s.perspective === 'third' ? -0.82 : -1.05;
+          const maxPitch = s.perspective === 'third' ? 0.34 : 0.95;
+          s.camPitch = THREE.MathUtils.clamp(s.camPitch - dy * sens, minPitch, maxPitch);
+        }
+        pointer.lastX = e.clientX;
+        pointer.lastY = e.clientY;
       };
 
       const onPointerUp = (e: PointerEvent) => {
-        if (e.pointerId === lookPointerId) {
-          lookPointerId = null;
-          if (canvas.hasPointerCapture(e.pointerId)) {
-            canvas.releasePointerCapture(e.pointerId);
-          }
+        const pointer = activePointers.get(e.pointerId);
+        if (pointer?.mode === 'move' && stateRef.current) {
+          stateRef.current.joy.dx = 0;
+          stateRef.current.joy.dz = 0;
+        }
+        activePointers.delete(e.pointerId);
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
         }
       };
 
