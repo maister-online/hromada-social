@@ -874,7 +874,16 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
       const target = nearest;
       onDamageTackle({ gear_metal_detector: -1.25 });
       const spotIndex = detectorSpotIndex(target.id);
-      const item = rollDetectorLoot(seededRandom((cycleNow * 7919 + spotIndex) ^ 73021), detectorLevel, Boolean(gameState.treasureMapActive), target.siteType !== 'field');
+      const locationSeed = Array.from(locationId).reduce(
+        (seed, char) => Math.imul(seed ^ char.charCodeAt(0), 16777619),
+        2166136261
+      );
+      const item = rollDetectorLoot(
+        seededRandom((cycleNow * 7919 + spotIndex + locationSeed) ^ 73021),
+        detectorLevel,
+        Boolean(gameState.treasureMapActive),
+        target.siteType !== 'field'
+      );
       if (gameState.treasureMapActive) onConsumeTreasureMap();
       if (!item) {
         onRecordMiss(target.id);
