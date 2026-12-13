@@ -55,7 +55,7 @@ export interface DiscoveredRelicInfo {
   vdi: number;
   depthCm: number;
   valuePts: number;
-  rarity: 'common' | 'rare' | 'legendary';
+  rarity: 'common' | 'rare' | 'epic' | 'legendary';
   description: string;
 }
 
@@ -73,7 +73,7 @@ export interface PolissyaViewportHandle {
   triggerDig: () => void;
   resetRelics: () => void;
   restoreFoundRelics: (ids: string[]) => void;
-  configureFinds: (items: ChapelLootItem[], foundIds: string[]) => void;
+  configureFinds: (items: ChapelLootItem[], foundIds: string[], detectorLevel: number) => void;
 }
 
 interface PolissyaViewportProps {
@@ -333,10 +333,10 @@ export const PolissyaViewport = forwardRef<PolissyaViewportHandle, PolissyaViewp
       restoreFoundRelics: (ids) => {
         stateRef.current?.relics.restoreFoundIds(ids);
       },
-      configureFinds: (items, foundIds) => {
+      configureFinds: (items, foundIds, detectorLevel) => {
         const state = stateRef.current;
         if (!state) return;
-        state.relics.configureLootCatalog(items);
+        state.relics.configureLootCatalog(items, detectorLevel);
         state.relics.restoreFoundIds(foundIds);
       },
     }));

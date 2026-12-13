@@ -175,15 +175,17 @@ export class PolissyaAudioEngine {
     src.start(t);
   }
 
-  public playDiscoveryChime(rarity: 'common' | 'rare' | 'legendary'): void {
+  public playDiscoveryChime(rarity: 'common' | 'rare' | 'epic' | 'legendary'): void {
     if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime;
     const notes =
       rarity === 'legendary'
         ? [523.25, 659.25, 783.99, 1046.5]
-        : rarity === 'rare'
-          ? [493.88, 659.25, 880.0]
-          : [440.0, 587.33];
+        : rarity === 'epic'
+          ? [587.33, 739.99, 880.0, 1174.66]
+          : rarity === 'rare'
+            ? [493.88, 659.25, 880.0]
+            : [440.0, 587.33];
 
     notes.forEach((freq, idx) => {
       if (!this.ctx) return;
