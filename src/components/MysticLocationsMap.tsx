@@ -86,10 +86,10 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
         id, name, category, rarity, sellValue, description, accentColor, iconKey, marketGroup,
       }));
     chapelFrameRef.current?.contentWindow?.postMessage(
-      { type: 'polissia:chapel-sync-found', relicIds, lootItems },
+      { type: 'polissia:chapel-sync-found', relicIds, lootItems, detectorLevel: gameState.detectorLevel },
       window.location.origin
     );
-  }, [gameState.foundLoot, gameState.homeStoredLoot, gameState.homeTrophyLoot]);
+  }, [gameState.foundLoot, gameState.homeStoredLoot, gameState.homeTrophyLoot, gameState.detectorLevel]);
 
   useEffect(() => {
     if (!showChapel3D) return;
