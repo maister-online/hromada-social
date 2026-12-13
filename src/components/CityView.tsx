@@ -4,6 +4,7 @@ import { GameClub } from './GameClub';
 import { MarketTrading } from './MarketTrading';
 import { AmberWorkshop } from './AmberWorkshop';
 import type { SaveState } from '../game/types';
+import { AMBER_CURRENCY_UAH } from '../game/amberEconomy';
 import { MapPin, X } from 'lucide-react';
 
 type PlaceId =
@@ -536,10 +537,21 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
-                { id: 'uaz', name: 'УАЗ', description: 'Позашляховик для пересування поліськими локаціями.', price: '450 000', currency: 'бурштину', icon: '🚙' },
-                { id: 'land_rover_defender', name: 'Land Rover Defender', description: 'Експедиційний автомобіль для далеких поїздок та інших карт, зокрема Чорнобиля.', price: '20', currency: 'золотих', icon: '🚘' },
+                { id: 'scooter', name: 'Скутер', description: 'Легкий транспорт для пересування міськими та звичайними локаціями.', priceUah: 50_000, currency: 'credits' as const, icon: '🛵' },
+                { id: 'motorcycle', name: 'Мотоцикл', description: 'Швидкий двоколісний транспорт для поїздок між доступними місцями.', priceUah: 70_000, currency: 'credits' as const, icon: '🏍️' },
+                { id: 'quad_bike', name: 'Квадроцикл', description: 'Позашляховий транспорт для боліт, лісу та майбутнього видобутку бурштину.', priceUah: 350_000, currency: 'amber' as const, icon: '🛻' },
+                { id: 'uaz', name: 'УАЗ', description: 'Позашляховик для пересування поліськими локаціями.', priceUah: 450_000, currency: 'amber' as const, icon: '🚙' },
+                { id: 'land_rover_defender', name: 'Land Rover Defender', description: 'Експедиційний автомобіль для далеких поїздок та інших карт, зокрема Чорнобиля.', priceGold: 20, currency: 'gold' as const, icon: '🚘' },
               ].map((vehicle) => {
                 const owned = (gameState.ownedVehicleIds ?? []).includes(vehicle.id);
+                const amberPrice = vehicle.currency === 'amber' && vehicle.priceUah
+                  ? vehicle.priceUah / AMBER_CURRENCY_UAH
+                  : 0;
+                const priceLabel = vehicle.currency === 'credits'
+                  ? `${vehicle.priceUah?.toLocaleString('uk-UA')} грн`
+                  : vehicle.currency === 'amber'
+                    ? `${vehicle.priceUah?.toLocaleString('uk-UA')} грн · ${amberPrice.toLocaleString('uk-UA')} бурштину`
+                    : `${vehicle.priceGold} золотих`;
                 return (
                   <article key={vehicle.id} className="rounded-xl border border-amber-100/20 bg-black/35 p-3">
                     <div className="flex items-start gap-3">
@@ -550,7 +562,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                       </div>
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-2">
-                      <p className="text-xs font-black text-amber-200">{vehicle.price} {vehicle.currency}</p>
+                      <p className="text-xs font-black text-amber-200">{priceLabel}</p>
                       <button type="button" disabled={owned} onClick={() => onBuyVehicle(vehicle.id)} className="rounded-lg border border-amber-200/35 bg-amber-500/15 px-3 py-2 text-[10px] font-black text-amber-50 disabled:cursor-default disabled:opacity-60">
                         {owned ? 'У ВЛАСНОСТІ' : 'КУПИТИ'}
                       </button>
