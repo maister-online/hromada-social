@@ -537,11 +537,11 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
-                { id: 'scooter', name: 'Скутер', description: 'Легкий транспорт для пересування міськими та звичайними локаціями.', priceUah: 50_000, currency: 'credits' as const, icon: '🛵' },
-                { id: 'motorcycle', name: 'Мотоцикл', description: 'Швидкий двоколісний транспорт для поїздок між доступними місцями.', priceUah: 70_000, currency: 'credits' as const, icon: '🏍️' },
-                { id: 'quad_bike', name: 'Квадроцикл', description: 'Позашляховий транспорт для боліт, лісу та майбутнього видобутку бурштину.', priceUah: 350_000, currency: 'amber' as const, icon: '🛻' },
-                { id: 'uaz', name: 'УАЗ', description: 'Позашляховик для пересування поліськими локаціями.', priceUah: 450_000, currency: 'amber' as const, icon: '🚙' },
-                { id: 'land_rover_defender', name: 'Land Rover Defender', description: 'Експедиційний автомобіль для далеких поїздок та інших карт, зокрема Чорнобиля.', priceGold: 20, currency: 'gold' as const, icon: '🚘' },
+                { id: 'scooter', name: 'Скутер', description: 'Легкий транспорт для пересування міськими та звичайними локаціями.', priceUah: 50_000, priceGold: 0, currency: 'credits' as const, icon: '🛵' },
+                { id: 'motorcycle', name: 'Мотоцикл', description: 'Швидкий двоколісний транспорт для поїздок між доступними місцями.', priceUah: 70_000, priceGold: 0, currency: 'credits' as const, icon: '🏍️' },
+                { id: 'quad_bike', name: 'Квадроцикл', description: 'Позашляховий транспорт для боліт, лісу та майбутнього видобутку бурштину.', priceUah: 350_000, priceGold: 0, currency: 'amber' as const, icon: '🛻' },
+                { id: 'uaz', name: 'УАЗ', description: 'Позашляховик для пересування поліськими локаціями.', priceUah: 450_000, priceGold: 0, currency: 'amber' as const, icon: '🚙' },
+                { id: 'land_rover_defender', name: 'Land Rover Defender', description: 'Експедиційний автомобіль для далеких поїздок та інших карт, зокрема Чорнобиля.', priceUah: 0, priceGold: 20, currency: 'gold' as const, icon: '🚘' },
               ].map((vehicle) => {
                 const owned = (gameState.ownedVehicleIds ?? []).includes(vehicle.id);
                 const amberPrice = vehicle.currency === 'amber' && vehicle.priceUah
