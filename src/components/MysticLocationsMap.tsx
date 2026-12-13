@@ -69,9 +69,14 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
   }, []);
 
   const sendChapelSync = useCallback(() => {
-    const relicIds = gameState.foundLoot
+    const chapelLootEntries = [
+      ...gameState.foundLoot,
+      ...gameState.homeStoredLoot,
+      ...gameState.homeTrophyLoot,
+    ];
+    const relicIds = [...new Set(chapelLootEntries
       .filter((entry) => entry.uid.startsWith('forgotten-chapel:'))
-      .map((entry) => entry.uid.slice('forgotten-chapel:'.length));
+      .map((entry) => entry.uid.slice('forgotten-chapel:'.length)))];
     const lootItems = LOOT_ITEMS
       .filter((item) =>
         (item.id.startsWith('md_') || item.id.startsWith('mdx_')) &&
@@ -84,7 +89,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
       { type: 'polissia:chapel-sync-found', relicIds, lootItems },
       window.location.origin
     );
-  }, [gameState.foundLoot]);
+  }, [gameState.foundLoot, gameState.homeStoredLoot, gameState.homeTrophyLoot]);
 
   useEffect(() => {
     if (!showChapel3D) return;
