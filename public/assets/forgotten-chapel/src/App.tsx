@@ -30,7 +30,7 @@ export default function App() {
   useEffect(() => {
     const handleHostSync = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      const message = event.data as { type?: string; relicIds?: unknown; lootItems?: unknown } | null;
+      const message = event.data as { type?: string; relicIds?: unknown; lootItems?: unknown; detectorLevel?: unknown } | null;
       if (message?.type !== 'polissia:chapel-sync-found' || !Array.isArray(message.relicIds) || !Array.isArray(message.lootItems)) return;
       const ids = message.relicIds.filter((id): id is string => typeof id === 'string');
       const lootItems = message.lootItems.filter((entry): entry is ChapelLootItem => {
@@ -47,7 +47,10 @@ export default function App() {
           typeof item.iconKey === 'string' &&
           (item.marketGroup === undefined || typeof item.marketGroup === 'string');
       });
-      viewportRef.current?.configureFinds(lootItems, ids);
+      const detectorLevel = typeof message.detectorLevel === 'number'
+        ? Math.max(1, Math.min(5, Math.floor(message.detectorLevel)))
+        : 1;
+      viewportRef.current?.configureFinds(lootItems, ids, detectorLevel);
     };
     window.addEventListener('message', handleHostSync);
     if (window.parent !== window) {
