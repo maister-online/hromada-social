@@ -491,7 +491,6 @@ export class RelicsManager {
   public configureLootCatalog(items: ChapelLootItem[]): void {
     this.lootCatalog = items.filter((item) =>
       (item.id.startsWith('md_') || item.id.startsWith('mdx_')) &&
-      item.category !== 'consumable' &&
       Number.isFinite(item.sellValue)
     );
     this.resetAll();
