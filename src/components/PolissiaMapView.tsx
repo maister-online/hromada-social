@@ -5,7 +5,6 @@ import {
   BookOpen,
   ArrowLeft,
   Compass,
-  Box,
   House,
   Navigation,
   Package,
@@ -475,9 +474,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
               const isCity = Boolean(loc.isCity);
               const isBaited = activeGroundbaitLocs.includes(loc.id);
 
-              const dotColor = loc.is3D
-                ? 'bg-amber-300 border-amber-100'
-                : isCity
+              const dotColor = isCity
                 ? 'bg-sky-400 border-sky-100'
                 : isBunker
                 ? 'bg-emerald-400 border-emerald-100'
@@ -512,30 +509,29 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
                     transform: `translate(-50%, -50%) scale(${invScale})`,
                     touchAction: 'none',
                   }}
-                  className={`absolute ${loc.is3D ? 'min-w-[104px] min-h-[76px]' : 'min-w-[48px] min-h-[48px]'} flex flex-col items-center justify-center gap-0.5 bg-transparent cursor-pointer group ${
+                  className={`absolute min-w-[48px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 bg-transparent cursor-pointer group ${
                     isSelected ? 'z-30' : 'hover:z-20 z-10'
                   }`}
                   title={loc.name}
-                  aria-label={loc.is3D ? 'Відкрити 3D-локацію: Забута каплиця' : `Відкрити локацію: ${loc.name}`}
+                  aria-label={`Відкрити локацію: ${loc.name}`}
                 >
-                  {/* The 3D chapel gets a dedicated, always-visible map entrance marker. */}
-                  {loc.is3D ? (
-                    <span className="relative flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-amber-300 bg-[#17120a]/95 px-3 py-2 shadow-[0_0_18px_rgba(245,158,11,.8)] ring-2 ring-amber-100/50 transition-transform group-hover:scale-110">
-                      <span className="flex items-center gap-1.5 text-amber-100">
-                        <Box className="h-5 w-5" strokeWidth={2.5} />
-                        <span className="text-[11px] font-black tracking-widest">3D</span>
-                      </span>
-                      <span className="whitespace-nowrap text-[10px] font-extrabold leading-none text-amber-50 drop-shadow-[0_1px_3px_rgba(0,0,0,1)]">Забута каплиця</span>
-                    </span>
-                  ) : (
-                    <span className="relative flex items-center justify-center">
-                      {isSelected && (
-                        <span
-                          className={`absolute w-7 h-7 rounded-full border-2 ${
-                            isCity ? 'border-sky-300' : isBunker ? 'border-emerald-300' : 'border-amber-300'
-                          }`}
-                        />
-                      )}
+                  <span className="relative flex items-center justify-center">
+                    {isSelected && (
+                      <span
+                        className={`absolute w-7 h-7 rounded-full ${
+                          isCity ? 'border-sky-300' : isBunker ? 'border-emerald-300' : 'border-amber-300'
+                        } border-2`}
+                      />
+                    )}
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full border-2 shadow-[0_0_8px_rgba(0,0,0,0.95)] transition-transform ${
+                        isSelected ? 'scale-125' : 'group-hover:scale-125'
+                      } ${dotColor}`}
+                    />
+                  </span>
+                  <span className={`text-[9px] font-medium leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,1)] ${textColor}`}>
+                    {loc.name}
+                  </span>
                       <span
                         className={`w-3.5 h-3.5 rounded-full border-2 shadow-[0_0_8px_rgba(0,0,0,0.95)] transition-transform ${dotColor} ${
                           isSelected ? 'scale-125' : 'group-hover:scale-115'
