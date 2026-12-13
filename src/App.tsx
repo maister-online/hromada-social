@@ -1429,11 +1429,16 @@ export default function App() {
         }
       }
 
-      const goldCoinDrop = (item.id === 'loot_coin' || item.id === 'loot_gold_chain') && Math.random() < 0.18
+      // A real gold coin is a guaranteed premium-currency find, not a random bonus.
+      // Match the catalog's coin group + gold name so every gold coin variant is covered.
+      const isGoldCoin = item.marketGroup === 'coins' && /золот/i.test(item.name);
+      const goldCoinDrop = isGoldCoin
         ? 1
-        : item.rarity === 'legendary' && Math.random() < 0.12
+        : (item.id === 'loot_coin' || item.id === 'loot_gold_chain') && Math.random() < 0.18
           ? 1
-          : 0;
+          : item.rarity === 'legendary' && Math.random() < 0.12
+            ? 1
+            : 0;
 
       if (goldCoinDrop) {
         showToast('Рідкісна знахідка: +1 золота монета!');
