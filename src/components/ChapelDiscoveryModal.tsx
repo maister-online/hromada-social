@@ -14,6 +14,15 @@ interface ChapelDiscoveryModalProps {
 }
 
 export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ itemId, vdi, metal, depthCm, foundDay = 1, onClose }) => {
+  const [showcaseStatus, setShowcaseStatus] = React.useState('');
+  React.useEffect(() => {
+    const handleResult = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      setShowcaseStatus(detail?.message ?? 'Статус публікації оновлено.');
+    };
+    window.addEventListener('polissia:showcase-result', handleResult);
+    return () => window.removeEventListener('polissia:showcase-result', handleResult);
+  }, []);
   const item = LOOT_MAP[itemId];
   if (!item) return null;
   const photo = detectorPhotoSearch(item.id, item.name);
@@ -60,7 +69,7 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
         {(['epic', 'legendary'] as string[]).includes(item.rarity) && (
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: {
+            onClick={() => { setShowcaseStatus('Надсилаю знахідку в чат…'); window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: {
               itemId: item.id,
               itemName: item.name,
               rarity: item.rarity,
@@ -69,12 +78,13 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
               conditionPct: 100,
               foundDay,
               category: item.marketGroup ?? 'Знахідка',
-            } }))}
+            } })); }}
             className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-fuchsia-200/40 bg-fuchsia-500/15 px-4 text-sm font-extrabold text-fuchsia-100 active:scale-[.98]"
           >
             <Trophy className="h-4 w-4" /> ПОХВАЛИТИСЯ У ЧАТІ
           </button>
         )}
+        {showcaseStatus && <p role="status" aria-live="polite" className="mt-2 text-xs font-semibold text-fuchsia-200">{showcaseStatus}</p>}
         <button type="button" onClick={onClose} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">
           <PackageCheck className="h-4 w-4" /> ДО РЮКЗАКА
         </button>
