@@ -141,6 +141,9 @@ export default function App() {
     setFoundRelics((prev) => (prev.some((r) => r.id === relic.id) ? prev : [...prev, relic]));
     setLastFound(relic);
     setEmptyDigNotice(0);
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'polissia:chapel-relic-found', relic }, window.location.origin);
+    }
   }, []);
 
   const handleEmptyDig = useCallback(() => {
@@ -162,7 +165,7 @@ export default function App() {
       {contextError ? (
         <div className="flex flex-col items-center justify-center w-full h-full p-6 text-center bg-[#121914]">
           <img
-            src="/assets/aistudio/___________________________dcdfee70_2K_92ec5642.jpg"
+            src={`${import.meta.env.BASE_URL}assets/aistudio/___________________________dcdfee70_2K_92ec5642.jpg`}
             alt="Дике Полісся"
             referrerPolicy="no-referrer"
             className="max-h-[55vh] rounded-xl border border-white/10 mb-4 object-contain"
