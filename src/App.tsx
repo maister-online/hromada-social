@@ -2866,7 +2866,7 @@ export default function App() {
       )}
 
       {chapelDiscovery && (
-        <ChapelDiscoveryModal itemId={chapelDiscovery.itemId} vdi={chapelDiscovery.vdi} metal={chapelDiscovery.metal} depthCm={chapelDiscovery.depthCm} onClose={() => setChapelDiscovery(null)} />
+        <ChapelDiscoveryModal itemId={chapelDiscovery.itemId} vdi={chapelDiscovery.vdi} metal={chapelDiscovery.metal} depthCm={chapelDiscovery.depthCm} foundDay={gameState.day} onClose={() => setChapelDiscovery(null)} />
       )}
 
       {showJournal && (
