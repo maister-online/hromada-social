@@ -340,11 +340,28 @@ function createRelicMesh(def: RelicDefinition): THREE.Group {
           : new THREE.MeshStandardMaterial({ color: '#4d4b48', metalness: 0.74, roughness: 0.68 });
 
   if (def.shape === 'coin' || def.shape === 'button') {
-    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.024, 18), metalMat);
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.024, 32), metalMat);
     coin.rotation.x = Math.PI / 2;
     grp.add(coin);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.012, 6, 18), metalMat);
+
+    // Correctly align the raised rim with the coin face and add a small stamped relief.
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.008, 8, 32), metalMat);
+    rim.rotation.x = Math.PI / 2;
     grp.add(rim);
+    const relief = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.006, 20), metalMat);
+    relief.rotation.x = Math.PI / 2;
+    relief.position.z = 0.015;
+    grp.add(relief);
+
+    if (def.shape === 'coin') {
+      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.0035, 6, 28), metalMat);
+      innerRing.rotation.x = Math.PI / 2;
+      innerRing.position.z = 0.018;
+      grp.add(innerRing);
+      const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.052, 0.004), metalMat);
+      stamp.position.set(0, 0, 0.019);
+      grp.add(stamp);
+    }
   } else if (def.shape === 'cross') {
     const v = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.26, 0.025), metalMat);
     const h = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.025), metalMat);
