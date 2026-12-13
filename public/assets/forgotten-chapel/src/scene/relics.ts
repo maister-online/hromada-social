@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { groundHeightAt } from './terrain';
+import { groundHeightAt, streamFactorAt } from './terrain';
 
 export type RelicMetalType = 'Залізо' | 'Мідь / Бронза' | 'Срібло' | 'Золото';
 export type RelicRarity = 'common' | 'rare' | 'legendary';
@@ -432,23 +432,78 @@ function seededSpotRandom(seed: number): () => number {
 function pickLootForSpot(items: ChapelLootItem[], spotIndex: number): ChapelLootItem | null {
   if (!items.length) return null;
   const junkIds = new Set(['md_nail', 'md_screw', 'md_beercap', 'md_milkfoil', 'md_can_tab', 'md_button']);
-  const weighted = items.map((item) => {
-    let weight = item.rarity === 'common' ? 1.2
-      : item.rarity === 'uncommon' ? 0.85
-      : item.rarity === 'rare' ? 0.38
-      : item.rarity === 'epic' ? 0.14
-      : 0.055;
-    if (item.id.startsWith('mdx_junk_') || junkIds.has(item.id)) weight = 6.5;
-    else if (['md_wire', 'md_bullet_case', 'md_spoon', 'md_key'].includes(item.id)) weight = 2.2;
-    return { item, weight };
-  });
+  const isJunk = (item: ChapelLootItem) =>
+    item.id.startsWith('mdx_junk_') || junkIds.has(item.id);
+  const junk = items.filter(isJunk);
+  const usable = items.filter((item) => !isJunk(item));
+  const rng = seededSpotRandom(73021 + spotIndex * 7919);
+
+  // Keep junk as occasional detector clutter instead of letting a large junk catalog
+  // dominate every roll. Most digs now produce a usable find.
+  if (junk.length && (!usable.length || rng() < 0.18)) {
+    return junk[Math.floor(rng() * junk.length)] ?? null;
+  }
+
+  const weighted = usable.map((item) => ({
+    item,
+    weight: item.rarity === 'common' ? 1.8
+      : item.rarity === 'uncommon' ? 1.25
+      : item.rarity === 'rare' ? 0.7
+      : item.rarity === 'epic' ? 0.25
+      : 0.08,
+  }));
+  if (!weighted.length) return junk[Math.floor(rng() * junk.length)] ?? null;
   const total = weighted.reduce((sum, entry) => sum + entry.weight, 0);
-  let roll = seededSpotRandom(73021 + spotIndex * 7919)() * total;
+  let roll = rng() * total;
   for (const entry of weighted) {
     roll -= entry.weight;
     if (roll <= 0) return entry.item;
   }
   return weighted[weighted.length - 1]?.item ?? null;
+}
+
+const FIELD_RELIC_COUNT = 100;
+const FIELD_RELIC_SHAPES: RelicSpotDefinition['shape'][] = [
+  'coin', 'cross', 'key', 'ring', 'button', 'horseshoe', 'fibula', 'bell', 'spear', 'pipe',
+];
+
+function generateFieldRelicSpots(): RelicSpotDefinition[] {
+  const rng = seededSpotRandom(0x504f4c49);
+  const spots: RelicSpotDefinition[] = [];
+  const occupied = POLISSYA_RELICS.map((spot) => new THREE.Vector2(spot.x, spot.z));
+  let attempts = 0;
+
+  while (spots.length < FIELD_RELIC_COUNT && attempts < FIELD_RELIC_COUNT * 80) {
+    attempts++;
+    const angle = rng() * Math.PI * 2;
+    const radius = Math.sqrt(rng()) * 52;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+
+    // Do not bury finds in the stream, church footprint, or directly on top of another spot.
+    if (streamFactorAt(x, z) > 0.3) continue;
+    if (Math.hypot(x - 0.2, z + 1.0) < 7.2) continue;
+    if (occupied.some((point) => point.distanceTo(new THREE.Vector2(x, z)) < 5.0)) continue;
+
+    occupied.push(new THREE.Vector2(x, z));
+    const index = spots.length + 1;
+    spots.push({
+      id: `chapel_field_${String(index).padStart(3, '0')}`,
+      name: 'Знахідка металошукача',
+      era: 'Знахідка металошукача · Полісся',
+      metal: 'Залізо',
+      vdi: 42,
+      depthCm: 8 + Math.floor(rng() * 25),
+      valuePts: 1,
+      rarity: 'common',
+      description: 'Предмет, знайдений у ґрунті локації «Забута каплиця».',
+      x,
+      z,
+      shape: FIELD_RELIC_SHAPES[Math.floor(rng() * FIELD_RELIC_SHAPES.length)],
+    });
+  }
+
+  return spots;
 }
 
 function relicShapeForItem(item: ChapelLootItem, fallback: RelicSpotDefinition['shape']): RelicSpotDefinition['shape'] {
@@ -501,9 +556,11 @@ export class RelicsManager {
       this.group.remove(this.group.children[0]);
     }
     this.relics.length = 0;
+    this.dirtParticles.length = 0;
     if (!this.lootCatalog.length) return;
 
-    POLISSYA_RELICS.forEach((spot, index) => {
+    const allSpots = [...POLISSYA_RELICS, ...generateFieldRelicSpots()];
+    allSpots.forEach((spot, index) => {
       const item = pickLootForSpot(this.lootCatalog, index);
       if (!item) return;
       const rarity = rarityForItem(item);
@@ -542,8 +599,8 @@ export class RelicsManager {
       if (!foundIds.has(relic.id) || relic.found) continue;
       relic.found = true;
       relic.revealProgress = 1;
-      relic.mesh.visible = true;
-      relic.mesh.position.y = relic.worldPos.y + 0.46;
+      relic.mesh.visible = false;
+      relic.mesh.position.y = relic.worldPos.y - 0.15;
     }
   }
 
@@ -609,8 +666,10 @@ export class RelicsManager {
         r.mesh.position.y = baseY - 0.1 + ease * 0.56;
         r.mesh.rotation.y += delta * 2.2;
       } else if (r.found) {
-        r.mesh.rotation.y += delta * 0.9;
-        r.mesh.position.y = r.worldPos.y + 0.46 + Math.sin(performance.now() * 0.003) * 0.05;
+        // A found item gets one short reveal animation, then is collected and removed.
+        // Never leave floating display models at already-looted locations.
+        r.mesh.visible = false;
+        r.mesh.position.y = r.worldPos.y - 0.15;
       }
     }
 
