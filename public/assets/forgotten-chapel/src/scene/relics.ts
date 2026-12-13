@@ -470,6 +470,20 @@ export class RelicsManager {
     }
   }
 
+  public restoreFoundIds(ids: string[]): void {
+    const foundIds = new Set(ids);
+    for (const relic of this.relics) {
+      if (!foundIds.has(relic.id) || relic.found) continue;
+      relic.found = true;
+      relic.revealProgress = 1;
+      relic.mesh.visible = true;
+      relic.mesh.position.y = relic.worldPos.y + 0.46;
+      const hole = createDugHoleMesh(relic.x, relic.z);
+      relic.holeMesh = hole;
+      this.group.add(hole);
+    }
+  }
+
   public getNearestSignal(coilX: number, coilZ: number): {
     relic: RelicRuntime | null;
     signal: number;
