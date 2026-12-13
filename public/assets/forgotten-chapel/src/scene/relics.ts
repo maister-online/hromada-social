@@ -506,7 +506,8 @@ function pickLootForSpot(items: ChapelLootItem[], spotIndex: number, detectorLev
     : roll < chances.junk + chances.common + chances.rare ? rarePool
     : roll < chances.junk + chances.common + chances.rare + chances.epic ? epicPool
     : legendaryPool;
-  return weightedDetectorPick(pool.length ? pool : (junkPool.length ? junkPool : commonPool), rng, true);
+  // 2D's detectorLootForSpot uses the default historicSite=false; keep the same item weights here.
+  return weightedDetectorPick(pool.length ? pool : (junkPool.length ? junkPool : commonPool), rng, false);
 }
 
 const FIELD_RELIC_COUNT = 100;
