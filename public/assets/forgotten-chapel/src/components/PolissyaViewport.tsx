@@ -55,7 +55,7 @@ export interface DiscoveredRelicInfo {
   vdi: number;
   depthCm: number;
   valuePts: number;
-  rarity: 'common' | 'rare' | 'legendary';
+  rarity: 'common' | 'rare' | 'epic' | 'legendary';
   description: string;
 }
 
