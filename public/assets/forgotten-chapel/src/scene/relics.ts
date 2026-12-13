@@ -538,13 +538,15 @@ export class RelicsManager {
 
   public restoreFoundIds(ids: string[]): void {
     const foundIds = new Set(ids);
-    for (const relic of this.relics) {
-      if (!foundIds.has(relic.id) || relic.found) continue;
+    this.relics.forEach((relic, index) => {
+      // Keep old save IDs valid when migrating from the previous chapel relic list.
+      const legacyId = POLISSYA_RELICS[index]?.id;
+      if ((!foundIds.has(relic.id) && (!legacyId || !foundIds.has(legacyId))) || relic.found) return;
       relic.found = true;
       relic.revealProgress = 1;
       relic.mesh.visible = true;
       relic.mesh.position.y = relic.worldPos.y + 0.46;
-    }
+    });
   }
 
   public getNearestSignal(coilX: number, coilZ: number): {
