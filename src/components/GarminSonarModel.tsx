@@ -14,7 +14,7 @@ function defaultLayout(): Layout {
   const width = Math.min(360, Math.round(window.innerWidth * 0.92));
   return {
     left: 0,
-    top: 0,
+    top: Math.min(64, Math.max(0, window.innerHeight - Math.round(width * 0.69))),
     width,
     height: Math.round(width * 0.69),
   };
@@ -25,7 +25,7 @@ function fitLayout(layout: Layout): Layout {
   const height = Math.max(130, Math.min(layout.height, window.innerHeight));
   return {
     left: 0,
-    top: 0,
+    top: Math.min(64, Math.max(0, window.innerHeight - height)),
     width,
     height,
   };
@@ -50,7 +50,7 @@ function readLayout(): Layout {
 
 /**
  * Garmin overlay is rendered in a body portal so game panels cannot move it.
- * Its initial anchor is always the physical top-left screen corner.
+ * Its initial anchor sits below the game's top navigation panel.
  */
 export function GarminSonarModel({ screen, visible = true }: Props) {
   const [layout, setLayout] = useState<Layout>(readLayout);

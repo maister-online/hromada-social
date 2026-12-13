@@ -976,30 +976,34 @@ export default function App() {
   );
 
   const handleResolveAmberSpot = useCallback((spotId: string, pieces: AmberPiece[] | null) => {
-    setGameState((prev) => {
-      const locationId = 'amber-banyky-1';
-      const current = prev.amberFindsByLocation?.[locationId] ?? [];
-      const isFreeShovelDig = spotId.includes('-dig-');
-      if (!isFreeShovelDig && current.includes(spotId)) return prev;
+    const prev = stateRef.current;
+    const locationId = 'amber-banyky-1';
+    const current = prev.amberFindsByLocation?.[locationId] ?? [];
+    const isFreeShovelDig = spotId.includes('-dig-');
+    if (!isFreeShovelDig && current.includes(spotId)) return;
 
-      // Shovel digs are intentionally unlimited and have no map marker. Do not
-      // grow the per-location UV spot list with one new ID for every shovel tap.
-      const rawFinds = prev.amberRawFinds ?? [];
-      const washedFinds = prev.amberWashedFinds ?? [];
-      const knownUids = new Set([...rawFinds, ...washedFinds].map((piece) => piece.uid));
-      const newPieces = (pieces ?? []).filter((piece) => !knownUids.has(piece.uid));
-      if (newPieces.length === 0 && isFreeShovelDig) return prev;
+    // Commit the find synchronously to the device before React's next render.
+    // This prevents a just-found stone from being lost if the player closes the
+    // browser/app immediately after the find animation.
+    const rawFinds = prev.amberRawFinds ?? [];
+    const washedFinds = prev.amberWashedFinds ?? [];
+    const knownUids = new Set([...rawFinds, ...washedFinds].map((piece) => piece.uid));
+    const newPieces = (pieces ?? []).filter((piece) => !knownUids.has(piece.uid));
+    if (newPieces.length === 0 && isFreeShovelDig) return;
 
-      return {
-        ...prev,
-        amberFindsByLocation: isFreeShovelDig
-          ? (prev.amberFindsByLocation ?? {})
-          : { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
-        amberRawPieces: (prev.amberRawPieces ?? 0) + newPieces.length,
-        amberRawFinds: [...rawFinds, ...newPieces],
-      };
-    });
-  }, []);
+    const next: SaveState = {
+      ...prev,
+      amberFindsByLocation: isFreeShovelDig
+        ? (prev.amberFindsByLocation ?? {})
+        : { ...(prev.amberFindsByLocation ?? {}), [locationId]: [...current, spotId] },
+      amberRawPieces: rawFinds.length + newPieces.length,
+      amberRawFinds: [...rawFinds, ...newPieces],
+    };
+    stateRef.current = next;
+    persistLocalSave(next, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
+    cloudSaveDirtyRef.current = true;
+    setGameState(next);
+  }, [cloudSaveFailed, getCloudRevision]);
 
   const handleExchangeAmberRaw = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
     const current = stateRef.current;
