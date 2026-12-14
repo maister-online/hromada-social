@@ -539,15 +539,15 @@ export const FISH_MAP: Record<string, FishSpeciesDef> = Object.fromEntries(
 export const FAUNA_MAP = FISH_MAP;
 
 // СНАСТІ ТА СПОРЯДЖЕННЯ
-export const RODS: RodDef[] = RODS_CATALOG.filter((x) => ['rod_bamboo', 'rod_spin'].includes(x.id));
-export const REELS: ReelDef[] = REELS_CATALOG.filter((x) => ['reel_simple', 'reel_bronze', 'reel_heavy'].includes(x.id));
-export const FLOATS: FloatDef[] = FLOATS_CATALOG.filter((x) => ['float_wood', 'float_night_glow'].includes(x.id));
-export const LINES: LineDef[] = LINES_CATALOG.filter((x) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(x.id));
-export const HOOKS: HookDef[] = HOOKS_CATALOG.filter((x) => x.id === 'hook_medium');
-export const SINKERS: SinkerDef[] = SINKERS_CATALOG.filter((x) => x.id === 'sinker_small');
-export const FEEDERS: FeederDef[] = FEEDERS_CATALOG.filter((x) => ['feeder_none', 'feeder_spring'].includes(x.id));
-export const ACCESSORIES: AccessoryDef[] = [];
-export const BOTTOM_RIGS: BottomRigDef[] = BOTTOM_RIGS_CATALOG.filter((x) => x.id === 'brig_none');
+export const RODS: RodDef[] = RODS_CATALOG;
+export const REELS: ReelDef[] = REELS_CATALOG;
+export const FLOATS: FloatDef[] = FLOATS_CATALOG;
+export const LINES: LineDef[] = LINES_CATALOG;
+export const HOOKS: HookDef[] = HOOKS_CATALOG;
+export const SINKERS: SinkerDef[] = SINKERS_CATALOG;
+export const FEEDERS: FeederDef[] = FEEDERS_CATALOG;
+export const ACCESSORIES: AccessoryDef[] = ACCESSORIES_CATALOG;
+export const BOTTOM_RIGS: BottomRigDef[] = BOTTOM_RIGS_CATALOG;
 export const GEAR_ITEMS: GearItemDef[] = GEAR_ITEMS_CATALOG;
 
 export const ROD_MAP: Record<string, RodDef> = Object.fromEntries(RODS.map((r) => [r.id, r]));
