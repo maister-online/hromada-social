@@ -27,7 +27,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 
 const CATEGORIES: { id: StoreCategory; title: string; subtitle: string; image: string }[] = [
   { id: 'fishing', title: 'Рибальське спорядження', subtitle: 'Вудки, котушки, волосінь та оснащення', image: asset('assets/fish/carp_mirror.jpg') },
-  { id: 'bait', title: 'Наживки та прикормки', subtitle: 'Наживки, ароматизатори й прикормки', image: asset('assets/fish/worm.jpg') },
+  { id: 'bait', title: 'Наживки та прикормки', subtitle: 'Наживки, ароматизатори й прикормки', image: asset('assets/fish/carp_mirror.jpg') },
   { id: 'equipment', title: 'Спорядження', subtitle: 'Металошукач, магніт та інше обладнання', image: asset('assets/backpack-photo.svg') },
   { id: 'consumables', title: 'Витратні товари', subtitle: 'Корисні предмети для мандрівок', image: asset('assets/backpack-stalker.svg') },
 ];
