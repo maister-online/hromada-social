@@ -194,13 +194,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
     () => FLOAT_MAP[gameState.equippedFloatId] ?? FLOATS[0],
     [gameState.equippedFloatId]
   );
-  const hookDef = HOOKS[0];
-  const sinkerDef = SINKERS[0];
   const feederDef = useMemo(
     () => FEEDER_MAP[gameState.equippedFeederId] ?? FEEDERS[0],
     [gameState.equippedFeederId]
   );
-  const bottomRigDef = BOTTOM_RIGS[0];
   const flavoringDef = useMemo(
     () => FLAVORING_MAP[gameState.equippedFlavoringId] ?? FLAVORINGS[0],
     [gameState.equippedFlavoringId]
@@ -255,8 +252,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     );
     const accHasAlarm = equippedAccessories.some((a) => a.hasAcousticAlarm);
 
-    const hasBottomRig = false;
-    const hasFeeder = gameState.equippedFeederId === 'feeder_spring';
+    const hasBottomRig = gameState.equippedFeederId === 'feeder_spring';
+    const hasFeeder = hasBottomRig;
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -315,7 +312,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
     };
   }, [
     bait.biteSpeedBonus,
-    bottomRigDef,
     equippedAccessories,
     equippedGearItems,
     feederDef,
@@ -323,14 +319,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
     floatDef.biteSensitivityBonus,
     floatDef.electronic,
     gameState.flavoringInventory,
-    hookDef.biteRateBonus,
-    hookDef.hookRetentionBonus,
-    hookDef.snagRiskMod,
     line.maxTensionKg,
     rod.castBonusM,
     rod.maxLoadKg,
     rod.sensitivity,
-    sinkerDef.castBonusM,
   ]);
 
   const rodDurability = gameState.itemDurability[rod.id] ?? 100;
