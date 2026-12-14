@@ -224,8 +224,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       0
     );
 
-    const hasBottomRig = gameState.equippedFeederId === 'feeder_spring';
-    const hasFeeder = hasBottomRig;
+    const isBottomMode = gameState.equippedFeederId === 'feeder_spring';
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -247,13 +246,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
         (1 +
           floatDef.biteSensitivityBonus +
           BASE_CATCH_BITE_BONUS +
-          (hasFeeder ? feederDef.biteRateBoost : 0) +
+          (isBottomMode ? feederDef.biteRateBoost : 0) +
           gearBiteSpeedBonus +
           flavBiteBoost)
     );
 
     const weightBoostMult =
-      (hasFeeder ? feederDef.weightBoost : 0) + flavWeightBoost;
+      (isBottomMode ? feederDef.weightBoost : 0) + flavWeightBoost;
 
     const snagRiskMult = Math.max(0.2, BASE_CATCH_SNAG_RISK * (1 - gearSnagEscapeBonus * 0.5));
 
@@ -271,8 +270,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       gearSnagEscapeBonus,
       gearLandingBonus,
       catchRetentionBonus: BASE_CATCH_RETENTION_BONUS,
-      hasBottomRig,
-      hasFeeder,
+      isBottomMode,
       hasAcousticAlarm,
       hasLandingNet,
       flavQty,
@@ -490,9 +488,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
   }));
   const effectiveFishingDepthM = useMemo(() => {
     const maxSafe = Math.max(0.05, Number((fishingWaterSpot.depthM - 0.05).toFixed(2)));
-    if (bottomLock || rigStats.hasBottomRig) return maxSafe;
+    if (bottomLock || rigStats.isBottomMode) return maxSafe;
     return Number(Math.max(0.05, Math.min(maxSafe, fishingDepthM)).toFixed(2));
-  }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.hasBottomRig]);
+  }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode]);
   fishingDepthRef.current = effectiveFishingDepthM;
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
   const sonarProbeY = Math.max(
@@ -543,7 +541,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     );
     const depthRatio = hookDepth / Math.max(0.8, spot.depthM);
     const depthLayer: 'surface' | 'mid' | 'bottom' =
-      rigStats.hasBottomRig
+      rigStats.isBottomMode
         ? 'bottom'
         : hookDepth <= 1.3 || depthRatio <= 0.32
           ? 'surface'
@@ -684,7 +682,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     gameState.weather,
     location,
     maxCastM,
-    rigStats.hasBottomRig,
+    rigStats.isBottomMode,
     rigStats.weightBoostMult,
   ]);
 
@@ -720,7 +718,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             const castSpot = activeCastSpotRef.current;
             const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
             const ratio = fishingDepthRef.current / Math.max(0.8, spot.depthM);
-            return rigStats.hasBottomRig || ratio >= 0.68 ? 'bottom' : ratio <= 0.32 ? 'surface' : 'mid';
+            return rigStats.isBottomMode || ratio >= 0.68 ? 'bottom' : ratio <= 0.32 ? 'surface' : 'mid';
           })(),
         };
         audioEngine.playCoin();
@@ -765,7 +763,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         setStatusMsg(`Впіймано: ${sp.name} (${fin.weightKg} кг)!`);
       }
     },
-    [gameState.day, line.id, location, maxCastM, reel.id, rigStats.hasBottomRig, rod.id, rod.maxLoadKg]
+    [gameState.day, line.id, location, maxCastM, reel.id, rigStats.isBottomMode, rod.id, rod.maxLoadKg]
   );
 
   // Mount Three.js ShoreFishingScene once per mounted FishingView
@@ -1001,7 +999,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         if (reelingRef.current && fishDistRef.current > 2.5 && fishDistRef.current < 4.7) {
           const castSpot = activeCastSpotRef.current;
           const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
-          const nearBottom = fishingDepthRef.current >= spot.depthM * 0.72 || rigStats.hasBottomRig;
+          const nearBottom = fishingDepthRef.current >= spot.depthM * 0.72 || rigStats.isBottomMode;
           if (nearBottom) {
             const snagChancePerSec = 0.022 * rigStats.snagRiskMult;
             if (Math.random() < snagChancePerSec * dt) {
@@ -1143,7 +1141,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     reel.id,
     rigStats.biteSpeedMult,
     rigStats.hasAcousticAlarm,
-    rigStats.hasBottomRig,
+    rigStats.isBottomMode,
     rigStats.hasLandingNet,
     rigStats.catchRetentionBonus,
     rigStats.maxGearLoadKg,
@@ -1183,7 +1181,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       setFishDistM(dist);
 
       const maxSafeDepth = Math.max(0.4, Number((spot.depthM - 0.1).toFixed(1)));
-      if (bottomLockRef.current || rigStats.hasBottomRig) {
+      if (bottomLockRef.current || rigStats.isBottomMode) {
         setFishingDepthM(maxSafeDepth);
         fishingDepthRef.current = maxSafeDepth;
       } else if (fishingDepthRef.current > maxSafeDepth) {
@@ -1203,7 +1201,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           : `Закидання на ${dist} м (глиб. ${spot.depthM} м · ${spot.zoneLabel})...`
       );
     },
-    [bait.id, gameState.baitInventory, isRodBroken, location, maxCastM, onConsumeBait, rigStats.hasBottomRig]
+    [bait.id, gameState.baitInventory, isRodBroken, location, maxCastM, onConsumeBait, rigStats.isBottomMode]
   );
 
   const startCharge = useCallback(() => {
@@ -2585,10 +2583,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
           aria-valuemax={sonarDepthControlMax}
           aria-valuenow={sonarDepthControlValue}
           aria-valuetext={`${sonarDepthControlValue.toFixed(2)} метра`}
-          aria-disabled={rigStats.hasBottomRig}
-          tabIndex={rigStats.hasBottomRig ? -1 : 0}
+          aria-disabled={rigStats.isBottomMode}
+          tabIndex={rigStats.isBottomMode ? -1 : 0}
           onPointerDown={(event) => {
-            if (rigStats.hasBottomRig) return;
+            if (rigStats.isBottomMode) return;
             event.preventDefault();
             event.currentTarget.setPointerCapture(event.pointerId);
             updateSonarDepthFromPointer(event);
@@ -2603,7 +2601,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
           }}
           onKeyDown={(event) => {
-            if (rigStats.hasBottomRig) return;
+            if (rigStats.isBottomMode) return;
             if (event.key === "ArrowDown" || event.key === "ArrowRight") {
               event.preventDefault();
               handleChangeFishingDepth(sonarDepthControlValue + 0.05);
@@ -2618,7 +2616,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               handleChangeFishingDepth(sonarDepthControlMax);
             }
           }}
-          className={`pointer-events-auto fixed right-0 top-1/2 z-[180] flex h-28 w-16 -translate-y-1/2 items-center justify-start ${rigStats.hasBottomRig ? "opacity-35" : "cursor-ns-resize"}`}
+          className={`pointer-events-auto fixed right-0 top-1/2 z-[180] flex h-28 w-16 -translate-y-1/2 items-center justify-start ${rigStats.isBottomMode ? "opacity-35" : "cursor-ns-resize"}`}
           style={{ touchAction: "none", userSelect: "none" }}
         >
           <span className="absolute left-[14px] h-full w-[3px] rounded-full bg-white/45 shadow-[0_0_4px_rgba(0,0,0,.8)]" />
