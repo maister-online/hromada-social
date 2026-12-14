@@ -21,10 +21,7 @@ import {
 import { audioEngine } from '../game/audio';
 import {
   ACCESSORIES,
-  ACCESSORY_MAP,
   BAITS,
-  BOTTOM_RIGS,
-  BOTTOM_RIG_MAP,
   FEEDERS,
   FEEDER_MAP,
   FISH_MAP,
@@ -36,8 +33,6 @@ import {
   GEAR_ITEMS,
   GEAR_MAP,
   GROUNDBAITS,
-  HOOKS,
-  HOOK_MAP,
   KEEPNET_UPGRADES,
   LINES,
   LINE_MAP,
@@ -46,8 +41,6 @@ import {
   REEL_MAP,
   RODS,
   ROD_MAP,
-  SINKERS,
-  SINKER_MAP,
   formatClock,
 } from '../game/data';
 import { getLocationCatchPool, getWaterSpotInfo, scanSectorFish } from '../game/bathymetry';
