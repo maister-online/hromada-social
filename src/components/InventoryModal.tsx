@@ -189,7 +189,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'equipment':
         return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, gameState.equippedFeederId === 'feeder_spring' ? gameState.equippedFeederId : '', gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : ''].filter(Boolean).length + gameState.equippedGearIds.length;
       case 'rods':
-        return gameState.ownedRodIds.filter((id) => ['rod_light_float', 'rod_spin'].includes(id)).length;
+        return gameState.ownedRodIds.filter((id) => ['rod_bamboo', 'rod_spin'].includes(id)).length;
       case 'reels':
         return gameState.ownedReelIds.filter((id) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(id)).length;
       case 'lines':
@@ -388,10 +388,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'rods' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Вудки ({gameState.ownedRodIds.filter((id) => ['rod_light_float', 'rod_spin'].includes(id)).length}/2)
+                Вудки ({gameState.ownedRodIds.filter((id) => ['rod_bamboo', 'rod_spin'].includes(id)).length}/2)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {RODS.filter((r) => ['rod_light_float', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((r) => {
+                {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((r) => {
                   const active = gameState.equippedRodId === r.id;
                   const broken = (gameState.itemDurability[r.id] ?? 100) <= 0;
                   return (
