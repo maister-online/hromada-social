@@ -1017,7 +1017,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'rods' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {RODS.map((r) => {
+                      {RODS.filter((r) => ['rod_light_float', 'rod_spin'].includes(r.id)).map((r) => {
                         const owned = gameState.ownedRodIds.includes(r.id);
                         const equipped = gameState.equippedRodId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1083,7 +1083,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'reels' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {REELS.map((r) => {
+                      {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id)).map((r) => {
                         const owned = gameState.ownedReelIds.includes(r.id);
                         const equipped = gameState.equippedReelId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1141,7 +1141,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'lines' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {LINES.map((l) => {
+                      {LINES.filter((l) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(l.id)).map((l) => {
                         const owned = gameState.ownedLineIds.includes(l.id);
                         const equipped = gameState.equippedLineId === l.id;
                         const canBuy = gameState.credits >= l.price;
@@ -1191,7 +1191,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'floats' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {FLOATS.map((f) => {
+                      {FLOATS.filter((f) => ['float_wood', 'float_night_glow'].includes(f.id)).map((f) => {
                         const owned = gameState.ownedFloatIds.includes(f.id);
                         const equipped = gameState.equippedFloatId === f.id;
                         const canBuy = gameState.credits >= f.price;
