@@ -66,6 +66,9 @@ import { CatalogPhoto } from './CatalogPhoto';
 import { WeatherEffectsOverlay } from './WeatherEffectsOverlay';
 import { GarminSonarModel } from './GarminSonarModel';
 
+const BASE_CATCH_BITE_BONUS = 1.08;
+const BASE_CATCH_RETENTION_BONUS = 1.08;
+
 const WEATHER_INFO: Record<
   WeatherType,
   { label: string; colorClass: string; Icon: React.ComponentType<{ className?: string }> }
@@ -242,6 +245,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         rod.sensitivity *
         (1 +
           floatDef.biteSensitivityBonus +
+          BASE_CATCH_BITE_BONUS +
           (hasFeeder ? feederDef.biteRateBoost : 0) +
           gearBiteSpeedBonus +
           flavBiteBoost)
@@ -265,7 +269,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       snagRiskMult,
       gearSnagEscapeBonus,
       gearLandingBonus,
-      catchRetentionBonus: 1.08,
+      catchRetentionBonus: BASE_CATCH_RETENTION_BONUS,
       hasBottomRig,
       hasFeeder,
       hasAcousticAlarm,
