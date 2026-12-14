@@ -1587,17 +1587,17 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                       {(() => {
                         const wornItems: { id: string; name: string; kind: string; basePrice: number; dur: number }[] = [];
-                        for (const r of RODS) {
+                        for (const r of RODS.filter((item) => ['rod_light_float', 'rod_spin'].includes(item.id))) {
                           if (!gameState.ownedRodIds.includes(r.id)) continue;
                           const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: r.id, name: r.name, kind: 'Вудлище', basePrice: r.price || 60, dur });
                         }
-                        for (const r of REELS) {
+                        for (const r of REELS.filter((item) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id))) {
                           if (!gameState.ownedReelIds.includes(r.id)) continue;
                           const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: r.id, name: r.name, kind: 'Котушка', basePrice: r.price || 55, dur });
                         }
-                        for (const l of LINES) {
+                        for (const l of LINES.filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id))) {
                           if (!gameState.ownedLineIds.includes(l.id)) continue;
                           const dur = Math.round(gameState.itemDurability[l.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: l.id, name: l.name, kind: 'Волосінь', basePrice: l.price || 45, dur });
