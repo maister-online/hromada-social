@@ -50,11 +50,7 @@ interface InventoryModalProps {
   onEquipReel: (reelId: string) => void;
   onEquipLine: (lineId: string) => void;
   onEquipFloat: (floatId: string) => void;
-  onEquipHook: (hookId: string) => void;
-  onEquipSinker: (sinkerId: string) => void;
   onEquipFeeder: (feederId: string) => void;
-  onEquipBottomRig: (rigId: string) => void;
-  onToggleAccessory: (accId: string) => void;
   onToggleGearItem: (gearId: string) => void;
   onEquipBait: (baitId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
@@ -90,11 +86,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onEquipReel,
   onEquipLine,
   onEquipFloat,
-  onEquipHook,
-  onEquipSinker,
   onEquipFeeder,
-  onEquipBottomRig,
-  onToggleAccessory,
   onToggleGearItem,
   onEquipBait,
   onSelectFlavoring,
