@@ -97,7 +97,6 @@ type RigTab =
   | 'reel'
   | 'line'
   | 'float'
-  | 'hooks_sinkers'
   | 'rigs'
   | 'flavor_acc'
   | 'bait'
@@ -2067,9 +2066,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   { id: 'reel', label: 'Котушка' },
                   { id: 'line', label: 'Волосінь' },
                   { id: 'float', label: 'Поплавок' },
-                  { id: 'hooks_sinkers', label: 'Гачок і груз' },
-                  { id: 'rigs', label: 'Донка / Годівн.' },
-                  { id: 'flavor_acc', label: 'Фурнітура' },
+                  { id: 'rigs', label: 'Годівниця' },
+                  { id: 'flavor_acc', label: 'Ароматизатор' },
                   { id: 'bait', label: 'Наживка' },
                   { id: 'groundbait', label: 'Прикормка' },
                   { id: 'gear', label: 'Одяг і спорядження' },
@@ -2292,134 +2290,19 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'hooks_sinkers' && (
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Гачки</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {HOOKS.filter((hItem) => gameState.ownedHookIds.includes(hItem.id)).map(
-                        (item) => {
-                          const active = item.id === hookDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectHook(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                Кльов +{Math.round(item.biteRateBonus * 100)}% · Утримання +
-                                {Math.round(item.hookRetentionBonus * 100)}%
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Грузила</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {SINKERS.filter((s) => gameState.ownedSinkerIds.includes(s.id)).map(
-                        (item) => {
-                          const active = item.id === sinkerDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectSinker(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                {item.weightG} г · +{item.castBonusM}м закид
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {rigTab === 'rigs' && (
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Донки та фідери</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {BOTTOM_RIGS.filter((r) => gameState.ownedBottomRigIds.includes(r.id)).map(
-                        (item) => {
-                          const active = item.id === bottomRigDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectBottomRig(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                {item.id === 'brig_none'
-                                  ? 'Звичайний поплавковий або спінінговий монтаж'
-                                  : `До ${item.maxLoadKg} кг · +${item.castBonusM}м · Кльов +${Math.round(
-                                      item.biteRateBonus * 100
-                                    )}%`}
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Годівниці</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {FEEDERS.filter((f) => gameState.ownedFeederIds.includes(f.id)).map(
-                        (item) => {
-                          const active = item.id === feederDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectFeeder(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                {item.id === 'feeder_none'
-                                  ? 'Без годівниці'
-                                  : `${item.capacityG}г · Кльов +${Math.round(
-                                      item.biteRateBoost * 100
-                                    )}% · Вага +${Math.round(item.weightBoost * 100)}%`}
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-slate-300">Годівниця</h4>
+                  {FEEDERS.filter((f) => f.id === 'feeder_spring' && gameState.ownedFeederIds.includes(f.id)).map((item) => {
+                    const active = item.id === feederDef.id;
+                    return (
+                      <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectFeeder(item.id)}
+                        className={`w-full text-left p-3 rounded-xl border cursor-pointer disabled:opacity-60 ${active ? 'bg-amber-950/50 border-amber-400/70' : 'bg-[#09120e] border-white/10 hover:border-white/25'}`}>
+                        <div className="text-xs font-bold text-slate-100">Пружина</div>
+                        <div className="text-[11px] text-slate-400 mt-1">Єдина годівниця для донної риболовлі.</div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
@@ -2459,44 +2342,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
                           </button>
                         );
                       })}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">
-                      Додаткова фурнітура та сигналізатори
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {ACCESSORIES.filter((a) => gameState.ownedAccessoryIds.includes(a.id)).map(
-                        (item) => {
-                          const active = gameState.equippedAccessoryIds.includes(item.id);
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onToggleAccessory(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-emerald-950/50 border-emerald-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="flex justify-between text-xs font-bold text-slate-100">
-                                <span>{item.name}</span>
-                                <span className="text-emerald-300">
-                                  {active ? 'Встановлено' : 'Знято'}
-                                </span>
-                              </div>
-                              <div className="text-[11px] text-slate-400">{item.description}</div>
-                            </button>
-                          );
-                        }
-                      )}
-                      {gameState.ownedAccessoryIds.length === 0 && (
-                        <p className="text-xs text-slate-400 col-span-2">
-                          Додаткової фурнітури поки немає — купіть у Олега в Бункері.
-                        </p>
-                      )}
                     </div>
                   </div>
                 </div>
