@@ -986,10 +986,10 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 pb-3">
                     {(
                       [
-                        ['rods', 'Вудки (18)'],
-                        ['reels', 'Котушки (10)'],
+                        ['rods', 'Вудки'],
+                        ['reels', 'Котушки'],
                         ['lines', 'Волосінь'],
-                        ['floats', 'Поплавки (13)'],
+                        ['floats', 'Поплавки'],
                         ['rigs', 'Годівниця'],
                         ['baits', 'Наживки і Діпи'],
                         ['lures', 'Приманки (16)'],
