@@ -68,11 +68,7 @@ interface BunkerViewProps {
   onBuyOrEquipReel: (reelId: string) => void;
   onBuyOrEquipLine: (lineId: string) => void;
   onBuyOrEquipFloat: (floatId: string) => void;
-  onBuyOrEquipHook: (hookId: string) => void;
-  onBuyOrEquipSinker: (sinkerId: string) => void;
   onBuyOrEquipFeeder: (feederId: string) => void;
-  onBuyOrEquipBottomRig: (rigId: string) => void;
-  onBuyOrToggleAccessory: (accId: string) => void;
   onBuyOrToggleGearItem: (gearId: string) => void;
   onBuyPremiumGear: (gearId: string) => void;
   onBuyBaitPack: (baitId: string) => void;
@@ -179,11 +175,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onBuyOrEquipReel,
   onBuyOrEquipLine,
   onBuyOrEquipFloat,
-  onBuyOrEquipHook,
-  onBuyOrEquipSinker,
   onBuyOrEquipFeeder,
-  onBuyOrEquipBottomRig,
-  onBuyOrToggleAccessory,
   onBuyOrToggleGearItem,
   onBuyPremiumGear,
   onBuyBaitPack,
