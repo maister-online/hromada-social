@@ -33,7 +33,6 @@ type CityPlace = {
 const CAFE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Cafe_interior_with_seller_and_41fdc465_2K.jpg`;
 const RESTAURANT_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Two_men_inside_restaurant_interior_2d591076_2K.jpg`;
 const MARKET_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/markup_1000004758~2.jpg`;
-const SHOP_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/UniversalStore.jpg`;
 const POLICE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/police-station.jpg`;
 const RAILWAY_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Створити_сталкерську_атмосферу_к…_6c0fdb45_2K.jpg`;
 const TRADE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg`;
@@ -96,7 +95,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
   const [restaurantImageFailed, setRestaurantImageFailed] = useState(false);
   const [marketImageFailed, setMarketImageFailed] = useState(false);
-  const [shopImageFailed, setShopImageFailed] = useState(false);
   const [policeImageFailed, setPoliceImageFailed] = useState(false);
   const [railwayImageFailed, setRailwayImageFailed] = useState(false);
   const [tradeImageFailed, setTradeImageFailed] = useState(false);
@@ -149,7 +147,6 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   };
 
   useEffect(() => {
-    if (activeId === 'shop') setShopImageFailed(false);
     if (activeId === 'railway') setRailwayImageFailed(false);
     if (activeId === 'trade') setTradeImageFailed(false);
     if (activeId === 'warehouse') setWarehouseImageFailed(false);
