@@ -1005,7 +1005,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'rods' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {RODS.filter((r) => ['rod_light_float', 'rod_spin'].includes(r.id)).map((r) => {
+                      {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id)).map((r) => {
                         const owned = gameState.ownedRodIds.includes(r.id);
                         const equipped = gameState.equippedRodId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1587,7 +1587,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                       {(() => {
                         const wornItems: { id: string; name: string; kind: string; basePrice: number; dur: number }[] = [];
-                        for (const r of RODS.filter((item) => ['rod_light_float', 'rod_spin'].includes(item.id))) {
+                        for (const r of RODS.filter((item) => ['rod_bamboo', 'rod_spin'].includes(item.id))) {
                           if (!gameState.ownedRodIds.includes(r.id)) continue;
                           const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: r.id, name: r.name, kind: 'Вудлище', basePrice: r.price || 60, dur });
