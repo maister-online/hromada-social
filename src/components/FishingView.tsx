@@ -194,33 +194,18 @@ export const FishingView: React.FC<FishingViewProps> = ({
     () => FLOAT_MAP[gameState.equippedFloatId] ?? FLOATS[0],
     [gameState.equippedFloatId]
   );
-  const hookDef = useMemo(
-    () => HOOK_MAP[gameState.equippedHookId] ?? HOOKS[0],
-    [gameState.equippedHookId]
-  );
-  const sinkerDef = useMemo(
-    () => SINKER_MAP[gameState.equippedSinkerId] ?? SINKERS[0],
-    [gameState.equippedSinkerId]
-  );
+  const hookDef = HOOKS[0];
+  const sinkerDef = SINKERS[0];
   const feederDef = useMemo(
     () => FEEDER_MAP[gameState.equippedFeederId] ?? FEEDERS[0],
     [gameState.equippedFeederId]
   );
-  const bottomRigDef = useMemo(
-    () => BOTTOM_RIG_MAP[gameState.equippedBottomRigId] ?? BOTTOM_RIGS[0],
-    [gameState.equippedBottomRigId]
-  );
+  const bottomRigDef = BOTTOM_RIGS[0];
   const flavoringDef = useMemo(
     () => FLAVORING_MAP[gameState.equippedFlavoringId] ?? FLAVORINGS[0],
     [gameState.equippedFlavoringId]
   );
-  const equippedAccessories = useMemo(
-    () =>
-      gameState.equippedAccessoryIds
-        .map((id) => ACCESSORY_MAP[id])
-        .filter((a): a is NonNullable<typeof a> => Boolean(a)),
-    [gameState.equippedAccessoryIds]
-  );
+  const equippedAccessories: typeof ACCESSORIES = [];
   const equippedGearItems = useMemo(
     () =>
       gameState.equippedGearIds
@@ -270,8 +255,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     );
     const accHasAlarm = equippedAccessories.some((a) => a.hasAcousticAlarm);
 
-    const hasBottomRig = bottomRigDef.id !== 'brig_none';
-    const hasFeeder = feederDef.id !== 'feeder_none';
+    const hasBottomRig = false;
+    const hasFeeder = gameState.equippedFeederId === 'feeder_spring';
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -280,15 +265,11 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const flavWeightBoost = flavQty > 0 ? flavoringDef.weightBoost : 0;
 
     const totalCastBonusM =
-      rod.castBonusM +
-      sinkerDef.castBonusM +
-      (hasBottomRig ? bottomRigDef.castBonusM : 0) +
-      gearCastBonusM;
+      rod.castBonusM + gearCastBonusM;
 
     const rodLimit = rod.maxLoadKg * (1 + gearFightPowerBonus * 0.45);
     const lineLimit = line.maxTensionKg * (1 + Math.min(0.45, accLineBreakResist));
-    const rigLimit = hasBottomRig ? bottomRigDef.maxLoadKg : 999;
-    const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, lineLimit, rigLimit));
+    const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, lineLimit));
 
     const biteSpeedMult = Math.max(
       0.7,
@@ -296,9 +277,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         rod.sensitivity *
         (1 +
           floatDef.biteSensitivityBonus +
-          hookDef.biteRateBonus +
           (hasFeeder ? feederDef.biteRateBoost : 0) +
-          (hasBottomRig ? bottomRigDef.biteRateBonus : 0) +
           accBiteSpeedBonus +
           gearBiteSpeedBonus +
           flavBiteBoost)
@@ -309,14 +288,11 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
     const snagRiskMult = Math.max(
       0.2,
-      hookDef.snagRiskMod *
-        (hasBottomRig ? bottomRigDef.snagRiskMod : 1) *
-        Math.max(0.25, 1 - accSnagResistBonus - gearSnagEscapeBonus * 0.5)
+      Math.max(0.25, 1 - gearSnagEscapeBonus * 0.5)
     );
 
     const hasAcousticAlarm =
       floatDef.electronic ||
-      (hasBottomRig && Boolean(bottomRigDef.hasElectronicAlarm)) ||
       accHasAlarm;
 
     const hasLandingNet = gearLandingBonus > 0;
@@ -330,7 +306,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       snagRiskMult,
       gearSnagEscapeBonus,
       gearLandingBonus,
-      hookRetentionBonus: hookDef.hookRetentionBonus,
+      hookRetentionBonus: 1.08,
       hasBottomRig,
       hasFeeder,
       hasAcousticAlarm,
