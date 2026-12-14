@@ -115,11 +115,7 @@ interface FishingViewProps {
   onSelectReel: (reelId: string) => void;
   onSelectLine: (lineId: string) => void;
   onSelectFloat: (floatId: string) => void;
-  onSelectHook: (hookId: string) => void;
-  onSelectSinker: (sinkerId: string) => void;
   onSelectFeeder: (feederId: string) => void;
-  onSelectBottomRig: (rigId: string) => void;
-  onToggleAccessory: (accId: string) => void;
   onToggleGearItem: (gearId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
@@ -148,11 +144,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onSelectReel,
   onSelectLine,
   onSelectFloat,
-  onSelectHook,
-  onSelectSinker,
   onSelectFeeder,
-  onSelectBottomRig,
-  onToggleAccessory,
   onToggleGearItem,
   onSelectFlavoring,
   onDamageTackle,
