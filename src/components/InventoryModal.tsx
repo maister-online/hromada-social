@@ -3,7 +3,6 @@ import { Check, Package, Sparkles, X, Share2, ShieldCheck, ScanSearch, Fish, Gem
 import {
   ACCESSORIES,
   BAITS,
-  BOTTOM_RIGS,
   FEEDERS,
   FISH_MAP,
   FLAVORINGS,
@@ -11,14 +10,12 @@ import {
   GEAR_ITEMS,
   GEAR_MAP,
   GROUNDBAITS,
-  HOOKS,
   KEEPNET_UPGRADES,
   LINES,
   LOOT_ITEMS,
   LOOT_MAP,
   REELS,
   RODS,
-  SINKERS,
 } from '../game/data';
 import { SaveState } from '../game/types';
 import { FishIllustration } from './FishIllustration';
