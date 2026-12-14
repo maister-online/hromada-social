@@ -22,9 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ACCESSORIES,
   BAITS,
-  BOTTOM_RIGS,
   BUNKER_PHOTO_URL,
   CHARACTERS,
   FEEDERS,
@@ -35,7 +33,6 @@ import {
   GEAR_ITEMS,
   GEAR_MAP,
   GROUNDBAITS,
-  HOOKS,
   KEEPNET_UPGRADES,
   LINES,
   LOOT_ITEMS,
@@ -44,7 +41,6 @@ import {
   QUESTS,
   REELS,
   RODS,
-  SINKERS,
   formatClock,
   getBarygaOfferPrice,
   getDailyMarketDemand,
