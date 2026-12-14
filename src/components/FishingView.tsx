@@ -2125,7 +2125,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'rod' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {RODS.filter((r) => ['rod_light_float', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((item) => {
+                  {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((item) => {
                     const active = item.id === rod.id;
                     const dur = Math.round(gameState.itemDurability[item.id] ?? 100);
                     return (
