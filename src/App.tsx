@@ -2034,54 +2034,6 @@ export default function App() {
     [showToast]
   );
 
-  const handleBuyOrEquipHook = useCallback(
-    (hookId: string) => {
-      const item = HOOKS.find((h) => h.id === hookId);
-      if (!item) return;
-      const cur = stateRef.current;
-      const owned = cur.ownedHookIds.includes(hookId);
-      if (!owned && cur.credits < item.price) return;
-
-      audioEngine.playCoin();
-      showToast(owned ? `Встановлено гачок: ${item.name}` : `Куплено гачок: ${item.name}`);
-      setGameState((prev) => {
-        const has = prev.ownedHookIds.includes(hookId);
-        if (!has && prev.credits < item.price) return prev;
-        return {
-          ...prev,
-          credits: has ? prev.credits : prev.credits - item.price,
-          ownedHookIds: has ? prev.ownedHookIds : [...prev.ownedHookIds, hookId],
-          equippedHookId: hookId,
-        };
-      });
-    },
-    [showToast]
-  );
-
-  const handleBuyOrEquipSinker = useCallback(
-    (sinkerId: string) => {
-      const item = SINKERS.find((s) => s.id === sinkerId);
-      if (!item) return;
-      const cur = stateRef.current;
-      const owned = cur.ownedSinkerIds.includes(sinkerId);
-      if (!owned && cur.credits < item.price) return;
-
-      audioEngine.playCoin();
-      showToast(owned ? `Встановлено грузило: ${item.name}` : `Куплено грузило: ${item.name}`);
-      setGameState((prev) => {
-        const has = prev.ownedSinkerIds.includes(sinkerId);
-        if (!has && prev.credits < item.price) return prev;
-        return {
-          ...prev,
-          credits: has ? prev.credits : prev.credits - item.price,
-          ownedSinkerIds: has ? prev.ownedSinkerIds : [...prev.ownedSinkerIds, sinkerId],
-          equippedSinkerId: sinkerId,
-        };
-      });
-    },
-    [showToast]
-  );
-
   const handleBuyOrEquipFeeder = useCallback(
     (feederId: string) => {
       const item = FEEDERS.find((f) => f.id === feederId);
@@ -2100,69 +2052,6 @@ export default function App() {
           credits: has ? prev.credits : prev.credits - item.price,
           ownedFeederIds: has ? prev.ownedFeederIds : [...prev.ownedFeederIds, feederId],
           equippedFeederId: feederId,
-        };
-      });
-    },
-    [showToast]
-  );
-
-  const handleBuyOrEquipBottomRig = useCallback(
-    (rigId: string) => {
-      const item = BOTTOM_RIGS.find((b) => b.id === rigId);
-      if (!item) return;
-      const cur = stateRef.current;
-      const owned = cur.ownedBottomRigIds.includes(rigId);
-      if (!owned && cur.credits < item.price) return;
-
-      audioEngine.playCoin();
-      showToast(owned ? `Активовано: ${item.name}` : `Куплено монтаж: ${item.name}`);
-      setGameState((prev) => {
-        const has = prev.ownedBottomRigIds.includes(rigId);
-        if (!has && prev.credits < item.price) return prev;
-        return {
-          ...prev,
-          credits: has ? prev.credits : prev.credits - item.price,
-          ownedBottomRigIds: has ? prev.ownedBottomRigIds : [...prev.ownedBottomRigIds, rigId],
-          equippedBottomRigId: rigId,
-          itemDurability: has
-            ? prev.itemDurability
-            : { ...prev.itemDurability, [rigId]: 100 },
-        };
-      });
-    },
-    [showToast]
-  );
-
-  const handleBuyOrToggleAccessory = useCallback(
-    (accId: string) => {
-      const item = ACCESSORIES.find((a) => a.id === accId);
-      if (!item) return;
-      const cur = stateRef.current;
-      const owned = cur.ownedAccessoryIds.includes(accId);
-      if (!owned && cur.credits < item.price) return;
-
-      audioEngine.playCoin();
-      const willEquip = !owned || !cur.equippedAccessoryIds.includes(accId);
-      showToast(
-        !owned
-          ? `Куплено та встановлено: ${item.name}`
-          : willEquip
-            ? `Встановлено: ${item.name}`
-            : `Знято: ${item.name}`
-      );
-      setGameState((prev) => {
-        const has = prev.ownedAccessoryIds.includes(accId);
-        if (!has && prev.credits < item.price) return prev;
-        const isEq = prev.equippedAccessoryIds.includes(accId);
-        return {
-          ...prev,
-          credits: has ? prev.credits : prev.credits - item.price,
-          ownedAccessoryIds: has ? prev.ownedAccessoryIds : [...prev.ownedAccessoryIds, accId],
-          equippedAccessoryIds: !has
-            ? [...prev.equippedAccessoryIds, accId]
-            : isEq
-              ? prev.equippedAccessoryIds.filter((id) => id !== accId)
-              : [...prev.equippedAccessoryIds, accId],
         };
       });
     },
