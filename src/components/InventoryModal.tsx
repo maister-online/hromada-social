@@ -357,7 +357,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 <div className="mt-4 rounded-xl border border-emerald-400/20 bg-[#06100b] p-3.5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-xs font-bold text-emerald-200">НАДІТЕ СПОРЯДЖЕННЯ</h3>
-                    <span className="text-[10px] text-slate-400">{equippedGearItems.length + equippedAccessories.length} активних</span>
+                    <span className="text-[10px] text-slate-400">{equippedGearItems.length} активних</span>
                   </div>
                   {equippedGearItems.length === 0 ? (
                     <p className="text-xs text-slate-400">Наразі немає додаткового спорядження на персонажі.</p>
