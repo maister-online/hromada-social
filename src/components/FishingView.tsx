@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { audioEngine } from '../game/audio';
 import {
-  ACCESSORIES,
   BAITS,
   FEEDERS,
   FEEDER_MAP,
@@ -194,7 +193,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
     () => FLAVORING_MAP[gameState.equippedFlavoringId] ?? FLAVORINGS[0],
     [gameState.equippedFlavoringId]
   );
-  const equippedAccessories: typeof ACCESSORIES = [];
   const equippedGearItems = useMemo(
     () =>
       gameState.equippedGearIds
@@ -230,20 +228,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
       0
     );
 
-    const accBiteSpeedBonus = equippedAccessories.reduce(
-      (sum, a) => sum + a.biteSpeedBonus,
-      0
-    );
-    const accSnagResistBonus = equippedAccessories.reduce(
-      (sum, a) => sum + a.snagResistBonus,
-      0
-    );
-    const accLineBreakResist = equippedAccessories.reduce(
-      (sum, a) => sum + a.lineBreakResist,
-      0
-    );
-    const accHasAlarm = equippedAccessories.some((a) => a.hasAcousticAlarm);
-
     const hasBottomRig = gameState.equippedFeederId === 'feeder_spring';
     const hasFeeder = hasBottomRig;
     const flavQty =
@@ -257,7 +241,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       rod.castBonusM + gearCastBonusM;
 
     const rodLimit = rod.maxLoadKg * (1 + gearFightPowerBonus * 0.45);
-    const lineLimit = line.maxTensionKg * (1 + Math.min(0.45, accLineBreakResist));
+    const lineLimit = line.maxTensionKg;
     const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, lineLimit));
 
     const biteSpeedMult = Math.max(
@@ -267,7 +251,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
         (1 +
           floatDef.biteSensitivityBonus +
           (hasFeeder ? feederDef.biteRateBoost : 0) +
-          accBiteSpeedBonus +
           gearBiteSpeedBonus +
           flavBiteBoost)
     );
@@ -275,14 +258,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const weightBoostMult =
       (hasFeeder ? feederDef.weightBoost : 0) + flavWeightBoost;
 
-    const snagRiskMult = Math.max(
-      0.2,
-      Math.max(0.25, 1 - gearSnagEscapeBonus * 0.5)
-    );
+    const snagRiskMult = Math.max(0.2, 1 - gearSnagEscapeBonus * 0.5);
 
-    const hasAcousticAlarm =
-      floatDef.electronic ||
-      accHasAlarm;
+    const hasAcousticAlarm = floatDef.electronic;
 
     const hasLandingNet = gearLandingBonus > 0;
 
@@ -304,7 +282,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
     };
   }, [
     bait.biteSpeedBonus,
-    equippedAccessories,
     equippedGearItems,
     feederDef,
     flavoringDef,
