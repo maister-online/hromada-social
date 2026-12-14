@@ -313,7 +313,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       ...consumables,
     ];
     const gear = [
-      ...owned('rod', RODS.filter((item) => ['rod_light_float', 'rod_spin'].includes(item.id)), gameState.ownedRodIds, [gameState.equippedRodId]),
+      ...owned('rod', RODS.filter((item) => ['rod_bamboo', 'rod_spin'].includes(item.id)), gameState.ownedRodIds, [gameState.equippedRodId]),
       ...owned('reel', REELS.filter((item) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id)), gameState.ownedReelIds, [gameState.equippedReelId]),
       ...owned('line', LINES.filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id)), gameState.ownedLineIds, [gameState.equippedLineId]),
       ...owned('float', FLOATS.filter((item) => ['float_wood', 'float_night_glow'].includes(item.id)), gameState.ownedFloatIds, [gameState.equippedFloatId]),
