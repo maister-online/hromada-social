@@ -244,7 +244,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       bait.biteSpeedBonus *
         rod.sensitivity *
         (1 +
-          floatDef.biteSensitivityBonus +
+          (isBottomMode ? 0 : floatDef.biteSensitivityBonus) +
           BASE_CATCH_BITE_BONUS +
           (isBottomMode ? feederDef.biteRateBoost : 0) +
           gearBiteSpeedBonus +
@@ -256,7 +256,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
     const snagRiskMult = Math.max(0.2, BASE_CATCH_SNAG_RISK * (1 - gearSnagEscapeBonus * 0.5));
 
-    const hasAcousticAlarm = floatDef.electronic;
+    const hasAcousticAlarm = !isBottomMode && floatDef.electronic;
 
     const hasLandingNet = gearLandingBonus > 0;
 
