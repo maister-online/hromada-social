@@ -210,10 +210,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         return gameState.ownedLineIds.length;
       case 'floats':
         return gameState.ownedFloatIds.length;
-      case 'hooks':
-        return gameState.ownedHookIds.length;
-      case 'sinkers':
-        return gameState.ownedSinkerIds.length;
       case 'rigs':
         return (gameState.ownedFeederIds.includes('feeder_spring') ? 1 : 0);
       case 'baits':
