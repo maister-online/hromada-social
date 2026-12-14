@@ -63,7 +63,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
     }));
     return LOOT_ITEMS.filter(item => item.category === 'consumable' && !!item.buyPrice).map(item => ({
       id: item.id, name: item.name, price: item.buyPrice ?? 0, detail: 'Витратний предмет',
-      owned: (gameState.consumableInventory[item.id] ?? 0) > 0, buy: () => onBuyConsumable(item.id),
+      owned: false, buy: () => onBuyConsumable(item.id),
     }));
   })();
 
