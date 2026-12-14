@@ -344,7 +344,7 @@ export const REELS_CATALOG: ReelDef[] = [
   },
   {
     id: 'reel_spinning',
-    name: 'Безінерційна котушка «Полісся-3000»',
+    name: 'Універсальна котушка «Полісся-3000»',
     dragPowerKg: 14.5,
     retrieveSpeed: 1.42,
     lineCapacityM: 185,
