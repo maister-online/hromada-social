@@ -33,8 +33,6 @@ export type InventoryTabId =
   | 'reels'
   | 'lines'
   | 'floats'
-  | 'hooks'
-  | 'sinkers'
   | 'rigs'
   | 'baits'
   | 'lures'
@@ -74,9 +72,7 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'reels', label: 'Котушки' },
   { id: 'lines', label: 'Волосінь' },
   { id: 'floats', label: 'Поплавки' },
-  { id: 'hooks', label: 'Гачки' },
-  { id: 'sinkers', label: 'Грузила' },
-  { id: 'rigs', label: 'Донки, фідери й аксесуари' },
+  { id: 'rigs', label: 'Годівниця' },
   { id: 'baits', label: 'Наживки' },
   { id: 'lures', label: 'Приманки' },
   { id: 'fish', label: 'Риба' },
@@ -196,9 +192,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     { label: 'Котушка', name: REELS.find((x) => x.id === gameState.equippedReelId)?.name ?? 'Не встановлено', tab: 'reels' },
     { label: 'Волосінь', name: LINES.find((x) => x.id === gameState.equippedLineId)?.name ?? 'Не встановлено', tab: 'lines' },
     { label: 'Поплавок', name: FLOATS.find((x) => x.id === gameState.equippedFloatId)?.name ?? 'Не встановлено', tab: 'floats' },
-    { label: 'Гачок', name: HOOKS.find((x) => x.id === gameState.equippedHookId)?.name ?? 'Не встановлено', tab: 'hooks' },
-    { label: 'Грузило', name: SINKERS.find((x) => x.id === gameState.equippedSinkerId)?.name ?? 'Не встановлено', tab: 'sinkers' },
-    { label: 'Монтаж', name: BOTTOM_RIGS.find((x) => x.id === gameState.equippedBottomRigId)?.name ?? 'Не встановлено', tab: 'rigs' },
+    { label: 'Годівниця', name: 'Пружина', tab: 'rigs' },
     { label: 'Годівниця', name: FEEDERS.find((x) => x.id === gameState.equippedFeederId)?.name ?? 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
@@ -207,7 +201,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const countBadge = (id: InventoryTabId) => {
     switch (id) {
       case 'equipment':
-        return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, gameState.equippedHookId, gameState.equippedSinkerId, gameState.equippedFeederId, gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : '', gameState.equippedBottomRigId !== 'brig_none' ? gameState.equippedBottomRigId : ''].filter(Boolean).length + gameState.equippedGearIds.length + gameState.equippedAccessoryIds.length;
+        return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, gameState.equippedFeederId, gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : '', gameState.equippedBottomRigId !== 'brig_none' ? gameState.equippedBottomRigId : ''].filter(Boolean).length + gameState.equippedGearIds.length + gameState.equippedAccessoryIds.length;
       case 'rods':
         return gameState.ownedRodIds.length;
       case 'reels':
@@ -221,7 +215,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'sinkers':
         return gameState.ownedSinkerIds.length;
       case 'rigs':
-        return gameState.ownedBottomRigIds.filter((x) => x !== 'brig_none').length + gameState.ownedFeederIds.length + gameState.ownedAccessoryIds.length;
+        return (gameState.ownedFeederIds.includes('feeder_spring') ? 1 : 0);
       case 'baits':
         return Object.values(gameState.baitInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.flavoringInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.groundbaitInventory).reduce((sum, qty) => sum + qty, 0);
       case 'lures':
@@ -295,7 +289,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {([
             { id: 'equipment', label: 'Екіпірування', icon: ShieldCheck, tabs: ['equipment'] },
             { id: 'detector', label: 'Металопошук', icon: ScanSearch, tabs: ['gear'] },
-            { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'] },
+            { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'lures'] },
             { id: 'amber', label: 'Бурштин', icon: Gem, tabs: ['amber', 'amber-products'] },
             { id: 'finds', label: 'Знахідки', icon: Search, tabs: ['finds', 'artifacts'] },
             { id: 'catch', label: 'Улов', icon: Anchor, tabs: ['fish', 'wildlife'] },
@@ -323,7 +317,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {TABS.filter((item) => {
             const groups: Record<string, string[]> = {
               equipment: ['equipment'], detector: ['gear'],
-              fishing: ['rods', 'reels', 'lines', 'floats', 'hooks', 'sinkers', 'rigs', 'baits', 'lures'],
+              fishing: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'lures'],
               amber: ['amber', 'amber-products'], finds: ['finds', 'artifacts'],
               catch: ['fish', 'wildlife'], misc: ['misc', 'valuable'],
             };
@@ -599,189 +593,26 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             </section>
           )}
 
-          {tab === 'hooks' && (
-            <section className="space-y-3">
-              <h3 className="text-xs font-semibold text-slate-300">
-                Гачки ({gameState.ownedHookIds.length}/{HOOKS.length})
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {HOOKS.filter((h) => gameState.ownedHookIds.includes(h.id)).map((h) => {
-                  const active = gameState.equippedHookId === h.id;
-                  return (
-                    <button
-                      key={h.id}
-                      type="button"
-                      onClick={() => onEquipHook(h.id)}
-                      className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-emerald-950/60 border-emerald-400/60'
-                          : 'bg-[#070d0a] border-white/10 hover:border-white/25'
-                      }`}
-                    >
-
-                      <CatalogPhoto query={`fishing hook ${h.name}`} fallbackQueries={['fishing hook']} alt={h.name} className="w-full h-20 rounded-lg mb-2" />                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-slate-100">{h.name}</span>
-                        {active && <Check className="w-4 h-4 text-emerald-400" />}
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-1">
-                        Кльов ×{h.biteRateBonus} · Утримання +{Math.round(h.hookRetentionBonus * 100)}% · Ризик зачепу ×{h.snagRiskMod}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {tab === 'sinkers' && (
-            <section className="space-y-3">
-              <h3 className="text-xs font-semibold text-slate-300">
-                Грузила ({gameState.ownedSinkerIds.length}/{SINKERS.length})
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {SINKERS.filter((s) => gameState.ownedSinkerIds.includes(s.id)).map((s) => {
-                  const active = gameState.equippedSinkerId === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => onEquipSinker(s.id)}
-                      className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-emerald-950/60 border-emerald-400/60'
-                          : 'bg-[#070d0a] border-white/10 hover:border-white/25'
-                      }`}
-                    >
-
-                      <CatalogPhoto query={`fishing sinker ${s.name}`} fallbackQueries={['fishing sinker']} alt={s.name} className="w-full h-20 rounded-lg mb-2" />                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-slate-100">{s.name}</span>
-                        {active && <Check className="w-4 h-4 text-emerald-400" />}
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-1">
-                        Вага {s.weightG} г · +{s.castBonusM} м до закиду · Стійкість дна ×{s.bottomStability}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
           {tab === 'rigs' && (
-            <div className="space-y-6">
-              <section className="space-y-2.5">
-                <h3 className="text-xs font-semibold text-slate-300">
-                  Донки та фідерні монтажі ({gameState.ownedBottomRigIds.filter((x) => x !== 'brig_none').length}/{BOTTOM_RIGS.length - 1})
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {BOTTOM_RIGS.filter((r) => gameState.ownedBottomRigIds.includes(r.id)).map(
-                    (r) => {
-                      const active = gameState.equippedBottomRigId === r.id;
-                      return (
-                        <button
-                          key={r.id}
-                          type="button"
-                          onClick={() => onEquipBottomRig(r.id)}
-                          className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-emerald-950/60 border-emerald-400/60'
-                              : 'bg-[#070d0a] border-white/10 hover:border-white/25'
-                          }`}
-                        >
-
-                      <CatalogPhoto query={`fishing rig ${r.name}`} fallbackQueries={['fishing rig']} alt={r.name} className="w-full h-20 rounded-lg mb-2" />                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-slate-100">{r.name}</span>
-                            <div className="flex items-center gap-2 shrink-0">
-                              {r.id !== 'brig_none' && (
-                                <span className={`font-mono-num text-xs font-bold ${durColor(r.id)}`}>
-                                  {durText(r.id)}
-                                </span>
-                              )}
-                              {active && <Check className="w-4 h-4 text-emerald-400" />}
-                            </div>
-                          </div>
-                          <div className="text-[11px] text-slate-400 mt-1">
-                            До {r.maxLoadKg} кг · +{r.castBonusM} м закид · Кльов ×{r.biteRateBonus}
-                            {r.hasElectronicAlarm ? ' · Сигналізатор' : ''}
-                          </div>
-                        </button>
-                      );
-                    }
-                  )}
-                </div>
-              </section>
-
-              <section className="space-y-2.5">
-                <h3 className="text-xs font-semibold text-slate-300">Годівниці</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {FEEDERS.filter((f) => gameState.ownedFeederIds.includes(f.id)).map((f) => {
-                    const active = gameState.equippedFeederId === f.id;
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => onEquipFeeder(f.id)}
-                        className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-emerald-950/60 border-emerald-400/60'
-                            : 'bg-[#070d0a] border-white/10 hover:border-white/25'
-                        }`}
-                      >
-
-                      <CatalogPhoto query={`fishing feeder ${f.name}`} fallbackQueries={['fishing feeder']} alt={f.name} className="w-full h-20 rounded-lg mb-2" />                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-100">{f.name}</span>
-                          {active && <Check className="w-4 h-4 text-emerald-400" />}
-                        </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
-                          +{Math.round(f.biteRateBoost * 100)}% до кльову · +
-                          {Math.round(f.weightBoost * 100)}% до ваги
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              <section className="space-y-2.5">
-                <h3 className="text-xs font-semibold text-slate-300">
-                  Додаткова фурнітура та сигналізатори (натисніть щоб увімкнути в монтаж)
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {ACCESSORIES.filter((a) => gameState.ownedAccessoryIds.includes(a.id)).length ===
-                  0 ? (
-                    <p className="text-xs text-slate-400 col-span-2">
-                      Вертлюги, карабіни, повідці та сигналізатори продає Олег у Бункері «Щит-04».
-                    </p>
-                  ) : (
-                    ACCESSORIES.filter((a) => gameState.ownedAccessoryIds.includes(a.id)).map(
-                      (a) => {
-                        const active = gameState.equippedAccessoryIds.includes(a.id);
-                        return (
-                          <button
-                            key={a.id}
-                            type="button"
-                            onClick={() => onToggleAccessory(a.id)}
-                            className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-sky-950/60 border-sky-400/60'
-                                : 'bg-[#070d0a] border-white/10 hover:border-white/25'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold text-slate-100">{a.name}</span>
-                              <span className="text-[11px] font-semibold text-sky-300">
-                                {active ? 'Увімкнено' : 'Вимкнено'}
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-slate-400 mt-0.5">{a.description}</div>
-                          </button>
-                        );
-                      }
-                    )
-                  )}
-                </div>
-              </section>
-            </div>
+            <section className="space-y-3">
+              <h3 className="text-xs font-semibold text-slate-300">Годівниця</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {FEEDERS.filter((f) => f.id === 'feeder_spring' && gameState.ownedFeederIds.includes(f.id)).map((f) => {
+                  const active = gameState.equippedFeederId === f.id;
+                  return (
+                    <button key={f.id} type="button" onClick={() => onEquipFeeder(f.id)}
+                      className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${active ? 'bg-emerald-950/60 border-emerald-400/60' : 'bg-[#070d0a] border-white/10 hover:border-white/25'}`}>
+                      <CatalogPhoto query="fishing spring feeder" fallbackQueries={['fishing feeder spring']} alt="Годівниця-пружина" className="w-full h-24 rounded-lg mb-2" />
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold text-slate-100">Пружина</span>
+                        {active && <Check className="w-4 h-4 text-emerald-400" />}
+                      </div>
+                      <div className="text-[11px] text-slate-400 mt-1">Одна універсальна годівниця для донної риболовлі.</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           )}
 
           {tab === 'baits' && (
