@@ -273,7 +273,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       snagRiskMult,
       gearSnagEscapeBonus,
       gearLandingBonus,
-      hookRetentionBonus: 1.08,
+      catchRetentionBonus: 1.08,
       hasBottomRig,
       hasFeeder,
       hasAcousticAlarm,
@@ -937,7 +937,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             }
             sceneRef.current?.triggerWaterSplash(0.8);
             setPhase('BITE');
-            biteWindowRef.current = 2.6 + rigStats.hookRetentionBonus;
+            biteWindowRef.current = 2.6 + rigStats.catchRetentionBonus;
             setStatusMsg('КЛЮЄ! Тисніть [ПІДСІКТИ] або [Пробіл]!');
           }
         }
@@ -1106,7 +1106,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           overloadTimerRef.current = Math.max(0, overloadTimerRef.current - dt * 1.5);
           if (tensionRef.current < 0.14 && !reelingRef.current && active.kind === 'fish') {
             looseTimerRef.current += dt;
-            if (looseTimerRef.current > 3.6 + rigStats.hookRetentionBonus * 2.5) {
+            if (looseTimerRef.current > 3.6 + rigStats.catchRetentionBonus * 2.5) {
               hookedTargetRef.current = null;
               setHookedSpecies(null);
               setPhase('IDLE');
@@ -1148,7 +1148,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     rigStats.hasAcousticAlarm,
     rigStats.hasBottomRig,
     rigStats.hasLandingNet,
-    rigStats.hookRetentionBonus,
+    rigStats.catchRetentionBonus,
     rigStats.maxGearLoadKg,
     rigStats.snagRiskMult,
     rod.id,
