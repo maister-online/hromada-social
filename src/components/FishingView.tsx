@@ -740,9 +740,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
         [reel.id]: reelWear,
         [line.id]: lineWear,
       };
-      if (rigStats.hasBottomRig) {
-        wearDeltas[bottomRigDef.id] = -0.5;
-      }
       onDamageTackleRef.current(wearDeltas);
 
       if (fin.kind === 'loot' && fin.lootItem) {
@@ -801,7 +798,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         setStatusMsg(`Впіймано: ${sp.name} (${fin.weightKg} кг)!`);
       }
     },
-    [bottomRigDef.id, gameState.day, line.id, location, maxCastM, reel.id, rigStats.hasBottomRig, rod.id, rod.maxLoadKg]
+    [gameState.day, line.id, location, maxCastM, reel.id, rigStats.hasBottomRig, rod.id, rod.maxLoadKg]
   );
 
   // Mount Three.js ShoreFishingScene once per mounted FishingView
