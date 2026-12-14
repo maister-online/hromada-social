@@ -66,8 +66,9 @@ import { CatalogPhoto } from './CatalogPhoto';
 import { WeatherEffectsOverlay } from './WeatherEffectsOverlay';
 import { GarminSonarModel } from './GarminSonarModel';
 
-const BASE_CATCH_BITE_BONUS = 1.08;
-const BASE_CATCH_RETENTION_BONUS = 1.08;
+const BASE_CATCH_BITE_BONUS = 1.15;
+const BASE_CATCH_RETENTION_BONUS = 0.96;
+const BASE_CATCH_SNAG_RISK = 0.85;
 
 const WEATHER_INFO: Record<
   WeatherType,
@@ -254,7 +255,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const weightBoostMult =
       (hasFeeder ? feederDef.weightBoost : 0) + flavWeightBoost;
 
-    const snagRiskMult = Math.max(0.2, 1 - gearSnagEscapeBonus * 0.5);
+    const snagRiskMult = Math.max(0.2, BASE_CATCH_SNAG_RISK * (1 - gearSnagEscapeBonus * 0.5));
 
     const hasAcousticAlarm = floatDef.electronic;
 
