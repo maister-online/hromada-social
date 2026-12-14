@@ -22,9 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ACCESSORIES,
   BAITS,
-  BOTTOM_RIGS,
   BUNKER_PHOTO_URL,
   CHARACTERS,
   FEEDERS,
@@ -35,7 +33,6 @@ import {
   GEAR_ITEMS,
   GEAR_MAP,
   GROUNDBAITS,
-  HOOKS,
   KEEPNET_UPGRADES,
   LINES,
   LOOT_ITEMS,
@@ -44,7 +41,6 @@ import {
   QUESTS,
   REELS,
   RODS,
-  SINKERS,
   formatClock,
   getBarygaOfferPrice,
   getDailyMarketDemand,
@@ -72,11 +68,7 @@ interface BunkerViewProps {
   onBuyOrEquipReel: (reelId: string) => void;
   onBuyOrEquipLine: (lineId: string) => void;
   onBuyOrEquipFloat: (floatId: string) => void;
-  onBuyOrEquipHook: (hookId: string) => void;
-  onBuyOrEquipSinker: (sinkerId: string) => void;
   onBuyOrEquipFeeder: (feederId: string) => void;
-  onBuyOrEquipBottomRig: (rigId: string) => void;
-  onBuyOrToggleAccessory: (accId: string) => void;
   onBuyOrToggleGearItem: (gearId: string) => void;
   onBuyPremiumGear: (gearId: string) => void;
   onBuyBaitPack: (baitId: string) => void;
@@ -97,7 +89,6 @@ type ShopCategory =
   | 'reels'
   | 'lines'
   | 'floats'
-  | 'hooks_sinkers'
   | 'rigs'
   | 'baits'
   | 'lures'
@@ -184,11 +175,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onBuyOrEquipReel,
   onBuyOrEquipLine,
   onBuyOrEquipFloat,
-  onBuyOrEquipHook,
-  onBuyOrEquipSinker,
   onBuyOrEquipFeeder,
-  onBuyOrEquipBottomRig,
-  onBuyOrToggleAccessory,
   onBuyOrToggleGearItem,
   onBuyPremiumGear,
   onBuyBaitPack,
@@ -987,12 +974,11 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 pb-3">
                     {(
                       [
-                        ['rods', 'Вудки (18)'],
-                        ['reels', 'Котушки (10)'],
+                        ['rods', 'Вудки'],
+                        ['reels', 'Котушки'],
                         ['lines', 'Волосінь'],
-                        ['floats', 'Поплавки (13)'],
-                        ['hooks_sinkers', 'Гачки й Грузила'],
-                        ['rigs', 'Донки і Фідери'],
+                        ['floats', 'Поплавки'],
+                        ['rigs', 'Годівниця'],
                         ['baits', 'Наживки і Діпи'],
                         ['lures', 'Приманки (16)'],
                         ['groundbaits', 'Прикормки'],
@@ -1019,7 +1005,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'rods' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {RODS.map((r) => {
+                      {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id)).map((r) => {
                         const owned = gameState.ownedRodIds.includes(r.id);
                         const equipped = gameState.equippedRodId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1085,7 +1071,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'reels' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {REELS.map((r) => {
+                      {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id)).map((r) => {
                         const owned = gameState.ownedReelIds.includes(r.id);
                         const equipped = gameState.equippedReelId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1143,7 +1129,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'lines' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {LINES.map((l) => {
+                      {LINES.filter((l) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(l.id)).map((l) => {
                         const owned = gameState.ownedLineIds.includes(l.id);
                         const equipped = gameState.equippedLineId === l.id;
                         const canBuy = gameState.credits >= l.price;
@@ -1193,7 +1179,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'floats' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {FLOATS.map((f) => {
+                      {FLOATS.filter((f) => ['float_wood', 'float_night_glow'].includes(f.id)).map((f) => {
                         const owned = gameState.ownedFloatIds.includes(f.id);
                         const equipped = gameState.equippedFloatId === f.id;
                         const canBuy = gameState.credits >= f.price;
@@ -1247,243 +1233,30 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                     </div>
                   )}
 
-                  {shopCat === 'hooks_sinkers' && (
-                    <div className="space-y-6">
-                      <section className="space-y-3">
-                        <h3 className="text-sm font-semibold text-slate-200">Гачки</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          {HOOKS.map((h) => {
-                            const owned = gameState.ownedHookIds.includes(h.id);
-                            const equipped = gameState.equippedHookId === h.id;
-                            const canBuy = gameState.credits >= h.price;
-                            return (
-                              <div
-                                key={h.id}
-                                className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                              >
-                            <CatalogPhoto query={`fishing hook ${h.name}`} fallbackQueries={['fishing hook']} alt={h.name} className="w-full h-28 rounded-lg mb-3" />
-                                <div>
-                                  <div className="flex justify-between text-xs text-sky-300">
-                                    <span>Кльов ×{h.biteRateBonus}</span>
-                                    <span className="text-amber-300">
-                                      Утримання +{Math.round(h.hookRetentionBonus * 100)}%
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm font-semibold text-slate-100 mt-1">{h.name}</h4>
-                                  <p className="text-xs text-slate-400 mt-1">{h.description}</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => onBuyOrEquipHook(h.id)}
-                                  disabled={!owned && !canBuy}
-                                  className={`w-full min-h-[38px] py-1.5 rounded-lg text-xs font-semibold ${
-                                    equipped
-                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                      : owned
-                                        ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                        : canBuy
-                                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                  }`}
-                                >
-                                  {equipped ? 'Встановлено' : owned ? 'Прив’язати' : `Купити (₴ ${h.price})`}
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-
-                      <section className="space-y-3">
-                        <h3 className="text-sm font-semibold text-slate-200">Грузила</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          {SINKERS.map((s) => {
-                            const owned = gameState.ownedSinkerIds.includes(s.id);
-                            const equipped = gameState.equippedSinkerId === s.id;
-                            const canBuy = gameState.credits >= s.price;
-                            return (
-                              <div
-                                key={s.id}
-                                className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                              >
-                            <CatalogPhoto query={`fishing sinker ${s.name}`} fallbackQueries={['fishing sinker']} alt={s.name} className="w-full h-28 rounded-lg mb-3" />
-                                <div>
-                                  <div className="flex justify-between text-xs text-sky-300">
-                                    <span>Вага {s.weightG} г</span>
-                                    <span className="text-amber-300">+{s.castBonusM} м закид</span>
-                                  </div>
-                                  <h4 className="text-sm font-semibold text-slate-100 mt-1">{s.name}</h4>
-                                  <p className="text-xs text-slate-400 mt-1">{s.description}</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => onBuyOrEquipSinker(s.id)}
-                                  disabled={!owned && !canBuy}
-                                  className={`w-full min-h-[38px] py-1.5 rounded-lg text-xs font-semibold ${
-                                    equipped
-                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                      : owned
-                                        ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                        : canBuy
-                                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                  }`}
-                                >
-                                  {equipped ? 'Встановлено' : owned ? 'Обрати' : `Купити (₴ ${s.price})`}
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-                    </div>
-                  )}
-
                   {shopCat === 'rigs' && (
-                    <div className="space-y-6">
-                      <section className="space-y-3">
-                        <h3 className="text-sm font-semibold text-slate-200">
-                          Готові донки та фідерні оснастки
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          {BOTTOM_RIGS.map((r) => {
-                            const owned = gameState.ownedBottomRigIds.includes(r.id);
-                            const equipped = gameState.equippedBottomRigId === r.id;
-                            const canBuy = gameState.credits >= r.price;
-                            return (
-                              <div
-                                key={r.id}
-                                className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                              >
-                            <CatalogPhoto query={`fishing rig ${r.name}`} fallbackQueries={['fishing rig']} alt={r.name} className="w-full h-28 rounded-lg mb-3" />
-                                <div>
-                                  <div className="flex justify-between text-xs">
-                                    <span className="text-sky-300">Кльов ×{r.biteRateBonus}</span>
-                                    <span className="font-mono-num text-amber-300">
-                                      +{r.castBonusM} м · До {r.maxLoadKg} кг
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm font-semibold text-slate-100 mt-1">{r.name}</h4>
-                                  <p className="text-xs text-slate-400 mt-1">{r.description}</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => onBuyOrEquipBottomRig(r.id)}
-                                  disabled={!owned && !canBuy}
-                                  className={`w-full min-h-[38px] py-1.5 rounded-lg text-xs font-semibold ${
-                                    equipped
-                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                      : owned
-                                        ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                        : canBuy
-                                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                  }`}
-                                >
-                                  {equipped ? 'Змонтовано' : owned ? 'Поставити' : `Купити (₴ ${r.price})`}
-                                </button>
+                    <section className="space-y-3">
+                      <h3 className="text-sm font-semibold text-slate-200">Годівниця</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        {FEEDERS.filter((f) => f.id === 'feeder_spring').map((f) => {
+                          const owned = gameState.ownedFeederIds.includes(f.id);
+                          const equipped = gameState.equippedFeederId === f.id;
+                          const canBuy = gameState.credits >= f.price;
+                          return (
+                            <div key={f.id} className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                              <CatalogPhoto query="fishing spring feeder" fallbackQueries={['fishing feeder spring']} alt="Годівниця-пружина" className="w-full h-28 rounded-lg mb-3" />
+                              <div>
+                                <h4 className="text-sm font-semibold text-slate-100">Пружина</h4>
+                                <p className="text-xs text-slate-400 mt-1">Одна універсальна годівниця для донної риболовлі.</p>
                               </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-
-                      <section className="space-y-3">
-                        <h3 className="text-sm font-semibold text-slate-200">Годівниці</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          {FEEDERS.map((f) => {
-                            const owned = gameState.ownedFeederIds.includes(f.id);
-                            const equipped = gameState.equippedFeederId === f.id;
-                            const canBuy = gameState.credits >= f.price;
-                            return (
-                              <div
-                                key={f.id}
-                                className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                              >
-                            <CatalogPhoto query={`fishing feeder ${f.name}`} fallbackQueries={['fishing feeder']} alt={f.name} className="w-full h-28 rounded-lg mb-3" />
-                                <div>
-                                  <div className="flex justify-between text-xs text-teal-300">
-                                    <span>+{Math.round(f.biteRateBoost * 100)}% кльову</span>
-                                    <span className="text-amber-300">
-                                      +{Math.round(f.weightBoost * 100)}% ваги
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm font-semibold text-slate-100 mt-1">{f.name}</h4>
-                                  <p className="text-xs text-slate-400 mt-1">{f.description}</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => onBuyOrEquipFeeder(f.id)}
-                                  disabled={!owned && !canBuy}
-                                  className={`w-full min-h-[38px] py-1.5 rounded-lg text-xs font-semibold ${
-                                    equipped
-                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                      : owned
-                                        ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                        : canBuy
-                                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                  }`}
-                                >
-                                  {equipped ? 'Встановлено' : owned ? 'Обрати' : `Купити (₴ ${f.price})`}
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-
-                      <section className="space-y-3">
-                        <h3 className="text-sm font-semibold text-slate-200">
-                          Фурнітура та сигналізатори клювання
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          {ACCESSORIES.map((a) => {
-                            const owned = gameState.ownedAccessoryIds.includes(a.id);
-                            const active = gameState.equippedAccessoryIds.includes(a.id);
-                            const canBuy = gameState.credits >= a.price;
-                            return (
-                              <div
-                                key={a.id}
-                                className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                              >
-                            <CatalogPhoto query={`fishing tackle accessory ${a.name}`} fallbackQueries={['fishing tackle accessory']} alt={a.name} className="w-full h-28 rounded-lg mb-3" />
-                                <div>
-                                  <div className="flex justify-between text-xs text-sky-300">
-                                    <span>Кльов ×{a.biteSpeedBonus}</span>
-                                    <span className="text-emerald-300">
-                                      Антизачеп +{Math.round(a.snagResistBonus * 100)}%
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm font-semibold text-slate-100 mt-1">{a.name}</h4>
-                                  <p className="text-xs text-slate-400 mt-1">{a.description}</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => onBuyOrToggleAccessory(a.id)}
-                                  disabled={!owned && !canBuy}
-                                  className={`w-full min-h-[38px] py-1.5 rounded-lg text-xs font-semibold ${
-                                    active
-                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 cursor-pointer'
-                                      : owned
-                                        ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                        : canBuy
-                                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                  }`}
-                                >
-                                  {active
-                                    ? 'Увімкнено (зняти)'
-                                    : owned
-                                      ? 'Увімкнути в монтаж'
-                                      : `Купити (₴ ${a.price})`}
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-                    </div>
+                              <button type="button" onClick={() => onBuyOrEquipFeeder(f.id)} disabled={!owned && !canBuy}
+                                className={`w-full min-h-[38px] py-1.5 rounded-lg text-xs font-semibold ${equipped ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : owned ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer' : canBuy ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}>
+                                {equipped ? 'Встановлено' : owned ? 'Обрати' : `Купити (₴ ${f.price})`}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
                   )}
 
                   {shopCat === 'baits' && (
@@ -1814,25 +1587,20 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                       {(() => {
                         const wornItems: { id: string; name: string; kind: string; basePrice: number; dur: number }[] = [];
-                        for (const r of RODS) {
+                        for (const r of RODS.filter((item) => ['rod_bamboo', 'rod_spin'].includes(item.id))) {
                           if (!gameState.ownedRodIds.includes(r.id)) continue;
                           const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: r.id, name: r.name, kind: 'Вудлище', basePrice: r.price || 60, dur });
                         }
-                        for (const r of REELS) {
+                        for (const r of REELS.filter((item) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id))) {
                           if (!gameState.ownedReelIds.includes(r.id)) continue;
                           const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: r.id, name: r.name, kind: 'Котушка', basePrice: r.price || 55, dur });
                         }
-                        for (const l of LINES) {
+                        for (const l of LINES.filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id))) {
                           if (!gameState.ownedLineIds.includes(l.id)) continue;
                           const dur = Math.round(gameState.itemDurability[l.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: l.id, name: l.name, kind: 'Волосінь', basePrice: l.price || 45, dur });
-                        }
-                        for (const b of BOTTOM_RIGS) {
-                          if (b.id === 'brig_none' || !gameState.ownedBottomRigIds.includes(b.id)) continue;
-                          const dur = Math.round(gameState.itemDurability[b.id] ?? 100);
-                          if (dur < 100) wornItems.push({ id: b.id, name: b.name, kind: 'Донка / Фідер', basePrice: b.price || 80, dur });
                         }
                         for (const g of GEAR_ITEMS) {
                           if (!gameState.ownedGearIds.includes(g.id)) continue;

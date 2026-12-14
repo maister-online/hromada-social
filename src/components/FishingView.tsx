@@ -20,11 +20,7 @@ import {
 } from 'lucide-react';
 import { audioEngine } from '../game/audio';
 import {
-  ACCESSORIES,
-  ACCESSORY_MAP,
   BAITS,
-  BOTTOM_RIGS,
-  BOTTOM_RIG_MAP,
   FEEDERS,
   FEEDER_MAP,
   FISH_MAP,
@@ -36,8 +32,6 @@ import {
   GEAR_ITEMS,
   GEAR_MAP,
   GROUNDBAITS,
-  HOOKS,
-  HOOK_MAP,
   KEEPNET_UPGRADES,
   LINES,
   LINE_MAP,
@@ -46,8 +40,6 @@ import {
   REEL_MAP,
   RODS,
   ROD_MAP,
-  SINKERS,
-  SINKER_MAP,
   formatClock,
 } from '../game/data';
 import { getLocationCatchPool, getWaterSpotInfo, scanSectorFish } from '../game/bathymetry';
@@ -74,6 +66,10 @@ import { CatalogPhoto } from './CatalogPhoto';
 import { WeatherEffectsOverlay } from './WeatherEffectsOverlay';
 import { GarminSonarModel } from './GarminSonarModel';
 
+const BASE_CATCH_BITE_BONUS = 1.15;
+const BASE_CATCH_RETENTION_BONUS = 0.96;
+const BASE_CATCH_SNAG_RISK = 0.85;
+
 const WEATHER_INFO: Record<
   WeatherType,
   { label: string; colorClass: string; Icon: React.ComponentType<{ className?: string }> }
@@ -97,7 +93,6 @@ type RigTab =
   | 'reel'
   | 'line'
   | 'float'
-  | 'hooks_sinkers'
   | 'rigs'
   | 'flavor_acc'
   | 'bait'
@@ -124,11 +119,7 @@ interface FishingViewProps {
   onSelectReel: (reelId: string) => void;
   onSelectLine: (lineId: string) => void;
   onSelectFloat: (floatId: string) => void;
-  onSelectHook: (hookId: string) => void;
-  onSelectSinker: (sinkerId: string) => void;
   onSelectFeeder: (feederId: string) => void;
-  onSelectBottomRig: (rigId: string) => void;
-  onToggleAccessory: (accId: string) => void;
   onToggleGearItem: (gearId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
@@ -157,11 +148,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onSelectReel,
   onSelectLine,
   onSelectFloat,
-  onSelectHook,
-  onSelectSinker,
   onSelectFeeder,
-  onSelectBottomRig,
-  onToggleAccessory,
   onToggleGearItem,
   onSelectFlavoring,
   onDamageTackle,
@@ -194,32 +181,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
     () => FLOAT_MAP[gameState.equippedFloatId] ?? FLOATS[0],
     [gameState.equippedFloatId]
   );
-  const hookDef = useMemo(
-    () => HOOK_MAP[gameState.equippedHookId] ?? HOOKS[0],
-    [gameState.equippedHookId]
-  );
-  const sinkerDef = useMemo(
-    () => SINKER_MAP[gameState.equippedSinkerId] ?? SINKERS[0],
-    [gameState.equippedSinkerId]
-  );
   const feederDef = useMemo(
     () => FEEDER_MAP[gameState.equippedFeederId] ?? FEEDERS[0],
     [gameState.equippedFeederId]
   );
-  const bottomRigDef = useMemo(
-    () => BOTTOM_RIG_MAP[gameState.equippedBottomRigId] ?? BOTTOM_RIGS[0],
-    [gameState.equippedBottomRigId]
-  );
   const flavoringDef = useMemo(
     () => FLAVORING_MAP[gameState.equippedFlavoringId] ?? FLAVORINGS[0],
     [gameState.equippedFlavoringId]
-  );
-  const equippedAccessories = useMemo(
-    () =>
-      gameState.equippedAccessoryIds
-        .map((id) => ACCESSORY_MAP[id])
-        .filter((a): a is NonNullable<typeof a> => Boolean(a)),
-    [gameState.equippedAccessoryIds]
   );
   const equippedGearItems = useMemo(
     () =>
@@ -256,22 +224,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       0
     );
 
-    const accBiteSpeedBonus = equippedAccessories.reduce(
-      (sum, a) => sum + a.biteSpeedBonus,
-      0
-    );
-    const accSnagResistBonus = equippedAccessories.reduce(
-      (sum, a) => sum + a.snagResistBonus,
-      0
-    );
-    const accLineBreakResist = equippedAccessories.reduce(
-      (sum, a) => sum + a.lineBreakResist,
-      0
-    );
-    const accHasAlarm = equippedAccessories.some((a) => a.hasAcousticAlarm);
-
-    const hasBottomRig = bottomRigDef.id !== 'brig_none';
-    const hasFeeder = feederDef.id !== 'feeder_none';
+    const isBottomMode = gameState.equippedFeederId === 'feeder_spring';
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -280,44 +233,30 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const flavWeightBoost = flavQty > 0 ? flavoringDef.weightBoost : 0;
 
     const totalCastBonusM =
-      rod.castBonusM +
-      sinkerDef.castBonusM +
-      (hasBottomRig ? bottomRigDef.castBonusM : 0) +
-      gearCastBonusM;
+      rod.castBonusM + gearCastBonusM;
 
     const rodLimit = rod.maxLoadKg * (1 + gearFightPowerBonus * 0.45);
-    const lineLimit = line.maxTensionKg * (1 + Math.min(0.45, accLineBreakResist));
-    const rigLimit = hasBottomRig ? bottomRigDef.maxLoadKg : 999;
-    const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, lineLimit, rigLimit));
+    const lineLimit = line.maxTensionKg;
+    const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, lineLimit));
 
     const biteSpeedMult = Math.max(
       0.7,
       bait.biteSpeedBonus *
         rod.sensitivity *
         (1 +
-          floatDef.biteSensitivityBonus +
-          hookDef.biteRateBonus +
-          (hasFeeder ? feederDef.biteRateBoost : 0) +
-          (hasBottomRig ? bottomRigDef.biteRateBonus : 0) +
-          accBiteSpeedBonus +
+          (isBottomMode ? 0 : floatDef.biteSensitivityBonus) +
+          BASE_CATCH_BITE_BONUS +
+          (isBottomMode ? feederDef.biteRateBoost : 0) +
           gearBiteSpeedBonus +
           flavBiteBoost)
     );
 
     const weightBoostMult =
-      (hasFeeder ? feederDef.weightBoost : 0) + flavWeightBoost;
+      (isBottomMode ? feederDef.weightBoost : 0) + flavWeightBoost;
 
-    const snagRiskMult = Math.max(
-      0.2,
-      hookDef.snagRiskMod *
-        (hasBottomRig ? bottomRigDef.snagRiskMod : 1) *
-        Math.max(0.25, 1 - accSnagResistBonus - gearSnagEscapeBonus * 0.5)
-    );
+    const snagRiskMult = Math.max(0.2, BASE_CATCH_SNAG_RISK * (1 - gearSnagEscapeBonus * 0.5));
 
-    const hasAcousticAlarm =
-      floatDef.electronic ||
-      (hasBottomRig && Boolean(bottomRigDef.hasElectronicAlarm)) ||
-      accHasAlarm;
+    const hasAcousticAlarm = !isBottomMode && floatDef.electronic;
 
     const hasLandingNet = gearLandingBonus > 0;
 
@@ -330,31 +269,24 @@ export const FishingView: React.FC<FishingViewProps> = ({
       snagRiskMult,
       gearSnagEscapeBonus,
       gearLandingBonus,
-      hookRetentionBonus: hookDef.hookRetentionBonus,
-      hasBottomRig,
-      hasFeeder,
+      catchRetentionBonus: BASE_CATCH_RETENTION_BONUS,
+      isBottomMode,
       hasAcousticAlarm,
       hasLandingNet,
       flavQty,
     };
   }, [
     bait.biteSpeedBonus,
-    bottomRigDef,
-    equippedAccessories,
     equippedGearItems,
     feederDef,
     flavoringDef,
     floatDef.biteSensitivityBonus,
     floatDef.electronic,
     gameState.flavoringInventory,
-    hookDef.biteRateBonus,
-    hookDef.hookRetentionBonus,
-    hookDef.snagRiskMod,
     line.maxTensionKg,
     rod.castBonusM,
     rod.maxLoadKg,
     rod.sensitivity,
-    sinkerDef.castBonusM,
   ]);
 
   const rodDurability = gameState.itemDurability[rod.id] ?? 100;
@@ -556,9 +488,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
   }));
   const effectiveFishingDepthM = useMemo(() => {
     const maxSafe = Math.max(0.05, Number((fishingWaterSpot.depthM - 0.05).toFixed(2)));
-    if (bottomLock || rigStats.hasBottomRig) return maxSafe;
+    if (bottomLock || rigStats.isBottomMode) return maxSafe;
     return Number(Math.max(0.05, Math.min(maxSafe, fishingDepthM)).toFixed(2));
-  }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.hasBottomRig]);
+  }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode]);
   fishingDepthRef.current = effectiveFishingDepthM;
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
   const sonarProbeY = Math.max(
@@ -609,7 +541,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     );
     const depthRatio = hookDepth / Math.max(0.8, spot.depthM);
     const depthLayer: 'surface' | 'mid' | 'bottom' =
-      rigStats.hasBottomRig
+      rigStats.isBottomMode
         ? 'bottom'
         : hookDepth <= 1.3 || depthRatio <= 0.32
           ? 'surface'
@@ -750,7 +682,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     gameState.weather,
     location,
     maxCastM,
-    rigStats.hasBottomRig,
+    rigStats.isBottomMode,
     rigStats.weightBoostMult,
   ]);
 
@@ -773,9 +705,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
         [reel.id]: reelWear,
         [line.id]: lineWear,
       };
-      if (rigStats.hasBottomRig) {
-        wearDeltas[bottomRigDef.id] = -0.5;
-      }
       onDamageTackleRef.current(wearDeltas);
 
       if (fin.kind === 'loot' && fin.lootItem) {
@@ -789,7 +718,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             const castSpot = activeCastSpotRef.current;
             const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
             const ratio = fishingDepthRef.current / Math.max(0.8, spot.depthM);
-            return rigStats.hasBottomRig || ratio >= 0.68 ? 'bottom' : ratio <= 0.32 ? 'surface' : 'mid';
+            return rigStats.isBottomMode || ratio >= 0.68 ? 'bottom' : ratio <= 0.32 ? 'surface' : 'mid';
           })(),
         };
         audioEngine.playCoin();
@@ -834,7 +763,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         setStatusMsg(`Впіймано: ${sp.name} (${fin.weightKg} кг)!`);
       }
     },
-    [bottomRigDef.id, gameState.day, line.id, location, maxCastM, reel.id, rigStats.hasBottomRig, rod.id, rod.maxLoadKg]
+    [gameState.day, line.id, location, maxCastM, reel.id, rigStats.isBottomMode, rod.id, rod.maxLoadKg]
   );
 
   // Mount Three.js ShoreFishingScene once per mounted FishingView
@@ -1003,7 +932,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             }
             sceneRef.current?.triggerWaterSplash(0.8);
             setPhase('BITE');
-            biteWindowRef.current = 2.6 + rigStats.hookRetentionBonus;
+            biteWindowRef.current = 2.6 + rigStats.catchRetentionBonus;
             setStatusMsg('КЛЮЄ! Тисніть [ПІДСІКТИ] або [Пробіл]!');
           }
         }
@@ -1070,7 +999,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         if (reelingRef.current && fishDistRef.current > 2.5 && fishDistRef.current < 4.7) {
           const castSpot = activeCastSpotRef.current;
           const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
-          const nearBottom = fishingDepthRef.current >= spot.depthM * 0.72 || rigStats.hasBottomRig;
+          const nearBottom = fishingDepthRef.current >= spot.depthM * 0.72 || rigStats.isBottomMode;
           if (nearBottom) {
             const snagChancePerSec = 0.022 * rigStats.snagRiskMult;
             if (Math.random() < snagChancePerSec * dt) {
@@ -1172,7 +1101,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           overloadTimerRef.current = Math.max(0, overloadTimerRef.current - dt * 1.5);
           if (tensionRef.current < 0.14 && !reelingRef.current && active.kind === 'fish') {
             looseTimerRef.current += dt;
-            if (looseTimerRef.current > 3.6 + rigStats.hookRetentionBonus * 2.5) {
+            if (looseTimerRef.current > 3.6 + rigStats.catchRetentionBonus * 2.5) {
               hookedTargetRef.current = null;
               setHookedSpecies(null);
               setPhase('IDLE');
@@ -1212,9 +1141,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
     reel.id,
     rigStats.biteSpeedMult,
     rigStats.hasAcousticAlarm,
-    rigStats.hasBottomRig,
+    rigStats.isBottomMode,
     rigStats.hasLandingNet,
-    rigStats.hookRetentionBonus,
+    rigStats.catchRetentionBonus,
     rigStats.maxGearLoadKg,
     rigStats.snagRiskMult,
     rod.id,
@@ -1252,7 +1181,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       setFishDistM(dist);
 
       const maxSafeDepth = Math.max(0.4, Number((spot.depthM - 0.1).toFixed(1)));
-      if (bottomLockRef.current || rigStats.hasBottomRig) {
+      if (bottomLockRef.current || rigStats.isBottomMode) {
         setFishingDepthM(maxSafeDepth);
         fishingDepthRef.current = maxSafeDepth;
       } else if (fishingDepthRef.current > maxSafeDepth) {
@@ -1272,7 +1201,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           : `Закидання на ${dist} м (глиб. ${spot.depthM} м · ${spot.zoneLabel})...`
       );
     },
-    [bait.id, gameState.baitInventory, isRodBroken, location, maxCastM, onConsumeBait, rigStats.hasBottomRig]
+    [bait.id, gameState.baitInventory, isRodBroken, location, maxCastM, onConsumeBait, rigStats.isBottomMode]
   );
 
   const startCharge = useCallback(() => {
@@ -2099,9 +2028,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   { id: 'reel', label: 'Котушка' },
                   { id: 'line', label: 'Волосінь' },
                   { id: 'float', label: 'Поплавок' },
-                  { id: 'hooks_sinkers', label: 'Гачок і груз' },
-                  { id: 'rigs', label: 'Донка / Годівн.' },
-                  { id: 'flavor_acc', label: 'Фурнітура' },
+                  { id: 'rigs', label: 'Годівниця' },
+                  { id: 'flavor_acc', label: 'Ароматизатор' },
                   { id: 'bait', label: 'Наживка' },
                   { id: 'groundbait', label: 'Прикормка' },
                   { id: 'gear', label: 'Одяг і спорядження' },
@@ -2197,7 +2125,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'rod' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {RODS.filter((r) => gameState.ownedRodIds.includes(r.id)).map((item) => {
+                  {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((item) => {
                     const active = item.id === rod.id;
                     const dur = Math.round(gameState.itemDurability[item.id] ?? 100);
                     return (
@@ -2229,7 +2157,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'reel' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {REELS.filter((r) => gameState.ownedReelIds.includes(r.id)).map((item) => {
+                  {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id) && gameState.ownedReelIds.includes(r.id)).map((item) => {
                     const active = item.id === reel.id;
                     const dur = Math.round(gameState.itemDurability[item.id] ?? 100);
                     return (
@@ -2259,7 +2187,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'line' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {LINES.filter((l) => gameState.ownedLineIds.includes(l.id)).map((item) => {
+                  {LINES.filter((l) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(l.id) && gameState.ownedLineIds.includes(l.id)).map((item) => {
                     const active = item.id === line.id;
                     const dur = Math.round(gameState.itemDurability[item.id] ?? 100);
                     return (
@@ -2289,7 +2217,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'float' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {FLOATS.filter((f) => gameState.ownedFloatIds.includes(f.id)).map((item) => {
+                  {FLOATS.filter((f) => ['float_wood', 'float_night_glow'].includes(f.id) && gameState.ownedFloatIds.includes(f.id)).map((item) => {
                     const active = item.id === floatDef.id;
                     return (
                       <button
@@ -2324,134 +2252,19 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'hooks_sinkers' && (
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Гачки</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {HOOKS.filter((hItem) => gameState.ownedHookIds.includes(hItem.id)).map(
-                        (item) => {
-                          const active = item.id === hookDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectHook(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                Кльов +{Math.round(item.biteRateBonus * 100)}% · Утримання +
-                                {Math.round(item.hookRetentionBonus * 100)}%
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Грузила</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {SINKERS.filter((s) => gameState.ownedSinkerIds.includes(s.id)).map(
-                        (item) => {
-                          const active = item.id === sinkerDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectSinker(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                {item.weightG} г · +{item.castBonusM}м закид
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {rigTab === 'rigs' && (
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Донки та фідери</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {BOTTOM_RIGS.filter((r) => gameState.ownedBottomRigIds.includes(r.id)).map(
-                        (item) => {
-                          const active = item.id === bottomRigDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectBottomRig(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                {item.id === 'brig_none'
-                                  ? 'Звичайний поплавковий або спінінговий монтаж'
-                                  : `До ${item.maxLoadKg} кг · +${item.castBonusM}м · Кльов +${Math.round(
-                                      item.biteRateBonus * 100
-                                    )}%`}
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">Годівниці</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {FEEDERS.filter((f) => gameState.ownedFeederIds.includes(f.id)).map(
-                        (item) => {
-                          const active = item.id === feederDef.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onSelectFeeder(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-amber-950/50 border-amber-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                              <div className="text-[11px] text-slate-400">
-                                {item.id === 'feeder_none'
-                                  ? 'Без годівниці'
-                                  : `${item.capacityG}г · Кльов +${Math.round(
-                                      item.biteRateBoost * 100
-                                    )}% · Вага +${Math.round(item.weightBoost * 100)}%`}
-                              </div>
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-slate-300">Годівниця</h4>
+                  {FEEDERS.filter((f) => f.id === 'feeder_spring' && gameState.ownedFeederIds.includes(f.id)).map((item) => {
+                    const active = item.id === feederDef.id;
+                    return (
+                      <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectFeeder(item.id)}
+                        className={`w-full text-left p-3 rounded-xl border cursor-pointer disabled:opacity-60 ${active ? 'bg-amber-950/50 border-amber-400/70' : 'bg-[#09120e] border-white/10 hover:border-white/25'}`}>
+                        <div className="text-xs font-bold text-slate-100">Пружина</div>
+                        <div className="text-[11px] text-slate-400 mt-1">Єдина годівниця для донної риболовлі.</div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
@@ -2491,44 +2304,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
                           </button>
                         );
                       })}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 mb-2">
-                      Додаткова фурнітура та сигналізатори
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {ACCESSORIES.filter((a) => gameState.ownedAccessoryIds.includes(a.id)).map(
-                        (item) => {
-                          const active = gameState.equippedAccessoryIds.includes(item.id);
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={phase !== 'IDLE'}
-                              onClick={() => onToggleAccessory(item.id)}
-                              className={`text-left p-2.5 rounded-xl border cursor-pointer disabled:opacity-60 ${
-                                active
-                                  ? 'bg-emerald-950/50 border-emerald-400/70'
-                                  : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                              }`}
-                            >
-                              <div className="flex justify-between text-xs font-bold text-slate-100">
-                                <span>{item.name}</span>
-                                <span className="text-emerald-300">
-                                  {active ? 'Встановлено' : 'Знято'}
-                                </span>
-                              </div>
-                              <div className="text-[11px] text-slate-400">{item.description}</div>
-                            </button>
-                          );
-                        }
-                      )}
-                      {gameState.ownedAccessoryIds.length === 0 && (
-                        <p className="text-xs text-slate-400 col-span-2">
-                          Додаткової фурнітури поки немає — купіть у Олега в Бункері.
-                        </p>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -2808,10 +2583,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
           aria-valuemax={sonarDepthControlMax}
           aria-valuenow={sonarDepthControlValue}
           aria-valuetext={`${sonarDepthControlValue.toFixed(2)} метра`}
-          aria-disabled={rigStats.hasBottomRig}
-          tabIndex={rigStats.hasBottomRig ? -1 : 0}
+          aria-disabled={rigStats.isBottomMode}
+          tabIndex={rigStats.isBottomMode ? -1 : 0}
           onPointerDown={(event) => {
-            if (rigStats.hasBottomRig) return;
+            if (rigStats.isBottomMode) return;
             event.preventDefault();
             event.currentTarget.setPointerCapture(event.pointerId);
             updateSonarDepthFromPointer(event);
@@ -2826,7 +2601,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
           }}
           onKeyDown={(event) => {
-            if (rigStats.hasBottomRig) return;
+            if (rigStats.isBottomMode) return;
             if (event.key === "ArrowDown" || event.key === "ArrowRight") {
               event.preventDefault();
               handleChangeFishingDepth(sonarDepthControlValue + 0.05);
@@ -2841,7 +2616,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               handleChangeFishingDepth(sonarDepthControlMax);
             }
           }}
-          className={`pointer-events-auto fixed right-0 top-1/2 z-[180] flex h-28 w-16 -translate-y-1/2 items-center justify-start ${rigStats.hasBottomRig ? "opacity-35" : "cursor-ns-resize"}`}
+          className={`pointer-events-auto fixed right-0 top-1/2 z-[180] flex h-28 w-16 -translate-y-1/2 items-center justify-start ${rigStats.isBottomMode ? "opacity-35" : "cursor-ns-resize"}`}
           style={{ touchAction: "none", userSelect: "none" }}
         >
           <span className="absolute left-[14px] h-full w-[3px] rounded-full bg-white/45 shadow-[0_0_4px_rgba(0,0,0,.8)]" />

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Coins, MessageCircle, Move, Maximize2, ShoppingBag, X } from 'lucide-react';
-import { ACCESSORIES, BAITS, BOTTOM_RIGS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS, SINKERS } from '../game/data';
+import { BAITS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS } from '../game/data';
 import type { SaveState } from '../game/types';
 import { AMBER_FRACTION_LABELS } from '../game/amberEconomy';
 
@@ -313,15 +313,11 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       ...consumables,
     ];
     const gear = [
-      ...owned('rod', RODS, gameState.ownedRodIds, [gameState.equippedRodId]),
-      ...owned('reel', REELS, gameState.ownedReelIds, [gameState.equippedReelId]),
-      ...owned('line', LINES, gameState.ownedLineIds, [gameState.equippedLineId]),
-      ...owned('float', FLOATS, gameState.ownedFloatIds, [gameState.equippedFloatId]),
-      ...owned('hook', HOOKS, gameState.ownedHookIds, [gameState.equippedHookId]),
-      ...owned('sinker', SINKERS, gameState.ownedSinkerIds, [gameState.equippedSinkerId]),
-      ...owned('feeder', FEEDERS, gameState.ownedFeederIds, [gameState.equippedFeederId]),
-      ...owned('accessory', ACCESSORIES, gameState.ownedAccessoryIds, gameState.equippedAccessoryIds),
-      ...owned('bottomRig', BOTTOM_RIGS, gameState.ownedBottomRigIds, [gameState.equippedBottomRigId]),
+      ...owned('rod', RODS.filter((item) => ['rod_bamboo', 'rod_spin'].includes(item.id)), gameState.ownedRodIds, [gameState.equippedRodId]),
+      ...owned('reel', REELS.filter((item) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id)), gameState.ownedReelIds, [gameState.equippedReelId]),
+      ...owned('line', LINES.filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id)), gameState.ownedLineIds, [gameState.equippedLineId]),
+      ...owned('float', FLOATS.filter((item) => ['float_wood', 'float_night_glow'].includes(item.id)), gameState.ownedFloatIds, [gameState.equippedFloatId]),
+      ...owned('feeder', FEEDERS.filter((item) => item.id === 'feeder_spring'), gameState.ownedFeederIds, [gameState.equippedFeederId]),
       ...owned('gear', GEAR_ITEMS, gameState.ownedGearIds, gameState.equippedGearIds),
     ];
     return [...fish, ...loot, ...amberProducts, ...stockItems, ...gear];
