@@ -183,10 +183,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   };
 
   const equipmentSlots: { label: string; name: string; tab: InventoryTabId; detail?: string }[] = [
-    { label: 'Вудка', name: RODS.find((x) => x.id === gameState.equippedRodId && ['rod_light_float', 'rod_spin'].includes(x.id))?.name ?? 'Не встановлено', tab: 'rods' },
-    { label: 'Котушка', name: REELS.find((x) => x.id === gameState.equippedReelId && ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(x.id))?.name ?? 'Не встановлено', tab: 'reels' },
-    { label: 'Волосінь', name: LINES.find((x) => x.id === gameState.equippedLineId && ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(x.id))?.name ?? 'Не встановлено', tab: 'lines' },
-    { label: 'Поплавок', name: FLOATS.find((x) => x.id === gameState.equippedFloatId && ['float_wood', 'float_night_glow'].includes(x.id))?.name ?? 'Не встановлено', tab: 'floats' },
+    { label: 'Вудка', name: RODS.find((x) => x.id === gameState.equippedRodId)?.name ?? 'Не встановлено', tab: 'rods' },
+    { label: 'Котушка', name: REELS.find((x) => x.id === gameState.equippedReelId)?.name ?? 'Не встановлено', tab: 'reels' },
+    { label: 'Волосінь', name: LINES.find((x) => x.id === gameState.equippedLineId)?.name ?? 'Не встановлено', tab: 'lines' },
+    { label: 'Поплавок', name: FLOATS.find((x) => x.id === gameState.equippedFloatId)?.name ?? 'Не встановлено', tab: 'floats' },
     { label: 'Годівниця', name: gameState.equippedFeederId === 'feeder_spring' ? 'Пружина' : 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
