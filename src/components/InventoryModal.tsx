@@ -192,7 +192,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     { label: 'Котушка', name: REELS.find((x) => x.id === gameState.equippedReelId)?.name ?? 'Не встановлено', tab: 'reels' },
     { label: 'Волосінь', name: LINES.find((x) => x.id === gameState.equippedLineId)?.name ?? 'Не встановлено', tab: 'lines' },
     { label: 'Поплавок', name: FLOATS.find((x) => x.id === gameState.equippedFloatId)?.name ?? 'Не встановлено', tab: 'floats' },
-    { label: 'Годівниця', name: 'Пружина', tab: 'rigs' },
     { label: 'Годівниця', name: FEEDERS.find((x) => x.id === gameState.equippedFeederId)?.name ?? 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
@@ -432,10 +431,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'rods' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Ваші вудки та спінінги ({gameState.ownedRodIds.length}/{RODS.length})
+                Вудки ({gameState.ownedRodIds.filter((id) => ['rod_light_float', 'rod_spin'].includes(id)).length}/2)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {RODS.filter((r) => gameState.ownedRodIds.includes(r.id)).map((r) => {
+                {RODS.filter((r) => ['rod_light_float', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((r) => {
                   const active = gameState.equippedRodId === r.id;
                   const broken = (gameState.itemDurability[r.id] ?? 100) <= 0;
                   return (
@@ -475,10 +474,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'reels' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Ваші котушки ({gameState.ownedReelIds.length}/{REELS.length})
+                Котушки ({gameState.ownedReelIds.filter((id) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(id)).length}/3)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {REELS.filter((r) => gameState.ownedReelIds.includes(r.id)).map((r) => {
+                {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id) && gameState.ownedReelIds.includes(r.id)).map((r) => {
                   const active = gameState.equippedReelId === r.id;
                   return (
                     <button
@@ -514,10 +513,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'lines' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Волосінь, флюорокарбон і плетений шнур ({gameState.ownedLineIds.length}/{LINES.length})
+                Волосінь ({gameState.ownedLineIds.filter((id) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(id)).length}/3)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {LINES.filter((l) => gameState.ownedLineIds.includes(l.id)).map((l) => {
+                {LINES.filter((l) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(l.id) && gameState.ownedLineIds.includes(l.id)).map((l) => {
                   const active = gameState.equippedLineId === l.id;
                   return (
                     <button
@@ -548,10 +547,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'floats' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Поплавки ({gameState.ownedFloatIds.length}/{FLOATS.length})
+                Поплавки ({gameState.ownedFloatIds.filter((id) => ['float_wood', 'float_night_glow'].includes(id)).length}/2)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {FLOATS.filter((f) => gameState.ownedFloatIds.includes(f.id)).map((f) => {
+                {FLOATS.filter((f) => ['float_wood', 'float_night_glow'].includes(f.id) && gameState.ownedFloatIds.includes(f.id)).map((f) => {
                   const active = gameState.equippedFloatId === f.id;
                   return (
                     <button
