@@ -2735,11 +2735,7 @@ export default function App() {
           onSelectReel={handleBuyOrEquipReel}
           onSelectLine={handleBuyOrEquipLine}
           onSelectFloat={handleBuyOrEquipFloat}
-          onSelectHook={handleBuyOrEquipHook}
-          onSelectSinker={handleBuyOrEquipSinker}
           onSelectFeeder={handleBuyOrEquipFeeder}
-          onSelectBottomRig={handleBuyOrEquipBottomRig}
-          onToggleAccessory={handleBuyOrToggleAccessory}
           onToggleGearItem={handleBuyOrToggleGearItem}
           onSelectFlavoring={handleSelectFlavoring}
           onDamageTackle={handleDamageTackle}
@@ -2769,11 +2765,7 @@ export default function App() {
           onBuyOrEquipReel={handleBuyOrEquipReel}
           onBuyOrEquipLine={handleBuyOrEquipLine}
           onBuyOrEquipFloat={handleBuyOrEquipFloat}
-          onBuyOrEquipHook={handleBuyOrEquipHook}
-          onBuyOrEquipSinker={handleBuyOrEquipSinker}
           onBuyOrEquipFeeder={handleBuyOrEquipFeeder}
-          onBuyOrEquipBottomRig={handleBuyOrEquipBottomRig}
-          onBuyOrToggleAccessory={handleBuyOrToggleAccessory}
           onBuyOrToggleGearItem={handleBuyOrToggleGearItem}
           onBuyPremiumGear={handleBuyPremiumGear}
           onBuyBaitPack={handleBuyBaitPack}
@@ -2861,11 +2853,7 @@ export default function App() {
           onEquipReel={handleBuyOrEquipReel}
           onEquipLine={handleBuyOrEquipLine}
           onEquipFloat={handleBuyOrEquipFloat}
-          onEquipHook={handleBuyOrEquipHook}
-          onEquipSinker={handleBuyOrEquipSinker}
           onEquipFeeder={handleBuyOrEquipFeeder}
-          onEquipBottomRig={handleBuyOrEquipBottomRig}
-          onToggleAccessory={handleBuyOrToggleAccessory}
           onToggleGearItem={handleBuyOrToggleGearItem}
           onEquipBait={handleSelectBait}
           onSelectFlavoring={handleSelectFlavoring}
