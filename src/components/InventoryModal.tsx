@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Package, Sparkles, X, Share2, ShieldCheck, ScanSearch, Fish, Gem, Search, Anchor, Map, PackageOpen, Wrench, Utensils, FlaskConical } from 'lucide-react';
 import {
-  ACCESSORIES,
   BAITS,
   FEEDERS,
   FISH_MAP,
@@ -117,7 +116,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const valuableItems = consumables.filter((i) => i.id === 'mdx_treasure_map');
   const otherGearItems = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && g.id !== 'gear_metal_detector' && g.id !== 'gear_magnet_fishing');
   const equippedGearItems = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && gameState.equippedGearIds.includes(g.id));
-  const equippedAccessories = ACCESSORIES.filter((item) => gameState.ownedAccessoryIds.includes(item.id) && gameState.equippedAccessoryIds.includes(item.id));
 
   const keepnetBonusKg = useMemo(
     () =>
@@ -185,11 +183,11 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   };
 
   const equipmentSlots: { label: string; name: string; tab: InventoryTabId; detail?: string }[] = [
-    { label: 'Вудка', name: RODS.find((x) => x.id === gameState.equippedRodId)?.name ?? 'Не встановлено', tab: 'rods' },
-    { label: 'Котушка', name: REELS.find((x) => x.id === gameState.equippedReelId)?.name ?? 'Не встановлено', tab: 'reels' },
-    { label: 'Волосінь', name: LINES.find((x) => x.id === gameState.equippedLineId)?.name ?? 'Не встановлено', tab: 'lines' },
-    { label: 'Поплавок', name: FLOATS.find((x) => x.id === gameState.equippedFloatId)?.name ?? 'Не встановлено', tab: 'floats' },
-    { label: 'Годівниця', name: FEEDERS.find((x) => x.id === gameState.equippedFeederId)?.name ?? 'Не встановлено', tab: 'rigs' },
+    { label: 'Вудка', name: RODS.find((x) => x.id === gameState.equippedRodId && ['rod_light_float', 'rod_spin'].includes(x.id))?.name ?? 'Не встановлено', tab: 'rods' },
+    { label: 'Котушка', name: REELS.find((x) => x.id === gameState.equippedReelId && ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(x.id))?.name ?? 'Не встановлено', tab: 'reels' },
+    { label: 'Волосінь', name: LINES.find((x) => x.id === gameState.equippedLineId && ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(x.id))?.name ?? 'Не встановлено', tab: 'lines' },
+    { label: 'Поплавок', name: FLOATS.find((x) => x.id === gameState.equippedFloatId && ['float_wood', 'float_night_glow'].includes(x.id))?.name ?? 'Не встановлено', tab: 'floats' },
+    { label: 'Годівниця', name: gameState.equippedFeederId === 'feeder_spring' ? 'Пружина' : 'Не встановлено', tab: 'rigs' },
     { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
     { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
   ];
@@ -197,15 +195,15 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const countBadge = (id: InventoryTabId) => {
     switch (id) {
       case 'equipment':
-        return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, gameState.equippedFeederId, gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : '', gameState.equippedBottomRigId !== 'brig_none' ? gameState.equippedBottomRigId : ''].filter(Boolean).length + gameState.equippedGearIds.length + gameState.equippedAccessoryIds.length;
+        return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, gameState.equippedFeederId === 'feeder_spring' ? gameState.equippedFeederId : '', gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : ''].filter(Boolean).length + gameState.equippedGearIds.length;
       case 'rods':
-        return gameState.ownedRodIds.length;
+        return gameState.ownedRodIds.filter((id) => ['rod_light_float', 'rod_spin'].includes(id)).length;
       case 'reels':
-        return gameState.ownedReelIds.length;
+        return gameState.ownedReelIds.filter((id) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(id)).length;
       case 'lines':
-        return gameState.ownedLineIds.length;
+        return gameState.ownedLineIds.filter((id) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(id)).length;
       case 'floats':
-        return gameState.ownedFloatIds.length;
+        return gameState.ownedFloatIds.filter((id) => ['float_wood', 'float_night_glow'].includes(id)).length;
       case 'rigs':
         return (gameState.ownedFeederIds.includes('feeder_spring') ? 1 : 0);
       case 'baits':
@@ -341,7 +339,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <div className="mt-1 text-sm font-semibold text-slate-100">Усе встановлене спорядження в одному місці</div>
                   </div>
                   <span className="rounded-lg bg-black/30 px-3 py-1.5 text-[11px] font-semibold text-emerald-200">
-                    {gameState.equippedGearIds.length + gameState.equippedAccessoryIds.length} активних предметів
+                    {gameState.equippedGearIds.length} активних предметів
                   </span>
                 </div>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -361,7 +359,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <h3 className="text-xs font-bold text-emerald-200">НАДІТЕ СПОРЯДЖЕННЯ</h3>
                     <span className="text-[10px] text-slate-400">{equippedGearItems.length + equippedAccessories.length} активних</span>
                   </div>
-                  {equippedGearItems.length === 0 && equippedAccessories.length === 0 ? (
+                  {equippedGearItems.length === 0 ? (
                     <p className="text-xs text-slate-400">Наразі немає додаткового спорядження на персонажі.</p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -374,15 +372,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           <button type="button" onClick={() => onToggleGearItem(item.id)} className="min-h-9 shrink-0 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200">ЗНЯТИ</button>
                         </div>
                       ))}
-                      {equippedAccessories.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/25 p-2.5">
-                          <div className="min-w-0">
-                            <div className="truncate text-xs font-semibold text-slate-100">{item.name}</div>
-                            <div className="text-[10px] text-emerald-300">НАДІТО · Аксесуар</div>
-                          </div>
-                          <button type="button" onClick={() => onToggleAccessory(item.id)} className="min-h-9 shrink-0 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200">ЗНЯТИ</button>
-                        </div>
-                      ))}
                     </div>
                   )}
                 </div>
@@ -391,27 +380,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-white/10 bg-[#070d0a] p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-slate-100">Аксесуари та захист</h3>
-                    <button type="button" onClick={() => setTab('rigs')} className="text-[11px] font-bold text-sky-300">АКСЕСУАРИ →</button>
-                  </div>
-                  {ACCESSORIES.filter((a) => gameState.ownedAccessoryIds.includes(a.id)).length === 0 ? (
-                    <p className="text-xs text-slate-400">Аксесуарів поки немає. Вони продаються у майстра Олега.</p>
-                  ) : ACCESSORIES.filter((a) => gameState.ownedAccessoryIds.includes(a.id)).map((a) => {
-                    const active = gameState.equippedAccessoryIds.includes(a.id);
-                    return (
-                      <div key={a.id} className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 p-2.5">
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-slate-100">{a.name}</div>
-                          <div className="mt-0.5 text-[10px] text-slate-400">{a.description}</div>
-                        </div>
-                        <button type="button" onClick={() => onToggleAccessory(a.id)}
-                          className={`min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold ${active ? 'bg-sky-400/20 text-sky-200 border border-sky-400/40' : 'bg-white/5 text-slate-300 border border-white/10'}`}>
-                          {active ? 'ЗНЯТИ' : 'ОСНАСТИТИ'}
-                        </button>
-                      </div>
-                    );
-                  })}
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <div className="rounded-lg border border-white/10 bg-black/20 p-2.5">
                       <div className="text-[10px] text-slate-400">Садок</div>
