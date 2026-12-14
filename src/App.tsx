@@ -2529,6 +2529,17 @@ export default function App() {
           onBuyMarketLoot={handleBuyMarketLoot}
           onUpdateThiefDailyStock={handleUpdateThiefDailyStock}
           onBuyVehicle={handleBuyVehicle}
+          onBuyRod={handleBuyOrEquipRod}
+          onBuyReel={handleBuyOrEquipReel}
+          onBuyLine={handleBuyOrEquipLine}
+          onBuyFloat={handleBuyOrEquipFloat}
+          onBuyFeeder={handleBuyOrEquipFeeder}
+          onBuyGear={handleBuyOrToggleGearItem}
+          onBuyPremiumGear={handleBuyPremiumGear}
+          onBuyBait={handleBuyBaitPack}
+          onBuyFlavoring={handleBuyFlavoringPack}
+          onBuyGroundbait={handleBuyGroundbaitPack}
+          onBuyConsumable={handleBuyConsumable}
           onBack={() => setScreen('MAP')}
           onChangeCredits={(delta) => setGameState((current) => ({ ...current, credits: Math.max(0, current.credits + delta) }))}
         />
