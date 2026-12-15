@@ -1611,13 +1611,17 @@ export default function App() {
   const handleSellFish = useCallback(
     (uid: string, finalPrice?: number) => {
       const target = stateRef.current.keepnet.find((f) => f.uid === uid);
-      if (!target || target.isMutant) return;
+      const targetSpecies = target ? FISH_MAP[target.speciesId] : undefined;
+      if (!target || target.isMutant || targetSpecies?.isMutant ||
+        (target.faunaKind ?? targetSpecies?.faunaKind ?? 'fish') !== 'fish') return;
       const payout = Math.max(1, Math.round(finalPrice ?? target.value));
       audioEngine.playCoin();
       showToast(`Продано за ₴ ${payout}`);
       setGameState((prev) => {
         const item = prev.keepnet.find((f) => f.uid === uid);
-        if (!item || item.isMutant) return prev;
+        const species = item ? FISH_MAP[item.speciesId] : undefined;
+        if (!item || item.isMutant || species?.isMutant ||
+          (item.faunaKind ?? species?.faunaKind ?? 'fish') !== 'fish') return prev;
         return {
           ...prev,
           credits: prev.credits + payout,
@@ -1818,18 +1822,27 @@ export default function App() {
 
   const handleSellAll = useCallback(() => {
     const cur = stateRef.current;
-    if (cur.keepnet.length === 0) return;
-    const sum = cur.keepnet.reduce((s, f) => s + f.value, 0);
+    const isSellableFish = (fish: SaveState['keepnet'][number]) => {
+      const species = FISH_MAP[fish.speciesId];
+      return !fish.isMutant && !species?.isMutant &&
+        (fish.faunaKind ?? species?.faunaKind ?? 'fish') === 'fish';
+    };
+    const sellable = cur.keepnet.filter(isSellableFish);
+    if (sellable.length === 0) return;
+    const soldIds = new Set(sellable.map((fish) => fish.uid));
+    const sum = sellable.reduce((total, fish) => total + Math.max(0, fish.value), 0);
     audioEngine.playCoin();
-    showToast(`Весь улов продано Тарасу за ₴ ${sum}!`);
+    showToast(`Продано звичайну рибу Тарасу за ₴ ${sum}!`);
     setGameState((prev) => {
-      const total = prev.keepnet.reduce((s, f) => s + f.value, 0);
-      if (total <= 0) return prev;
+      const currentSellable = prev.keepnet.filter(isSellableFish);
+      if (currentSellable.length === 0) return prev;
+      const currentIds = new Set(currentSellable.map((fish) => fish.uid));
+      const total = currentSellable.reduce((value, fish) => value + Math.max(0, fish.value), 0);
       return {
         ...prev,
         credits: prev.credits + total,
         totalEarnedCredits: prev.totalEarnedCredits + total,
-        keepnet: [],
+        keepnet: prev.keepnet.filter((fish) => !currentIds.has(fish.uid)),
       };
     });
   }, [showToast]);
@@ -1859,19 +1872,26 @@ export default function App() {
 
   const handleSellAllLoot = useCallback(
     (totalPrice?: number) => {
+      const isSellableLoot = (entry: SaveState['foundLoot'][number]) =>
+        !!LOOT_MAP[entry.itemId] &&
+        !['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(entry.itemId) &&
+        !/(^|[_-])map($|[_-])/i.test(entry.itemId);
       const cur = stateRef.current;
-      if (cur.foundLoot.length === 0) return;
-      const sum = totalPrice ?? cur.foundLoot.reduce((s, l) => s + l.value, 0);
+      const sellable = cur.foundLoot.filter(isSellableLoot);
+      if (sellable.length === 0) return;
+      const sum = totalPrice ?? sellable.reduce((s, l) => s + Math.max(0, l.value), 0);
       audioEngine.playCoin();
-      showToast(`Усі знахідки продано Баризі за ₴ ${sum}!`);
+      showToast(`Продано знахідки, які приймає Барига, за ₴ ${sum}!`);
       setGameState((prev) => {
-        if (prev.foundLoot.length === 0) return prev;
-        const payout = totalPrice ?? prev.foundLoot.reduce((s, l) => s + l.value, 0);
+        const currentSellable = prev.foundLoot.filter(isSellableLoot);
+        if (currentSellable.length === 0) return prev;
+        const payout = totalPrice ?? currentSellable.reduce((s, l) => s + Math.max(0, l.value), 0);
+        const soldIds = new Set(currentSellable.map((entry) => entry.uid));
         return {
           ...prev,
           credits: prev.credits + payout,
           totalEarnedCredits: prev.totalEarnedCredits + payout,
-          foundLoot: [],
+          foundLoot: prev.foundLoot.filter((entry) => !soldIds.has(entry.uid)),
         };
       });
     },
@@ -2242,11 +2262,14 @@ export default function App() {
       if ((cur.questProgress[questId] ?? 0) < q.targetCount) return;
 
       audioEngine.playCatch(false);
-      const legacyAmberRewardCredits = (q.rewardAmberShards ?? 0) * 10_000;
-      showToast(`Завдання «${q.title}» здано! +₴ ${(q.rewardCredits + legacyAmberRewardCredits).toLocaleString('uk-UA')} · +${q.rewardGoldCoins ?? 0} зол. · +${q.rewardXp} XP`);
+      const amberReward = q.rewardAmberShards ?? 0;
+      showToast(
+        `Завдання «${q.title}» здано! +₴ ${q.rewardCredits.toLocaleString('uk-UA')} · +${q.rewardGoldCoins ?? 0} зол. · +${amberReward} бурштину · +${q.rewardXp} XP`
+      );
 
       setGameState((prev) => {
-        if (prev.completedQuestIds.includes(questId)) return prev;
+        if (prev.completedQuestIds.includes(questId) ||
+          (prev.questProgress[questId] ?? 0) < q.targetCount) return prev;
         const nextXp = prev.xp + q.rewardXp;
         const nextBaits = { ...prev.baitInventory };
         if (q.rewardBaitId && q.rewardBaitQty) {
@@ -2254,9 +2277,10 @@ export default function App() {
         }
         return {
           ...prev,
-          credits: prev.credits + q.rewardCredits + legacyAmberRewardCredits,
-          totalEarnedCredits: prev.totalEarnedCredits + q.rewardCredits + legacyAmberRewardCredits,
+          credits: prev.credits + q.rewardCredits,
+          totalEarnedCredits: prev.totalEarnedCredits + q.rewardCredits,
           goldCoins: (prev.goldCoins ?? 0) + (q.rewardGoldCoins ?? 0),
+          amberShards: (prev.amberShards ?? 0) + amberReward,
           xp: nextXp,
           level: calcLevel(nextXp),
           baitInventory: nextBaits,
@@ -2275,7 +2299,7 @@ export default function App() {
       const slot = nextDay * 4 + Math.floor(targetHour / 6);
       const nextWeather = WEATHER_CYCLE[slot % WEATHER_CYCLE.length];
       showToast(
-        `Відпочинок у бункері завершено. Голод і сили відновлено. Час виходу — ${String(Math.floor(targetHour)).padStart(2, '0')}:${targetHour % 1 === 0.5 ? '30' : '00'}.`
+        `Відпочинок у бункері завершено. Витривалість відновлено. Час виходу — ${String(Math.floor(targetHour)).padStart(2, '0')}:${targetHour % 1 === 0.5 ? '30' : '00'}.`
       );
       setGameState((prev) => ({
         ...prev,
@@ -2295,7 +2319,7 @@ export default function App() {
     if (nextTod >= 24) { nextTod -= 24; nextDay += 1; }
     const nextWeather = WEATHER_CYCLE[(nextDay * 4 + Math.floor(nextTod / 6)) % WEATHER_CYCLE.length];
     setGameState((prev) => ({ ...prev, day: nextDay, timeOfDay: nextTod, weather: nextWeather, stamina: 100 }));
-    showToast('Відпочинок удома завершено: сили й ситість відновлено, радіацію знижено.');
+    showToast('Відпочинок удома завершено: витривалість відновлено.');
   }, [showToast]);
 
   const handleSaveTackleSet = useCallback((name: string) => {
@@ -2379,7 +2403,7 @@ export default function App() {
       nextDay += 1;
     }
     audioEngine.playCatch(false);
-    showToast('Повноцінний сон у Бункері Рокитне: голод і сили відновлено!');
+    showToast('Повноцінний сон у Бункері Рокитне: витривалість відновлено!');
     setGameState((prev) => ({
       ...prev,
       day: nextDay,
@@ -2411,7 +2435,6 @@ export default function App() {
         day: nextDay,
         timeOfDay: nextTod,
         weather: nextWeather,
-        stamina: 100,
       }));
     },
     [showToast]
@@ -2535,7 +2558,6 @@ export default function App() {
           onBuyFloat={handleBuyOrEquipFloat}
           onBuyFeeder={handleBuyOrEquipFeeder}
           onBuyGear={handleBuyOrToggleGearItem}
-          onBuyPremiumGear={handleBuyPremiumGear}
           onBuyBait={handleBuyBaitPack}
           onBuyFlavoring={handleBuyFlavoringPack}
           onBuyGroundbait={handleBuyGroundbaitPack}

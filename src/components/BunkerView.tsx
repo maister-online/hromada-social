@@ -70,7 +70,6 @@ interface BunkerViewProps {
   onBuyOrEquipFloat: (floatId: string) => void;
   onBuyOrEquipFeeder: (feederId: string) => void;
   onBuyOrToggleGearItem: (gearId: string) => void;
-  onBuyPremiumGear: (gearId: string) => void;
   onBuyBaitPack: (baitId: string) => void;
   onBuyFlavoringPack: (flavId: string) => void;
   onBuyGroundbaitPack: (gbId: string) => void;
@@ -93,6 +92,8 @@ type ShopCategory =
   | 'baits'
   | 'lures'
   | 'groundbaits'
+  | 'flavorings'
+  | 'keepnet'
   | 'gear'
   | 'supplies'
   | 'repair'
@@ -110,22 +111,29 @@ const SHOP_CATEGORY_GROUPS: {
       { id: 'lines', label: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', label: 'Поплавки', description: 'Звичайний і нічний' },
       { id: 'rigs', label: 'Пружина', description: 'Годівниця для донної ловлі' },
+      { id: 'keepnet', label: 'Садок', description: 'Місткість для збереження улову' },
+    ],
+  },
+  {
+    title: 'Наживки та підгодовування',
+    items: [
       { id: 'baits', label: 'Наживки', description: 'Живі, рослинні та спеціальні' },
-      { id: 'lures', label: 'Приманки', description: 'Блешні та інші приманки' },
+      { id: 'lures', label: 'Приманки', description: 'Приманки для спінінга' },
       { id: 'groundbaits', label: 'Прикормки', description: 'Суміші для підгодовування' },
+      { id: 'flavorings', label: 'Ароматизатори', description: 'Діпи та добавки до наживки' },
     ],
   },
   {
     title: 'Пошук та спорядження',
     items: [
-      { id: 'gear', label: 'Металошукач і магніт', description: 'Два пошукові інструменти та садок' },
+      { id: 'gear', label: 'Металошукач і магніт', description: 'Два пошукові інструменти' },
     ],
   },
   {
     title: 'Майстерня та забезпечення',
     items: [
       { id: 'supplies', label: 'Витратники', description: 'Корисні предмети для походу' },
-      { id: 'repair', label: 'Ремонт', description: 'Лише речі, які потребують ремонту' },
+      { id: 'repair', label: 'Ремонт', description: 'Речі, які потребують ремонту' },
       { id: 'quests', label: 'Контракти майстра', description: 'Завдання та винагороди' },
     ],
   },
@@ -140,6 +148,8 @@ const SHOP_CATEGORY_LABELS: Record<ShopCategory, string> = {
   baits: 'Наживки',
   lures: 'Приманки',
   groundbaits: 'Прикормки',
+  flavorings: 'Ароматизатори',
+  keepnet: 'Садок',
   gear: 'Металошукач і магніт',
   supplies: 'Витратники',
   repair: 'Ремонт',
@@ -225,7 +235,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onBuyOrEquipFloat,
   onBuyOrEquipFeeder,
   onBuyOrToggleGearItem,
-  onBuyPremiumGear,
   onBuyBaitPack,
   onBuyFlavoringPack,
   onBuyGroundbaitPack,
@@ -244,7 +253,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   const [velychkoTab, setVelychkoTab] = useState<'quests' | 'bestiary'>('quests');
   const [velychkoFilter, setVelychkoFilter] = useState<'all' | 'fish' | 'crayfish' | 'wildlife' | 'mutant'>('all');
   const [inspectSpecies, setInspectSpecies] = useState<FishSpeciesDef | null>(null);
-  const [barygaTab, setBarygaTab] = useState<'buyback' | 'market' | 'quests' | 'blackmarket'>('buyback');
+  const [barygaTab, setBarygaTab] = useState<'buyback' | 'market' | 'quests'>('buyback');
 
   useEffect(() => {
     if (!activeNpc) return;
@@ -267,12 +276,21 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   );
   const keepnetCap =
     (KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.capacityKg ?? 15) + keepnetGearBonus;
-  const totalSellVal = gameState.keepnet.reduce((s, f) => s + f.value, 0);
+  const isSellableFish = (fish: SaveState['keepnet'][number]) => {
+    const species = FISH_MAP[fish.speciesId];
+    return !fish.isMutant && !species?.isMutant &&
+      (fish.faunaKind ?? species?.faunaKind ?? 'fish') === 'fish';
+  };
+  const sellableKeepnet = gameState.keepnet.filter(isSellableFish);
+  const totalSellVal = sellableKeepnet.reduce((s, f) => s + Math.max(0, f.value), 0);
   const dailyDemand = getDailyMarketDemand(gameState.day);
   const bargainedToday =
     gameState.haggleDay === gameState.day && (gameState.haggleBonusPct ?? 0) > 0;
   const lootWithOffers = gameState.foundLoot.map((entry) => {
     const def = LOOT_MAP[entry.itemId];
+    const isSellable = !!def &&
+      !['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(entry.itemId) &&
+      !/(^|[_-])map($|[_-])/i.test(entry.itemId);
     const offer = getBarygaOfferPrice(
       def,
       entry.value,
@@ -280,9 +298,10 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
       gameState.haggleDay,
       gameState.haggleBonusPct
     );
-    return { entry, def, offer };
+    return { entry, def, offer, isSellable };
   });
-  const totalLootMarketVal = lootWithOffers.reduce((s, x) => s + x.offer.finalPrice, 0);
+  const sellableLoot = lootWithOffers.filter((item) => item.isSellable);
+  const totalLootMarketVal = sellableLoot.reduce((s, x) => s + x.offer.finalPrice, 0);
 
   const nextKeepnet = KEEPNET_UPGRADES[gameState.keepnetLevel] || null;
 
@@ -483,7 +502,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                             Приймання улову ({gameState.keepnet.length} шт. · {keepnetWeight.toFixed(1)} кг)
                           </h3>
                           <p className="text-xs text-slate-400">
-                            Мутанти та великі трофеї коштують значно дорожче за звичайну рибу
+                            Мутантів і водну живність залишайте для досліджень; Тарас приймає звичайну рибу.
                           </p>
                         </div>
 
@@ -492,15 +511,15 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           <button
                             type="button"
                             onClick={onSellAll}
-                            disabled={gameState.keepnet.length === 0}
+                            disabled={sellableKeepnet.length === 0}
                             className={`btn-tactile min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold ${
-                              gameState.keepnet.length > 0
+                              sellableKeepnet.length > 0
                                 ? 'btn-primary-amber cursor-pointer'
                                 : 'bg-slate-800 text-slate-500 cursor-not-allowed'
                             }`}
                           >
                             <Coins className="w-4 h-4" />
-                            Продати весь улов (₴ {totalSellVal})
+                            Продати рибу ({sellableKeepnet.length}) · ₴ {totalSellVal}
                           </button>
                         </div>
                       </div>
@@ -531,14 +550,12 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                       {f.weightKg} кг · {f.lengthCm} см
                                     </div>
                                     <div className="text-[10px] text-cyan-300">
-                                      {f.isMutant
-                                        ? 'Аномальний мутант'
-                                        : sp.faunaKind === 'crayfish'
-                                          ? 'Рак'
-                                          : sp.faunaKind === 'beetle' ||
-                                              sp.faunaKind === 'insect' ||
-                                              sp.faunaKind === 'wildlife'
-                                            ? 'Водна живність'
+                                      {f.isMutant || sp.isMutant
+                                        ? 'Аномальний мутант · не продається тут'
+                                        : (f.faunaKind ?? sp.faunaKind) === 'crayfish'
+                                          ? 'Рак · не продається тут'
+                                          : ['beetle', 'insect', 'wildlife'].includes(f.faunaKind ?? sp.faunaKind ?? '')
+                                            ? 'Водна живність · не продається тут'
                                             : f.isTrophy
                                               ? 'Трофей'
                                               : 'Риба'}
@@ -546,13 +563,17 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                   </div>
                                 </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() => onSellFish(f.uid)}
-                                  className="px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-400/35 rounded text-xs font-mono-num font-semibold shrink-0 cursor-pointer"
-                                >
-                                  +₴ {f.value}
-                                </button>
+                                {isSellableFish(f) ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => onSellFish(f.uid)}
+                                    className="px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-400/35 rounded text-xs font-mono-num font-semibold shrink-0 cursor-pointer"
+                                  >
+                                    +₴ {f.value}
+                                  </button>
+                                ) : (
+                                  <span className="text-[10px] text-slate-500 shrink-0">Не приймається</span>
+                                )}
                               </div>
                             );
                           })}
@@ -591,7 +612,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         
                       </div>
                       <p className="text-xs text-slate-400">
-                        Сон на спальниках у бункері допомагає відновити сили та змінити час виходу.
+                        Сон на спальниках у бункері відновлює витривалість і змінює час виходу.
                       </p>
                       <div className="flex flex-wrap items-center gap-3">
                         <button
@@ -759,16 +780,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setBarygaTab('blackmarket')}
-                      className={`btn-tactile min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-                        barygaTab === 'blackmarket' ? 'border border-amber-300/50 bg-amber-400/15 text-amber-200' : 'btn-field'
-                      }`}
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      Елітний арсенал
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => setBarygaTab('quests')}
                       className={`btn-tactile min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
                         barygaTab === 'quests' ? 'bg-amber-400 text-slate-950' : 'btn-field'
@@ -815,15 +826,15 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onSellAllLoot(totalLootMarketVal)}
-                            disabled={gameState.foundLoot.length === 0}
+                            disabled={sellableLoot.length === 0}
                             className={`btn-tactile min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold ${
-                              gameState.foundLoot.length > 0
+                              sellableLoot.length > 0
                                 ? 'btn-primary-amber cursor-pointer'
                                 : 'bg-slate-800 text-slate-500 cursor-not-allowed'
                             }`}
                           >
                             <Coins className="w-4 h-4" />
-                            Продати все (₴ {totalLootMarketVal})
+                            Продати знахідки ({sellableLoot.length}) · ₴ {totalLootMarketVal}
                           </button>
                         </div>
                       </div>
@@ -834,7 +845,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                          {lootWithOffers.map(({ entry, def, offer }) => {
+                          {lootWithOffers.map(({ entry, def, offer, isSellable }) => {
                             if (!def) return null;
                             return (
                               <div
@@ -865,13 +876,17 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                   </div>
                                 </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() => onSellLoot(entry.uid, offer.finalPrice)}
-                                  className="btn-tactile min-h-[40px] px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-400/40 rounded-lg text-xs font-mono-num font-bold shrink-0 cursor-pointer"
-                                >
-                                  +₴ {offer.finalPrice}
-                                </button>
+                                {isSellable ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => onSellLoot(entry.uid, offer.finalPrice)}
+                                    className="btn-tactile min-h-[40px] px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-400/40 rounded-lg text-xs font-mono-num font-bold shrink-0 cursor-pointer"
+                                  >
+                                    +₴ {offer.finalPrice}
+                                  </button>
+                                ) : (
+                                  <span className="text-[10px] text-slate-500 shrink-0">Не продається</span>
+                                )}
                               </div>
                             );
                           })}
@@ -919,46 +934,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                               >
                                 <ShoppingBag className="w-4 h-4" />
                                 Купити на ринку (₴ {bundle.price})
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {barygaTab === 'blackmarket' && (
-                    <div className="space-y-4">
-                      <div className="rounded-xl border border-amber-400/25 bg-amber-950/15 p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <h3 className="text-sm font-black text-amber-200">Закритий склад рідкісного спорядження</h3>
-                            <p className="mt-1 text-xs text-slate-400">Тут приймають тільки рідкісні трофеї Зони. Гривнями ці речі не купити.</p>
-                          </div>
-                          <div className="flex gap-3 text-xs font-mono-num">
-                            <span className="text-yellow-300">◈ {gameState.goldCoins ?? 0}</span>
-                            <span className="text-orange-300">◆ {gameState.amberShards ?? 0}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {GEAR_ITEMS.filter((g) => g.goldPrice || g.amberPrice).map((item) => {
-                          const owned = gameState.ownedGearIds.includes(item.id);
-                          const canBuy = (gameState.goldCoins ?? 0) >= (item.goldPrice ?? 0) && (gameState.amberShards ?? 0) >= (item.amberPrice ?? 0);
-                          return (
-                            <div key={item.id} className="rounded-xl border border-amber-300/20 bg-[#0b130f] p-4 space-y-3">
-                              <div className="flex items-start justify-between gap-2">
-                                <h4 className="text-sm font-bold text-slate-100">{item.name}</h4>
-                                <span className="shrink-0 rounded-md border border-amber-300/30 px-2 py-1 text-[10px] font-bold text-amber-200">ЕКСКЛЮЗИВ</span>
-                              </div>
-                              <p className="text-xs leading-relaxed text-slate-400">{item.description}</p>
-                              <p className="text-xs font-semibold text-emerald-300">{item.effectLabel}</p>
-                              <div className="flex flex-wrap gap-3 text-xs font-mono-num">
-                                {(item.goldPrice ?? 0) > 0 && <span className="text-yellow-300">◈ {item.goldPrice} золотих</span>}
-                                {(item.amberPrice ?? 0) > 0 && <span className="text-orange-300">◆ {item.amberPrice} бурштину</span>}
-                              </div>
-                              <button type="button" disabled={owned || !canBuy} onClick={() => onBuyPremiumGear(item.id)} className={`w-full min-h-[42px] rounded-lg px-3 py-2 text-xs font-bold ${owned ? 'border border-emerald-400/30 bg-emerald-500/10 text-emerald-300' : canBuy ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}`}>
-                                {owned ? 'Вже придбано' : canBuy ? 'Обміняти рідкісні ресурси' : 'Недостатньо рідкісних ресурсів'}
                               </button>
                             </div>
                           );
@@ -1361,7 +1336,13 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
                       </section>
 
-                      <section className="space-y-3">
+
+                    </div>
+                  )}
+
+
+                  {shopCat === 'flavorings' && (
+                    <section className="space-y-3">
                         <h3 className="text-sm font-semibold text-slate-200">
                           Ароматизатори й діпи (10 ароматів)
                         </h3>
@@ -1406,10 +1387,8 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                             );
                           })}
                         </div>
-                      </section>
-                    </div>
+                    </section>
                   )}
-
                   {shopCat === 'lures' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {BAITS.filter((b) => b.category === 'lure').map((b) => {
@@ -1495,44 +1474,40 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                     </div>
                   )}
 
+                  {shopCat === 'keepnet' && (
+                    <div className="bg-[#0b130f] border border-white/10 rounded-xl p-5 flex flex-col justify-between space-y-4">
+                      <div>
+                        <span className="text-xs text-amber-300 font-mono-num">
+                          Садок · Рівень {gameState.keepnetLevel}/4
+                        </span>
+                        <h4 className="text-base font-semibold text-slate-100 mt-1">
+                          {KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.name ?? 'Базовий садок'}
+                        </h4>
+                        <p className="text-xs text-slate-400 mt-1">
+                          {KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.description ?? 'Базова місткість для улову.'}
+                        </p>
+                      </div>
+                      {nextKeepnet ? (
+                        <button
+                          type="button"
+                          onClick={onUpgradeKeepnet}
+                          disabled={gameState.credits < nextKeepnet.price}
+                          className={`w-full min-h-[40px] py-2 rounded-lg text-xs font-semibold ${
+                            gameState.credits >= nextKeepnet.price
+                              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
+                              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                          }`}
+                        >
+                          Покращити до: {nextKeepnet.name} (₴ {nextKeepnet.price})
+                        </button>
+                      ) : (
+                        <div className="text-xs text-emerald-400 font-medium">Максимальний садок</div>
+                      )}
+                    </div>
+                  )}
+
                   {shopCat === 'gear' && (
                     <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-[#0b130f] border border-white/10 rounded-xl p-5 flex flex-col justify-between space-y-4">
-                          <div>
-                            <span className="text-xs text-amber-300 font-mono-num">
-                              Садок · Рівень {gameState.keepnetLevel}/4
-                            </span>
-                            <h4 className="text-base font-semibold text-slate-100 mt-1">
-                              {KEEPNET_UPGRADES[gameState.keepnetLevel - 1].name}
-                            </h4>
-                            <p className="text-xs text-slate-400 mt-1">
-                              {KEEPNET_UPGRADES[gameState.keepnetLevel - 1].description}
-                            </p>
-                          </div>
-                          {nextKeepnet ? (
-                            <button
-                              type="button"
-                              onClick={onUpgradeKeepnet}
-                              disabled={gameState.credits < nextKeepnet.price}
-                              className={`w-full min-h-[40px] py-2 rounded-lg text-xs font-semibold ${
-                                gameState.credits >= nextKeepnet.price
-                                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              Покращити до: {nextKeepnet.name} (₴ {nextKeepnet.price})
-                            </button>
-                          ) : (
-                            <div className="text-xs text-emerald-400 font-medium">
-                              Максимальний садок
-                            </div>
-                          )}
-                        </div>
-
-                        
-                      </div>
-
                       <section className="space-y-3">
                         <h3 className="text-sm font-semibold text-slate-200">
                           Пошукове спорядження (2 інструменти)
@@ -1582,8 +1557,10 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           })}
                         </div>
                       </section>
+
                     </div>
                   )}
+
 
                   {shopCat === 'supplies' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
