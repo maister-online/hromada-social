@@ -3,6 +3,7 @@ import App from './App.tsx';
 import { OnlineGameProvider } from './online/OnlineGame';
 import './index.css';
 import './classic-rpg-redesign.css';
+import './modern-polissia-ui.css';
 
 // Service workers are production-only: registering one in Vite dev mode can
 // interfere with HMR and make local code changes appear stale.
