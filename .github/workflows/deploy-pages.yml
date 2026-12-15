@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      # Build trigger: regenerate and publish the v4 round icon set on every main push.
       - name: Generate round standard and Android maskable app icons
         run: |
           sudo apt-get update
