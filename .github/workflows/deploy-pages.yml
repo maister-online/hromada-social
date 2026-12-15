@@ -20,19 +20,26 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Generate versioned standard and Android maskable app icons
+      - name: Generate round standard and Android maskable app icons
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
           test -s public/file_00000000b78081f488325b63912e7d1e.png
           identify public/file_00000000b78081f488325b63912e7d1e.png
-          convert public/file_00000000b78081f488325b63912e7d1e.png -auto-orient -resize 512x512 -background '#101810' -gravity center -extent 512x512 -strip PNG32:public/polissia-icon-512-v3.png
-          convert public/polissia-icon-512-v3.png -resize 192x192 -strip PNG32:public/polissia-icon-192-v3.png
-          convert public/polissia-icon-512-v3.png -resize 180x180 -strip PNG32:public/polissia-apple-touch-icon-v3.png
-          convert public/polissia-icon-512-v3.png -resize 64x64 -strip PNG32:public/polissia-favicon-v3.png
-          # Android maskable icons need a safe zone: keep the artwork within the central 80%.
-          convert public/polissia-icon-512-v3.png -resize 80% -background '#101810' -gravity center -extent 512x512 -strip PNG32:public/polissia-icon-maskable-512-v3.png
-          identify public/polissia-icon-192-v3.png public/polissia-icon-512-v3.png public/polissia-icon-maskable-512-v3.png public/polissia-apple-touch-icon-v3.png public/polissia-favicon-v3.png
+          # Crop the supplied artwork to a square, then apply a true circular alpha mask.
+          convert public/file_00000000b78081f488325b63912e7d1e.png -auto-orient -resize '512x512^' -gravity center -extent 512x512 -alpha off /tmp/polissia-square.png
+          convert -size 512x512 xc:black -fill white -draw 'circle 256,256 256,8' /tmp/polissia-round-mask.png
+          convert /tmp/polissia-square.png /tmp/polissia-round-mask.png -compose CopyOpacity -composite -strip PNG32:public/polissia-icon-512-v4.png
+          convert public/polissia-icon-512-v4.png -resize 192x192 -strip PNG32:public/polissia-icon-192-v4.png
+          convert public/polissia-icon-512-v4.png -resize 64x64 -strip PNG32:public/polissia-favicon-v4.png
+          # Apple touch icon gets a dark square canvas with the same unmistakably round artwork.
+          convert -size 180x180 xc:'#101810' public/polissia-icon-512-v4.png -resize 168x168 -gravity center -compose over -composite -strip PNG32:public/polissia-apple-touch-icon-v4.png
+          # Maskable artwork stays inside the central 80% safe zone; the full canvas is opaque.
+          convert public/file_00000000b78081f488325b63912e7d1e.png -auto-orient -resize '410x410^' -gravity center -extent 410x410 -alpha off /tmp/polissia-maskable-square.png
+          convert -size 410x410 xc:black -fill white -draw 'circle 205,205 205,4' /tmp/polissia-maskable-mask.png
+          convert /tmp/polissia-maskable-square.png /tmp/polissia-maskable-mask.png -compose CopyOpacity -composite /tmp/polissia-maskable-round.png
+          convert -size 512x512 xc:'#101810' /tmp/polissia-maskable-round.png -gravity center -compose over -composite -strip PNG32:public/polissia-icon-maskable-512-v4.png
+          identify public/polissia-icon-192-v4.png public/polissia-icon-512-v4.png public/polissia-icon-maskable-512-v4.png public/polissia-apple-touch-icon-v4.png public/polissia-favicon-v4.png
       - uses: actions/setup-node@v4
         with:
           node-version: 22
