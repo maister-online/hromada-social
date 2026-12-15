@@ -381,6 +381,9 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                   onClick={() => {
                     setActiveNpc(spot.id);
                     if (spot.id === 'oleg') setShopCat(null);
+                    if (spot.id === 'taras') setTarasTab('catch');
+                    if (spot.id === 'velychko') setVelychkoTab('quests');
+                    if (spot.id === 'baryga') setBarygaTab('buyback');
                   }}
                   style={{
                     left: `${spot.leftPct}%`,
@@ -458,7 +461,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                 </div>
               </div>
 
-              {/* TARAS: CATCH SELLING, FOOD FOR HUNGER, RAD CLEAR, REST & FIELD QUESTS */}
+              {/* TARAS: FISH BUYBACK, REST, WEATHER & FIELD QUESTS */}
               {activeNpc === 'taras' && (
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
@@ -592,7 +595,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
                         <button
                           type="button"
-                          onClick={() => setActiveNpc('baryga')}
+                          onClick={() => { setBarygaTab('buyback'); setActiveNpc('baryga'); }}
                           className="btn-tactile btn-primary-emerald min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
                         >
                           <Store className="w-4 h-4" />
@@ -1613,23 +1616,23 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                       <div className="panel-field rounded-xl p-4 flex items-center gap-3 text-xs text-slate-300">
                         <Hammer className="w-5 h-5 text-sky-300 shrink-0" />
                         <span>
-                          Майстер Олег ремонтує зношені вудки, котушки, донки й спорядження до 100% міцності. Своєчасний ремонт рятує бланк від поломки на трофеї!
+                          Майстер Олег ремонтує всі придбані ремонтопридатні вудки, котушки, волосіні та пошукові інструменти до 100% міцності.
                         </span>
                       </div>
 
                       {(() => {
                         const wornItems: { id: string; name: string; kind: string; basePrice: number; dur: number }[] = [];
-                        for (const r of RODS.filter((item) => ['rod_bamboo', 'rod_spin'].includes(item.id))) {
+                        for (const r of RODS) {
                           if (!gameState.ownedRodIds.includes(r.id)) continue;
                           const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: r.id, name: r.name, kind: 'Вудлище', basePrice: r.price || 60, dur });
                         }
-                        for (const r of REELS.filter((item) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id))) {
+                        for (const r of REELS) {
                           if (!gameState.ownedReelIds.includes(r.id)) continue;
                           const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: r.id, name: r.name, kind: 'Котушка', basePrice: r.price || 55, dur });
                         }
-                        for (const l of LINES.filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id))) {
+                        for (const l of LINES) {
                           if (!gameState.ownedLineIds.includes(l.id)) continue;
                           const dur = Math.round(gameState.itemDurability[l.id] ?? 100);
                           if (dur < 100) wornItems.push({ id: l.id, name: l.name, kind: 'Волосінь', basePrice: l.price || 45, dur });
@@ -1643,7 +1646,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         if (wornItems.length === 0) {
                           return (
                             <div className="p-8 text-center text-xs text-emerald-300 bg-[#0b130f] border border-emerald-500/25 rounded-xl">
-                              Усі ваші вудки, котушки, волосіні та спорядження у відмінному стані (100% міцності)!
+                              Усі ваші ремонтопридатні снасті та пошукові інструменти у відмінному стані (100% міцності)!
                             </div>
                           );
                         }

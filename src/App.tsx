@@ -1829,7 +1829,6 @@ export default function App() {
     };
     const sellable = cur.keepnet.filter(isSellableFish);
     if (sellable.length === 0) return;
-    const soldIds = new Set(sellable.map((fish) => fish.uid));
     const sum = sellable.reduce((total, fish) => total + Math.max(0, fish.value), 0);
     audioEngine.playCoin();
     showToast(`Продано звичайну рибу Тарасу за ₴ ${sum}!`);
