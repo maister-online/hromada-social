@@ -20,17 +20,17 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Generate PNG app icons from the uploaded original artwork
+      - name: Generate versioned PNG app icons from the uploaded original artwork
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
           test -s public/file_00000000b78081f488325b63912e7d1e.png
           identify public/file_00000000b78081f488325b63912e7d1e.png
-          convert public/file_00000000b78081f488325b63912e7d1e.png -auto-orient -resize 512x512 -background '#101810' -gravity center -extent 512x512 -strip PNG32:public/polissia-icon-512.png
-          convert public/polissia-icon-512.png -resize 192x192 -strip PNG32:public/polissia-icon-192.png
-          convert public/polissia-icon-512.png -resize 180x180 -strip PNG32:public/polissia-apple-touch-icon.png
-          convert public/polissia-icon-512.png -resize 64x64 -strip PNG32:public/polissia-favicon.png
-          identify public/polissia-icon-192.png public/polissia-icon-512.png public/polissia-apple-touch-icon.png public/polissia-favicon.png
+          convert public/file_00000000b78081f488325b63912e7d1e.png -auto-orient -resize 512x512 -background '#101810' -gravity center -extent 512x512 -strip PNG32:public/polissia-icon-512-v2.png
+          convert public/polissia-icon-512-v2.png -resize 192x192 -strip PNG32:public/polissia-icon-192-v2.png
+          convert public/polissia-icon-512-v2.png -resize 180x180 -strip PNG32:public/polissia-apple-touch-icon-v2.png
+          convert public/polissia-icon-512-v2.png -resize 64x64 -strip PNG32:public/polissia-favicon-v2.png
+          identify public/polissia-icon-192-v2.png public/polissia-icon-512-v2.png public/polissia-apple-touch-icon-v2.png public/polissia-favicon-v2.png
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -51,7 +51,7 @@ jobs:
         run: rm -rf public/games/durak/source
       - name: Extract original VIP slot games from integrated ZIP
         run: node scripts/prepare-vip-slots.mjs
-      - name: Save unpacked VIP slot source and remove ZIP from repository
+      - name: Save unpacked VIP slot source and remove archive from repository
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
