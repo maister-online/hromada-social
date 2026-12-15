@@ -106,7 +106,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const consumables = LOOT_ITEMS.filter((i) => i.category === 'consumable');
   const miscConsumables = consumables.filter((i) => i.id !== 'mdx_treasure_map');
   const valuableItems = consumables.filter((i) => i.id === 'mdx_treasure_map');
-  const otherGearItems = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && g.id !== 'gear_metal_detector' && g.id !== 'gear_magnet_fishing');
   const equippedGearItems = GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id) && gameState.equippedGearIds.includes(g.id));
 
   const keepnetBonusKg = useMemo(
@@ -213,7 +212,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'amber-products':
         return amberProducts.length;
       case 'misc':
-        return otherGearItems.length + miscConsumables.reduce((sum, item) => sum + (gameState.consumableInventory[item.id] ?? 0), 0);
+        return miscConsumables.reduce((sum, item) => sum + (gameState.consumableInventory[item.id] ?? 0), 0);
       case 'valuable':
         return valuableItems.reduce((sum, item) => sum + (gameState.consumableInventory[item.id] ?? 0), 0);
       case 'finds':
@@ -861,29 +860,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 {inFishing && <p className="text-[11px] text-slate-400">Провізію та Антирад можна поповнити у Тараса й Олега в Бункері «Щит-04».</p>}
               </section>
 
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-slate-200">Інше спорядження</h3>
-                {otherGearItems.length === 0 ? (
-                  <p className="rounded-xl border border-white/10 bg-[#070d0a] p-6 text-center text-xs text-slate-400">Іншого спорядження поки немає. Наявні предмети з’являться тут після придбання.</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {otherGearItems.map((g) => {
-                      const active = gameState.equippedGearIds.includes(g.id);
-                      return (
-                        <div key={g.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#070d0a] p-3.5">
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-slate-100">{g.name}</div>
-                            <div className="mt-1 text-[11px] text-slate-400">{g.effectLabel} · Стан {durText(g.id)}</div>
-                          </div>
-                          <button type="button" onClick={() => onToggleGearItem(g.id)} className={`min-h-9 shrink-0 rounded-lg border px-3 text-[10px] font-bold ${active ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-300'}`}>
-                            {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
+
             </div>
           )}
 

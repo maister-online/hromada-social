@@ -29,7 +29,6 @@ import {
   FLAVORING_MAP,
   FLOATS,
   FLOAT_MAP,
-  GEAR_ITEMS,
   GEAR_MAP,
   GROUNDBAITS,
   KEEPNET_UPGRADES,
@@ -96,8 +95,7 @@ type RigTab =
   | 'rigs'
   | 'flavor_acc'
   | 'bait'
-  | 'groundbait'
-  | 'gear';
+  | 'groundbait';
 
 type BaitFilterTab = 'all' | BaitDef['category'];
 
@@ -120,7 +118,6 @@ interface FishingViewProps {
   onSelectLine: (lineId: string) => void;
   onSelectFloat: (floatId: string) => void;
   onSelectFeeder: (feederId: string) => void;
-  onToggleGearItem: (gearId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
   onOpenQuests: () => void;
@@ -149,7 +146,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onSelectLine,
   onSelectFloat,
   onSelectFeeder,
-  onToggleGearItem,
   onSelectFlavoring,
   onDamageTackle,
   onOpenQuests,
@@ -429,7 +425,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     [activeCastSpot.distM, activeCastSpot.yaw, currentWaterSpot, isLineDeployed, location, maxCastM]
   );
   // Sonar is a local transducer cone around the deployed float, not a radar/map of the whole location.
-  const hasProSonar = gameState.equippedGearIds.includes('gear_sonar_module');
+  // Сонар є вбудованою функцією риболовлі, а не окремим предметом спорядження.
+  const hasProSonar = true;
   // Auto-range follows the actual transducer point in this location, not the deepest value configured for another part of the map.
   // Each location's deterministic bathymetry supplies this spot depth and the profile around the float.
   const sonarMaxDepth = Math.max(0.1, Number(sonarWaterSpot.depthM) || Number(location.depthRangeM[0]) || 0.1);
@@ -2032,7 +2029,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   { id: 'flavor_acc', label: 'Ароматизатор' },
                   { id: 'bait', label: 'Наживка' },
                   { id: 'groundbait', label: 'Прикормка' },
-                  { id: 'gear', label: 'Одяг і спорядження' },
                 ] as { id: RigTab; label: string }[]
               ).map((tab) => (
                 <button
@@ -2309,42 +2305,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'gear' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="col-span-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-slate-300">
-                    Одяг, захист, інструменти, техніка та транспорт. Натисни на предмет, щоб одягнути або зняти його. Активні речі впливають на характеристики рибалки.
-                  </div>
-                  {GEAR_ITEMS.filter((g) => gameState.ownedGearIds.includes(g.id)).map((item) => {
-                    const active = gameState.equippedGearIds.includes(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        disabled={phase !== 'IDLE'}
-                        onClick={() => onToggleGearItem(item.id)}
-                        className={`text-left p-3 rounded-xl border cursor-pointer ${
-                          active
-                            ? 'bg-emerald-950/50 border-emerald-400/70'
-                            : 'bg-[#09120e] border-white/10 hover:border-white/25'
-                        }`}
-                      >
-                        <div className="flex justify-between text-xs font-bold text-slate-100">
-                          <span>{item.name}</span>
-                          <span className="text-emerald-300">
-                            {active ? 'Активно' : 'В рюкзаку'}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-amber-300 mt-1">{item.effectLabel}</div>
-                      </button>
-                    );
-                  })}
-                  {gameState.ownedGearIds.length === 0 && (
-                    <p className="text-xs text-slate-400 col-span-2 py-6 text-center">
-                      Польового спорядження поки немає — придбайте підсак, садок, ехолот чи човен у Олега Кравчука в Бункері.
-                    </p>
-                  )}
-                </div>
-              )}
+
             </div>
           </div>
         </div>

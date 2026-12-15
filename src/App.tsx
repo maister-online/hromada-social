@@ -2636,7 +2636,6 @@ export default function App() {
           onSelectLine={handleBuyOrEquipLine}
           onSelectFloat={handleBuyOrEquipFloat}
           onSelectFeeder={handleBuyOrEquipFeeder}
-          onToggleGearItem={handleBuyOrToggleGearItem}
           onSelectFlavoring={handleSelectFlavoring}
           onDamageTackle={handleDamageTackle}
           onOpenQuests={openQuests}

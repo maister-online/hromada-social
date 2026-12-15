@@ -968,7 +968,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                 </div>
               )}
 
-              {/* OLEG: FULL TACKLE, BAITS, LURES, GROUNDBAITS, 30 GEAR ITEMS & REPAIR WORKBENCH */}
+              {/* OLEG: WORKING TACKLE, BAITS, SEARCH TOOLS & REPAIR WORKBENCH */}
               {activeNpc === 'oleg' && (
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 pb-3">
@@ -982,7 +982,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         ['baits', 'Наживки і Діпи'],
                         ['lures', 'Приманки (16)'],
                         ['groundbaits', 'Прикормки'],
-                        ['gear', 'Спорядження (30)'],
+                        ['gear', 'Металошукач і магніт'],
                         ['supplies', 'Витратники'],
                         ['repair', 'Ремонт'],
                         ['quests', 'Контракт'],
@@ -1480,7 +1480,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                       <section className="space-y-3">
                         <h3 className="text-sm font-semibold text-slate-200">
-                          Польове спорядження рибалки (30 позицій)
+                          Пошукове спорядження (2 інструменти)
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                           {GEAR_ITEMS.filter((g) => !g.goldPrice && !g.amberPrice).map((g) => {
