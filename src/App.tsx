@@ -2557,6 +2557,7 @@ export default function App() {
           onBuyFloat={handleBuyOrEquipFloat}
           onBuyFeeder={handleBuyOrEquipFeeder}
           onBuyGear={handleBuyOrToggleGearItem}
+          onBuyPremiumGear={handleBuyPremiumGear}
           onBuyBait={handleBuyBaitPack}
           onBuyFlavoring={handleBuyFlavoringPack}
           onBuyGroundbait={handleBuyGroundbaitPack}
@@ -2687,7 +2688,6 @@ export default function App() {
           onBuyOrEquipFloat={handleBuyOrEquipFloat}
           onBuyOrEquipFeeder={handleBuyOrEquipFeeder}
           onBuyOrToggleGearItem={handleBuyOrToggleGearItem}
-          onBuyPremiumGear={handleBuyPremiumGear}
           onBuyBaitPack={handleBuyBaitPack}
           onBuyFlavoringPack={handleBuyFlavoringPack}
           onBuyGroundbaitPack={handleBuyGroundbaitPack}
