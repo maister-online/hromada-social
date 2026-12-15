@@ -34,7 +34,8 @@ jobs:
           convert public/polissia-icon-512-v4.png -resize 192x192 -strip PNG32:public/polissia-icon-192-v4.png
           convert public/polissia-icon-512-v4.png -resize 64x64 -strip PNG32:public/polissia-favicon-v4.png
           # Apple touch icon gets a dark square canvas with the same unmistakably round artwork.
-          convert -size 180x180 xc:'#101810' public/polissia-icon-512-v4.png -resize 168x168 -gravity center -compose over -composite -strip PNG32:public/polissia-apple-touch-icon-v4.png
+          convert public/polissia-icon-512-v4.png -resize 168x168 /tmp/polissia-apple-round.png
+          convert -size 180x180 xc:'#101810' /tmp/polissia-apple-round.png -gravity center -compose over -composite -strip PNG32:public/polissia-apple-touch-icon-v4.png
           # Maskable artwork stays inside the central 80% safe zone; the full canvas is opaque.
           convert public/file_00000000b78081f488325b63912e7d1e.png -auto-orient -resize '410x410^' -gravity center -extent 410x410 -alpha off /tmp/polissia-maskable-square.png
           convert -size 410x410 xc:black -fill white -draw 'circle 205,205 205,4' /tmp/polissia-maskable-mask.png
