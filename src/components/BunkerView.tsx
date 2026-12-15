@@ -98,6 +98,54 @@ type ShopCategory =
   | 'repair'
   | 'quests';
 
+const SHOP_CATEGORY_GROUPS: {
+  title: string;
+  items: { id: ShopCategory; label: string; description: string }[];
+}[] = [
+  {
+    title: 'Рибальські снасті',
+    items: [
+      { id: 'rods', label: 'Вудки', description: 'Поплавкова вудка та спінінг' },
+      { id: 'reels', label: 'Котушки', description: 'Три робочі типи котушок' },
+      { id: 'lines', label: 'Волосінь', description: 'Три класи міцності' },
+      { id: 'floats', label: 'Поплавки', description: 'Звичайний і нічний' },
+      { id: 'rigs', label: 'Пружина', description: 'Годівниця для донної ловлі' },
+      { id: 'baits', label: 'Наживки', description: 'Живі, рослинні та спеціальні' },
+      { id: 'lures', label: 'Приманки', description: 'Блешні та інші приманки' },
+      { id: 'groundbaits', label: 'Прикормки', description: 'Суміші для підгодовування' },
+    ],
+  },
+  {
+    title: 'Пошук та спорядження',
+    items: [
+      { id: 'gear', label: 'Металошукач і магніт', description: 'Два пошукові інструменти та садок' },
+    ],
+  },
+  {
+    title: 'Майстерня та забезпечення',
+    items: [
+      { id: 'supplies', label: 'Витратники', description: 'Корисні предмети для походу' },
+      { id: 'repair', label: 'Ремонт', description: 'Лише речі, які потребують ремонту' },
+      { id: 'quests', label: 'Контракти майстра', description: 'Завдання та винагороди' },
+    ],
+  },
+];
+
+const SHOP_CATEGORY_LABELS: Record<ShopCategory, string> = {
+  rods: 'Вудки',
+  reels: 'Котушки',
+  lines: 'Волосінь',
+  floats: 'Поплавки',
+  rigs: 'Пружина',
+  baits: 'Наживки',
+  lures: 'Приманки',
+  groundbaits: 'Прикормки',
+  gear: 'Металошукач і магніт',
+  supplies: 'Витратники',
+  repair: 'Ремонт',
+  quests: 'Контракти майстра',
+};
+
 interface BunkerHotspot {
   id: CharacterId;
   leftPct: number;
@@ -192,7 +240,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 }) => {
   const [activeNpc, setActiveNpc] = useState<CharacterId | null>(null);
   const [tarasTab, setTarasTab] = useState<'catch' | 'rest' | 'quests'>('catch');
-  const [shopCat, setShopCat] = useState<ShopCategory>('rods');
+  const [shopCat, setShopCat] = useState<ShopCategory | null>(null);
   const [velychkoTab, setVelychkoTab] = useState<'quests' | 'bestiary'>('quests');
   const [velychkoFilter, setVelychkoFilter] = useState<'all' | 'fish' | 'crayfish' | 'wildlife' | 'mutant'>('all');
   const [inspectSpecies, setInspectSpecies] = useState<FishSpeciesDef | null>(null);
@@ -311,7 +359,10 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                 {/* Clickable hitbox over the character's figure */}
                 <button
                   type="button"
-                  onClick={() => setActiveNpc(spot.id)}
+                  onClick={() => {
+                    setActiveNpc(spot.id);
+                    if (spot.id === 'oleg') setShopCat(null);
+                  }}
                   style={{
                     left: `${spot.leftPct}%`,
                     top: `${spot.topPct}%`,
@@ -971,37 +1022,41 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
               {/* OLEG: WORKING TACKLE, BAITS, SEARCH TOOLS & REPAIR WORKBENCH */}
               {activeNpc === 'oleg' && (
                 <div className="space-y-5">
-                  <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 pb-3">
-                    {(
-                      [
-                        ['rods', 'Вудки'],
-                        ['reels', 'Котушки'],
-                        ['lines', 'Волосінь'],
-                        ['floats', 'Поплавки'],
-                        ['rigs', 'Годівниця'],
-                        ['baits', 'Наживки і Діпи'],
-                        ['lures', 'Приманки (16)'],
-                        ['groundbaits', 'Прикормки'],
-                        ['gear', 'Металошукач і магніт'],
-                        ['supplies', 'Витратники'],
-                        ['repair', 'Ремонт'],
-                        ['quests', 'Контракт'],
-                      ] as [ShopCategory, string][]
-                    ).map(([k, lbl]) => (
+                  {shopCat === null ? (
+                    <div className="space-y-4">
+                      {SHOP_CATEGORY_GROUPS.map((group) => (
+                        <section key={group.title} className="rounded-xl border border-white/10 bg-[#08110d]/75 p-3 sm:p-4 space-y-3">
+                          <h3 className="text-xs font-black uppercase tracking-[0.16em] text-emerald-200/85">
+                            {group.title}
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            {group.items.map((item) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => setShopCat(item.id)}
+                                className="min-h-[68px] rounded-lg border border-sky-300/20 bg-[#0b1711] hover:bg-[#10251a] hover:border-sky-300/50 px-4 py-3 text-left transition-colors"
+                              >
+                                <span className="block text-sm font-bold text-slate-100">{item.label}</span>
+                                <span className="block mt-1 text-[11px] text-slate-400">{item.description}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3 border-b border-white/10 pb-3">
                       <button
-                        key={k}
                         type="button"
-                        onClick={() => setShopCat(k)}
-                        className={`btn-tactile min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                          shopCat === k
-                            ? 'bg-sky-400 text-slate-950 border border-sky-200/50'
-                            : 'btn-field'
-                        }`}
+                        onClick={() => setShopCat(null)}
+                        className="btn-tactile btn-field min-h-[42px] px-4 py-2 rounded-lg text-xs font-bold"
                       >
-                        {lbl}
+                        ← Назад до категорій
                       </button>
-                    ))}
-                  </div>
+                      <h3 className="text-base font-bold text-sky-100">{SHOP_CATEGORY_LABELS[shopCat]}</h3>
+                    </div>
+                  )}
 
                   {shopCat === 'rods' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
