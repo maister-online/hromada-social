@@ -1106,7 +1106,7 @@ export const GEAR_ITEMS_CATALOG: GearItemDef[] = [
   {
     id: 'gear_magnet_fishing',
     name: 'Пошуковий магніт із мотузкою',
-    gearGroup: 'tech',
+    gearGroup: 'tool',
     price: 0,
     maxDurability: 100,
     description: 'Двосторонній пошуковий магніт на міцній мотузці для витягування залізних предметів із дна водойм. Використовується окремо від металошукача.',
