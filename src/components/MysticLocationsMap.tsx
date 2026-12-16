@@ -137,6 +137,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
           mapImageUrl={activeZone.id === 1 ? oldOakSnovydovychiPhoto : activeZone.id === 4 ? FORGOTTEN_CHAPEL_PHOTO_URL : activeZone.id === 5 ? ORANGE_FOREST_PHOTO_URL : activeZone.id === 6 ? BUNKER_TOP_VIEW_URL : activeZone.id === 2 ? triznaRiverPhoto : activeZone.id === 7 ? missingVillagePhoto : activeZone.id === 8 ? blackLakeSnovydovychiPhoto : activeZone.id === 9 ? wishingWellPhoto : blackSwampPhoto}
           locationId={activeZone.id === 6 ? 'bunker' : `zone-${activeZone.id}`}
           locationName={activeZone.name}
+          clearPhotoOverlay
           gameState={gameState}
           muted={muted}
           onFindLoot={onFindLoot}
