@@ -103,7 +103,7 @@ export const MysticLocationsMap: React.FC<MysticLocationsMapProps> = ({ onBack, 
   }, [showChapel3D, sendChapelSync]);
 
   return (
-    <div className="mystic-location-interface fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
+    <div className="mystic-location-interface dp-mystic-screen fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#080d0b] select-none">
       <div className="absolute inset-0 overflow-hidden">
         <img
           src={mysticLocationsMap}
