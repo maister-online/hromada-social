@@ -59,6 +59,9 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
       onClick={embedded ? undefined : onClose}
     >
       <div
+        role={embedded ? undefined : "dialog"}
+        aria-modal={embedded ? undefined : true}
+        aria-labelledby="dp-journal-title"
         className={embedded ? "h-full min-h-[480px] w-full panel-window journal-modal-window rounded-xl overflow-hidden flex flex-col" : "w-full max-w-5xl max-h-[90vh] panel-window journal-modal-window rounded-2xl overflow-hidden flex flex-col"}
         onClick={(e) => e.stopPropagation()}
       >
@@ -67,7 +70,7 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
           <div className="flex items-center gap-3">
             <BookMarked className="w-6 h-6 text-amber-300 shrink-0" />
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
+              <h2 id="dp-journal-title" className="font-display text-xl sm:text-2xl font-bold text-slate-100">
                 Журнал рибалки Полісся
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
