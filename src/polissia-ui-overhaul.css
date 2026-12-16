@@ -2637,3 +2637,266 @@ html, body, #root {
 #root .dp-title-screen .dp-new-game-confirm-window .dp-confirm-accept {
   background: rgba(66,74,80,.96) !important;
 }
+
+
+/* CITY WINDOWS — complete monochrome/photo pass.
+   Scoped to CityView so no other location or gameplay scene is changed. */
+#root .dp-city-screen {
+  --dp-city-ink: #e7e9e9;
+  --dp-city-muted: #b9bec0;
+  --dp-city-edge: rgba(202,208,211,.42);
+  --dp-city-surface: rgba(13,16,18,.88);
+  color: var(--dp-city-ink) !important;
+}
+
+/* All city window shells and subwindows use the same Polissia photograph. */
+#root .dp-city-screen :is(
+  .city-detail-window,
+  .city-chat-window,
+  .universal-store-screen,
+  .market-trading-screen > div[class*="bottom"] > div,
+  .city-cafe-photo-scene article.pointer-events-auto,
+  .city-hospital-photo-scene .absolute.inset-x-3.bottom-\[max\(14px\,env\(safe-area-inset-bottom\)\)\],
+  .city-warehouse-photo-scene .absolute.inset-x-3.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\]
+) {
+  color: var(--dp-city-ink) !important;
+  background-image:
+    linear-gradient(rgba(8,11,13,.76),rgba(8,11,13,.82)),
+    var(--dp-window-photo) !important;
+  background-position: center;
+  background-size: cover;
+  border-color: var(--dp-city-edge) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 16px 42px rgba(0,0,0,.55) !important;
+}
+
+/* Photo-scene title bars, balances, editor controls and small overlay cards. */
+#root .dp-city-screen :is(
+  .city-market-photo-scene,.city-cafe-photo-scene,.city-restaurant-photo-scene,
+  .city-railway-photo-scene,.city-trade-photo-scene,.city-amber-workshop-photo-scene,
+  .city-warehouse-photo-scene,.city-hospital-photo-scene,.city-police-photo-scene
+) :is(header > div, header button, header [class*="rounded-lg"], header [class*="rounded-xl"]) {
+  color: var(--dp-city-ink) !important;
+  border-color: var(--dp-city-edge) !important;
+  background-color: rgba(14,17,19,.82) !important;
+}
+
+/* Neutralize every legacy amber/green/brown utility color inside city windows.
+   This catches nested tabs, chips, purchase buttons, status labels and dialogs. */
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="text-amber"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="text-emerald"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="text-green"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="text-yellow"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="text-orange"] {
+  color: #d9dddf !important;
+}
+
+/* The same neutral edge is used instead of brass, olive or green outlines. */
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="border-amber"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="border-emerald"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="border-green"] {
+  border-color: var(--dp-city-edge) !important;
+}
+
+/* Colored action fills become graphite; disabled states remain visibly disabled. */
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="bg-amber"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="bg-emerald"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="bg-green"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="bg-yellow"],
+#root .dp-city-screen :is(
+  .city-detail-window,.city-chat-window,.universal-store-screen,
+  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
+  .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
+  .city-restaurant-photo-scene,.gameclub-screen
+) [class*="bg-orange"] {
+  color: #edf0f1 !important;
+  background-color: rgba(45,50,54,.88) !important;
+  background-image: none !important;
+  border-color: var(--dp-city-edge) !important;
+}
+
+/* Cafe dialogue windows were hard-coded as cream parchment/brown wood. Replace the
+   full article, title strip, resize handle and form fields—not just the title. */
+#root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto {
+  border: 1px solid var(--dp-city-edge) !important;
+  color: #e5e8e9 !important;
+  background:
+    linear-gradient(rgba(8,11,13,.70),rgba(8,11,13,.78)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto > div:first-child {
+  color: #edf0f1 !important;
+  border-bottom: 1px solid rgba(202,208,211,.28) !important;
+  background: rgba(17,20,23,.84) !important;
+}
+#root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto :is(h3,p,span,label) {
+  color: #e1e4e5 !important;
+}
+#root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto :is(input,textarea) {
+  color: #f0f2f2 !important;
+  background: rgba(5,8,10,.72) !important;
+}
+#root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto :is(input,textarea)::placeholder {
+  color: #aeb4b7 !important;
+}
+#root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto button {
+  color: #e1e4e5 !important;
+  background: rgba(43,48,52,.92) !important;
+  border-color: var(--dp-city-edge) !important;
+}
+
+/* Market character/rumour speech bubbles and the bottom trading menu. */
+#root .dp-city-screen .market-trading-screen article.pointer-events-auto {
+  color: #e5e8e9 !important;
+  border-color: var(--dp-city-edge) !important;
+  background:
+    linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.80)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-city-screen .market-trading-screen article.pointer-events-auto :is(span,p,b,strong) {
+  color: #e2e5e6 !important;
+}
+#root .dp-city-screen .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div {
+  color: #e7e9e9 !important;
+  border-color: var(--dp-city-edge) !important;
+  background:
+    linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.82)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-city-screen .market-trading-screen button {
+  border-color: var(--dp-city-edge);
+}
+#root .dp-city-screen .market-trading-screen button[class*="bg-amber"],
+#root .dp-city-screen .market-trading-screen button[class*="bg-emerald"],
+#root .dp-city-screen .market-trading-screen button[class*="bg-green"] {
+  color: #edf0f1 !important;
+  background: rgba(48,54,58,.94) !important;
+}
+
+/* Universal shop: retain product photography, but unify its header, category cards,
+   subcategory cards, catalogue rows, prices and buy buttons. */
+#root .dp-city-screen .universal-store-screen > header {
+  color: #e7e9e9 !important;
+  border-color: var(--dp-city-edge) !important;
+  background:
+    linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.82)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-city-screen .universal-store-screen :is(article,button[class*="rounded-2xl"],button[class*="rounded-xl"]) {
+  color: #e5e8e9 !important;
+  border-color: var(--dp-city-edge) !important;
+}
+#root .dp-city-screen .universal-store-screen article,
+#root .dp-city-screen .universal-store-screen > div:not(.grid) button {
+  background:
+    linear-gradient(rgba(10,13,15,.78),rgba(10,13,15,.84)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-city-screen .universal-store-screen > div.grid > button {
+  background-color: rgba(12,15,17,.74) !important;
+}
+#root .dp-city-screen .universal-store-screen article button {
+  color: #edf0f1 !important;
+  border: 1px solid var(--dp-city-edge) !important;
+  background: rgba(48,54,58,.94) !important;
+}
+#root .dp-city-screen .universal-store-screen article button:disabled {
+  color: #a5aaad !important;
+  background: rgba(25,28,30,.82) !important;
+}
+
+/* City marker/editor and the basic detail sheet also follow graphite/silver. */
+#root .dp-city-screen .city-location-marker > span {
+  color: #edf0f1 !important;
+  border-color: rgba(205,210,212,.48) !important;
+  background: linear-gradient(160deg,rgba(49,55,59,.96),rgba(12,15,17,.96)) !important;
+}
+#root .dp-city-screen :is(.city-detail-window,.city-chat-window) :is(header,button,[role="dialog"]) {
+  color: #e7e9e9 !important;
+  border-color: var(--dp-city-edge) !important;
+}
+#root .dp-city-screen .city-detail-window {
+  background:
+    linear-gradient(rgba(8,11,13,.70),rgba(8,11,13,.80)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-city-screen :is(.city-detail-window,.city-chat-window) button {
+  background-color: rgba(39,45,49,.86) !important;
+  color: #e7e9e9 !important;
+  border-color: var(--dp-city-edge) !important;
+}
+#root .dp-city-screen :is(.city-detail-window,.city-chat-window) :is(h1,h2,h3,p,span,label,small,strong) {
+  color: #e1e4e5 !important;
+}
