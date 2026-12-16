@@ -70,7 +70,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
   };
 
   return (
-    <div className="absolute inset-x-2 bottom-3 top-[104px] z-40 mx-auto flex max-w-3xl flex-col overflow-hidden rounded-2xl border border-amber-200/30 bg-[#100c08]/95 text-amber-50 shadow-2xl backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:top-24">
+    <div className="absolute inset-x-2 bottom-3 top-[104px] z-40 mx-auto flex max-w-3xl flex-col overflow-hidden rounded-2xl border border-amber-200/30 amber-workshop-panel bg-[#100c08]/95 text-amber-50 shadow-2xl backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:top-24">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-amber-200/15 px-3 py-2.5">
         <div className="min-w-0"><div className="text-[9px] font-bold tracking-[.18em] text-amber-300/70">МАЙСТЕР · РОКИТНЕ</div><h3 className="text-sm font-black">Бурштинова майстерня</h3><p className="text-[10px] text-amber-100/60">1 Бурштин = {money(AMBER_CURRENCY_UAH)}</p></div>
         <button type="button" onClick={onClose} aria-label="Закрити майстерню" className="rounded-lg border border-white/15 p-2"><ArrowLeft className="h-4 w-4" /></button>
