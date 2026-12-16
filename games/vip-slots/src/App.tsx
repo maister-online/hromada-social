@@ -791,7 +791,7 @@ export default function App() {
 
   return (
     <GameErrorBoundary onReset={handleHardRecover}>
-      <div className="min-h-screen w-full flex flex-col bg-[#080b09] text-stone-100">
+      <div className="dp-antique-slot min-h-screen w-full flex flex-col bg-[#080b09] text-stone-100">
       {sandboxSession ? (
         <div className="min-h-screen w-full flex flex-col">
           {/* Isolated Sandbox Header Banner */}

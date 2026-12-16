@@ -1,0 +1,1436 @@
+/* Дике Полісся — unified antique field-journal interface.
+   Presentation-only layer: does not change game state, gameplay logic or scene artwork. */
+:root {
+  --dp-ink: #100d0b;
+  --dp-iron: #282522;
+  --dp-iron-hi: #494139;
+  --dp-paper: #d8c7a1;
+  --dp-paper-ink: #332719;
+  --dp-brass: #bd9148;
+  --dp-brass-hi: #e6c77f;
+  --dp-muted: #b9aa8d;
+  --dp-line: rgba(205, 169, 104, .34);
+  --dp-shadow: 0 18px 54px rgba(0,0,0,.72);
+}
+
+/* Screen-wide hairline frame. It is an overlay only and never captures touch. */
+#root::after {
+  content: "";
+  position: fixed;
+  inset: 4px;
+  z-index: 90;
+  pointer-events: none;
+  border: 1px solid rgba(190, 148, 75, .42);
+  box-shadow:
+    inset 0 0 0 1px rgba(12, 10, 8, .82),
+    inset 0 0 0 3px rgba(190, 148, 75, .10),
+    0 0 0 1px rgba(0,0,0,.38);
+  background:
+    linear-gradient(var(--dp-brass),var(--dp-brass)) left 8px top 0 / 34px 2px no-repeat,
+    linear-gradient(var(--dp-brass),var(--dp-brass)) right 8px top 0 / 34px 2px no-repeat,
+    linear-gradient(var(--dp-brass),var(--dp-brass)) left 8px bottom 0 / 34px 2px no-repeat,
+    linear-gradient(var(--dp-brass),var(--dp-brass)) right 8px bottom 0 / 34px 2px no-repeat,
+    linear-gradient(90deg,rgba(230,199,127,.55),transparent 70%) left top / 1px 42px no-repeat,
+    linear-gradient(180deg,rgba(230,199,127,.55),transparent 70%) left top / 42px 1px no-repeat,
+    linear-gradient(270deg,rgba(230,199,127,.55),transparent 70%) right top / 1px 42px no-repeat,
+    linear-gradient(180deg,rgba(230,199,127,.55),transparent 70%) right top / 42px 1px no-repeat,
+    linear-gradient(90deg,rgba(230,199,127,.42),transparent 70%) left bottom / 1px 42px no-repeat,
+    linear-gradient(0deg,rgba(230,199,127,.42),transparent 70%) left bottom / 42px 1px no-repeat,
+    linear-gradient(270deg,rgba(230,199,127,.42),transparent 70%) right bottom / 1px 42px no-repeat,
+    linear-gradient(0deg,rgba(230,199,127,.42),transparent 70%) right bottom / 42px 1px no-repeat;
+}
+
+/* One consistent material language for every interactive surface. */
+#root .rpg-window,
+#root .panel-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel,
+#root .home-gallery-window,
+#root .city-chat-window,
+#root .title-menu-panel {
+  color: #eadfc9 !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(188,145,72,.12), transparent 52%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 1px, transparent 1px 5px),
+    linear-gradient(155deg, #302b28 0%, #1c1917 46%, #0d0b0a 100%) !important;
+  border-color: rgba(190,148,75,.56) !important;
+  box-shadow: inset 0 1px 0 rgba(255,239,203,.075), inset 0 0 0 1px rgba(0,0,0,.55), var(--dp-shadow) !important;
+}
+
+/* Headings read like engraved labels; body copy stays calm and legible. */
+#root .rpg-window h1,
+#root .rpg-window h2,
+#root .rpg-window h3,
+#root .panel-window h1,
+#root .panel-window h2,
+#root .panel-window h3,
+#root .bunker-dialog h1,
+#root .bunker-dialog h2,
+#root .city-detail-window h1,
+#root .city-detail-window h2,
+#root .home-gallery-window h1,
+#root .home-gallery-window h2,
+#root .title-menu-panel h1,
+#root .title-menu-panel h2 {
+  color: var(--dp-brass-hi) !important;
+  font-family: Cinzel, Georgia, serif !important;
+  letter-spacing: .045em;
+  text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 18px rgba(189,145,72,.16);
+}
+#root .rpg-window p,
+#root .panel-window p,
+#root .bunker-dialog p,
+#root .city-detail-window p,
+#root .home-gallery-window p {
+  color: #d8cdb7;
+}
+
+/* Aged-brass controls, with distinct hover, pressed, disabled and focus states. */
+#root .rpg-window button,
+#root .panel-window button,
+#root .bunker-dialog button,
+#root .city-detail-window button,
+#root .home-gallery-window button,
+#root .title-menu-panel button,
+#root .city-chat-window button {
+  transition: filter .14s ease, transform .12s ease, border-color .14s ease, box-shadow .14s ease;
+}
+#root .rpg-window button:hover:not(:disabled),
+#root .panel-window button:hover:not(:disabled),
+#root .bunker-dialog button:hover:not(:disabled),
+#root .city-detail-window button:hover:not(:disabled),
+#root .home-gallery-window button:hover:not(:disabled),
+#root .title-menu-panel button:hover:not(:disabled),
+#root .city-chat-window button:hover:not(:disabled) {
+  filter: brightness(1.14);
+  border-color: rgba(230,199,127,.88) !important;
+}
+#root .rpg-window button:active:not(:disabled),
+#root .panel-window button:active:not(:disabled),
+#root .bunker-dialog button:active:not(:disabled),
+#root .title-menu-panel button:active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(.96);
+}
+#root .rpg-window button:disabled,
+#root .panel-window button:disabled,
+#root .bunker-dialog button:disabled,
+#root .title-menu-panel button:disabled { opacity: .48; filter: saturate(.55); }
+#root .rpg-window button:focus-visible,
+#root .panel-window button:focus-visible,
+#root .bunker-dialog button:focus-visible,
+#root .home-gallery-window button:focus-visible,
+#root .title-menu-panel button:focus-visible,
+#root .city-chat-window button:focus-visible {
+  outline: 2px solid var(--dp-brass-hi) !important;
+  outline-offset: 2px;
+}
+
+/* Inputs, selects and text areas use the same dark forged-metal inset. */
+#root .rpg-window input,
+#root .rpg-window select,
+#root .rpg-window textarea,
+#root .panel-window input,
+#root .panel-window select,
+#root .panel-window textarea,
+#root .bunker-dialog input,
+#root .bunker-dialog textarea,
+#root .city-chat-window input {
+  color: #f0e5d0 !important;
+  background: linear-gradient(180deg,#100e0c,#080706) !important;
+  border: 1px solid rgba(190,148,75,.48) !important;
+  border-radius: 5px !important;
+  accent-color: var(--dp-brass-hi);
+}
+#root .rpg-window input::placeholder,
+#root .panel-window input::placeholder,
+#root .city-chat-window input::placeholder { color: rgba(216,205,183,.48) !important; }
+
+/* Inventory slots: keep item art untouched; frame the cells, not the contents. */
+#root .inventory-modal-window button[class*="text-left"][class*="border"] {
+  background: linear-gradient(145deg,rgba(48,42,37,.97),rgba(13,11,10,.99)) !important;
+  border-color: rgba(190,148,75,.48) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.06), 0 5px 14px rgba(0,0,0,.38);
+}
+#root .inventory-modal-window button[class*="text-left"][class*="border"]:hover:not(:disabled) {
+  border-color: var(--dp-brass-hi) !important;
+}
+
+/* Map controls and chat are interface chrome; map photography/art remains unchanged. */
+#root .map-toolbar-button,
+#root .map-toolbar-icon,
+#root .map-dialog-primary,
+#root .map-dialog-secondary,
+#root .mystic-location-interface .mystic-map-back {
+  color: #eadfc9 !important;
+  background: linear-gradient(180deg,#39332d,#171411) !important;
+  border: 1px solid rgba(190,148,75,.62) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), 0 4px 12px rgba(0,0,0,.48) !important;
+}
+#root .map-dialog-primary { color: #241a0c !important; background: linear-gradient(180deg,#e6c77f,#a97835) !important; }
+#root .region-place-label {
+  color: #f0e5d0 !important;
+  background: rgba(13,10,8,.9) !important;
+  border-color: rgba(190,148,75,.58) !important;
+}
+
+/* Keep the left navigation rail visually light over the playable scene. */
+#root .game-primary-dock > .game-dock-button svg { color: var(--dp-brass-hi) !important; stroke: var(--dp-brass-hi) !important; }
+#root .game-primary-dock > .game-dock-button img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.9)); }
+#root .game-primary-dock > .game-dock-button:focus-visible { outline: 2px solid var(--dp-brass-hi) !important; outline-offset: 1px; }
+
+/* Small phones: frame and decoration never steal usable screen area. */
+@media (max-width: 640px) {
+  #root::after { inset: 2px; border-width: 1px; }
+  #root .rpg-window,
+  #root .panel-window,
+  #root .home-gallery-window,
+  #root .city-chat-window { max-width: calc(100vw - 12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .rpg-window button,
+  #root .panel-window button,
+  #root .bunker-dialog button,
+  #root .city-detail-window button,
+  #root .home-gallery-window button,
+  #root .title-menu-panel button,
+  #root .city-chat-window button { transition: none !important; }
+}
+
+
+/* Linen-paper accents for the journal and quest ledger. The original scene art is untouched. */
+#root .journal-modal-window .flex-1.overflow-y-auto {
+  background:
+    linear-gradient(rgba(28,22,15,.88),rgba(16,13,10,.92)),
+    url('../tex-parchment-linen%20(1).webp') center / 420px auto repeat !important;
+  background-blend-mode: multiply, soft-light;
+}
+#root .journal-modal-window .flex-1.overflow-y-auto > .grid > * {
+  background: linear-gradient(145deg,rgba(66,52,34,.42),rgba(18,15,12,.78)) !important;
+  border-color: rgba(190,148,75,.34) !important;
+}
+#root .quest-modal-window .flex-1.overflow-y-auto {
+  background:
+    linear-gradient(rgba(28,22,15,.88),rgba(16,13,10,.92)),
+    url('../tex-parchment-linen%20(1).webp') center / 420px auto repeat !important;
+  background-blend-mode: multiply, soft-light;
+}
+#root .quest-modal-window .flex-1.overflow-y-auto > div {
+  border: 1px solid rgba(190,148,75,.34);
+  border-radius: 7px;
+  background: linear-gradient(145deg,rgba(66,52,34,.44),rgba(18,15,12,.78));
+  box-shadow: inset 0 1px rgba(255,239,203,.045), 0 3px 10px rgba(0,0,0,.2);
+}
+
+
+/* Main menu: a compact field-manual plaque, with tactile forged controls. */
+#root .title-menu-panel {
+  padding: 14px !important;
+  border: 1px solid rgba(205,166,99,.72) !important;
+  border-radius: 8px !important;
+  background:
+    linear-gradient(90deg,rgba(224,190,126,.08),transparent 22%,transparent 78%,rgba(224,190,126,.08)),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),
+    linear-gradient(155deg,#30271b,#15120e 56%,#090807) !important;
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 1px rgba(255,235,193,.12), 0 20px 60px rgba(0,0,0,.75) !important;
+}
+#root .btn-primary-forged,
+#root .btn-field {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 6px !important;
+  background:
+    linear-gradient(180deg,rgba(255,239,203,.07),transparent 42%),
+    linear-gradient(145deg,#393027,#1b1712 58%,#100e0b) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.09), inset 0 -2px rgba(0,0,0,.42), 0 4px 12px rgba(0,0,0,.34) !important;
+}
+#root .btn-primary-forged:hover:not(:disabled),
+#root .btn-field:hover:not(:disabled) {
+  color: #ffe8b5 !important;
+  border-color: rgba(230,199,127,.95) !important;
+  background: linear-gradient(180deg,rgba(255,239,203,.12),transparent 44%),linear-gradient(145deg,#51402a,#211a12 60%,#100e0b) !important;
+}
+#root .btn-primary-forged:active:not(:disabled),
+#root .btn-field:active:not(:disabled) { transform: translateY(1px); }
+
+/* Top status strip: instrument-like readouts, without changing its layout or data. */
+#root .game-viewport > div[class*="fixed"][class*="top-0"][class*="z-[190]"] {
+  border-color: rgba(190,148,75,.34) !important;
+  background:
+    linear-gradient(180deg,rgba(56,44,29,.97),rgba(18,16,13,.96)) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.58), inset 0 1px rgba(255,239,203,.08) !important;
+}
+#root .game-viewport > div[class*="fixed"][class*="top-0"][class*="z-[190]"] button,
+#root .game-viewport > button[class*="fixed"][class*="right-2"] {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.5) !important;
+  background: linear-gradient(180deg,#393027,#17130f) !important;
+}
+
+/* Shop and trading: consistent aged timber, brass edging and readable cards. */
+#root [class*="UniversalStore"] { color: #eadfc9; }
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] {
+  background: radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.12),transparent 52%),#100e0b !important;
+}
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] > .relative.z-10 {
+  border-color: rgba(190,148,75,.42) !important;
+  background: linear-gradient(180deg,rgba(58,45,29,.96),rgba(19,16,12,.96)) !important;
+}
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] .group.relative {
+  border-color: rgba(190,148,75,.46) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.42) !important;
+}
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] .group.relative > div:last-child {
+  background: linear-gradient(0deg,rgba(9,8,6,.98),rgba(15,12,9,.82) 72%,transparent) !important;
+}
+
+/* Outdoor trading scene controls are surfaced as brass-edged field equipment. */
+#root .map-hud-action,
+#root .map-hud-panel {
+  color: #e8ddc7 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,43,30,.97),rgba(14,12,10,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 6px 18px rgba(0,0,0,.48) !important;
+}
+#root .map-hud-panel h2,
+#root .map-hud-panel h3 { color: var(--dp-brass-hi) !important; }
+
+/* Consistent compact cards and separators in journal, quests, and inventory. */
+#root .journal-modal-window [class*="border-white/10"],
+#root .quest-modal-window [class*="border-white/10"],
+#root .inventory-modal-window [class*="border-white/10"] {
+  border-color: rgba(190,148,75,.26) !important;
+}
+#root .journal-modal-window [class*="bg-[#070d0a]"],
+#root .quest-modal-window [class*="bg-[#070d0a]"],
+#root .inventory-modal-window [class*="bg-[#070d0a]"] {
+  background-color: rgba(25,20,14,.88) !important;
+}
+#root .inventory-modal-window .inventory-category-grid button,
+#root .inventory-modal-window .inventory-subcategory-rail button {
+  border-color: rgba(190,148,75,.38) !important;
+  background: linear-gradient(145deg,rgba(67,51,30,.72),rgba(18,15,11,.94)) !important;
+  color: #eadfc9 !important;
+}
+#root .inventory-modal-window .inventory-section-heading {
+  color: var(--dp-brass-hi) !important;
+  border-bottom: 1px solid rgba(190,148,75,.28);
+  padding-bottom: 8px;
+}
+
+/* Avoid the ornamental frame overlapping devices with unusually small viewports. */
+@media (max-height: 560px) {
+  #root::after { inset: 1px; opacity: .58; }
+  #root .title-menu-panel { gap: 6px !important; padding: 9px !important; }
+  #root .title-menu-panel button { min-height: 40px !important; padding-block: 8px !important; }
+}
+
+
+/* Bestiary: archival catalogue cards and quiet parchment-backed reading surface. */
+#root .bestiary-modal-window .flex-1.overflow-y-auto {
+  background:
+    linear-gradient(rgba(20,17,13,.91),rgba(13,11,9,.94)),
+    url('../tex-parchment-linen%20(1).webp') center / 460px auto repeat !important;
+  background-blend-mode: multiply,soft-light;
+}
+#root .bestiary-modal-window .flex-1.overflow-y-auto > * {
+  border-color: rgba(190,148,75,.32) !important;
+}
+#root .bestiary-modal-window input {
+  color: #f0e5d0 !important;
+  background: rgba(10,9,7,.88) !important;
+  border: 1px solid rgba(190,148,75,.48) !important;
+}
+
+/* Amber workshop: a craftsman's bench, not a generic green dialog. */
+#root .amber-workshop-panel {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.68) !important;
+  border-radius: 8px !important;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.13),transparent 55%),
+    linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.48),inset 0 1px rgba(255,239,203,.08),0 18px 50px rgba(0,0,0,.7) !important;
+}
+#root .amber-workshop-panel > div:first-child {
+  border-color: rgba(190,148,75,.34) !important;
+  background: linear-gradient(90deg,rgba(92,65,31,.55),rgba(24,19,13,.4)) !important;
+}
+#root .amber-workshop-panel input,
+#root .amber-workshop-panel select,
+#root .amber-workshop-panel textarea {
+  color: #f0e5d0 !important;
+  background: rgba(8,7,6,.84) !important;
+  border-color: rgba(190,148,75,.46) !important;
+}
+
+/* Settlement screens: keep photo scenes photographic, but frame all interface chrome consistently. */
+#root .city-location-screen [class*="rounded-full"][class*="border"],
+#root .city-location-screen [class*="rounded-xl"][class*="border"],
+#root .city-location-screen [class*="rounded-lg"][class*="border"] {
+  border-color: rgba(190,148,75,.48);
+}
+#root .city-location-screen [class*="bg-[#07130e]"],
+#root .city-location-screen [class*="bg-[#09120d]"] {
+  background-color: rgba(24,19,13,.94) !important;
+}
+#root .city-location-screen [class*="text-emerald-200"],
+#root .city-location-screen [class*="text-emerald-100"] {
+  color: #d7bd85 !important;
+}
+#root .city-location-screen [class*="border-emerald-200"] {
+  border-color: rgba(190,148,75,.52) !important;
+}
+#root .city-location-screen [class*="bg-emerald-400"] {
+  background-color: #98713c !important;
+}
+
+/* Toasts and short-lived notices: legible against both daylight and night scenes. */
+#root .game-viewport [class*="fixed"][class*="top-20"][class*="pointer-events-none"],
+#root .game-viewport [class*="fixed"][class*="top-3"][class*="z-[260]"] {
+  color: #f1e5ce !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,43,30,.97),rgba(14,12,10,.97)) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.58),inset 0 1px rgba(255,239,203,.08) !important;
+}
+
+
+/* -------------------------------------------------------------------------
+   GLOBAL DESIGN PASS — all interactive UI uses the same Polissia visual
+   language. World scenes, photographs, item artwork and 3D canvases remain
+   unchanged; every control and interface surface is brought into one system.
+   ------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+  --dp-surface-0: #0c0a08;
+  --dp-surface-1: #17130f;
+  --dp-surface-2: #241d15;
+  --dp-surface-3: #34291b;
+  --dp-paper-soft: #e5d7bc;
+  --dp-brass-line: rgba(190,148,75,.48);
+  --dp-brass-strong: rgba(214,177,105,.76);
+  --dp-focus: #e6c77f;
+}
+
+/* All app-level controls: one forged-metal material and consistent touch feel. */
+#root button,
+#root [role="button"],
+#root input[type="button"],
+#root input[type="submit"],
+#root input[type="reset"] {
+  color: var(--dp-paper-soft);
+  border-color: var(--dp-brass-line);
+  -webkit-tap-highlight-color: rgba(230,199,127,.14);
+}
+#root button:not(:disabled),
+#root [role="button"]:not([aria-disabled="true"]) {
+  text-shadow: 0 1px 2px rgba(0,0,0,.65);
+}
+#root button:focus-visible,
+#root [role="button"]:focus-visible,
+#root input:focus-visible,
+#root select:focus-visible,
+#root textarea:focus-visible {
+  outline: 2px solid var(--dp-focus) !important;
+  outline-offset: 2px !important;
+}
+#root button:disabled,
+#root [role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(.55);
+}
+
+/* Standardize every modal/dialog, including online, profile, admin and game
+   subsystems that do not use the original RPG panel class names. */
+#root [role="dialog"],
+#root [aria-modal="true"],
+#root .panel-window,
+#root .rpg-window,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .home-gallery-window,
+#root .city-chat-window,
+#root .amber-workshop-panel,
+#root .bestiary-modal-window,
+#root .journal-modal-window,
+#root .quest-modal-window,
+#root .inventory-modal-window {
+  color: var(--dp-paper-soft);
+  border-color: var(--dp-brass-line) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), inset 0 0 0 1px rgba(0,0,0,.34), 0 16px 44px rgba(0,0,0,.62);
+}
+#root [role="dialog"] > header,
+#root [aria-modal="true"] > header,
+#root .panel-window > header,
+#root .rpg-window > header {
+  border-color: rgba(190,148,75,.32) !important;
+  background: linear-gradient(90deg,rgba(91,65,32,.48),rgba(25,20,14,.78)) !important;
+}
+#root [role="dialog"] h1,
+#root [role="dialog"] h2,
+#root [role="dialog"] h3,
+#root [aria-modal="true"] h1,
+#root [aria-modal="true"] h2,
+#root [aria-modal="true"] h3 {
+  color: var(--dp-brass-hi);
+}
+
+/* All remaining buttons converge on the same dark timber / aged brass style.
+   Transparent scene controls retain their positioning and dimensions. */
+#root button {
+  border-color: var(--dp-brass-line);
+}
+#root button[class*="bg-emerald"],
+#root button[class*="bg-green"],
+#root button[class*="bg-amber"],
+#root button[class*="bg-yellow"],
+#root button[class*="bg-orange"],
+#root button[class*="bg-cyan"],
+#root button[class*="bg-blue"],
+#root button[class*="bg-indigo"],
+#root button[class*="bg-purple"],
+#root button[class*="bg-rose"],
+#root button[class*="bg-red"] {
+  border-color: var(--dp-brass-strong) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.10), 0 3px 10px rgba(0,0,0,.28);
+}
+#root button[class*="bg-emerald"]:not(:disabled),
+#root button[class*="bg-green"]:not(:disabled),
+#root button[class*="bg-cyan"]:not(:disabled),
+#root button[class*="bg-blue"]:not(:disabled),
+#root button[class*="bg-indigo"]:not(:disabled),
+#root button[class*="bg-purple"]:not(:disabled),
+#root button[class*="bg-rose"]:not(:disabled),
+#root button[class*="bg-red"]:not(:disabled) {
+  color: var(--dp-paper-soft) !important;
+  background: linear-gradient(155deg,#42372a,#1b1712 62%,#100e0b) !important;
+}
+#root button[class*="bg-amber"]:not(:disabled),
+#root button[class*="bg-yellow"]:not(:disabled),
+#root button[class*="bg-orange"]:not(:disabled) {
+  color: #f2dfb8 !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+
+/* Any remaining bordered UI card adopts the same forged frame. */
+#root [class*="border-white/"],
+#root [class*="border-emerald-"],
+#root [class*="border-green-"],
+#root [class*="border-amber-"],
+#root [class*="border-yellow-"],
+#root [class*="border-cyan-"],
+#root [class*="border-blue-"],
+#root [class*="border-slate-"] {
+  border-color: var(--dp-brass-line);
+}
+
+/* Forms across fishing, detector, trade, online and settings. */
+#root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#root select,
+#root textarea {
+  color: #f0e5d0;
+  background-color: #100d0a;
+  border-color: var(--dp-brass-line);
+  caret-color: var(--dp-brass-hi);
+}
+#root input::placeholder,
+#root textarea::placeholder {
+  color: rgba(216,205,183,.48);
+}
+#root input[type="checkbox"],
+#root input[type="radio"],
+#root input[type="range"],
+#root progress {
+  accent-color: #b88a49;
+}
+
+/* Tabs, segmented controls and category rails share one selected/unselected
+   treatment, regardless of which subsystem renders them. */
+#root [role="tab"],
+#root [role="tablist"] button,
+#root button[aria-pressed],
+#root button[aria-selected] {
+  border-color: var(--dp-brass-line);
+}
+#root [role="tab"][aria-selected="true"],
+#root [role="tab"][data-state="active"],
+#root button[aria-pressed="true"],
+#root button[aria-selected="true"] {
+  color: #f3dfb8 !important;
+  border-color: var(--dp-brass-strong) !important;
+  background: linear-gradient(180deg,rgba(190,148,75,.27),rgba(52,39,22,.92)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1), 0 2px 8px rgba(0,0,0,.25);
+}
+
+/* Common cards and nested panels, including systems that use arbitrary Tailwind
+   colors instead of the shared component classes. */
+#root [class*="rounded-xl"][class*="border"],
+#root [class*="rounded-2xl"][class*="border"],
+#root [class*="rounded-lg"][class*="border"] {
+  border-color: var(--dp-brass-line);
+}
+#root [class*="bg-white/"],
+#root [class*="bg-slate-"],
+#root [class*="bg-zinc-"],
+#root [class*="bg-stone-"] {
+  --tw-bg-opacity: .88;
+}
+
+/* Consistent separators, scrollbars and selection treatment throughout UI. */
+#root hr,
+#root [class*="border-b"],
+#root [class*="border-t"] {
+  border-color: rgba(190,148,75,.25);
+}
+#root * {
+  scrollbar-color: rgba(190,148,75,.65) rgba(12,10,8,.85);
+  scrollbar-width: thin;
+}
+#root *::-webkit-scrollbar { width: 7px; height: 7px; }
+#root *::-webkit-scrollbar-track { background: rgba(12,10,8,.82); }
+#root *::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(12,10,8,.9);
+  border-radius: 8px;
+  background: linear-gradient(180deg,#c09a5b,#624724);
+}
+#root ::selection { color: #21180c; background: rgba(230,199,127,.78); }
+
+/* Online chat, player profiles, admin tools and club screens use the same
+   materials without changing their live data or interactions. */
+#root .gameclub-screen,
+#root .gameclub-screen .club-table-view,
+#root .gameclub-screen .club-header-tools,
+#root .gameclub-screen .club-table-heading {
+  color: var(--dp-paper-soft);
+}
+#root .gameclub-screen .club-back,
+#root .gameclub-screen .club-sound,
+#root .gameclub-screen .club-tile-enter,
+#root .gameclub-screen .club-secondary,
+#root .gameclub-screen .club-play,
+#root .gameclub-screen .club-bet-controls button {
+  color: var(--dp-paper-soft) !important;
+  border-color: var(--dp-brass-line) !important;
+  background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
+}
+#root .gameclub-screen .club-tile-tag { color: var(--dp-brass-hi) !important; }
+#root .gameclub-screen .club-wallet,
+#root .gameclub-screen .club-table-heading {
+  border-color: var(--dp-brass-line) !important;
+  background: linear-gradient(180deg,#30271c,#12100d) !important;
+}
+
+/* Device update prompt is authored inline in main.tsx; these declarations
+   also cover any future app-generated status banner. */
+#root [role="status"],
+#root [role="alert"] {
+  border-color: var(--dp-brass-strong);
+}
+
+/* Respect mobile safe areas and reduced motion globally. */
+@media (max-width: 640px) {
+  #root [role="dialog"],
+  #root [aria-modal="true"] {
+    max-width: calc(100vw - 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *,
+  #root *::before,
+  #root *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Root typography and canvas backdrop: the same old-field-manual identity
+   persists even on loading, login, and screens outside the main game viewport. */
+html, body, #root {
+  background-color: #0c0a08;
+  color: #e5d7bc;
+}
+#root {
+  font-family: Georgia, "Times New Roman", serif;
+  text-rendering: optimizeLegibility;
+}
+#root button,
+#root input,
+#root select,
+#root textarea {
+  font-family: inherit;
+}
+#root .game-viewport {
+  background-color: #0c0a08;
+}
+
+/* Online access, login, chat and player management panels. */
+#root .city-chat-window,
+#root [class*="profile-modal"],
+#root [class*="ProfileModal"],
+#root [class*="admin-credits"],
+#root [class*="AdminCredits"],
+#root [class*="online-login"],
+#root [class*="OnlineLogin"] {
+  color: var(--dp-paper-soft, #e5d7bc) !important;
+  border-color: rgba(190,148,75,.52) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.11),transparent 58%),
+    linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 16px 44px rgba(0,0,0,.62) !important;
+}
+#root .city-chat-window [class*="bg-emerald"],
+#root .city-chat-window [class*="bg-green"],
+#root [class*="profile-modal"] [class*="bg-emerald"],
+#root [class*="ProfileModal"] [class*="bg-emerald"] {
+  background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
+}
+
+
+/* FINAL COVERAGE PASS — consistent UI chrome for screens that use local
+   Tailwind markup rather than the shared modal classes. Keep world art intact. */
+#root .game-viewport [class*="rounded-"][class*="border"][class*="bg-"] {
+  border-color: rgba(190,148,75,.42) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.045), 0 4px 14px rgba(0,0,0,.22);
+}
+#root .game-viewport [class*="bg-black/"],
+#root .game-viewport [class*="bg-slate-950"],
+#root .game-viewport [class*="bg-gray-950"],
+#root .game-viewport [class*="bg-zinc-950"],
+#root .game-viewport [class*="bg-neutral-950"] {
+  background-color: rgba(13,11,9,.94) !important;
+}
+#root .game-viewport [class*="bg-emerald-950"],
+#root .game-viewport [class*="bg-green-950"],
+#root .game-viewport [class*="bg-slate-900"],
+#root .game-viewport [class*="bg-gray-900"],
+#root .game-viewport [class*="bg-zinc-900"] {
+  background-color: rgba(27,22,16,.94) !important;
+}
+#root .game-viewport [class*="text-emerald-"],
+#root .game-viewport [class*="text-green-"] {
+  color: #d9c49a !important;
+}
+#root .game-viewport [class*="text-slate-"],
+#root .game-viewport [class*="text-gray-"],
+#root .game-viewport [class*="text-zinc-"] {
+  color: #d8cdb7;
+}
+#root .game-viewport [class*="border-emerald-"],
+#root .game-viewport [class*="border-green-"] {
+  border-color: rgba(190,148,75,.42) !important;
+}
+
+/* Fishing and detector overlays: metal instrument panels, restrained labels,
+   and warm control accents. No canvas, water, map or equipment artwork is tinted. */
+#root .game-viewport [class*="sonar"],
+#root .game-viewport [class*="Sonar"],
+#root .game-viewport [class*="tension"],
+#root .game-viewport [class*="Tension"],
+#root .game-viewport [class*="detector-panel"],
+#root .game-viewport [class*="DetectorPanel"],
+#root .game-viewport [class*="fishing-hud"],
+#root .game-viewport [class*="FishingHud"] {
+  border-color: rgba(190,148,75,.48);
+}
+#root .game-viewport [class*="sonar"] button,
+#root .game-viewport [class*="Sonar"] button,
+#root .game-viewport [class*="detector-panel"] button,
+#root .game-viewport [class*="DetectorPanel"] button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
+}
+
+/* Chat bubbles, account actions, online status and profile subpanels. */
+#root .city-chat-window [class*="rounded-"][class*="bg-"],
+#root [class*="profile-modal"] [class*="rounded-"][class*="bg-"],
+#root [class*="ProfileModal"] [class*="rounded-"][class*="bg-"],
+#root [class*="online-login"] [class*="rounded-"][class*="bg-"],
+#root [class*="OnlineLogin"] [class*="rounded-"][class*="bg-"] {
+  border-color: rgba(190,148,75,.32) !important;
+}
+#root .city-chat-window textarea,
+#root .city-chat-window input,
+#root [class*="profile-modal"] input,
+#root [class*="online-login"] input {
+  color: #f0e5d0 !important;
+  background: #100d0a !important;
+  border-color: rgba(190,148,75,.5) !important;
+}
+
+/* Shared interaction states for icon-only controls and compact navigation. */
+#root .game-viewport button[aria-label],
+#root .game-viewport button[title] {
+  -webkit-tap-highlight-color: rgba(230,199,127,.12);
+}
+#root .game-viewport button[aria-label]:focus-visible,
+#root .game-viewport button[title]:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .game-viewport [role="progressbar"] {
+  border-color: rgba(190,148,75,.38);
+  accent-color: #b88a49;
+}
+
+/* Keep the game HUD legible on bright location photographs without changing
+   the photographs themselves. */
+#root .game-viewport [class*="fixed"][class*="z-"] > [class*="rounded-"][class*="bg-"] {
+  text-shadow: 0 1px 2px rgba(0,0,0,.72);
+}
+@media (max-width: 380px) {
+  #root .game-viewport [role="dialog"],
+  #root .game-viewport [aria-modal="true"] {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+  }
+}
+
+
+/* Forgotten Chapel 2D exploration — preserve the SVG landscape, unify only UI. */
+#root .chapel-exploration-screen { background: #0c0a08; color: #eadfc9; }
+#root .chapel-exploration-screen .chapel-back-button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.62) !important;
+  background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.94)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08), 0 5px 18px rgba(0,0,0,.42);
+}
+#root .chapel-exploration-screen .chapel-info-panel {
+  padding-top: 58px;
+  background: linear-gradient(180deg,transparent 0%,rgba(12,10,8,.72) 24%,rgba(12,10,8,.96) 58%);
+  text-shadow: 0 2px 5px rgba(0,0,0,.82);
+}
+#root .chapel-exploration-screen .chapel-kicker {
+  color: var(--dp-brass-hi);
+  font-family: Georgia,serif;
+}
+#root .chapel-exploration-screen .chapel-title {
+  color: #f0dfbd;
+  font-family: Georgia,serif;
+  letter-spacing: .025em;
+}
+#root .chapel-exploration-screen .chapel-description { color: #ded2bc; }
+#root .chapel-exploration-screen .chapel-enter-button {
+  color: #f0dfbd !important;
+  border-color: rgba(230,199,127,.72) !important;
+  background: linear-gradient(180deg,#594326 0%,#302315 48%,#17110b 100%) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.16), inset 0 0 0 1px rgba(0,0,0,.48), 0 8px 30px rgba(0,0,0,.5);
+  text-shadow: 0 1px 2px rgba(0,0,0,.72);
+}
+#root .chapel-exploration-screen .chapel-enter-button:hover { filter: brightness(1.12); }
+@media (max-width: 380px) {
+  #root .chapel-exploration-screen .chapel-info-panel { padding-left: 14px; padding-right: 14px; }
+  #root .chapel-exploration-screen .chapel-title { font-size: 1.65rem; }
+  #root .chapel-exploration-screen .chapel-description { font-size: .82rem; line-height: 1.45; }
+}
+
+
+/* Field locations: unify only their HUD and interaction chrome, never scenery. */
+#root .bunker-scene,
+#root .detector-game-screen {
+  color: #eadfc9;
+}
+#root .bunker-scene .bunker-dialog-backdrop,
+#root .detector-game-screen [class*="fixed"][class*="bg-black/"] {
+  backdrop-filter: blur(5px);
+}
+#root .bunker-scene .bunker-dialog-topbar {
+  color: #f0dfbd;
+  border-bottom: 1px solid rgba(190,148,75,.38);
+  background: linear-gradient(90deg,rgba(91,65,32,.55),rgba(22,18,13,.94)) !important;
+}
+#root .bunker-scene .bunker-npc-tag {
+  color: #f0dfbd;
+  border: 1px solid rgba(190,148,75,.52);
+  background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.94));
+  box-shadow: 0 3px 12px rgba(0,0,0,.48);
+}
+#root .detector-game-screen .detector-topbar {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.4) !important;
+  background: linear-gradient(90deg,rgba(35,28,20,.96),rgba(12,10,8,.9)) !important;
+}
+#root .detector-game-screen .rpg-window {
+  border: 1px solid rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+}
+#root .detector-game-screen button[class*="bg-amber"],
+#root .detector-game-screen button[class*="bg-yellow"],
+#root .bunker-scene button[class*="bg-amber"],
+#root .bunker-scene button[class*="bg-yellow"] {
+  color: #f0dfbd !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+  border-color: rgba(190,148,75,.68) !important;
+}
+#root .bunker-scene .panel-field,
+#root .detector-game-screen .panel-field {
+  color: #e7dbc3;
+  border-color: rgba(190,148,75,.4) !important;
+  background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.96)) !important;
+}
+#root .detector-game-screen .detector-topbar button,
+#root .bunker-scene .bunker-dialog-topbar button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.52) !important;
+}
+
+
+/* -------------------------------------------------------------------------
+   Complete screen coverage: shared antique-polished UI chrome.
+   Photo scenes, map artwork, illustrations, gameplay canvases and 3D assets
+   remain untouched; only controls, panels and readable interface surfaces
+   receive the shared dark timber / aged brass treatment.
+   ------------------------------------------------------------------------- */
+
+#root .dp-inventory-screen .inventory-modal-window {
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg,#211a12 0%,#100d09 58%,#080705 100%) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12), inset 0 0 0 3px rgba(0,0,0,.38), 0 22px 70px rgba(0,0,0,.78) !important;
+}
+#root .dp-inventory-screen .inventory-modal-window > :first-child {
+  border-bottom-color: rgba(190,148,75,.4) !important;
+  background: linear-gradient(90deg,rgba(91,65,32,.38),rgba(20,16,11,.96)) !important;
+}
+#root .dp-inventory-screen .inventory-category-tile,
+#root .dp-inventory-screen .inventory-subcategory-chip {
+  color: #e8dcc5 !important;
+  border-color: rgba(190,148,75,.38) !important;
+  background: linear-gradient(155deg,rgba(55,43,28,.94),rgba(17,14,10,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.055),0 3px 10px rgba(0,0,0,.2);
+}
+#root .dp-inventory-screen .inventory-category-tile.is-active,
+#root .dp-inventory-screen .inventory-subcategory-chip.is-active {
+  color: #f5e6c5 !important;
+  border-color: rgba(230,199,127,.86) !important;
+  background: linear-gradient(155deg,#69502d,#342517 58%,#171009) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.16),0 0 0 1px rgba(230,199,127,.12),0 5px 16px rgba(0,0,0,.32);
+}
+#root .dp-inventory-screen .inventory-category-icon {
+  color: #e4c58c;
+  border: 1px solid rgba(190,148,75,.32);
+  background: rgba(0,0,0,.3);
+}
+#root .dp-inventory-screen .inventory-content section > div,
+#root .dp-inventory-screen .inventory-content article {
+  border-color: rgba(190,148,75,.28);
+}
+#root .dp-inventory-screen input,
+#root .dp-inventory-screen select {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.45) !important;
+  background-color: #100d0a !important;
+}
+#root .dp-inventory-screen button:focus-visible,
+#root .dp-profile-screen button:focus-visible,
+#root .universal-store-screen button:focus-visible,
+#root .market-trading-screen button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+
+#root .dp-world-map-screen {
+  background: #090806;
+}
+#root .dp-world-map-screen > button,
+#root .dp-world-map-screen [role="dialog"] button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,42,28,.96),rgba(15,12,9,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 4px 14px rgba(0,0,0,.36);
+}
+#root .dp-world-map-screen [role="dialog"],
+#root .dp-world-map-screen [aria-modal="true"] {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.56) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+}
+#root .dp-world-map-screen button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+
+#root .dp-city-screen button,
+#root .dp-home-screen button {
+  -webkit-tap-highlight-color: rgba(230,199,127,.12);
+}
+#root .dp-city-screen button:not([class*="bg-amber"]):not([class*="text-"]),
+#root .dp-home-screen button:not([class*="bg-amber"]):not([class*="text-"]) {
+  border-color: rgba(190,148,75,.38);
+}
+#root .dp-city-screen [role="dialog"],
+#root .dp-home-screen [role="dialog"],
+#root .dp-home-screen .rpg-window {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 16px 48px rgba(0,0,0,.62);
+}
+#root .dp-home-screen .rpg-window-header {
+  border-bottom-color: rgba(190,148,75,.42) !important;
+  background: linear-gradient(90deg,#594326,#2a2116 58%,#17120c) !important;
+}
+#root .dp-home-screen .home-egypt-action,
+#root .dp-home-screen button[class*="border-amber"] {
+  color: #f0dfbd !important;
+  border-color: rgba(190,148,75,.64) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+
+#root .market-trading-screen [role="dialog"],
+#root .market-trading-screen [class*="rounded-"][class*="border-"]:not(article) {
+  border-color: rgba(190,148,75,.42);
+}
+#root .market-trading-screen [role="dialog"] {
+  color: #eadfc9;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 14px 42px rgba(0,0,0,.62);
+}
+#root .market-trading-screen input,
+#root .market-trading-screen select,
+#root .market-trading-screen textarea {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.48) !important;
+  background-color: rgba(16,13,10,.94) !important;
+}
+#root .market-trading-screen button:not([class*="text-[#"]) {
+  -webkit-tap-highlight-color: rgba(230,199,127,.12);
+}
+
+#root .universal-store-screen header {
+  border-bottom-color: rgba(190,148,75,.48) !important;
+  background: linear-gradient(90deg,rgba(77,56,31,.92),rgba(18,14,10,.96)) !important;
+}
+#root .universal-store-screen button {
+  border-color: rgba(190,148,75,.48);
+}
+#root .universal-store-screen button[class*="rounded-2xl"] {
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 8px 24px rgba(0,0,0,.46);
+}
+#root .universal-store-screen button[class*="bg-amber"],
+#root .universal-store-screen button[class*="bg-yellow"] {
+  color: #f0dfbd !important;
+  border-color: rgba(230,199,127,.7) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+
+#root .dp-profile-screen > div:not([class*="backdrop"]) {
+  border-color: rgba(190,148,75,.58) !important;
+}
+#root .dp-profile-screen [role="tablist"] button,
+#root .dp-profile-screen button[class*="rounded"] {
+  border-color: rgba(190,148,75,.42);
+}
+#root .dp-profile-screen input,
+#root .dp-profile-screen textarea {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.48) !important;
+  background: #100d0a !important;
+}
+
+#root .city-chat-window {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.56) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 10px 36px rgba(0,0,0,.48);
+}
+#root .city-chat-window > header,
+#root .city-chat-window > div:first-child {
+  border-color: rgba(190,148,75,.36);
+}
+@media (max-width: 420px) {
+  #root .dp-inventory-screen { padding: max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)); }
+  #root .dp-inventory-screen .inventory-modal-window { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); border-radius: 10px !important; }
+  #root .dp-inventory-screen .inventory-category-grid { gap: 6px; padding: 8px; }
+  #root .dp-inventory-screen .inventory-category-tile { min-height: 54px; padding: 6px 7px; gap: 7px; }
+  #root .dp-inventory-screen .inventory-category-icon { width: 34px; height: 34px; }
+  #root .dp-inventory-screen .inventory-subcategory-rail { gap: 6px; padding: 7px 8px; }
+  #root .dp-inventory-screen .inventory-subcategory-chip { min-height: 35px; padding: 6px 9px; }
+  #root .dp-home-screen .home-egypt-screen { min-height: 100dvh; }
+}
+
+
+/* Remaining gameplay and utility screens: controls only, no scene artwork tint. */
+#root .dp-fishing-screen .panel-window,
+#root .dp-fishing-screen .rpg-window,
+#root .dp-chapel-discovery .rpg-window,
+#root .dp-home-gallery .home-gallery-window,
+#root .dp-admin-modal [role="dialog"] {
+  color: #eadfc9;
+  border: 1px solid rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),inset 0 0 0 2px rgba(0,0,0,.28),0 16px 48px rgba(0,0,0,.64) !important;
+}
+#root .dp-fishing-screen .panel-window > :first-child,
+#root .dp-fishing-screen .rpg-window > :first-child,
+#root .dp-home-gallery .home-gallery-window > :first-child {
+  border-bottom-color: rgba(190,148,75,.4);
+}
+#root .dp-fishing-screen button[class*="btn-"],
+#root .dp-chapel-discovery button,
+#root .dp-home-gallery button,
+#root .dp-admin-modal button {
+  border-color: rgba(190,148,75,.5);
+}
+#root .dp-fishing-screen input,
+#root .dp-fishing-screen select,
+#root .dp-fishing-screen textarea,
+#root .dp-admin-modal input {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.46) !important;
+  background: #100d0a !important;
+}
+
+#root .dp-amber-screen header > div,
+#root .dp-amber-screen > div[class*="bottom"] > div,
+#root .dp-amber-screen [class*="rounded-xl"][class*="border"] {
+  border-color: rgba(190,148,75,.48) !important;
+  background-color: rgba(17,13,9,.88);
+  box-shadow: inset 0 1px rgba(255,239,203,.06),0 5px 18px rgba(0,0,0,.4);
+}
+#root .dp-amber-screen button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(58,44,27,.97),rgba(16,12,8,.97)) !important;
+}
+#root .dp-amber-screen button:disabled { opacity: .48; }
+
+#root .dp-mystic-screen button[aria-label],
+#root .dp-mystic-screen button[title] {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,42,28,.96),rgba(15,12,9,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.06),0 4px 14px rgba(0,0,0,.36);
+}
+#root .dp-mystic-screen [role="dialog"] {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+}
+
+#root .gameclub-screen {
+  color: #eadfc9;
+}
+#root .gameclub-screen .club-table-view,
+#root .gameclub-screen .club-table-heading {
+  color: #eadfc9;
+}
+#root .gameclub-screen button {
+  border-color: rgba(190,148,75,.48);
+}
+#root .gameclub-screen button.selected,
+#root .gameclub-screen button[class*="bg-amber"] {
+  color: #f0dfbd !important;
+  border-color: rgba(230,199,127,.76) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+#root .gameclub-screen [role="dialog"],
+#root .gameclub-screen [role="status"] > div {
+  border-color: rgba(190,148,75,.68) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12),0 12px 42px rgba(0,0,0,.64);
+}
+#root .dp-chapel-discovery .rpg-window,
+#root .dp-home-gallery .home-gallery-window {
+  border-radius: 12px !important;
+}
+#root .dp-home-gallery .home-gallery-window > div:first-of-type {
+  border-bottom-color: rgba(190,148,75,.42) !important;
+  background: linear-gradient(90deg,rgba(91,65,32,.34),rgba(12,10,8,.96)) !important;
+}
+#root .dp-admin-modal [role="dialog"] {
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18px);
+}
+@media (max-width: 420px) {
+  #root .dp-chapel-discovery .rpg-window { padding: 14px !important; }
+  #root .dp-home-gallery .home-gallery-window { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); border-radius: 10px !important; }
+  #root .dp-admin-modal { padding: 8px; }
+}
+
+
+/* Supplied UI kit assets: aged linen grain, forged panel metal and brass engraving. */
+#root .rpg-window,
+#root .panel-window,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .home-gallery-window,
+#root .city-chat-window {
+  background-image:
+    linear-gradient(155deg,rgba(45,35,22,.88),rgba(10,8,6,.93)),
+    url("../tex-parchment-linen (1).webp") !important;
+  background-size: 100% 100%, 360px auto !important;
+  background-repeat: no-repeat, repeat !important;
+  background-blend-mode: normal, soft-light !important;
+}
+#root .rpg-window-header,
+#root .bunker-dialog-topbar,
+#root .city-chat-window > header,
+#root .dp-inventory-screen .inventory-modal-window > :first-child {
+  background-image:
+    linear-gradient(90deg,rgba(91,65,32,.82),rgba(18,14,10,.96)),
+    url("/hromada-social/ui-kit/windows_panels/divider_ornate_gold.svg") !important;
+  background-size: 100% 100%, 100% 9px !important;
+  background-position: center, center bottom !important;
+  background-repeat: no-repeat !important;
+}
+#root .btn-primary-forged,
+#root .btn-primary-amber {
+  background-image: url("/hromada-social/ui-kit/buttons_tabs/btn_primary_normal.svg") !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+}
+#root .dp-inventory-screen .inventory-category-icon {
+  background-image: url("/hromada-social/ui-kit/slots_inventory/slot_normal.svg") !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+}
+
+
+/* Entry screen and per-location magnetic search editor. */
+#root .dp-title-screen .title-menu-panel {
+  border: 1px solid rgba(190,148,75,.64);
+  border-radius: 12px;
+  background:
+    linear-gradient(155deg,rgba(44,34,22,.92),rgba(10,8,6,.94)),
+    url("../tex-parchment-linen (1).webp") repeat;
+  background-size: auto,360px auto;
+  box-shadow: inset 0 1px rgba(255,239,203,.13),inset 0 0 0 3px rgba(0,0,0,.35),0 20px 58px rgba(0,0,0,.58);
+  padding: 12px;
+}
+#root .dp-title-screen .title-menu-panel button {
+  min-height: 42px;
+  color: #f0dfbd !important;
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 7px !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12),0 4px 12px rgba(0,0,0,.38);
+  letter-spacing: .035em;
+}
+#root .dp-title-screen .title-menu-panel button:active {
+  filter: brightness(1.12);
+  transform: translateY(1px);
+}
+#root .dp-title-screen .title-menu-panel button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .dp-magnet-editor > div {
+  border-color: rgba(190,148,75,.64) !important;
+  color: #eadfc9 !important;
+  background:
+    linear-gradient(155deg,rgba(45,35,22,.94),rgba(10,8,6,.96)),
+    url("../tex-parchment-linen (1).webp") repeat !important;
+  background-size: auto,360px auto !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 12px 34px rgba(0,0,0,.66) !important;
+}
+#root .dp-magnet-editor input,
+#root .dp-magnet-editor select {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.5) !important;
+  background: #100d0a !important;
+}
+#root .dp-magnet-editor button {
+  color: #f0dfbd !important;
+  border-color: rgba(190,148,75,.56) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+
+
+/* Consistent brass host frame for embedded club games; the game canvases remain untouched. */
+#root .gameclub-embedded-screen {
+  color: #eadfc9;
+  background: #080705 !important;
+}
+#root .gameclub-embedded-screen > div:first-child {
+  color: #f0dfbd;
+  border-bottom: 1px solid rgba(190,148,75,.58) !important;
+  background:
+    linear-gradient(90deg,rgba(66,48,27,.97),rgba(13,11,8,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12),0 5px 18px rgba(0,0,0,.48);
+}
+#root .gameclub-embedded-screen > div:first-child button {
+  min-width: 40px;
+  min-height: 40px;
+  color: #f0dfbd !important;
+  border: 1px solid rgba(190,148,75,.58) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 3px 10px rgba(0,0,0,.36);
+}
+#root .gameclub-embedded-screen > div:first-child button:focus-visible {
+  outline: 2px solid #e6c77f;
+  outline-offset: 2px;
+}
+#root .gameclub-embedded-screen iframe {
+  background: #080705;
+}
+@media (max-width: 420px) {
+  #root .gameclub-embedded-screen > div:first-child {
+    gap: 8px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  #root .gameclub-embedded-screen > div:first-child button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+}
+
+
+/* Authentication and first-run profile screens use the same antique Polissia finish. */
+#root .dp-auth-screen {
+  isolation: isolate;
+  color: var(--dp-parchment, #e8ddc7) !important;
+  background:
+    radial-gradient(ellipse at 50% 12%,rgba(116,83,39,.22),transparent 58%),
+    linear-gradient(145deg,#17130d 0%,#090a07 58%,#17140d 100%) !important;
+}
+#root .dp-auth-screen .dp-auth-atmosphere {
+  opacity: .48;
+  background:
+    radial-gradient(ellipse at 50% 16%,rgba(166,119,54,.18),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(215,190,145,.018) 0 1px,transparent 1px 5px) !important;
+}
+#root .dp-auth-card {
+  border: 1px solid rgba(190,151,88,.48) !important;
+  border-radius: 18px !important;
+  background:
+    linear-gradient(145deg,rgba(48,38,24,.97),rgba(18,16,11,.985) 58%,rgba(30,25,16,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,232,188,.1),inset 0 0 0 4px rgba(9,8,5,.32),0 24px 70px rgba(0,0,0,.72) !important;
+}
+#root .dp-auth-card h1 {
+  color: #f0dfbd !important;
+  letter-spacing: .035em;
+  text-shadow: 0 2px 12px rgba(0,0,0,.7);
+}
+#root .dp-auth-card p,
+#root .dp-auth-card label { color: rgba(231,219,195,.76); }
+#root .dp-auth-card input {
+  min-height: 46px;
+  color: #f1e6d1 !important;
+  border: 1px solid rgba(177,143,88,.38) !important;
+  border-radius: 9px !important;
+  background: rgba(5,6,4,.72) !important;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.36);
+}
+#root .dp-auth-card input::placeholder { color: rgba(213,198,169,.42) !important; }
+#root .dp-auth-card input:focus {
+  border-color: #c9a66b !important;
+  box-shadow: 0 0 0 2px rgba(201,166,107,.16),inset 0 2px 8px rgba(0,0,0,.3) !important;
+}
+#root .dp-auth-card button:not(:disabled) {
+  transition: filter .16s ease,border-color .16s ease,transform .16s ease;
+}
+#root .dp-auth-card button[class*="bg-emerald"],
+#root .dp-auth-card button[class*="bg-amber"] {
+  color: #f7ead0 !important;
+  border: 1px solid rgba(206,169,105,.58) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(155deg,#76572e 0%,#4b351b 52%,#2a2013 100%) !important;
+  box-shadow: inset 0 1px rgba(255,235,193,.16),0 4px 12px rgba(0,0,0,.35) !important;
+}
+#root .dp-auth-card button[class*="bg-emerald"]:hover,
+#root .dp-auth-card button[class*="bg-amber"]:hover {
+  filter: brightness(1.16);
+}
+#root .dp-auth-card button:focus-visible {
+  outline: 2px solid #e4c17e;
+  outline-offset: 3px;
+}
+#root .dp-auth-card button[class*="bg-white"] {
+  border: 1px solid rgba(231,218,190,.5) !important;
+  border-radius: 9px !important;
+}
+#root .dp-auth-card [class*="border-white/10"],
+#root .dp-auth-card [class*="border-white/15"],
+#root .dp-auth-card [class*="border-white/20"] {
+  border-color: rgba(177,143,88,.28) !important;
+}
+#root .dp-auth-card [class*="bg-black/30"] { background: rgba(5,6,4,.55) !important; }
+#root .dp-auth-card [class*="text-emerald-300"] { color: #d2b47d !important; }
+#root .dp-auth-card [class*="text-white/"] { color: rgba(231,219,195,.62) !important; }
+@media (max-width: 420px) {
+  #root .dp-auth-card { padding: 20px !important; border-radius: 14px !important; }
+  #root .dp-auth-card h1 { font-size: 1.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .dp-auth-card button { transition: none !important; }
+}
+
+
+/* Final chrome pass: top status bar, hospital lock screen, feedback and loading states. */
+#root .dp-game-statusbar {
+  color: #eadfc9 !important;
+  border-bottom-color: rgba(190,148,75,.48) !important;
+  background: linear-gradient(180deg,rgba(62,47,29,.98),rgba(18,15,11,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 5px 18px rgba(0,0,0,.62) !important;
+}
+#root .dp-game-statusbar button,
+#root .dp-game-statusbar-toggle {
+  color: #f0dfbd !important;
+  border-color: rgba(190,148,75,.55) !important;
+  background: linear-gradient(155deg,#51402a,#211a12 62%,#100e0a) !important;
+}
+#root .dp-game-statusbar button:focus-visible,
+#root .dp-game-statusbar-toggle:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .dp-game-statusbar [aria-label="Баланс гравця"] > span,
+#root .dp-game-statusbar [aria-label="Ігровий час"] {
+  color: #f0dfbd !important;
+  border-color: rgba(190,148,75,.38) !important;
+  background: rgba(8,7,5,.52) !important;
+}
+#root .dp-game-statusbar [aria-label="Баланс гравця"] svg { color: #d7b36f !important; }
+#root .dp-game-statusbar-toggle {
+  border-top: 0 !important;
+  border-radius: 0 0 9px 9px !important;
+}
+#root .dp-hospital-screen {
+  isolation: isolate;
+  background: #080705 !important;
+}
+#root .dp-hospital-screen > img { filter: saturate(.82) contrast(1.06); }
+#root .dp-hospital-screen > div.absolute.inset-0 {
+  background: linear-gradient(180deg,rgba(5,4,3,.2),rgba(5,4,3,.56)) !important;
+}
+#root .dp-hospital-card {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.72) !important;
+  border-radius: 14px !important;
+  background:
+    linear-gradient(155deg,rgba(48,38,24,.97),rgba(18,16,11,.985) 58%,rgba(30,25,16,.98)),
+    url("../tex-parchment-linen (1).webp") center / 360px auto repeat !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),inset 0 0 0 3px rgba(9,8,5,.3),0 18px 58px rgba(0,0,0,.76) !important;
+}
+#root .dp-hospital-card h2 { color: #f0dfbd !important; font-family: Cinzel,Georgia,serif !important; }
+#root .dp-hospital-card p { color: rgba(231,219,195,.78) !important; }
+#root .dp-hospital-card p[class*="text-4xl"] { color: #f4dfb4 !important; text-shadow: 0 0 18px rgba(190,148,75,.22); }
+#root .dp-loading-screen {
+  color: #eadfc9 !important;
+  background:
+    radial-gradient(ellipse at 50% 20%,rgba(130,94,45,.2),transparent 58%),
+    linear-gradient(145deg,#17130d,#090a07 65%,#17140d) !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,.85);
+}
+#root .dp-save-conflict-toast,
+#root .dp-game-toast {
+  color: #f0dfbd !important;
+  border: 1px solid rgba(190,148,75,.65) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(155deg,rgba(48,38,24,.98),rgba(12,10,7,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 8px 28px rgba(0,0,0,.6) !important;
+  white-space: normal;
+}
+@media (max-width: 420px) {
+  #root .dp-hospital-card { margin-bottom: max(10px,env(safe-area-inset-bottom)); padding: 16px !important; }
+  #root .dp-game-statusbar > div { gap: 2px; }
+}

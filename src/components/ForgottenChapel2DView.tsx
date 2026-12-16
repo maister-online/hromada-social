@@ -7,7 +7,7 @@ interface ForgottenChapel2DViewProps {
 }
 
 export const ForgottenChapel2DView: React.FC<ForgottenChapel2DViewProps> = ({ onEnter3D, onBack }) => (
-  <main className="fixed inset-0 z-[120] flex min-h-[100dvh] flex-col overflow-hidden bg-[#101711] text-stone-100">
+  <main className="chapel-exploration-screen fixed inset-0 z-[120] flex min-h-[100dvh] flex-col overflow-hidden bg-[#0c0a08] text-stone-100">
     <div className="relative min-h-0 flex-1 overflow-hidden bg-gradient-to-b from-[#182820] via-[#26372a] to-[#111b15]">
       <svg viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Двовимірний краєвид старої каплиці серед поліського лісу" className="absolute inset-0 h-full w-full">
         <defs>
@@ -44,14 +44,14 @@ export const ForgottenChapel2DView: React.FC<ForgottenChapel2DViewProps> = ({ on
         <g fill="#91a06d" opacity=".6"><circle cx="120" cy="510" r="4"/><circle cx="180" cy="560" r="3"/><circle cx="760" cy="540" r="4"/><circle cx="820" cy="495" r="3"/><circle cx="330" cy="580" r="3"/></g>
       </svg>
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/20"/>
-      <button type="button" onClick={onBack} className="absolute left-3 top-[max(14px,env(safe-area-inset-top))] z-10 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-black/55 px-3 text-sm font-bold text-white backdrop-blur">
+      <button type="button" onClick={onBack} className="chapel-back-button btn-tactile absolute left-3 top-[max(14px,env(safe-area-inset-top))] z-10 inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-bold backdrop-blur">
         <ArrowLeft className="h-4 w-4"/> До карти
       </button>
-      <div className="absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-3xl px-4 pb-[max(22px,env(safe-area-inset-bottom))] pt-16">
-        <p className="text-[10px] font-black tracking-[.24em] text-amber-200">ПОЛІССЯ · ЗАБУТА МІСЦИНА</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight text-white drop-shadow-lg">Забута каплиця</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone-200">Стара каплиця серед лісу. Досліджуй руїни й цвинтар, шукай приховані реліквії та сліди минулого.</p>
-        <button type="button" onClick={onEnter3D} className="mt-5 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border border-amber-200/70 bg-gradient-to-r from-amber-700 to-amber-500 px-5 text-base font-black text-[#1c160b] shadow-[0_8px_30px_rgba(0,0,0,.45)] active:scale-[.99]">
+      <div className="chapel-info-panel absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-3xl px-4 pb-[max(22px,env(safe-area-inset-bottom))] pt-16">
+        <p className="chapel-kicker text-[10px] font-black tracking-[.24em]">ПОЛІССЯ · ЗАБУТА МІСЦИНА</p>
+        <h1 className="chapel-title mt-2 text-3xl font-black tracking-tight drop-shadow-lg">Забута каплиця</h1>
+        <p className="chapel-description mt-2 max-w-xl text-sm leading-relaxed">Стара каплиця серед лісу. Досліджуй руїни й цвинтар, шукай приховані реліквії та сліди минулого.</p>
+        <button type="button" onClick={onEnter3D} className="chapel-enter-button btn-tactile mt-5 flex min-h-14 w-full items-center justify-center gap-3 rounded-lg border px-5 text-base font-black shadow-[0_8px_30px_rgba(0,0,0,.45)] active:scale-[.99]">
           <Box className="h-6 w-6"/><span>Увійти в режим 3D</span><Compass className="h-5 w-5"/>
         </button>
       </div>

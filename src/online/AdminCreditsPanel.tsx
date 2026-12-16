@@ -133,7 +133,7 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
   };
 
   return (
-    <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/85 p-3 text-white" onClick={onClose}>
+    <div className="dp-admin-modal fixed inset-0 z-[190] flex items-center justify-center bg-black/85 p-3 text-white" onClick={onClose}>
       <section role="dialog" aria-modal="true" aria-label="Адмін-панель нарахування кредитів"
         onClick={(event) => event.stopPropagation()}
         className="flex max-h-[88dvh] w-[min(460px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-amber-300/30 bg-[#10170f] shadow-[0_24px_90px_rgba(0,0,0,.85)]">

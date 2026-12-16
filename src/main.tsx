@@ -3,6 +3,7 @@ import App from './App.tsx';
 import { OnlineGameProvider } from './online/OnlineGame';
 import './index.css';
 import './classic-rpg-redesign.css';
+import './polissia-ui-overhaul.css';
 
 // Service workers are production-only: registering one in Vite dev mode can
 // interfere with HMR and make local code changes appear stale.
@@ -28,11 +29,11 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       'justify-content:space-between',
       'gap:12px',
       'padding:12px 14px',
-      'border:1px solid rgba(255,255,255,.18)',
-      'border-radius:14px',
-      'background:#17231f',
-      'color:#fff',
-      'font:14px/1.35 system-ui,sans-serif',
+      'border:1px solid rgba(190,148,75,.72)',
+      'border-radius:8px',
+      'background:linear-gradient(155deg,#30271b,#17130e 58%,#0b0907)',
+      'color:#eadfc9',
+      'font:14px/1.35 Georgia,serif',
       'box-shadow:0 8px 28px rgba(0,0,0,.35)',
     ].join(';');
 
@@ -41,7 +42,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Оновити';
-    button.style.cssText = 'flex:none;border:0;border-radius:10px;padding:10px 14px;background:#d7a84b;color:#17231f;font-weight:700;font-size:14px;';
+    button.style.cssText = 'flex:none;border:0;border:1px solid rgba(230,199,127,.8);border-radius:6px;padding:10px 14px;background:linear-gradient(180deg,#e6c77f,#98713c);color:#21180c;font-weight:700;font-size:14px;';
 
     button.addEventListener('click', () => {
       updateAccepted = true;

@@ -42,7 +42,7 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
   };
 
   return (
-    <div className="fixed inset-0 z-[320] flex items-center justify-center overflow-y-auto bg-black/75 p-4 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))]" onClick={onClose}>
+    <div className="dp-chapel-discovery fixed inset-0 z-[320] flex items-center justify-center overflow-y-auto bg-black/75 p-4 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))]" onClick={onClose}>
       <section role="dialog" aria-modal="true" aria-labelledby="chapel-discovery-title" className="rpg-window my-auto w-full max-w-sm p-5 text-center" onClick={(event) => event.stopPropagation()}>
         <button type="button" onClick={onClose} aria-label="Закрити картку знахідки" className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white">
           <X className="h-4 w-4" />

@@ -63,7 +63,7 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
       onClick={onClose}
     >
       <div
-        className="w-full max-w-6xl max-h-[90vh] panel-window rounded-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-6xl max-h-[90vh] panel-window bestiary-modal-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-white/10">

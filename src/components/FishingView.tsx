@@ -1474,7 +1474,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   }
 
   return (
-    <div className="game-viewport relative w-screen h-screen overflow-hidden bg-[#060b09] select-none">
+    <div className="game-viewport dp-fishing-screen relative w-screen h-screen overflow-hidden bg-[#060b09] select-none">
       {/* Real Location Photo Backdrop when configured */}
       {location.backdropPhotoUrl && (
         <img

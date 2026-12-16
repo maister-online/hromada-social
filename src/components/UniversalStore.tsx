@@ -149,7 +149,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
   const goToSubcategories = () => setSubcategory(null);
 
   return (
-    <section className="absolute inset-0 z-40 overflow-hidden bg-[#080b08] text-white" aria-label="Універсальний магазин — купівля товарів">
+    <section className="universal-store-screen absolute inset-0 z-40 overflow-hidden bg-[#080b08] text-white" aria-label="Універсальний магазин — купівля товарів">
       <img src={asset("assets/city/UniversalStore.jpg")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-black/55 pointer-events-none" />
       <header className="relative z-10 flex items-center justify-between gap-3 border-b border-amber-200/20 bg-black/45 px-3 py-3 pt-[max(12px,env(safe-area-inset-top))] shadow-lg backdrop-blur-md">
