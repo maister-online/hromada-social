@@ -398,3 +398,254 @@
   background: linear-gradient(155deg,rgba(53,43,30,.97),rgba(14,12,10,.97)) !important;
   box-shadow: 0 8px 24px rgba(0,0,0,.58),inset 0 1px rgba(255,239,203,.08) !important;
 }
+
+
+/* -------------------------------------------------------------------------
+   GLOBAL DESIGN PASS — all interactive UI uses the same Polissia visual
+   language. World scenes, photographs, item artwork and 3D canvases remain
+   unchanged; every control and interface surface is brought into one system.
+   ------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+  --dp-surface-0: #0c0a08;
+  --dp-surface-1: #17130f;
+  --dp-surface-2: #241d15;
+  --dp-surface-3: #34291b;
+  --dp-paper-soft: #e5d7bc;
+  --dp-brass-line: rgba(190,148,75,.48);
+  --dp-brass-strong: rgba(214,177,105,.76);
+  --dp-focus: #e6c77f;
+}
+
+/* All app-level controls: one forged-metal material and consistent touch feel. */
+#root button,
+#root [role="button"],
+#root input[type="button"],
+#root input[type="submit"],
+#root input[type="reset"] {
+  color: var(--dp-paper-soft);
+  border-color: var(--dp-brass-line);
+  -webkit-tap-highlight-color: rgba(230,199,127,.14);
+}
+#root button:not(:disabled),
+#root [role="button"]:not([aria-disabled="true"]) {
+  text-shadow: 0 1px 2px rgba(0,0,0,.65);
+}
+#root button:focus-visible,
+#root [role="button"]:focus-visible,
+#root input:focus-visible,
+#root select:focus-visible,
+#root textarea:focus-visible {
+  outline: 2px solid var(--dp-focus) !important;
+  outline-offset: 2px !important;
+}
+#root button:disabled,
+#root [role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(.55);
+}
+
+/* Standardize every modal/dialog, including online, profile, admin and game
+   subsystems that do not use the original RPG panel class names. */
+#root [role="dialog"],
+#root [aria-modal="true"],
+#root .panel-window,
+#root .rpg-window,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .home-gallery-window,
+#root .city-chat-window,
+#root .amber-workshop-panel,
+#root .bestiary-modal-window,
+#root .journal-modal-window,
+#root .quest-modal-window,
+#root .inventory-modal-window {
+  color: var(--dp-paper-soft);
+  border-color: var(--dp-brass-line) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), inset 0 0 0 1px rgba(0,0,0,.34), 0 16px 44px rgba(0,0,0,.62);
+}
+#root [role="dialog"] > header,
+#root [aria-modal="true"] > header,
+#root .panel-window > header,
+#root .rpg-window > header {
+  border-color: rgba(190,148,75,.32) !important;
+  background: linear-gradient(90deg,rgba(91,65,32,.48),rgba(25,20,14,.78)) !important;
+}
+#root [role="dialog"] h1,
+#root [role="dialog"] h2,
+#root [role="dialog"] h3,
+#root [aria-modal="true"] h1,
+#root [aria-modal="true"] h2,
+#root [aria-modal="true"] h3 {
+  color: var(--dp-brass-hi);
+}
+
+/* All remaining buttons converge on the same dark timber / aged brass style.
+   Transparent scene controls retain their positioning and dimensions. */
+#root button {
+  border-color: var(--dp-brass-line);
+}
+#root button[class*="bg-emerald"],
+#root button[class*="bg-green"],
+#root button[class*="bg-amber"],
+#root button[class*="bg-yellow"],
+#root button[class*="bg-orange"],
+#root button[class*="bg-cyan"],
+#root button[class*="bg-blue"],
+#root button[class*="bg-indigo"],
+#root button[class*="bg-purple"],
+#root button[class*="bg-rose"],
+#root button[class*="bg-red"] {
+  border-color: var(--dp-brass-strong) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.10), 0 3px 10px rgba(0,0,0,.28);
+}
+#root button[class*="bg-emerald"]:not(:disabled),
+#root button[class*="bg-green"]:not(:disabled),
+#root button[class*="bg-cyan"]:not(:disabled),
+#root button[class*="bg-blue"]:not(:disabled),
+#root button[class*="bg-indigo"]:not(:disabled),
+#root button[class*="bg-purple"]:not(:disabled),
+#root button[class*="bg-rose"]:not(:disabled),
+#root button[class*="bg-red"]:not(:disabled) {
+  color: var(--dp-paper-soft) !important;
+  background: linear-gradient(155deg,#42372a,#1b1712 62%,#100e0b) !important;
+}
+#root button[class*="bg-amber"]:not(:disabled),
+#root button[class*="bg-yellow"]:not(:disabled),
+#root button[class*="bg-orange"]:not(:disabled) {
+  color: #f2dfb8 !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+
+/* Any remaining bordered UI card adopts the same forged frame. */
+#root [class*="border-white/"],
+#root [class*="border-emerald-"],
+#root [class*="border-green-"],
+#root [class*="border-amber-"],
+#root [class*="border-yellow-"],
+#root [class*="border-cyan-"],
+#root [class*="border-blue-"],
+#root [class*="border-slate-"] {
+  border-color: var(--dp-brass-line);
+}
+
+/* Forms across fishing, detector, trade, online and settings. */
+#root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#root select,
+#root textarea {
+  color: #f0e5d0;
+  background-color: #100d0a;
+  border-color: var(--dp-brass-line);
+  caret-color: var(--dp-brass-hi);
+}
+#root input::placeholder,
+#root textarea::placeholder {
+  color: rgba(216,205,183,.48);
+}
+#root input[type="checkbox"],
+#root input[type="radio"],
+#root input[type="range"],
+#root progress {
+  accent-color: #b88a49;
+}
+
+/* Tabs, segmented controls and category rails share one selected/unselected
+   treatment, regardless of which subsystem renders them. */
+#root [role="tab"],
+#root [role="tablist"] button,
+#root button[aria-pressed],
+#root button[aria-selected] {
+  border-color: var(--dp-brass-line);
+}
+#root [role="tab"][aria-selected="true"],
+#root [role="tab"][data-state="active"],
+#root button[aria-pressed="true"],
+#root button[aria-selected="true"] {
+  color: #f3dfb8 !important;
+  border-color: var(--dp-brass-strong) !important;
+  background: linear-gradient(180deg,rgba(190,148,75,.27),rgba(52,39,22,.92)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1), 0 2px 8px rgba(0,0,0,.25);
+}
+
+/* Common cards and nested panels, including systems that use arbitrary Tailwind
+   colors instead of the shared component classes. */
+#root [class*="rounded-xl"][class*="border"],
+#root [class*="rounded-2xl"][class*="border"],
+#root [class*="rounded-lg"][class*="border"] {
+  border-color: var(--dp-brass-line);
+}
+#root [class*="bg-white/"],
+#root [class*="bg-slate-"],
+#root [class*="bg-zinc-"],
+#root [class*="bg-stone-"] {
+  --tw-bg-opacity: .88;
+}
+
+/* Consistent separators, scrollbars and selection treatment throughout UI. */
+#root hr,
+#root [class*="border-b"],
+#root [class*="border-t"] {
+  border-color: rgba(190,148,75,.25);
+}
+#root * {
+  scrollbar-color: rgba(190,148,75,.65) rgba(12,10,8,.85);
+  scrollbar-width: thin;
+}
+#root *::-webkit-scrollbar { width: 7px; height: 7px; }
+#root *::-webkit-scrollbar-track { background: rgba(12,10,8,.82); }
+#root *::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(12,10,8,.9);
+  border-radius: 8px;
+  background: linear-gradient(180deg,#c09a5b,#624724);
+}
+#root ::selection { color: #21180c; background: rgba(230,199,127,.78); }
+
+/* Online chat, player profiles, admin tools and club screens use the same
+   materials without changing their live data or interactions. */
+#root .gameclub-screen,
+#root .gameclub-screen .club-table-view,
+#root .gameclub-screen .club-header-tools,
+#root .gameclub-screen .club-table-heading {
+  color: var(--dp-paper-soft);
+}
+#root .gameclub-screen .club-back,
+#root .gameclub-screen .club-sound,
+#root .gameclub-screen .club-tile-enter,
+#root .gameclub-screen .club-secondary,
+#root .gameclub-screen .club-play,
+#root .gameclub-screen .club-bet-controls button {
+  color: var(--dp-paper-soft) !important;
+  border-color: var(--dp-brass-line) !important;
+  background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
+}
+#root .gameclub-screen .club-tile-tag { color: var(--dp-brass-hi) !important; }
+#root .gameclub-screen .club-wallet,
+#root .gameclub-screen .club-table-heading {
+  border-color: var(--dp-brass-line) !important;
+  background: linear-gradient(180deg,#30271c,#12100d) !important;
+}
+
+/* Device update prompt is authored inline in main.tsx; these declarations
+   also cover any future app-generated status banner. */
+#root [role="status"],
+#root [role="alert"] {
+  border-color: var(--dp-brass-strong);
+}
+
+/* Respect mobile safe areas and reduced motion globally. */
+@media (max-width: 640px) {
+  #root [role="dialog"],
+  #root [aria-modal="true"] {
+    max-width: calc(100vw - 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *,
+  #root *::before,
+  #root *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
