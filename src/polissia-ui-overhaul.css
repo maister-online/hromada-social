@@ -1152,3 +1152,42 @@ html, body, #root {
   #root .dp-home-gallery .home-gallery-window { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); border-radius: 10px !important; }
   #root .dp-admin-modal { padding: 8px; }
 }
+
+
+/* Supplied UI kit assets: aged linen grain, forged panel metal and brass engraving. */
+#root .rpg-window,
+#root .panel-window,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .home-gallery-window,
+#root .city-chat-window {
+  background-image:
+    linear-gradient(155deg,rgba(45,35,22,.88),rgba(10,8,6,.93)),
+    url("../tex-parchment-linen (1).webp") !important;
+  background-size: 100% 100%, 360px auto !important;
+  background-repeat: no-repeat, repeat !important;
+  background-blend-mode: normal, soft-light !important;
+}
+#root .rpg-window-header,
+#root .bunker-dialog-topbar,
+#root .city-chat-window > header,
+#root .dp-inventory-screen .inventory-modal-window > :first-child {
+  background-image:
+    linear-gradient(90deg,rgba(91,65,32,.82),rgba(18,14,10,.96)),
+    url("/hromada-social/ui-kit/windows_panels/divider_ornate_gold.svg") !important;
+  background-size: 100% 100%, 100% 9px !important;
+  background-position: center, center bottom !important;
+  background-repeat: no-repeat !important;
+}
+#root .btn-primary-forged,
+#root .btn-primary-amber {
+  background-image: url("/hromada-social/ui-kit/buttons_tabs/btn_primary_normal.svg") !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+}
+#root .dp-inventory-screen .inventory-category-icon {
+  background-image: url("/hromada-social/ui-kit/slots_inventory/slot_normal.svg") !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important;
+}
