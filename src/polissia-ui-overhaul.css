@@ -2127,3 +2127,44 @@ html, body, #root {
     animation: none !important;
   }
 }
+
+
+/* Consistent tactile response and restrained window entrance motion. */
+@keyframes dp-window-enter {
+  from { opacity: 0; transform: translate3d(0,10px,0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+#root :is(.inventory-modal-window,.journal-modal-window,.quest-modal-window,
+  .bestiary-modal-window,.egypt-profile-window,.home-egypt-panel,
+  .city-detail-window,.amber-workshop-panel,.bunker-dialog) {
+  animation: dp-window-enter .2s ease-out both;
+  transform-origin: center;
+}
+#root :is(.inventory-category-tile,.inventory-subcategory-chip,
+  .inventory-content article,.universal-store-screen > div.grid > button,
+  .market-trading-screen button,.gameclub-screen .club-game-tile,
+  .dp-home-screen > div.absolute.bottom-\\[max\\(12px\\,env\\(safe-area-inset-bottom\\)\\)\\] button) {
+  transition: border-color .16s ease,background-color .16s ease,box-shadow .16s ease,
+    transform .12s ease,filter .16s ease;
+}
+#root :is(.inventory-category-tile,.inventory-subcategory-chip,
+  .universal-store-screen > div.grid > button,.gameclub-screen .club-game-tile):hover {
+  border-color: rgba(230,199,127,.78) !important;
+  filter: brightness(1.08);
+}
+#root :is(.inventory-category-tile,.inventory-subcategory-chip,
+  .universal-store-screen > div.grid > button,.gameclub-screen .club-game-tile):active {
+  transform: translateY(1px) scale(.995);
+}
+@media (prefers-reduced-motion: reduce) {
+  #root :is(.inventory-modal-window,.journal-modal-window,.quest-modal-window,
+    .bestiary-modal-window,.egypt-profile-window,.home-egypt-panel,
+    .city-detail-window,.amber-workshop-panel,.bunker-dialog) {
+    animation: none !important;
+  }
+  #root :is(.inventory-category-tile,.inventory-subcategory-chip,
+    .inventory-content article,.universal-store-screen > div.grid > button,
+    .market-trading-screen button,.gameclub-screen .club-game-tile) {
+    transition: none !important;
+  }
+}
