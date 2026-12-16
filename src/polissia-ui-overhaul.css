@@ -1054,3 +1054,101 @@ html, body, #root {
   #root .dp-inventory-screen .inventory-subcategory-chip { min-height: 35px; padding: 6px 9px; }
   #root .dp-home-screen .home-egypt-screen { min-height: 100dvh; }
 }
+
+
+/* Remaining gameplay and utility screens: controls only, no scene artwork tint. */
+#root .dp-fishing-screen .panel-window,
+#root .dp-fishing-screen .rpg-window,
+#root .dp-chapel-discovery .rpg-window,
+#root .dp-home-gallery .home-gallery-window,
+#root .dp-admin-modal [role="dialog"] {
+  color: #eadfc9;
+  border: 1px solid rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),inset 0 0 0 2px rgba(0,0,0,.28),0 16px 48px rgba(0,0,0,.64) !important;
+}
+#root .dp-fishing-screen .panel-window > :first-child,
+#root .dp-fishing-screen .rpg-window > :first-child,
+#root .dp-home-gallery .home-gallery-window > :first-child {
+  border-bottom-color: rgba(190,148,75,.4);
+}
+#root .dp-fishing-screen button[class*="btn-"],
+#root .dp-chapel-discovery button,
+#root .dp-home-gallery button,
+#root .dp-admin-modal button {
+  border-color: rgba(190,148,75,.5);
+}
+#root .dp-fishing-screen input,
+#root .dp-fishing-screen select,
+#root .dp-fishing-screen textarea,
+#root .dp-admin-modal input {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.46) !important;
+  background: #100d0a !important;
+}
+
+#root .dp-amber-screen header > div,
+#root .dp-amber-screen > div[class*="bottom"] > div,
+#root .dp-amber-screen [class*="rounded-xl"][class*="border"] {
+  border-color: rgba(190,148,75,.48) !important;
+  background-color: rgba(17,13,9,.88);
+  box-shadow: inset 0 1px rgba(255,239,203,.06),0 5px 18px rgba(0,0,0,.4);
+}
+#root .dp-amber-screen button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(58,44,27,.97),rgba(16,12,8,.97)) !important;
+}
+#root .dp-amber-screen button:disabled { opacity: .48; }
+
+#root .dp-mystic-screen button[aria-label],
+#root .dp-mystic-screen button[title] {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,42,28,.96),rgba(15,12,9,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.06),0 4px 14px rgba(0,0,0,.36);
+}
+#root .dp-mystic-screen [role="dialog"] {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+}
+
+#root .gameclub-screen {
+  color: #eadfc9;
+}
+#root .gameclub-screen .club-table-view,
+#root .gameclub-screen .club-table-heading {
+  color: #eadfc9;
+}
+#root .gameclub-screen button {
+  border-color: rgba(190,148,75,.48);
+}
+#root .gameclub-screen button.selected,
+#root .gameclub-screen button[class*="bg-amber"] {
+  color: #f0dfbd !important;
+  border-color: rgba(230,199,127,.76) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+#root .gameclub-screen [role="dialog"],
+#root .gameclub-screen [role="status"] > div {
+  border-color: rgba(190,148,75,.68) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12),0 12px 42px rgba(0,0,0,.64);
+}
+#root .dp-chapel-discovery .rpg-window,
+#root .dp-home-gallery .home-gallery-window {
+  border-radius: 12px !important;
+}
+#root .dp-home-gallery .home-gallery-window > div:first-of-type {
+  border-bottom-color: rgba(190,148,75,.42) !important;
+  background: linear-gradient(90deg,rgba(91,65,32,.34),rgba(12,10,8,.96)) !important;
+}
+#root .dp-admin-modal [role="dialog"] {
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18px);
+}
+@media (max-width: 420px) {
+  #root .dp-chapel-discovery .rpg-window { padding: 14px !important; }
+  #root .dp-home-gallery .home-gallery-window { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); border-radius: 10px !important; }
+  #root .dp-admin-modal { padding: 8px; }
+}
