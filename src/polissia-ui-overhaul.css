@@ -2244,3 +2244,81 @@ html, body, #root {
     animation: none !important;
   }
 }
+
+
+/* 2026 window-photo material: shared texture for outer and nested game windows. */
+:root {
+  --dp-window-photo: url('../2582b2dbe142810d7fd7bb6128b76d65.jpg');
+}
+
+/* Main window surfaces: photo covers the complete interior, beneath the
+   existing title bars, controls and content. A restrained dark veil protects
+   text contrast without hiding the Polissia scene. */
+#root :is(
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .home-egypt-panel,
+  .home-gallery-window,
+  .city-chat-window,
+  .city-detail-window,
+  .amber-workshop-panel,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window,
+  .title-menu-panel,
+  .dp-chapel-discovery .rpg-window,
+  .dp-fishing-screen .panel-window
+) {
+  background:
+    linear-gradient(0deg, rgba(8, 10, 9, .66), rgba(8, 10, 9, .48)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  background-blend-mode: normal, normal !important;
+}
+
+/* Nested cards/dialogs remain visually distinct while using the same photo. */
+#root :is(
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .home-egypt-panel,
+  .home-gallery-window,
+  .city-chat-window,
+  .city-detail-window,
+  .amber-workshop-panel,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window,
+  .title-menu-panel
+) :is(
+  .rounded-lg.border,
+  .rounded-xl.border,
+  [role="dialog"],
+  .panel-field,
+  .inventory-content article
+) {
+  background:
+    linear-gradient(0deg, rgba(5, 7, 6, .78), rgba(5, 7, 6, .66)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  background-blend-mode: normal, normal !important;
+}
+
+/* Preserve dedicated title/header strips and all existing button styling. */
+#root :is(
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .home-gallery-window,
+  .city-chat-window,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window
+) > :first-child {
+  background-color: rgba(13, 13, 11, .62);
+}
