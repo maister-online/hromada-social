@@ -15,7 +15,7 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[88vh] panel-window rounded-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-3xl max-h-[88vh] panel-window quest-modal-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
