@@ -649,3 +649,45 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Root typography and canvas backdrop: the same old-field-manual identity
+   persists even on loading, login, and screens outside the main game viewport. */
+html, body, #root {
+  background-color: #0c0a08;
+  color: #e5d7bc;
+}
+#root {
+  font-family: Georgia, "Times New Roman", serif;
+  text-rendering: optimizeLegibility;
+}
+#root button,
+#root input,
+#root select,
+#root textarea {
+  font-family: inherit;
+}
+#root .game-viewport {
+  background-color: #0c0a08;
+}
+
+/* Online access, login, chat and player management panels. */
+#root .city-chat-window,
+#root [class*="profile-modal"],
+#root [class*="ProfileModal"],
+#root [class*="admin-credits"],
+#root [class*="AdminCredits"],
+#root [class*="online-login"],
+#root [class*="OnlineLogin"] {
+  color: var(--dp-paper-soft, #e5d7bc) !important;
+  border-color: rgba(190,148,75,.52) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.11),transparent 58%),
+    linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 16px 44px rgba(0,0,0,.62) !important;
+}
+#root .city-chat-window [class*="bg-emerald"],
+#root .city-chat-window [class*="bg-green"],
+#root [class*="profile-modal"] [class*="bg-emerald"],
+#root [class*="ProfileModal"] [class*="bg-emerald"] {
+  background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
+}
