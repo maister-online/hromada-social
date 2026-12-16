@@ -224,3 +224,107 @@
   background: linear-gradient(145deg,rgba(66,52,34,.44),rgba(18,15,12,.78));
   box-shadow: inset 0 1px rgba(255,239,203,.045), 0 3px 10px rgba(0,0,0,.2);
 }
+
+
+/* Main menu: a compact field-manual plaque, with tactile forged controls. */
+#root .title-menu-panel {
+  padding: 14px !important;
+  border: 1px solid rgba(205,166,99,.72) !important;
+  border-radius: 8px !important;
+  background:
+    linear-gradient(90deg,rgba(224,190,126,.08),transparent 22%,transparent 78%,rgba(224,190,126,.08)),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),
+    linear-gradient(155deg,#30271b,#15120e 56%,#090807) !important;
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 1px rgba(255,235,193,.12), 0 20px 60px rgba(0,0,0,.75) !important;
+}
+#root .btn-primary-forged,
+#root .btn-field {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 6px !important;
+  background:
+    linear-gradient(180deg,rgba(255,239,203,.07),transparent 42%),
+    linear-gradient(145deg,#393027,#1b1712 58%,#100e0b) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.09), inset 0 -2px rgba(0,0,0,.42), 0 4px 12px rgba(0,0,0,.34) !important;
+}
+#root .btn-primary-forged:hover:not(:disabled),
+#root .btn-field:hover:not(:disabled) {
+  color: #ffe8b5 !important;
+  border-color: rgba(230,199,127,.95) !important;
+  background: linear-gradient(180deg,rgba(255,239,203,.12),transparent 44%),linear-gradient(145deg,#51402a,#211a12 60%,#100e0b) !important;
+}
+#root .btn-primary-forged:active:not(:disabled),
+#root .btn-field:active:not(:disabled) { transform: translateY(1px); }
+
+/* Top status strip: instrument-like readouts, without changing its layout or data. */
+#root .game-viewport > div[class*="fixed"][class*="top-0"][class*="z-[190]"] {
+  border-color: rgba(190,148,75,.34) !important;
+  background:
+    linear-gradient(180deg,rgba(56,44,29,.97),rgba(18,16,13,.96)) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.58), inset 0 1px rgba(255,239,203,.08) !important;
+}
+#root .game-viewport > div[class*="fixed"][class*="top-0"][class*="z-[190]"] button,
+#root .game-viewport > button[class*="fixed"][class*="right-2"] {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.5) !important;
+  background: linear-gradient(180deg,#393027,#17130f) !important;
+}
+
+/* Shop and trading: consistent aged timber, brass edging and readable cards. */
+#root [class*="UniversalStore"] { color: #eadfc9; }
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] {
+  background: radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.12),transparent 52%),#100e0b !important;
+}
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] > .relative.z-10 {
+  border-color: rgba(190,148,75,.42) !important;
+  background: linear-gradient(180deg,rgba(58,45,29,.96),rgba(19,16,12,.96)) !important;
+}
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] .group.relative {
+  border-color: rgba(190,148,75,.46) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.42) !important;
+}
+#root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] .group.relative > div:last-child {
+  background: linear-gradient(0deg,rgba(9,8,6,.98),rgba(15,12,9,.82) 72%,transparent) !important;
+}
+
+/* Outdoor trading scene controls are surfaced as brass-edged field equipment. */
+#root .map-hud-action,
+#root .map-hud-panel {
+  color: #e8ddc7 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,43,30,.97),rgba(14,12,10,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 6px 18px rgba(0,0,0,.48) !important;
+}
+#root .map-hud-panel h2,
+#root .map-hud-panel h3 { color: var(--dp-brass-hi) !important; }
+
+/* Consistent compact cards and separators in journal, quests, and inventory. */
+#root .journal-modal-window [class*="border-white/10"],
+#root .quest-modal-window [class*="border-white/10"],
+#root .inventory-modal-window [class*="border-white/10"] {
+  border-color: rgba(190,148,75,.26) !important;
+}
+#root .journal-modal-window [class*="bg-[#070d0a]"],
+#root .quest-modal-window [class*="bg-[#070d0a]"],
+#root .inventory-modal-window [class*="bg-[#070d0a]"] {
+  background-color: rgba(25,20,14,.88) !important;
+}
+#root .inventory-modal-window .inventory-category-grid button,
+#root .inventory-modal-window .inventory-subcategory-rail button {
+  border-color: rgba(190,148,75,.38) !important;
+  background: linear-gradient(145deg,rgba(67,51,30,.72),rgba(18,15,11,.94)) !important;
+  color: #eadfc9 !important;
+}
+#root .inventory-modal-window .inventory-section-heading {
+  color: var(--dp-brass-hi) !important;
+  border-bottom: 1px solid rgba(190,148,75,.28);
+  padding-bottom: 8px;
+}
+
+/* Avoid the ornamental frame overlapping devices with unusually small viewports. */
+@media (max-height: 560px) {
+  #root::after { inset: 1px; opacity: .58; }
+  #root .title-menu-panel { gap: 6px !important; padding: 9px !important; }
+  #root .title-menu-panel button { min-height: 40px !important; padding-block: 8px !important; }
+}
