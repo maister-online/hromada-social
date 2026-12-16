@@ -1,0 +1,311 @@
+/* Дике Полісся — unified modern visual system.
+   Visual layer only: no gameplay, save, economy, Firebase or navigation logic. */
+:root {
+  --dp-bg: #080d0b;
+  --dp-surface: rgba(13, 22, 18, .88);
+  --dp-surface-strong: rgba(10, 17, 14, .96);
+  --dp-surface-soft: rgba(231, 239, 229, .055);
+  --dp-line: rgba(215, 190, 135, .22);
+  --dp-line-strong: rgba(215, 190, 135, .42);
+  --dp-gold: #d9b878;
+  --dp-gold-bright: #f1d9a5;
+  --dp-green: #8fc7a4;
+  --dp-text: #f0f1e9;
+  --dp-muted: #aab5aa;
+  --dp-radius: 18px;
+  --dp-shadow: 0 24px 70px rgba(0, 0, 0, .48);
+}
+html, body, #root {
+  background: var(--dp-bg);
+  color: var(--dp-text);
+  font-family: Inter, "Exo 2", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+#root {
+  isolation: isolate;
+}
+#root h1, #root h2, #root h3, #root h4,
+#root .font-display, #root .game-title, #root .dialog-title {
+  font-family: "Exo 2", Inter, sans-serif !important;
+  letter-spacing: .015em;
+  text-transform: none;
+}
+#root button, #root input, #root select, #root textarea {
+  font-family: inherit;
+}
+#root button {
+  -webkit-tap-highlight-color: transparent;
+}
+#root button:focus-visible, #root [role="button"]:focus-visible {
+  outline: 2px solid var(--dp-gold-bright) !important;
+  outline-offset: 3px;
+}
+
+/* One coherent smoked-glass surface for every standard window. */
+#root .panel-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel {
+  color: var(--dp-text) !important;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(143, 199, 164, .10), transparent 38%),
+    linear-gradient(145deg, rgba(25, 36, 30, .97), rgba(9, 16, 13, .985)) !important;
+  border: 1px solid var(--dp-line-strong) !important;
+  border-radius: var(--dp-radius) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .075),
+    inset 0 0 0 1px rgba(0, 0, 0, .24),
+    var(--dp-shadow) !important;
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+}
+#root .panel-window h1, #root .panel-window h2, #root .panel-window h3,
+#root .bunker-dialog h1, #root .bunker-dialog h2,
+#root .city-detail-window h1, #root .city-detail-window h2,
+#root .home-egypt-panel h1, #root .home-egypt-panel h2 {
+  color: var(--dp-gold-bright) !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .42);
+}
+#root .panel-window p, #root .panel-window label,
+#root .bunker-dialog p, #root .city-detail-window p {
+  color: #d4ddd3;
+}
+#root .panel-window [class*="border-white/"],
+#root .bunker-dialog [class*="border-white/"],
+#root .city-detail-window [class*="border-white/"] {
+  border-color: rgba(220, 226, 213, .12) !important;
+}
+#root .panel-window input, #root .panel-window select,
+#root .panel-window textarea {
+  color: var(--dp-text) !important;
+  background: rgba(3, 9, 7, .72) !important;
+  border: 1px solid var(--dp-line) !important;
+  border-radius: 11px !important;
+  min-height: 44px;
+}
+#root .panel-window input:focus, #root .panel-window select:focus,
+#root .panel-window textarea:focus {
+  border-color: var(--dp-gold) !important;
+  box-shadow: 0 0 0 3px rgba(217, 184, 120, .12);
+  outline: none;
+}
+
+/* Modern controls: quiet surfaces, clear primary action, consistent touch size. */
+#root .panel-window button,
+#root .bunker-dialog button,
+#root .city-detail-window button,
+#root .home-egypt-panel button,
+#root .map-toolbar-button,
+#root .map-toolbar-icon,
+#root .map-dialog-primary,
+#root .map-dialog-secondary {
+  border-radius: 12px;
+  transition: transform .16s ease, background-color .18s ease,
+    border-color .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+#root .panel-window button:active:not(:disabled),
+#root .bunker-dialog button:active:not(:disabled),
+#root .map-toolbar-button:active:not(:disabled),
+#root .map-toolbar-icon:active:not(:disabled) {
+  transform: scale(.975);
+}
+#root .panel-window button[class*="bg-emerald"],
+#root .bunker-dialog button[class*="bg-emerald"] {
+  color: #08140d !important;
+  background: linear-gradient(135deg, #b5dfbd, #6eaa83) !important;
+  border: 1px solid rgba(226, 248, 224, .58) !important;
+  box-shadow: 0 7px 20px rgba(68, 135, 91, .18);
+}
+#root .panel-window button[class*="bg-amber"],
+#root .bunker-dialog button[class*="bg-amber"] {
+  color: #21190b !important;
+  background: linear-gradient(135deg, #f4dba5, #c69a58) !important;
+  border: 1px solid rgba(255, 237, 193, .6) !important;
+  box-shadow: 0 7px 20px rgba(198, 154, 88, .17);
+}
+#root .btn-field,
+#root .map-toolbar-button,
+#root .map-toolbar-icon,
+#root .map-dialog-secondary {
+  color: #e8eee6 !important;
+  background: linear-gradient(145deg, rgba(38, 53, 44, .88), rgba(13, 23, 18, .94)) !important;
+  border: 1px solid rgba(215, 226, 210, .16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 5px 16px rgba(0, 0, 0, .2);
+}
+#root .btn-field:hover:not(:disabled),
+#root .map-toolbar-button:hover:not(:disabled),
+#root .map-toolbar-icon:hover:not(:disabled) {
+  border-color: var(--dp-line-strong) !important;
+  filter: brightness(1.12);
+}
+#root .btn-primary-amber,
+#root .map-dialog-primary {
+  color: #21190b !important;
+  background: linear-gradient(135deg, #f3dba7, #c29450) !important;
+  border: 1px solid rgba(255, 238, 194, .62) !important;
+  box-shadow: 0 8px 22px rgba(191, 145, 70, .2), inset 0 1px 0 rgba(255,255,255,.45);
+}
+#root .btn-primary-emerald {
+  color: #08140d !important;
+  background: linear-gradient(135deg, #b4dfbd, #659b78) !important;
+  border: 1px solid rgba(225, 248, 224, .6) !important;
+  box-shadow: 0 8px 22px rgba(70, 132, 88, .2), inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+/* Title screen keeps its original high-resolution photographic artwork. */
+#root .title-menu-panel {
+  padding: 14px !important;
+  gap: 10px !important;
+  border: 1px solid rgba(236, 218, 176, .34) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(10, 17, 13, .78), rgba(7, 12, 10, .56)) !important;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  backdrop-filter: blur(16px) saturate(125%);
+}
+#root .title-menu-panel button {
+  min-height: 52px;
+  border-radius: 13px !important;
+  letter-spacing: .025em;
+  font-size: 14px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25);
+}
+#root .title-menu-panel button:hover { filter: brightness(1.08); }
+
+/* Inventory becomes a clean product catalogue; keep existing photos and item data. */
+#root .inventory-modal-window {
+  border-radius: 20px !important;
+}
+#root .inventory-modal-window img {
+  object-fit: cover;
+}
+#root .inventory-modal-window button[class*="text-left"][class*="border"] {
+  border: 1px solid rgba(215, 190, 135, .22) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, rgba(35, 48, 39, .92), rgba(12, 19, 15, .96)) !important;
+  color: #e9eee6 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 8px 22px rgba(0,0,0,.2) !important;
+}
+#root .inventory-modal-window button[class*="text-left"][class*="border"]:hover:not(:disabled) {
+  border-color: rgba(217, 184, 120, .55) !important;
+  filter: brightness(1.08);
+}
+#root .inventory-modal-window [class*="bg-[#070d0a]"],
+#root .inventory-modal-window [class*="bg-[#040706]"],
+#root .inventory-modal-window [class*="bg-[#0b130f]"] {
+  background-color: rgba(4, 10, 7, .64) !important;
+}
+#root .inventory-modal-window [class*="rounded-xl"][class*="border"] {
+  border-color: rgba(220, 226, 213, .12);
+}
+
+/* City and home overlays: preserve all existing scene photographs. */
+#root .city-detail-window {
+  background:
+    linear-gradient(145deg, rgba(24, 35, 28, .96), rgba(7, 13, 10, .97)) !important;
+}
+#root .home-egypt-panel {
+  background:
+    linear-gradient(145deg, rgba(24, 35, 28, .96), rgba(7, 13, 10, .97)) !important;
+}
+#root .home-egypt-screen > div[aria-hidden="true"] {
+  filter: saturate(.94) contrast(1.04);
+}
+#root .home-egypt-screen button,
+#root .city-detail-window button {
+  min-height: 40px;
+}
+
+/* Floating navigation: individual glass controls, not a heavy dock slab. */
+#root .game-primary-dock {
+  gap: 8px !important;
+}
+#root .game-primary-dock > .game-dock-button {
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  border: 1px solid rgba(230, 218, 185, .3) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, rgba(25, 39, 30, .88), rgba(7, 14, 10, .9)) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-shadow: none !important;
+}
+#root .game-primary-dock > .game-dock-button img {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+#root .game-primary-dock > .game-dock-button svg {
+  color: var(--dp-gold-bright) !important;
+  stroke: currentColor !important;
+}
+#root .game-primary-dock > .game-dock-button:hover,
+#root .game-primary-dock > .game-dock-button:focus-visible {
+  border-color: rgba(241, 217, 165, .72) !important;
+  background: linear-gradient(145deg, rgba(47, 67, 51, .96), rgba(13, 24, 17, .96)) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.4), 0 0 0 3px rgba(217,184,120,.08) !important;
+}
+@media (max-width: 640px) {
+  #root .game-primary-dock > .game-dock-button {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+}
+
+/* Location labels and map actions: high contrast over the photographic map. */
+#root .region-place-label {
+  border: 1px solid rgba(236, 218, 176, .3) !important;
+  border-radius: 8px !important;
+  background: rgba(5, 12, 8, .84) !important;
+  color: #f3ead7 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.34);
+  backdrop-filter: blur(9px);
+}
+#root .region-place-dot {
+  border: 2px solid rgba(255,255,255,.95);
+  box-shadow: 0 0 0 4px rgba(4, 10, 7, .48), 0 0 18px rgba(217,184,120,.42);
+}
+#root .map-toolbar-button,
+#root .map-toolbar-icon {
+  min-height: 44px;
+}
+#root .map-hud-panel {
+  border: 1px solid var(--dp-line-strong) !important;
+  border-radius: 16px !important;
+  background: rgba(7, 15, 10, .88) !important;
+  box-shadow: var(--dp-shadow);
+  backdrop-filter: blur(18px);
+}
+
+/* Responsive modal spacing, readable text, and safe-area protection. */
+@media (max-width: 640px) {
+  #root .panel-window,
+  #root .bunker-dialog,
+  #root .city-detail-window,
+  #root .home-egypt-panel {
+    border-radius: 16px !important;
+  }
+  #root .panel-window .p-5 { padding: 13px !important; }
+  #root .panel-window .px-5 { padding-left: 13px !important; padding-right: 13px !important; }
+  #root .panel-window .text-2xl { font-size: 1.18rem !important; }
+  #root .panel-window .text-xl { font-size: 1.06rem !important; }
+  #root .inventory-modal-window { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
