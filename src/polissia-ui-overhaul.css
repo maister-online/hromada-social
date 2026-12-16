@@ -2418,3 +2418,16 @@ html, body, #root {
 ) :is(input,textarea,select) {
   background-color: rgba(5, 7, 6, .86) !important;
 }
+
+
+/* Ensure the magnet editor's own floating panel receives the shared material. */
+#root .dp-magnet-editor {
+  background:
+    linear-gradient(rgba(7, 9, 8, .70), rgba(7, 9, 8, .70)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-admin-modal > div {
+  background:
+    linear-gradient(rgba(7, 9, 8, .68), rgba(7, 9, 8, .68)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
