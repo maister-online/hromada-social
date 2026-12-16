@@ -691,3 +691,103 @@ html, body, #root {
 #root [class*="ProfileModal"] [class*="bg-emerald"] {
   background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
 }
+
+
+/* FINAL COVERAGE PASS — consistent UI chrome for screens that use local
+   Tailwind markup rather than the shared modal classes. Keep world art intact. */
+#root .game-viewport [class*="rounded-"][class*="border"][class*="bg-"] {
+  border-color: rgba(190,148,75,.42) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.045), 0 4px 14px rgba(0,0,0,.22);
+}
+#root .game-viewport [class*="bg-black/"],
+#root .game-viewport [class*="bg-slate-950"],
+#root .game-viewport [class*="bg-gray-950"],
+#root .game-viewport [class*="bg-zinc-950"],
+#root .game-viewport [class*="bg-neutral-950"] {
+  background-color: rgba(13,11,9,.94) !important;
+}
+#root .game-viewport [class*="bg-emerald-950"],
+#root .game-viewport [class*="bg-green-950"],
+#root .game-viewport [class*="bg-slate-900"],
+#root .game-viewport [class*="bg-gray-900"],
+#root .game-viewport [class*="bg-zinc-900"] {
+  background-color: rgba(27,22,16,.94) !important;
+}
+#root .game-viewport [class*="text-emerald-"],
+#root .game-viewport [class*="text-green-"] {
+  color: #d9c49a !important;
+}
+#root .game-viewport [class*="text-slate-"],
+#root .game-viewport [class*="text-gray-"],
+#root .game-viewport [class*="text-zinc-"] {
+  color: #d8cdb7;
+}
+#root .game-viewport [class*="border-emerald-"],
+#root .game-viewport [class*="border-green-"] {
+  border-color: rgba(190,148,75,.42) !important;
+}
+
+/* Fishing and detector overlays: metal instrument panels, restrained labels,
+   and warm control accents. No canvas, water, map or equipment artwork is tinted. */
+#root .game-viewport [class*="sonar"],
+#root .game-viewport [class*="Sonar"],
+#root .game-viewport [class*="tension"],
+#root .game-viewport [class*="Tension"],
+#root .game-viewport [class*="detector-panel"],
+#root .game-viewport [class*="DetectorPanel"],
+#root .game-viewport [class*="fishing-hud"],
+#root .game-viewport [class*="FishingHud"] {
+  border-color: rgba(190,148,75,.48);
+}
+#root .game-viewport [class*="sonar"] button,
+#root .game-viewport [class*="Sonar"] button,
+#root .game-viewport [class*="detector-panel"] button,
+#root .game-viewport [class*="DetectorPanel"] button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
+}
+
+/* Chat bubbles, account actions, online status and profile subpanels. */
+#root .city-chat-window [class*="rounded-"][class*="bg-"],
+#root [class*="profile-modal"] [class*="rounded-"][class*="bg-"],
+#root [class*="ProfileModal"] [class*="rounded-"][class*="bg-"],
+#root [class*="online-login"] [class*="rounded-"][class*="bg-"],
+#root [class*="OnlineLogin"] [class*="rounded-"][class*="bg-"] {
+  border-color: rgba(190,148,75,.32) !important;
+}
+#root .city-chat-window textarea,
+#root .city-chat-window input,
+#root [class*="profile-modal"] input,
+#root [class*="online-login"] input {
+  color: #f0e5d0 !important;
+  background: #100d0a !important;
+  border-color: rgba(190,148,75,.5) !important;
+}
+
+/* Shared interaction states for icon-only controls and compact navigation. */
+#root .game-viewport button[aria-label],
+#root .game-viewport button[title] {
+  -webkit-tap-highlight-color: rgba(230,199,127,.12);
+}
+#root .game-viewport button[aria-label]:focus-visible,
+#root .game-viewport button[title]:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .game-viewport [role="progressbar"] {
+  border-color: rgba(190,148,75,.38);
+  accent-color: #b88a49;
+}
+
+/* Keep the game HUD legible on bright location photographs without changing
+   the photographs themselves. */
+#root .game-viewport [class*="fixed"][class*="z-"] > [class*="rounded-"][class*="bg-"] {
+  text-shadow: 0 1px 2px rgba(0,0,0,.72);
+}
+@media (max-width: 380px) {
+  #root .game-viewport [role="dialog"],
+  #root .game-viewport [aria-modal="true"] {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+  }
+}
