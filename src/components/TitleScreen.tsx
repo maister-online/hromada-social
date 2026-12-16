@@ -14,7 +14,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onContinue,
 }) => {
   return (
-    <div className="relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-transparent">
+    <div className="dp-title-screen relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-transparent">
 
       <img
         src={`${import.meta.env.BASE_URL}${encodeURIComponent('Надпис_Дике_Полісся_українською_1c88db2c_2K.jpg')}`}
