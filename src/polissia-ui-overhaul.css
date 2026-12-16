@@ -1926,3 +1926,50 @@ html, body, #root {
   color: #dfbd78 !important;
   background: rgba(8,7,5,.7) !important;
 }
+
+
+/* Amber workshop: the component is rendered inside the field scene and uses
+   .amber-workshop-panel as its real root (not a standalone dp-amber-screen). */
+#root .amber-workshop-panel {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.68) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(155deg,rgba(48,37,23,.97),rgba(14,13,9,.985)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.09),0 18px 48px rgba(0,0,0,.72) !important;
+}
+#root .amber-workshop-panel > div:first-child {
+  border-bottom-color: rgba(190,148,75,.48) !important;
+  background: linear-gradient(90deg,rgba(83,61,32,.58),rgba(19,16,11,.92)) !important;
+}
+#root .amber-workshop-panel :is(h3,b) { color: #f0d9a7; }
+#root .amber-workshop-panel section,
+#root .amber-workshop-panel article {
+  border-color: rgba(190,148,75,.28) !important;
+  border-radius: 7px !important;
+}
+#root .amber-workshop-panel :is(input,button) {
+  border-radius: 5px !important;
+  -webkit-tap-highlight-color: rgba(230,199,127,.14);
+}
+#root .amber-workshop-panel input {
+  border-color: rgba(190,148,75,.48) !important;
+  background: rgba(7,8,6,.78) !important;
+  color: #f0e5d0 !important;
+}
+#root .amber-workshop-panel button:not(:disabled) {
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 3px 10px rgba(0,0,0,.28);
+}
+#root .amber-workshop-panel button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .amber-workshop-panel button:disabled { filter: saturate(.55); }
+@media (max-width: 520px) {
+  #root .amber-workshop-panel {
+    border-radius: 7px !important;
+    max-height: calc(100dvh - 116px);
+  }
+  #root .amber-workshop-panel > div.min-h-0 {
+    padding: 10px !important;
+  }
+}
