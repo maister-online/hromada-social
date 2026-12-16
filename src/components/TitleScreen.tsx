@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface TitleScreenProps {
   menuVisible: boolean;
@@ -13,9 +13,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onNewGame,
   onContinue,
 }) => {
+  const [confirmNewGame, setConfirmNewGame] = useState(false);
+
+  const confirmStartNewGame = () => {
+    setConfirmNewGame(false);
+    onNewGame();
+  };
+
   return (
     <div className="dp-title-screen relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-transparent">
-
       <img
         src={`${import.meta.env.BASE_URL}${encodeURIComponent('Надпис_Дике_Полісся_українською_1c88db2c_2K.jpg')}`}
         alt="Заставка гри «Дике Полісся»"
@@ -37,7 +43,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           )}
           <button
             type="button"
-            onClick={onNewGame}
+            onClick={() => setConfirmNewGame(true)}
             className="btn-tactile btn-primary-forged min-h-[52px] px-7 py-3 font-bold text-sm rounded-xl cursor-pointer"
           >
             Нова гра
@@ -45,6 +51,43 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
       </main>
 
+      {confirmNewGame && (
+        <div className="dp-new-game-confirm fixed inset-0 z-[100] flex items-center justify-center p-4" role="presentation">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/75"
+            aria-label="Закрити підтвердження"
+            onClick={() => setConfirmNewGame(false)}
+          />
+          <section
+            className="dp-new-game-confirm-window relative z-10 w-full max-w-sm p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dp-new-game-confirm-title"
+          >
+            <h2 id="dp-new-game-confirm-title" className="mb-3 text-lg font-bold">Почати нову гру?</h2>
+            <p className="mb-5 text-sm leading-relaxed">
+              Поточний прогрес буде замінено новою грою. Ви впевнені, що хочете почати спочатку?
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                className="dp-confirm-cancel min-h-11 flex-1 rounded-lg px-4 py-2 font-semibold"
+                onClick={() => setConfirmNewGame(false)}
+              >
+                Скасувати
+              </button>
+              <button
+                type="button"
+                className="dp-confirm-accept min-h-11 flex-1 rounded-lg px-4 py-2 font-semibold"
+                onClick={confirmStartNewGame}
+              >
+                Так, почати
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };
