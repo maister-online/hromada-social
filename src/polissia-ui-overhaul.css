@@ -829,3 +829,53 @@ html, body, #root {
   #root .chapel-exploration-screen .chapel-title { font-size: 1.65rem; }
   #root .chapel-exploration-screen .chapel-description { font-size: .82rem; line-height: 1.45; }
 }
+
+
+/* Field locations: unify only their HUD and interaction chrome, never scenery. */
+#root .bunker-scene,
+#root .detector-game-screen {
+  color: #eadfc9;
+}
+#root .bunker-scene .bunker-dialog-backdrop,
+#root .detector-game-screen [class*="fixed"][class*="bg-black/"] {
+  backdrop-filter: blur(5px);
+}
+#root .bunker-scene .bunker-dialog-topbar {
+  color: #f0dfbd;
+  border-bottom: 1px solid rgba(190,148,75,.38);
+  background: linear-gradient(90deg,rgba(91,65,32,.55),rgba(22,18,13,.94)) !important;
+}
+#root .bunker-scene .bunker-npc-tag {
+  color: #f0dfbd;
+  border: 1px solid rgba(190,148,75,.52);
+  background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.94));
+  box-shadow: 0 3px 12px rgba(0,0,0,.48);
+}
+#root .detector-game-screen .detector-topbar {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.4) !important;
+  background: linear-gradient(90deg,rgba(35,28,20,.96),rgba(12,10,8,.9)) !important;
+}
+#root .detector-game-screen .rpg-window {
+  border: 1px solid rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+}
+#root .detector-game-screen button[class*="bg-amber"],
+#root .detector-game-screen button[class*="bg-yellow"],
+#root .bunker-scene button[class*="bg-amber"],
+#root .bunker-scene button[class*="bg-yellow"] {
+  color: #f0dfbd !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+  border-color: rgba(190,148,75,.68) !important;
+}
+#root .bunker-scene .panel-field,
+#root .detector-game-screen .panel-field {
+  color: #e7dbc3;
+  border-color: rgba(190,148,75,.4) !important;
+  background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.96)) !important;
+}
+#root .detector-game-screen .detector-topbar button,
+#root .bunker-scene .bunker-dialog-topbar button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.52) !important;
+}
