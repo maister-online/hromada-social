@@ -2603,3 +2603,37 @@ html, body, #root {
   border-color: rgba(190,198,201,.38) !important;
   background: rgba(8,11,13,.90) !important;
 }
+
+
+/* Title screen menu and new-game confirmation use the monochrome photo material. */
+#root .dp-title-screen .title-menu-panel,
+#root .dp-title-screen .dp-new-game-confirm-window {
+  color: #e6e8e9 !important;
+  border: 1px solid rgba(205,210,212,.48) !important;
+  background:
+    linear-gradient(rgba(8,10,11,.62),rgba(8,10,11,.76)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.08),0 18px 48px rgba(0,0,0,.55) !important;
+  backdrop-filter: blur(3px);
+}
+#root .dp-title-screen .title-menu-panel button,
+#root .dp-title-screen .dp-new-game-confirm-window button {
+  color: #edf0f1 !important;
+  border: 1px solid rgba(196,202,205,.48) !important;
+  background: rgba(20,24,27,.88) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.30) !important;
+}
+#root .dp-title-screen .title-menu-panel button:active,
+#root .dp-title-screen .dp-new-game-confirm-window button:active {
+  background: rgba(68,75,80,.94) !important;
+}
+#root .dp-title-screen .dp-new-game-confirm-window h2,
+#root .dp-title-screen .dp-new-game-confirm-window p {
+  color: #e6e8e9 !important;
+}
+#root .dp-title-screen .dp-new-game-confirm-window .dp-confirm-cancel {
+  background: rgba(35,39,42,.94) !important;
+}
+#root .dp-title-screen .dp-new-game-confirm-window .dp-confirm-accept {
+  background: rgba(66,74,80,.96) !important;
+}
