@@ -1282,3 +1282,84 @@ html, body, #root {
     min-height: 38px;
   }
 }
+
+
+/* Authentication and first-run profile screens use the same antique Polissia finish. */
+#root .dp-auth-screen {
+  isolation: isolate;
+  color: var(--dp-parchment, #e8ddc7) !important;
+  background:
+    radial-gradient(ellipse at 50% 12%,rgba(116,83,39,.22),transparent 58%),
+    linear-gradient(145deg,#17130d 0%,#090a07 58%,#17140d 100%) !important;
+}
+#root .dp-auth-screen .dp-auth-atmosphere {
+  opacity: .48;
+  background:
+    radial-gradient(ellipse at 50% 16%,rgba(166,119,54,.18),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(215,190,145,.018) 0 1px,transparent 1px 5px) !important;
+}
+#root .dp-auth-card {
+  border: 1px solid rgba(190,151,88,.48) !important;
+  border-radius: 18px !important;
+  background:
+    linear-gradient(145deg,rgba(48,38,24,.97),rgba(18,16,11,.985) 58%,rgba(30,25,16,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,232,188,.1),inset 0 0 0 4px rgba(9,8,5,.32),0 24px 70px rgba(0,0,0,.72) !important;
+}
+#root .dp-auth-card h1 {
+  color: #f0dfbd !important;
+  letter-spacing: .035em;
+  text-shadow: 0 2px 12px rgba(0,0,0,.7);
+}
+#root .dp-auth-card p,
+#root .dp-auth-card label { color: rgba(231,219,195,.76); }
+#root .dp-auth-card input {
+  min-height: 46px;
+  color: #f1e6d1 !important;
+  border: 1px solid rgba(177,143,88,.38) !important;
+  border-radius: 9px !important;
+  background: rgba(5,6,4,.72) !important;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.36);
+}
+#root .dp-auth-card input::placeholder { color: rgba(213,198,169,.42) !important; }
+#root .dp-auth-card input:focus {
+  border-color: #c9a66b !important;
+  box-shadow: 0 0 0 2px rgba(201,166,107,.16),inset 0 2px 8px rgba(0,0,0,.3) !important;
+}
+#root .dp-auth-card button:not(:disabled) {
+  transition: filter .16s ease,border-color .16s ease,transform .16s ease;
+}
+#root .dp-auth-card button[class*="bg-emerald"],
+#root .dp-auth-card button[class*="bg-amber"] {
+  color: #f7ead0 !important;
+  border: 1px solid rgba(206,169,105,.58) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(155deg,#76572e 0%,#4b351b 52%,#2a2013 100%) !important;
+  box-shadow: inset 0 1px rgba(255,235,193,.16),0 4px 12px rgba(0,0,0,.35) !important;
+}
+#root .dp-auth-card button[class*="bg-emerald"]:hover,
+#root .dp-auth-card button[class*="bg-amber"]:hover {
+  filter: brightness(1.16);
+}
+#root .dp-auth-card button:focus-visible {
+  outline: 2px solid #e4c17e;
+  outline-offset: 3px;
+}
+#root .dp-auth-card button[class*="bg-white"] {
+  border: 1px solid rgba(231,218,190,.5) !important;
+  border-radius: 9px !important;
+}
+#root .dp-auth-card [class*="border-white/10"],
+#root .dp-auth-card [class*="border-white/15"],
+#root .dp-auth-card [class*="border-white/20"] {
+  border-color: rgba(177,143,88,.28) !important;
+}
+#root .dp-auth-card [class*="bg-black/30"] { background: rgba(5,6,4,.55) !important; }
+#root .dp-auth-card [class*="text-emerald-300"] { color: #d2b47d !important; }
+#root .dp-auth-card [class*="text-white/"] { color: rgba(231,219,195,.62) !important; }
+@media (max-width: 420px) {
+  #root .dp-auth-card { padding: 20px !important; border-radius: 14px !important; }
+  #root .dp-auth-card h1 { font-size: 1.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .dp-auth-card button { transition: none !important; }
+}
