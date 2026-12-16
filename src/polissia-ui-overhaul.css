@@ -3298,3 +3298,60 @@ html, body, #root {
   background-image: none !important;
   border-color: var(--dp-window-edge) !important;
 }
+
+
+/* ===== BACKDROPS, LOCATION ENTRY AND FOUND-ITEM PRESENTATION ===== */
+/* The viewport/loading layer must not reveal the old olive/brown fallback. */
+#root .game-viewport {
+  background:
+    linear-gradient(rgba(8,11,14,.68),rgba(8,11,14,.74)),
+    var(--dp-window-photo) center / cover fixed no-repeat !important;
+}
+#root .dp-loading-screen,
+#root .dp-cloud-loading {
+  color: var(--dp-window-ink) !important;
+  border: 0 !important;
+  background:
+    linear-gradient(rgba(8,11,14,.58),rgba(8,11,14,.70)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  text-shadow: 0 2px 8px rgba(0,0,0,.9);
+}
+#root .dp-chapel-discovery {
+  background:
+    linear-gradient(rgba(7,10,13,.52),rgba(7,10,13,.70)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-chapel-discovery > [role="dialog"] {
+  background:
+    linear-gradient(rgba(8,11,14,.54),rgba(8,11,14,.68)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  border: 1px solid var(--dp-window-edge) !important;
+}
+#root .detector-result-backdrop,
+#root .detector-digging-backdrop {
+  background:
+    linear-gradient(rgba(7,10,13,.54),rgba(7,10,13,.70)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .detector-result-window {
+  color: var(--dp-window-ink) !important;
+  background:
+    linear-gradient(rgba(8,11,14,.52),rgba(8,11,14,.66)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  border: 1px solid var(--dp-window-edge) !important;
+}
+#root .detector-result-window :is(button,[class*="rounded-lg"][class*="bg-white"]) {
+  color: var(--dp-window-ink) !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root .detector-result-window :is([class*="bg-amber"],[class*="bg-emerald"],[class*="bg-green"],[class*="bg-yellow"],[class*="bg-orange"]) {
+  color: var(--dp-window-ink) !important;
+  background: rgba(25,30,34,.88) !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root .detector-result-window :is([class*="text-amber"],[class*="text-emerald"],[class*="text-green"],[class*="text-yellow"],[class*="text-orange"]) {
+  color: #dce1e4 !important;
+}
+#root .detector-result-window :is([class*="border-amber"],[class*="border-emerald"],[class*="border-green"],[class*="border-yellow"],[class*="border-orange"]) {
+  border-color: var(--dp-window-edge) !important;
+}
