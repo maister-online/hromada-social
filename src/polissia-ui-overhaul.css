@@ -1973,3 +1973,157 @@ html, body, #root {
     padding: 10px !important;
   }
 }
+
+
+/* Final pass: title, home HUD, map, amber field and detector controls.
+   All selectors below are taken from the current rendered components. */
+#root .dp-title-screen .title-menu-panel {
+  padding: 12px !important;
+  border: 1px solid rgba(190,148,75,.72);
+  border-radius: 9px;
+  background: linear-gradient(155deg,rgba(43,33,21,.9),rgba(10,10,8,.94));
+  box-shadow: inset 0 1px rgba(255,239,203,.12),0 16px 42px rgba(0,0,0,.58);
+  backdrop-filter: blur(8px);
+}
+#root .dp-title-screen .title-menu-panel button {
+  min-height: 50px;
+  border-radius: 6px !important;
+  border: 1px solid rgba(230,199,127,.58) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12),0 4px 12px rgba(0,0,0,.38);
+  letter-spacing: .045em;
+}
+#root .dp-title-screen .title-menu-panel button:focus-visible {
+  outline: 2px solid #f0d9a7 !important;
+  outline-offset: 3px;
+}
+#root .dp-home-screen > div.absolute.left-3 {
+  border: 1px solid rgba(190,148,75,.42);
+  background: linear-gradient(110deg,rgba(48,37,23,.92),rgba(10,12,9,.92)) !important;
+  color: #eadfc9;
+  box-shadow: 0 5px 18px rgba(0,0,0,.48);
+}
+#root .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] button {
+  min-height: 42px;
+  border: 1px solid rgba(190,148,75,.52) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(145deg,rgba(54,43,28,.96),rgba(13,14,10,.97)) !important;
+  color: #eadfc9 !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.38);
+}
+#root .dp-home-screen .home-egypt-panel > .rpg-window-header {
+  min-height: 48px;
+  background: linear-gradient(90deg,rgba(83,61,32,.9),rgba(18,16,11,.98)) !important;
+  border-bottom-color: rgba(190,148,75,.5) !important;
+}
+#root .dp-home-screen .home-egypt-panel :is(input,button) {
+  min-height: 38px;
+}
+#root .dp-home-screen .home-egypt-panel button:focus-visible,
+#root .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .polissia-map-interface .map-hud-action,
+#root .polissia-map-interface .map-hud-panel {
+  border-color: rgba(190,148,75,.58) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(145deg,rgba(45,37,25,.97),rgba(10,13,10,.98)) !important;
+  color: #eadfc9 !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 8px 22px rgba(0,0,0,.5) !important;
+}
+#root .polissia-map-interface .map-hud-action svg { color: #dfbd78; }
+#root .polissia-map-interface :is(button,[role="button"]):focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .dp-amber-screen header > div:first-child {
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 7px !important;
+  background: linear-gradient(145deg,rgba(48,37,23,.94),rgba(10,10,8,.94)) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.48);
+}
+#root .dp-amber-screen header button,
+#root .dp-amber-screen > div.absolute.bottom-\[max\(10px\,env\(safe-area-inset-bottom\)\)\] button {
+  border-color: rgba(190,148,75,.58) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(145deg,rgba(48,37,23,.96),rgba(10,10,8,.98)) !important;
+  color: #eadfc9 !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.42);
+}
+#root .dp-amber-screen :is(button,[role="button"]):focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .detector-game-screen .detector-topbar {
+  border-bottom-color: rgba(190,148,75,.52) !important;
+  background: linear-gradient(90deg,rgba(47,36,23,.96),rgba(9,13,10,.96)) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.38);
+}
+#root .detector-game-screen .detector-topbar button {
+  border-color: rgba(190,148,75,.48) !important;
+  border-radius: 6px !important;
+}
+#root .detector-game-screen .rpg-window {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.68) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(155deg,rgba(48,37,23,.98),rgba(14,13,9,.99)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 18px 48px rgba(0,0,0,.75) !important;
+}
+#root .dp-city-screen .city-detail-window {
+  border-color: rgba(190,148,75,.58) !important;
+  border-radius: 9px 9px 0 0 !important;
+  background: linear-gradient(155deg,rgba(48,37,23,.97),rgba(12,13,10,.99)) !important;
+  box-shadow: 0 -16px 48px rgba(0,0,0,.72) !important;
+}
+#root .dp-city-screen .city-detail-window > :first-child {
+  border-bottom: 1px solid rgba(190,148,75,.4);
+}
+#root :is(.city-market-photo-scene,.city-cafe-photo-scene,.city-restaurant-photo-scene,
+  .city-railway-photo-scene,.city-trade-photo-scene,.city-amber-workshop-photo-scene,
+  .city-warehouse-photo-scene,.city-hospital-photo-scene,.city-police-photo-scene)
+  > div.pointer-events-none.absolute.inset-x-0.top-0 {
+  padding-top: max(12px,env(safe-area-inset-top));
+}
+#root :is(.city-market-photo-scene,.city-restaurant-photo-scene,.city-railway-photo-scene,
+  .city-trade-photo-scene,.city-amber-workshop-photo-scene,.city-warehouse-photo-scene,
+  .city-hospital-photo-scene,.city-police-photo-scene)
+  > div.pointer-events-none.absolute.inset-x-0.top-0 > div:first-child {
+  border-color: rgba(190,148,75,.48) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(145deg,rgba(48,37,23,.9),rgba(10,10,8,.88)) !important;
+}
+#root .dp-city-screen :is(button,[role="button"]):focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root :is(.dp-title-screen,.dp-home-screen,.dp-city-screen,.dp-amber-screen,
+  .detector-game-screen,.polissia-map-interface,.gameclub-screen,.universal-store-screen,
+  .market-trading-screen) :is(button,[role="button"]) {
+  -webkit-tap-highlight-color: rgba(230,199,127,.14);
+}
+@media (max-width: 520px) {
+  #root .dp-title-screen .title-menu-panel { max-width: min(310px,calc(100vw - 32px)); }
+  #root .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] {
+    right: 8px;
+    left: 8px;
+    gap: 6px;
+  }
+  #root .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] button {
+    min-height: 40px;
+    padding-inline: 9px !important;
+    font-size: 10px !important;
+  }
+  #root .dp-city-screen .city-detail-window {
+    max-height: 76dvh !important;
+    padding: 12px 12px max(16px,env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root :is(.dp-title-screen,.dp-home-screen,.dp-city-screen,.dp-amber-screen,
+    .detector-game-screen,.polissia-map-interface,.gameclub-screen,.universal-store-screen,
+    .market-trading-screen) :is(button,[role="button"]) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
