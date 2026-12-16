@@ -59,7 +59,7 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
       onClick={embedded ? undefined : onClose}
     >
       <div
-        className={embedded ? "h-full min-h-[480px] w-full panel-window rounded-xl overflow-hidden flex flex-col" : "w-full max-w-5xl max-h-[90vh] panel-window rounded-2xl overflow-hidden flex flex-col"}
+        className={embedded ? "h-full min-h-[480px] w-full panel-window journal-modal-window rounded-xl overflow-hidden flex flex-col" : "w-full max-w-5xl max-h-[90vh] panel-window journal-modal-window rounded-2xl overflow-hidden flex flex-col"}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
