@@ -3355,3 +3355,45 @@ html, body, #root {
 #root .detector-result-window :is([class*="border-amber"],[class*="border-emerald"],[class*="border-green"],[class*="border-yellow"],[class*="border-orange"]) {
   border-color: var(--dp-window-edge) !important;
 }
+
+
+/* CITY PHOTO SCENES — keep the actual market/shop location photograph visible
+   behind the interactive store windows. The window content remains readable. */
+#root .city-market-photo-scene .market-trading-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .city-market-photo-scene .market-trading-screen > header,
+#root .city-market-photo-scene .market-trading-screen > div:not([class*="absolute"]) {
+  background-color: rgba(10, 13, 15, .58) !important;
+  background-image: none !important;
+  backdrop-filter: blur(3px);
+}
+#root .city-market-photo-scene .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div {
+  background: linear-gradient(155deg,rgba(24,28,30,.78),rgba(10,12,14,.84)) !important;
+  backdrop-filter: blur(5px);
+}
+#root .city-market-photo-scene .market-trading-screen [role="dialog"] {
+  background: linear-gradient(155deg,rgba(35,39,41,.88),rgba(12,15,17,.92)) !important;
+}
+#root .universal-store-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .universal-store-screen > header {
+  background: linear-gradient(90deg,rgba(28,32,34,.78),rgba(10,13,15,.82)) !important;
+  backdrop-filter: blur(4px);
+}
+#root .universal-store-screen > div {
+  background: transparent !important;
+  background-image: none !important;
+}
+#root .universal-store-screen > div.grid > button,
+#root .universal-store-screen > div:not(.grid) button,
+#root .universal-store-screen article {
+  background-color: rgba(17,21,23,.68) !important;
+  background-image: none !important;
+  backdrop-filter: blur(3px);
+}
