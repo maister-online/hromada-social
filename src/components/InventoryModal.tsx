@@ -248,6 +248,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dp-inventory-title"
         className="w-full max-w-6xl max-h-[94dvh] panel-window inventory-modal-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
@@ -261,7 +264,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 className="inventory-backpack-mark h-16 w-12 shrink-0 rounded-lg border border-[#b6a778]/50 bg-[#07100c] object-cover shadow-lg"
               />
               <div>
-                <h2 className="font-display text-xl sm:text-2xl font-black text-slate-100">ПОЛЬОВИЙ РЮКЗАК</h2>
+                <h2 id="dp-inventory-title" className="font-display text-xl sm:text-2xl font-black text-slate-100">ПОЛЬОВИЙ РЮКЗАК</h2>
                 <p className="inventory-header-kicker mt-1 text-[9px] uppercase tracking-[0.18em]">СПОРЯДЖЕННЯ · ЗАПАСИ · ЗНАХІДКИ</p>
               </div>
             </div>
