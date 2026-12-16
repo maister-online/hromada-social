@@ -2431,3 +2431,103 @@ html, body, #root {
     linear-gradient(rgba(7, 9, 8, .68), rgba(7, 9, 8, .68)),
     var(--dp-window-photo) center / cover no-repeat !important;
 }
+
+
+/* Monochrome Polissia window system: final override over legacy green/brown skins. */
+:root {
+  --dp-window-ink: #e5e5e2;
+  --dp-window-muted: #b7b8b5;
+  --dp-window-edge: rgba(205, 208, 207, .42);
+  --dp-window-dark: rgba(12, 14, 15, .88);
+}
+
+/* Normalize all established game-window shells to one photo material. */
+#root :is(
+  .inventory-modal-window,.journal-modal-window,.quest-modal-window,
+  .bestiary-modal-window,.egypt-profile-window,.home-egypt-panel,
+  .home-gallery-window,.city-chat-window,.city-detail-window,
+  .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
+  .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.detector-game-screen .rpg-window,
+  .dp-chapel-discovery .rpg-window,
+  .universal-store-screen,.market-trading-screen,
+  .gameclub-screen .club-card-back,.gameclub-screen .club-game-tile,
+  .gameclub-screen .club-playing-card,
+  .city-cafe-photo-scene .pointer-events-auto.absolute.flex.flex-col
+) {
+  color: var(--dp-window-ink) !important;
+  background:
+    linear-gradient(rgba(8, 10, 11, .70), rgba(8, 10, 11, .70)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  border-color: var(--dp-window-edge) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 16px 42px rgba(0,0,0,.48) !important;
+}
+
+/* Neutral charcoal treatment for headers and nested panels. */
+#root :is(
+  .inventory-modal-window,.journal-modal-window,.quest-modal-window,
+  .bestiary-modal-window,.egypt-profile-window,.home-egypt-panel,
+  .home-gallery-window,.city-chat-window,.city-detail-window,
+  .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
+  .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.detector-game-screen .rpg-window,
+  .dp-chapel-discovery .rpg-window
+) :is(
+  header, [class*="header"], [class*="topbar"],
+  .panel-field, .inventory-content article,
+  .rounded-lg.border, .rounded-xl.border, .rounded-2xl.border,
+  [role="dialog"]
+) {
+  color: var(--dp-window-ink) !important;
+  background:
+    linear-gradient(rgba(15, 17, 18, .82), rgba(15, 17, 18, .82)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  border-color: rgba(190, 194, 194, .30) !important;
+}
+
+/* Remove legacy olive, forest-green and brown panel fills inside windows. */
+#root :is(
+  .inventory-modal-window,.journal-modal-window,.quest-modal-window,
+  .bestiary-modal-window,.egypt-profile-window,.home-egypt-panel,
+  .home-gallery-window,.city-chat-window,.city-detail-window,
+  .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
+  .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.detector-game-screen .rpg-window,
+  .dp-chapel-discovery .rpg-window,.universal-store-screen,
+  .market-trading-screen,.gameclub-screen
+) :is(
+  [class*="bg-emerald"],[class*="bg-green"],[class*="bg-lime"],
+  [class*="bg-amber"],[class*="bg-yellow"],[class*="bg-orange"],
+  [class*="bg-stone"],[class*="bg-yellow-"],
+  [style*="background"]
+) {
+  background-color: rgba(17, 19, 20, .76) !important;
+  color: var(--dp-window-ink) !important;
+}
+
+/* Neutralize legacy colored typography and button skins without changing layout. */
+#root :is(
+  .inventory-modal-window,.journal-modal-window,.quest-modal-window,
+  .bestiary-modal-window,.egypt-profile-window,.home-egypt-panel,
+  .home-gallery-window,.city-chat-window,.city-detail-window,
+  .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
+  .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.detector-game-screen .rpg-window,
+  .dp-chapel-discovery .rpg-window,.universal-store-screen,
+  .market-trading-screen,.gameclub-screen
+) :is(h1,h2,h3,h4,p,label,small,span,strong) {
+  text-shadow: none;
+}
+#root :is(
+  .inventory-modal-window,.journal-modal-window,.quest-modal-window,
+  .bestiary-modal-window,.egypt-profile-window,.home-egypt-panel,
+  .home-gallery-window,.city-chat-window,.city-detail-window,
+  .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
+  .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.detector-game-screen .rpg-window,
+  .dp-chapel-discovery .rpg-window,.universal-store-screen,
+  .market-trading-screen,.gameclub-screen
+) :is(button,[role="button"]) {
+  color: #e6e7e5 !important;
+  border-color: rgba(190, 194, 194, .38) !important;
+}
