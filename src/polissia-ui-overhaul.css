@@ -2168,3 +2168,79 @@ html, body, #root {
     transition: none !important;
   }
 }
+
+
+/* Remaining modal families and the dedicated chapel exploration HUD. */
+#root .dp-chapel-discovery .rpg-window {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.68) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(155deg,rgba(48,37,23,.98),rgba(14,13,9,.99)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 18px 48px rgba(0,0,0,.75) !important;
+}
+#root .dp-chapel-discovery .rpg-window h2 { color: #f0d9a7 !important; }
+#root .dp-chapel-discovery .rpg-window > div.rounded-lg {
+  border: 1px solid rgba(190,148,75,.24);
+  background: rgba(7,8,6,.42) !important;
+}
+#root .dp-chapel-discovery .rpg-window button {
+  border-radius: 5px !important;
+  border-color: rgba(190,148,75,.5) !important;
+}
+#root .dp-chapel-discovery .rpg-window button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .home-gallery-window {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(35,29,20,.98),rgba(10,12,9,.99)) !important;
+}
+#root .home-gallery-window > div:first-child {
+  border-bottom-color: rgba(190,148,75,.42) !important;
+  background: linear-gradient(90deg,rgba(68,51,29,.88),rgba(13,14,10,.96)) !important;
+}
+#root .home-gallery-window :is(input,button) {
+  border-radius: 5px !important;
+}
+#root .home-gallery-window button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .chapel-exploration-screen .chapel-info-panel {
+  border-top: 1px solid rgba(190,148,75,.52);
+  background: linear-gradient(180deg,rgba(18,17,12,0),rgba(15,13,9,.92) 28%,rgba(10,10,8,.98)) !important;
+  color: #eadfc9;
+}
+#root .chapel-exploration-screen .chapel-info-panel :is(button,[role="button"]) {
+  border-color: rgba(190,148,75,.5) !important;
+  border-radius: 6px !important;
+}
+#root .chapel-exploration-screen .chapel-info-panel :is(button,[role="button"]):focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .bunker-scene .bunker-dialog {
+  border-color: rgba(190,148,75,.62) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(155deg,rgba(40,32,21,.98),rgba(10,12,9,.99)) !important;
+}
+#root .bunker-scene .bunker-dialog-topbar {
+  border-bottom-color: rgba(190,148,75,.45) !important;
+  background: linear-gradient(90deg,rgba(75,56,31,.88),rgba(12,14,10,.98)) !important;
+}
+#root .bunker-scene .bunker-dialog .panel-field {
+  border-color: rgba(190,148,75,.26) !important;
+  background: rgba(8,9,7,.48) !important;
+}
+#root :is(.home-gallery-window,.dp-chapel-discovery .rpg-window,
+  .bunker-scene .bunker-dialog,.dp-fishing-screen .panel-window) {
+  animation: dp-window-enter .2s ease-out both;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root :is(.home-gallery-window,.dp-chapel-discovery .rpg-window,
+    .bunker-scene .bunker-dialog,.dp-fishing-screen .panel-window) {
+    animation: none !important;
+  }
+}
