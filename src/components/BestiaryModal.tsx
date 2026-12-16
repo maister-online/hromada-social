@@ -63,12 +63,15 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dp-bestiary-title"
         className="w-full max-w-6xl max-h-[90vh] panel-window bestiary-modal-window rounded-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-white/10">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
+            <h2 id="dp-bestiary-title" className="font-display text-xl sm:text-2xl font-bold text-slate-100">
               Поліський бестіарій фауни та мутантів
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
