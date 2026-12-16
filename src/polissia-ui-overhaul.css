@@ -1529,7 +1529,7 @@ html, body, #root {
 }
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
-  .egypt-profile-window,[role="dialog"],[aria-modal="true"]) {
+  .egypt-profile-window) {
   color: var(--dp-window-paper) !important;
   border: 1px solid var(--dp-window-brass) !important;
   border-image: none !important;
@@ -1634,7 +1634,7 @@ html, body, #root {
 @media (max-width: 420px) {
   #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
     .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
-    .egypt-profile-window,[role="dialog"],[aria-modal="true"]) {
+    .egypt-profile-window) {
     border-radius: 9px !important;
   }
 }
