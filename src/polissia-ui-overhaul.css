@@ -879,3 +879,178 @@ html, body, #root {
   color: #eadfc9 !important;
   border-color: rgba(190,148,75,.52) !important;
 }
+
+
+/* -------------------------------------------------------------------------
+   Complete screen coverage: shared antique-polished UI chrome.
+   Photo scenes, map artwork, illustrations, gameplay canvases and 3D assets
+   remain untouched; only controls, panels and readable interface surfaces
+   receive the shared dark timber / aged brass treatment.
+   ------------------------------------------------------------------------- */
+
+#root .dp-inventory-screen .inventory-modal-window {
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg,#211a12 0%,#100d09 58%,#080705 100%) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12), inset 0 0 0 3px rgba(0,0,0,.38), 0 22px 70px rgba(0,0,0,.78) !important;
+}
+#root .dp-inventory-screen .inventory-modal-window > :first-child {
+  border-bottom-color: rgba(190,148,75,.4) !important;
+  background: linear-gradient(90deg,rgba(91,65,32,.38),rgba(20,16,11,.96)) !important;
+}
+#root .dp-inventory-screen .inventory-category-tile,
+#root .dp-inventory-screen .inventory-subcategory-chip {
+  color: #e8dcc5 !important;
+  border-color: rgba(190,148,75,.38) !important;
+  background: linear-gradient(155deg,rgba(55,43,28,.94),rgba(17,14,10,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.055),0 3px 10px rgba(0,0,0,.2);
+}
+#root .dp-inventory-screen .inventory-category-tile.is-active,
+#root .dp-inventory-screen .inventory-subcategory-chip.is-active {
+  color: #f5e6c5 !important;
+  border-color: rgba(230,199,127,.86) !important;
+  background: linear-gradient(155deg,#69502d,#342517 58%,#171009) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.16),0 0 0 1px rgba(230,199,127,.12),0 5px 16px rgba(0,0,0,.32);
+}
+#root .dp-inventory-screen .inventory-category-icon {
+  color: #e4c58c;
+  border: 1px solid rgba(190,148,75,.32);
+  background: rgba(0,0,0,.3);
+}
+#root .dp-inventory-screen .inventory-content section > div,
+#root .dp-inventory-screen .inventory-content article {
+  border-color: rgba(190,148,75,.28);
+}
+#root .dp-inventory-screen input,
+#root .dp-inventory-screen select {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.45) !important;
+  background-color: #100d0a !important;
+}
+#root .dp-inventory-screen button:focus-visible,
+#root .dp-profile-screen button:focus-visible,
+#root .universal-store-screen button:focus-visible,
+#root .market-trading-screen button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+
+#root .dp-world-map-screen {
+  background: #090806;
+}
+#root .dp-world-map-screen > button,
+#root .dp-world-map-screen [role="dialog"] button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,42,28,.96),rgba(15,12,9,.97)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 4px 14px rgba(0,0,0,.36);
+}
+#root .dp-world-map-screen [role="dialog"],
+#root .dp-world-map-screen [aria-modal="true"] {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.56) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+}
+#root .dp-world-map-screen button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+
+#root .dp-city-screen button,
+#root .dp-home-screen button {
+  -webkit-tap-highlight-color: rgba(230,199,127,.12);
+}
+#root .dp-city-screen button:not([class*="bg-amber"]):not([class*="text-"]),
+#root .dp-home-screen button:not([class*="bg-amber"]):not([class*="text-"]) {
+  border-color: rgba(190,148,75,.38);
+}
+#root .dp-city-screen [role="dialog"],
+#root .dp-home-screen [role="dialog"],
+#root .dp-home-screen .rpg-window {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 16px 48px rgba(0,0,0,.62);
+}
+#root .dp-home-screen .rpg-window-header {
+  border-bottom-color: rgba(190,148,75,.42) !important;
+  background: linear-gradient(90deg,#594326,#2a2116 58%,#17120c) !important;
+}
+#root .dp-home-screen .home-egypt-action,
+#root .dp-home-screen button[class*="border-amber"] {
+  color: #f0dfbd !important;
+  border-color: rgba(190,148,75,.64) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+
+#root .market-trading-screen [role="dialog"],
+#root .market-trading-screen [class*="rounded-"][class*="border-"]:not(article) {
+  border-color: rgba(190,148,75,.42);
+}
+#root .market-trading-screen [role="dialog"] {
+  color: #eadfc9;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 14px 42px rgba(0,0,0,.62);
+}
+#root .market-trading-screen input,
+#root .market-trading-screen select,
+#root .market-trading-screen textarea {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.48) !important;
+  background-color: rgba(16,13,10,.94) !important;
+}
+#root .market-trading-screen button:not([class*="text-[#"]) {
+  -webkit-tap-highlight-color: rgba(230,199,127,.12);
+}
+
+#root .universal-store-screen header {
+  border-bottom-color: rgba(190,148,75,.48) !important;
+  background: linear-gradient(90deg,rgba(77,56,31,.92),rgba(18,14,10,.96)) !important;
+}
+#root .universal-store-screen button {
+  border-color: rgba(190,148,75,.48);
+}
+#root .universal-store-screen button[class*="rounded-2xl"] {
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 8px 24px rgba(0,0,0,.46);
+}
+#root .universal-store-screen button[class*="bg-amber"],
+#root .universal-store-screen button[class*="bg-yellow"] {
+  color: #f0dfbd !important;
+  border-color: rgba(230,199,127,.7) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
+
+#root .dp-profile-screen > div:not([class*="backdrop"]) {
+  border-color: rgba(190,148,75,.58) !important;
+}
+#root .dp-profile-screen [role="tablist"] button,
+#root .dp-profile-screen button[class*="rounded"] {
+  border-color: rgba(190,148,75,.42);
+}
+#root .dp-profile-screen input,
+#root .dp-profile-screen textarea {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.48) !important;
+  background: #100d0a !important;
+}
+
+#root .city-chat-window {
+  color: #eadfc9;
+  border-color: rgba(190,148,75,.56) !important;
+  background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 10px 36px rgba(0,0,0,.48);
+}
+#root .city-chat-window > header,
+#root .city-chat-window > div:first-child {
+  border-color: rgba(190,148,75,.36);
+}
+@media (max-width: 420px) {
+  #root .dp-inventory-screen { padding: max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)); }
+  #root .dp-inventory-screen .inventory-modal-window { max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); border-radius: 10px !important; }
+  #root .dp-inventory-screen .inventory-category-grid { gap: 6px; padding: 8px; }
+  #root .dp-inventory-screen .inventory-category-tile { min-height: 54px; padding: 6px 7px; gap: 7px; }
+  #root .dp-inventory-screen .inventory-category-icon { width: 34px; height: 34px; }
+  #root .dp-inventory-screen .inventory-subcategory-rail { gap: 6px; padding: 7px 8px; }
+  #root .dp-inventory-screen .inventory-subcategory-chip { min-height: 35px; padding: 6px 9px; }
+  #root .dp-home-screen .home-egypt-screen { min-height: 100dvh; }
+}
