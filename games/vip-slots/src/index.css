@@ -175,3 +175,78 @@
     0 3px 8px rgba(0,0,0,.5);
   filter: brightness(1.08);
 }
+
+
+/* Дике Полісся: antique interface layer for the embedded VIP slot games.
+   Reel artwork, symbols, bonus scenes, animations and game behavior stay untouched. */
+.dp-antique-slot {
+  --slot-ink: #100d0b;
+  --slot-iron: #282522;
+  --slot-paper: #d8c7a1;
+  --slot-brass: #bd9148;
+  --slot-brass-hi: #e6c77f;
+  color: #eadfc9 !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(188,145,72,.12), transparent 52%),
+    linear-gradient(155deg,#211c16 0%,#100e0b 62%,#080705 100%) !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+}
+.dp-antique-slot header {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.46) !important;
+  background: linear-gradient(180deg,rgba(53,42,28,.98),rgba(17,14,10,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.09),0 5px 18px rgba(0,0,0,.55) !important;
+}
+.dp-antique-slot [class*="rounded-"][class*="border"] {
+  border-color: rgba(190,148,75,.42) !important;
+}
+.dp-antique-slot [class*="bg-black/"],
+.dp-antique-slot [class*="bg-[#0"],
+.dp-antique-slot [class*="bg-[#1"] {
+  background-color: rgba(15,12,8,.88) !important;
+}
+.dp-antique-slot [class*="text-amber-"],
+.dp-antique-slot [class*="text-yellow-"] {
+  color: #e6c77f !important;
+}
+.dp-antique-slot [class*="text-emerald-"] {
+  color: #c9b58a !important;
+}
+.dp-antique-slot button:not(.cabinet-start-btn) {
+  border-color: rgba(190,148,75,.48) !important;
+  border-radius: 9px !important;
+  color: #eadfc9;
+  transition: filter .16s ease,border-color .16s ease;
+}
+.dp-antique-slot button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 3px;
+}
+.dp-antique-slot button[class*="bg-amber"],
+.dp-antique-slot button[class*="bg-yellow"],
+.dp-antique-slot button[class*="bg-emerald"] {
+  color: #f4e6ca !important;
+  border: 1px solid rgba(220,183,116,.72) !important;
+  background: linear-gradient(155deg,#76572e 0%,#4b351b 52%,#241a10 100%) !important;
+  box-shadow: inset 0 1px rgba(255,235,193,.16),0 4px 12px rgba(0,0,0,.38) !important;
+}
+.dp-antique-slot [role="dialog"] > div {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.72) !important;
+  background: linear-gradient(155deg,#302719,#17130d 58%,#0d0b08) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 18px 58px rgba(0,0,0,.76) !important;
+}
+.dp-antique-slot input,
+.dp-antique-slot select {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.5) !important;
+  background: rgba(8,7,5,.72) !important;
+}
+.dp-antique-slot input[type="range"] { accent-color: #c49a55; }
+.dp-antique-slot ::selection { background: rgba(189,145,72,.35); color: #fff0d0; }
+@media (max-width: 420px) {
+  .dp-antique-slot header { padding-inline: 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-antique-slot button { transition: none !important; }
+}
