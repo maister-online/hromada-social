@@ -1,0 +1,201 @@
+/* Дике Полісся — unified antique field-journal interface.
+   Presentation-only layer: does not change game state, gameplay logic or scene artwork. */
+:root {
+  --dp-ink: #100d0b;
+  --dp-iron: #282522;
+  --dp-iron-hi: #494139;
+  --dp-paper: #d8c7a1;
+  --dp-paper-ink: #332719;
+  --dp-brass: #bd9148;
+  --dp-brass-hi: #e6c77f;
+  --dp-muted: #b9aa8d;
+  --dp-line: rgba(205, 169, 104, .34);
+  --dp-shadow: 0 18px 54px rgba(0,0,0,.72);
+}
+
+/* Screen-wide hairline frame. It is an overlay only and never captures touch. */
+#root::after {
+  content: "";
+  position: fixed;
+  inset: 4px;
+  z-index: 90;
+  pointer-events: none;
+  border: 1px solid rgba(190, 148, 75, .42);
+  box-shadow:
+    inset 0 0 0 1px rgba(12, 10, 8, .82),
+    inset 0 0 0 3px rgba(190, 148, 75, .10),
+    0 0 0 1px rgba(0,0,0,.38);
+  background:
+    linear-gradient(var(--dp-brass),var(--dp-brass)) left 8px top 0 / 34px 2px no-repeat,
+    linear-gradient(var(--dp-brass),var(--dp-brass)) right 8px top 0 / 34px 2px no-repeat,
+    linear-gradient(var(--dp-brass),var(--dp-brass)) left 8px bottom 0 / 34px 2px no-repeat,
+    linear-gradient(var(--dp-brass),var(--dp-brass)) right 8px bottom 0 / 34px 2px no-repeat,
+    linear-gradient(90deg,rgba(230,199,127,.55),transparent 70%) left top / 1px 42px no-repeat,
+    linear-gradient(180deg,rgba(230,199,127,.55),transparent 70%) left top / 42px 1px no-repeat,
+    linear-gradient(270deg,rgba(230,199,127,.55),transparent 70%) right top / 1px 42px no-repeat,
+    linear-gradient(180deg,rgba(230,199,127,.55),transparent 70%) right top / 42px 1px no-repeat,
+    linear-gradient(90deg,rgba(230,199,127,.42),transparent 70%) left bottom / 1px 42px no-repeat,
+    linear-gradient(0deg,rgba(230,199,127,.42),transparent 70%) left bottom / 42px 1px no-repeat,
+    linear-gradient(270deg,rgba(230,199,127,.42),transparent 70%) right bottom / 1px 42px no-repeat,
+    linear-gradient(0deg,rgba(230,199,127,.42),transparent 70%) right bottom / 42px 1px no-repeat;
+}
+
+/* One consistent material language for every interactive surface. */
+#root .rpg-window,
+#root .panel-window,
+#root .panel-field,
+#root .bunker-dialog,
+#root .city-detail-window,
+#root .egypt-profile-window,
+#root .home-egypt-panel,
+#root .home-gallery-window,
+#root .city-chat-window,
+#root .title-menu-panel {
+  color: #eadfc9 !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(188,145,72,.12), transparent 52%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 1px, transparent 1px 5px),
+    linear-gradient(155deg, #302b28 0%, #1c1917 46%, #0d0b0a 100%) !important;
+  border-color: rgba(190,148,75,.56) !important;
+  box-shadow: inset 0 1px 0 rgba(255,239,203,.075), inset 0 0 0 1px rgba(0,0,0,.55), var(--dp-shadow) !important;
+}
+
+/* Headings read like engraved labels; body copy stays calm and legible. */
+#root .rpg-window h1,
+#root .rpg-window h2,
+#root .rpg-window h3,
+#root .panel-window h1,
+#root .panel-window h2,
+#root .panel-window h3,
+#root .bunker-dialog h1,
+#root .bunker-dialog h2,
+#root .city-detail-window h1,
+#root .city-detail-window h2,
+#root .home-gallery-window h1,
+#root .home-gallery-window h2,
+#root .title-menu-panel h1,
+#root .title-menu-panel h2 {
+  color: var(--dp-brass-hi) !important;
+  font-family: Cinzel, Georgia, serif !important;
+  letter-spacing: .045em;
+  text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 18px rgba(189,145,72,.16);
+}
+#root .rpg-window p,
+#root .panel-window p,
+#root .bunker-dialog p,
+#root .city-detail-window p,
+#root .home-gallery-window p {
+  color: #d8cdb7;
+}
+
+/* Aged-brass controls, with distinct hover, pressed, disabled and focus states. */
+#root .rpg-window button,
+#root .panel-window button,
+#root .bunker-dialog button,
+#root .city-detail-window button,
+#root .home-gallery-window button,
+#root .title-menu-panel button,
+#root .city-chat-window button {
+  transition: filter .14s ease, transform .12s ease, border-color .14s ease, box-shadow .14s ease;
+}
+#root .rpg-window button:hover:not(:disabled),
+#root .panel-window button:hover:not(:disabled),
+#root .bunker-dialog button:hover:not(:disabled),
+#root .city-detail-window button:hover:not(:disabled),
+#root .home-gallery-window button:hover:not(:disabled),
+#root .title-menu-panel button:hover:not(:disabled),
+#root .city-chat-window button:hover:not(:disabled) {
+  filter: brightness(1.14);
+  border-color: rgba(230,199,127,.88) !important;
+}
+#root .rpg-window button:active:not(:disabled),
+#root .panel-window button:active:not(:disabled),
+#root .bunker-dialog button:active:not(:disabled),
+#root .title-menu-panel button:active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(.96);
+}
+#root .rpg-window button:disabled,
+#root .panel-window button:disabled,
+#root .bunker-dialog button:disabled,
+#root .title-menu-panel button:disabled { opacity: .48; filter: saturate(.55); }
+#root .rpg-window button:focus-visible,
+#root .panel-window button:focus-visible,
+#root .bunker-dialog button:focus-visible,
+#root .home-gallery-window button:focus-visible,
+#root .title-menu-panel button:focus-visible,
+#root .city-chat-window button:focus-visible {
+  outline: 2px solid var(--dp-brass-hi) !important;
+  outline-offset: 2px;
+}
+
+/* Inputs, selects and text areas use the same dark forged-metal inset. */
+#root .rpg-window input,
+#root .rpg-window select,
+#root .rpg-window textarea,
+#root .panel-window input,
+#root .panel-window select,
+#root .panel-window textarea,
+#root .bunker-dialog input,
+#root .bunker-dialog textarea,
+#root .city-chat-window input {
+  color: #f0e5d0 !important;
+  background: linear-gradient(180deg,#100e0c,#080706) !important;
+  border: 1px solid rgba(190,148,75,.48) !important;
+  border-radius: 5px !important;
+  accent-color: var(--dp-brass-hi);
+}
+#root .rpg-window input::placeholder,
+#root .panel-window input::placeholder,
+#root .city-chat-window input::placeholder { color: rgba(216,205,183,.48) !important; }
+
+/* Inventory slots: keep item art untouched; frame the cells, not the contents. */
+#root .inventory-modal-window button[class*="text-left"][class*="border"] {
+  background: linear-gradient(145deg,rgba(48,42,37,.97),rgba(13,11,10,.99)) !important;
+  border-color: rgba(190,148,75,.48) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.06), 0 5px 14px rgba(0,0,0,.38);
+}
+#root .inventory-modal-window button[class*="text-left"][class*="border"]:hover:not(:disabled) {
+  border-color: var(--dp-brass-hi) !important;
+}
+
+/* Map controls and chat are interface chrome; map photography/art remains unchanged. */
+#root .map-toolbar-button,
+#root .map-toolbar-icon,
+#root .map-dialog-primary,
+#root .map-dialog-secondary,
+#root .mystic-location-interface .mystic-map-back {
+  color: #eadfc9 !important;
+  background: linear-gradient(180deg,#39332d,#171411) !important;
+  border: 1px solid rgba(190,148,75,.62) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07), 0 4px 12px rgba(0,0,0,.48) !important;
+}
+#root .map-dialog-primary { color: #241a0c !important; background: linear-gradient(180deg,#e6c77f,#a97835) !important; }
+#root .region-place-label {
+  color: #f0e5d0 !important;
+  background: rgba(13,10,8,.9) !important;
+  border-color: rgba(190,148,75,.58) !important;
+}
+
+/* Keep the left navigation rail visually light over the playable scene. */
+#root .game-primary-dock > .game-dock-button svg { color: var(--dp-brass-hi) !important; stroke: var(--dp-brass-hi) !important; }
+#root .game-primary-dock > .game-dock-button img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.9)); }
+#root .game-primary-dock > .game-dock-button:focus-visible { outline: 2px solid var(--dp-brass-hi) !important; outline-offset: 1px; }
+
+/* Small phones: frame and decoration never steal usable screen area. */
+@media (max-width: 640px) {
+  #root::after { inset: 2px; border-width: 1px; }
+  #root .rpg-window,
+  #root .panel-window,
+  #root .home-gallery-window,
+  #root .city-chat-window { max-width: calc(100vw - 12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .rpg-window button,
+  #root .panel-window button,
+  #root .bunker-dialog button,
+  #root .city-detail-window button,
+  #root .home-gallery-window button,
+  #root .title-menu-panel button,
+  #root .city-chat-window button { transition: none !important; }
+}
