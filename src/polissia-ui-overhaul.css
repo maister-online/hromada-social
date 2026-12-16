@@ -2900,3 +2900,52 @@ html, body, #root {
 #root .dp-city-screen :is(.city-detail-window,.city-chat-window) :is(h1,h2,h3,p,span,label,small,strong) {
   color: #e1e4e5 !important;
 }
+
+
+/* Final city-specific hard-coded hex/inline surfaces missed by utility-token rules. */
+#root .dp-city-screen > header > div,
+#root .dp-city-screen > header > button,
+#root .dp-city-screen > div[class*="bottom-"][class*="rounded-2xl"] {
+  color: #e7e9e9 !important;
+  border-color: var(--dp-city-edge) !important;
+  background:
+    linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.82)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+#root .dp-city-screen [class*="bg-[#14231a]"] {
+  color: #e7e9e9 !important;
+  background-color: #171b1e !important;
+}
+#root .dp-city-screen .market-trading-screen article.pointer-events-auto > div.relative.flex {
+  color: #e5e8e9 !important;
+  border-color: var(--dp-city-edge) !important;
+  background: linear-gradient(rgba(12,15,17,.82),rgba(12,15,17,.90)) !important;
+}
+#root .dp-city-screen .market-trading-screen article.pointer-events-auto > div.relative.flex > div[class*="w-["] {
+  border-color: var(--dp-city-edge) !important;
+  background-color: #111518 !important;
+}
+#root .dp-city-screen .market-trading-screen article.pointer-events-auto :is(
+  [class*="border-[#"],[class*="text-[#"],[class*="bg-[#"]
+) {
+  color: #e0e4e5 !important;
+  border-color: rgba(202,208,211,.34) !important;
+}
+#root .dp-city-screen .market-trading-screen article.pointer-events-auto [class*="bg-[linear-gradient"] {
+  background-image: none !important;
+  background-color: rgba(17,20,23,.90) !important;
+}
+#root .dp-city-screen .city-hospital-photo-scene [class*="border-[#"],
+#root .dp-city-screen .city-hospital-photo-scene [class*="bg-[#"],
+#root .dp-city-screen .city-hospital-photo-scene [class*="text-[#"],
+#root .dp-city-screen .city-warehouse-photo-scene [class*="border-amber"],
+#root .dp-city-screen .city-warehouse-photo-scene [class*="bg-amber"],
+#root .dp-city-screen .city-warehouse-photo-scene [class*="text-amber"] {
+  color: #e3e6e7 !important;
+  border-color: var(--dp-city-edge) !important;
+}
+#root .dp-city-screen .city-hospital-photo-scene [class*="bg-[#"],
+#root .dp-city-screen .city-warehouse-photo-scene [class*="bg-[#"] {
+  background-color: rgba(18,21,23,.88) !important;
+  background-image: none !important;
+}
