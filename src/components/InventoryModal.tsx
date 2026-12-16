@@ -307,7 +307,11 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 border-b border-amber-100/15 pb-3">
+                <div className="flex items-center gap-3 border-b border-amber-100/15 pb-3">
+                  <button type="button" onClick={() => setMenuLevel('categories')}
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 text-[11px] font-bold text-amber-100/80">
+                    <ArrowLeft className="h-4 w-4" /> Усі розділи
+                  </button>
                   <span className="text-[10px] uppercase tracking-[.18em] text-amber-200/70">Розділ рюкзака</span>
                   <span className="text-xs font-bold text-[#f0dfbd]">{INVENTORY_GROUPS.find((group) => group.id === activeGroup)?.label}</span>
                 </div>
