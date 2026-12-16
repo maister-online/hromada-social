@@ -128,7 +128,7 @@ export const MagnetSearchEditor: React.FC<{ locationId: string; locationName: st
         <circle r=".32" fill="#facc15" stroke="#111" strokeWidth=".3" vectorEffect="non-scaling-stroke" />
       </g>}
     </svg>
-    <div className={`absolute left-2 top-[76px] z-50 ${panelOpen ? 'w-[min(94vw,390px)]' : 'w-11'}`} onPointerDown={e => e.stopPropagation()}>
+    <div className={`dp-magnet-editor absolute left-2 top-[76px] z-50 ${panelOpen ? 'w-[min(94vw,390px)]' : 'w-11'}`} onPointerDown={e => e.stopPropagation()}>
       {panelOpen ? <div className="rounded-xl border border-amber-200/40 bg-[#090f0c]/95 p-3 text-white shadow-2xl backdrop-blur-md">
         <div className="flex items-center justify-between gap-2"><b className="text-xs text-amber-100">МАГНІТНИЙ ПОШУК · {locationName.toUpperCase()}</b>
           <button type="button" onClick={() => setPanelOpen(false)} className="h-9 w-9 rounded-lg border border-white/20">⌃</button></div>
