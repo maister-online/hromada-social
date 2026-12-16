@@ -2143,7 +2143,7 @@ html, body, #root {
 #root :is(.inventory-category-tile,.inventory-subcategory-chip,
   .inventory-content article,.universal-store-screen > div.grid > button,
   .market-trading-screen button,.gameclub-screen .club-game-tile,
-  .dp-home-screen > div.absolute.bottom-\\[max\\(12px\\,env\\(safe-area-inset-bottom\\)\\)\\] button) {
+  .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] button) {
   transition: border-color .16s ease,background-color .16s ease,box-shadow .16s ease,
     transform .12s ease,filter .16s ease;
 }
