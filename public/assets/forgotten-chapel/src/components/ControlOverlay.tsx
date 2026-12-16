@@ -40,7 +40,7 @@ export function ControlOverlay({ detector, emptyDigNotice, onDig }: ControlOverl
 
       <div className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-3 right-4 flex items-end justify-between">
         <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onDig}
-          className={"pointer-events-auto flex h-[68px] w-[68px] items-center justify-center rounded-full border text-[11px] font-black tracking-wide shadow-xl active:scale-95 " + (detector.canDig ? 'border-amber-100 bg-amber-400 text-[#1b170c]' : 'border-white/30 bg-[#111713]/75 text-white backdrop-blur-sm')}
+          className={"chapel-dig-button pointer-events-auto flex h-[68px] w-[68px] items-center justify-center rounded-full border text-[11px] font-black tracking-wide shadow-xl active:scale-95 " + (detector.canDig ? 'border-amber-100 bg-amber-400 text-[#1b170c]' : 'border-white/30 bg-[#111713]/75 text-white backdrop-blur-sm')}
           aria-label="Копати">КОПАТИ</button>
       </div>
 
