@@ -79,7 +79,7 @@ export default function App() {
   const handleEmptyDig = useCallback(() => setEmptyDigNotice(true), []);
 
   return (
-    <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#0e1410]">
+    <main className="chapel-3d-shell relative h-[100dvh] w-screen overflow-hidden bg-[#0e1410]">
       {contextError ? (
         <div className="flex h-full w-full items-center justify-center bg-[#121914] px-6 text-center text-sm text-[#d8e0d4]">
           WebGL тимчасово недоступний. Перезавантажте гру або увімкніть апаратне прискорення графіки.
