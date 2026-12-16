@@ -221,6 +221,7 @@ interface DetectorBunkerViewProps {
   mapImageUrl: string;
   locationId: string;
   locationName: string;
+  clearPhotoOverlay?: boolean;
   gameState: SaveState;
   muted: boolean;
   onFindLoot: (item: LootItemDef, entry: FoundLootEntry) => void;
@@ -234,6 +235,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   mapImageUrl,
   locationId,
   locationName,
+  clearPhotoOverlay = false,
   gameState,
   muted,
   onFindLoot,
@@ -952,7 +954,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
               draggable={false}
               className="block h-full w-full object-cover"
             />
-            <div className={`pointer-events-none absolute inset-0 ${locationId === 'zone-7' ? 'bg-transparent' : 'bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]'}`} />
+            <div className={`pointer-events-none absolute inset-0 ${clearPhotoOverlay || locationId === 'zone-7' ? 'bg-transparent' : 'bg-[linear-gradient(180deg,rgba(4,8,6,.10),transparent_30%,rgba(4,8,6,.22))]'}`} />
             
             {(
               <div
