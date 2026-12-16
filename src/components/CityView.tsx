@@ -179,7 +179,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   };
 
   return (
-    <main className="city-location-screen fixed inset-0 z-[95] isolate h-[100dvh] w-screen overflow-hidden bg-[#080d0b] text-white">
+    <main className="city-location-screen dp-city-screen fixed inset-0 z-[95] isolate h-[100dvh] w-screen overflow-hidden bg-[#080d0b] text-white">
       <div className="absolute inset-0 z-0">
         {!imageFailed ? (
           <img key={CITY_IMAGE_URL} src={CITY_IMAGE_URL} alt="Міська локація Рокитне" draggable={false} fetchPriority="high" decoding="async" onError={() => setImageFailed(true)} className="absolute inset-0 h-full w-full select-none object-cover object-center" />
