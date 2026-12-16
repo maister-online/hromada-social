@@ -3113,3 +3113,188 @@ html, body, #root {
   color: #edf0f2 !important;
   border: 1px solid var(--dp-window-edge) !important;
 }
+
+
+/* ===== WHOLE-GAME WINDOW AUDIT FIX — backpack, home and every nested window =====
+   This is deliberately centralized here so future windows inherit one material.
+   The location artwork behind the windows is not changed. */
+:root {
+  --dp-window-photo-overlay: rgba(8, 11, 14, .58);
+  --dp-window-card: rgba(18, 22, 26, .90);
+  --dp-window-card-soft: rgba(24, 29, 33, .82);
+  --dp-window-edge: rgba(198, 207, 212, .42);
+  --dp-window-ink: #e5e9eb;
+  --dp-window-muted: #b9c1c6;
+}
+
+/* Actual large surfaces: the full panel, not only its title bar. */
+#root :is(
+  .inventory-modal-window,
+  .home-egypt-panel,
+  .home-gallery-window,
+  .inventory-content,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .city-detail-window,
+  .city-chat-window,
+  .amber-workshop-panel,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window,
+  .dp-window-photo-surface,
+  .dp-new-game-confirm-window,
+  .dp-hospital-card,
+  .dp-admin-modal,
+  .dp-magnet-editor,
+  .universal-store-screen,
+  .market-trading-screen,
+  [role="dialog"]
+) {
+  color: var(--dp-window-ink) !important;
+  border-color: var(--dp-window-edge) !important;
+  background:
+    linear-gradient(rgba(8, 11, 14, .66), rgba(8, 11, 14, .72)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 16px 42px rgba(0,0,0,.48) !important;
+}
+
+/* Backpack: explicitly target the visible dialog shell and every internal section. */
+#root .dp-inventory-screen .inventory-modal-window {
+  background:
+    linear-gradient(rgba(8, 11, 14, .58), rgba(8, 11, 14, .68)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  border: 1px solid var(--dp-window-edge) !important;
+}
+#root .dp-inventory-screen .inventory-modal-window > :is(div,header) {
+  border-color: var(--dp-window-edge) !important;
+}
+#root .dp-inventory-screen .inventory-navigation,
+#root .dp-inventory-screen .inventory-content,
+#root .dp-inventory-screen .inventory-item-navigation {
+  background: rgba(12, 16, 19, .54) !important;
+  color: var(--dp-window-ink) !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root .dp-inventory-screen .inventory-category-tile,
+#root .dp-inventory-screen .inventory-subcategory-chip,
+#root .dp-inventory-screen .inventory-content :is(section,article),
+#root .dp-inventory-screen .inventory-content :is(button,[class*="rounded-xl"][class*="border"],[class*="rounded-lg"][class*="border"]) {
+  color: var(--dp-window-ink) !important;
+  background: var(--dp-window-card) !important;
+  border-color: var(--dp-window-edge) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035) !important;
+}
+#root .dp-inventory-screen .inventory-backpack-mark {
+  border-color: var(--dp-window-edge) !important;
+  background: rgba(12,16,19,.84) !important;
+  filter: grayscale(.82) contrast(1.04);
+}
+#root .dp-inventory-screen :is(button,[role="button"]) {
+  border-color: var(--dp-window-edge) !important;
+}
+#root .dp-inventory-screen :is(input,select,textarea) {
+  color: var(--dp-window-ink) !important;
+  background: rgba(7, 10, 13, .88) !important;
+  border-color: var(--dp-window-edge) !important;
+}
+
+/* Home: every room panel, its heading strip, controls and tabs share the same kit. */
+#root .dp-home-screen .home-egypt-panel {
+  background:
+    linear-gradient(rgba(8, 11, 14, .58), rgba(8, 11, 14, .68)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  border: 1px solid var(--dp-window-edge) !important;
+}
+#root .dp-home-screen .home-egypt-panel :is(header,.rpg-window-header) {
+  color: var(--dp-window-ink) !important;
+  background: rgba(25, 30, 34, .88) !important;
+  background-image: none !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root .dp-home-screen :is(.home-egypt-panel,.home-gallery-window) :is(button,[role="button"]) {
+  color: var(--dp-window-ink) !important;
+  background: var(--dp-window-card-soft) !important;
+  background-image: none !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root .dp-home-screen > div[aria-hidden="true"] ~ :is(div,button) {
+  --dp-home-ui-edge: var(--dp-window-edge);
+}
+#root .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] button {
+  color: var(--dp-window-ink) !important;
+  background: rgba(22, 27, 31, .90) !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root .dp-home-screen .home-egypt-panel :is(h1,h2,h3,h4,p,span,strong,small,label) {
+  color: var(--dp-window-ink) !important;
+}
+
+/* Normalize old palette classes inside every actual window, including dialogs nested
+   inside a window. Preserve semantic red/green status only outside window surfaces. */
+#root :is(
+  .inventory-modal-window,.dp-inventory-screen [role="dialog"],
+  .home-egypt-panel,.home-gallery-window,.journal-modal-window,
+  .quest-modal-window,.bestiary-modal-window,.egypt-profile-window,
+  .city-detail-window,.city-chat-window,.amber-workshop-panel,
+  .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
+  .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.universal-store-screen,.market-trading-screen
+) :is(
+  [class*="bg-amber"],[class*="bg-yellow"],[class*="bg-orange"],
+  [class*="bg-emerald"],[class*="bg-green"],[class*="bg-lime"],
+  [class*="bg-stone"],[class*="bg-cyan"],[class*="bg-teal"],
+  [class*="bg-[#"],[class*="bg-[linear-gradient"]
+) {
+  color: var(--dp-window-ink) !important;
+  background-color: var(--dp-window-card) !important;
+  background-image: none !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root :is(
+  .inventory-modal-window,.dp-inventory-screen [role="dialog"],
+  .home-egypt-panel,.home-gallery-window,.journal-modal-window,
+  .quest-modal-window,.bestiary-modal-window,.egypt-profile-window,
+  .city-detail-window,.city-chat-window,.amber-workshop-panel,
+  .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
+  .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.universal-store-screen,.market-trading-screen
+) :is(
+  [class*="text-amber"],[class*="text-yellow"],[class*="text-orange"],
+  [class*="text-emerald"],[class*="text-green"],[class*="text-lime"],
+  [class*="text-stone"],[class*="text-cyan"],[class*="text-teal"]
+) {
+  color: #d9dfe2 !important;
+}
+#root :is(
+  .inventory-modal-window,.dp-inventory-screen [role="dialog"],
+  .home-egypt-panel,.home-gallery-window,.journal-modal-window,
+  .quest-modal-window,.bestiary-modal-window,.egypt-profile-window,
+  .city-detail-window,.city-chat-window,.amber-workshop-panel,
+  .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
+  .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
+  .dp-magnet-editor,.universal-store-screen,.market-trading-screen
+) :is(
+  [class*="border-amber"],[class*="border-yellow"],[class*="border-orange"],
+  [class*="border-emerald"],[class*="border-green"],[class*="border-lime"],
+  [class*="border-cyan"],[class*="border-teal"],[class*="ring-amber"],
+  [class*="ring-green"]
+) {
+  border-color: var(--dp-window-edge) !important;
+  --tw-ring-color: var(--dp-window-edge) !important;
+}
+
+/* Remove legacy gold/olive gradient bars in all window headers and tabs. */
+#root :is(
+  .inventory-modal-window,.home-egypt-panel,.home-gallery-window,
+  .journal-modal-window,.quest-modal-window,.bestiary-modal-window,
+  .city-detail-window,.city-chat-window,.amber-workshop-panel,
+  .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
+  .universal-store-screen,.market-trading-screen
+) :is(header,[class*="bg-gradient"],[class*="from-[#"],[class*="via-[#"],[class*="to-[#"]) {
+  color: var(--dp-window-ink) !important;
+  background-color: rgba(23, 28, 32, .90) !important;
+  background-image: none !important;
+  border-color: var(--dp-window-edge) !important;
+}
