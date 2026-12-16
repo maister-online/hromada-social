@@ -2458,9 +2458,9 @@ export default function App() {
     <div
       className="game-viewport relative w-screen h-screen overflow-hidden bg-[#060a08]"
     >
-      <Suspense fallback={<div className="fixed inset-0 z-[145] flex items-center justify-center bg-[#060a08] text-xs font-semibold text-emerald-100">Завантаження локації…</div>}>
+      <Suspense fallback={<div className="dp-loading-screen fixed inset-0 z-[145] flex items-center justify-center bg-[#060a08] text-xs font-semibold text-emerald-100">Завантаження локації…</div>}>
       {!cloudSaveReady && screen === 'TITLE' && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 text-sm font-bold text-emerald-100 backdrop-blur-sm">Завантаження профілю та збереження…</div>
+        <div className="dp-loading-screen dp-cloud-loading fixed inset-0 z-[150] flex items-center justify-center bg-black/65 text-sm font-bold text-emerald-100 backdrop-blur-sm">Завантаження профілю та збереження…</div>
       )}
       {/* Немає дубльованого меню акаунта: стартові кнопки гри залишаються єдиними. */}
       <video
@@ -2803,26 +2803,26 @@ export default function App() {
       <WindowSystem />
 
       {saveStatus.startsWith('Конфлікт збережень:') && screen !== 'TITLE' && (
-        <div role="alert" className="fixed top-3 left-1/2 z-[260] w-[min(92vw,520px)] -translate-x-1/2 rounded-xl border border-amber-400/40 bg-[#171208]/95 px-4 py-3 text-center text-xs font-semibold text-amber-100 shadow-2xl">
+        <div role="alert" className="dp-save-conflict-toast fixed top-3 left-1/2 z-[260] w-[min(92vw,520px)] -translate-x-1/2 rounded-xl border border-amber-400/40 bg-[#171208]/95 px-4 py-3 text-center text-xs font-semibold text-amber-100 shadow-2xl">
           {saveStatus} Не очищай дані браузера.
         </div>
       )}
 
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 bg-[#0a1510]/95 border border-emerald-400/40 rounded-md shadow-xl text-xs font-medium text-emerald-100 whitespace-nowrap">
+        <div className="dp-game-toast fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 bg-[#0a1510]/95 border border-emerald-400/40 rounded-md shadow-xl text-xs font-medium text-emerald-100 whitespace-nowrap">
           {toast}
         </div>
       )}
 
       {hospitalTreatmentEndsAt > hospitalNow && screen !== 'TITLE' && (
-        <section role="alert" aria-live="assertive" className="fixed inset-0 z-[500] flex items-end justify-center overflow-hidden bg-black text-white">
+        <section role="alert" aria-live="assertive" className="dp-hospital-screen fixed inset-0 z-[500] flex items-end justify-center overflow-hidden bg-black text-white">
           <img
             src={`${import.meta.env.BASE_URL}assets/hospital/file_00000000e0bc8210be7857438511370d.png`}
             alt="Лікарняна палата та лікар"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-black/45" />
-          <div className="relative z-10 mb-[max(18px,env(safe-area-inset-bottom))] mx-3 w-full max-w-xl rounded-2xl border-2 border-[#9a7444] bg-[#111512]/95 p-5 text-center shadow-2xl backdrop-blur-sm">
+          <div className="dp-hospital-card relative z-10 mb-[max(18px,env(safe-area-inset-bottom))] mx-3 w-full max-w-xl rounded-2xl border-2 border-[#9a7444] bg-[#111512]/95 p-5 text-center shadow-2xl backdrop-blur-sm">
             <p className="text-[10px] font-black tracking-[.2em] text-amber-200">МІСЬКА ЛІКАРНЯ · РОКИТНЕ</p>
             <h2 className="mt-2 text-xl font-black">Ти проходиш лікування</h2>
             <p className="mt-2 text-sm text-white/90">Ти погано виглядаєш. Ми тебе пролікуємо.</p>
@@ -2839,7 +2839,7 @@ export default function App() {
       {screen !== 'TITLE' && !showProfile && !showInventory && !showJournal && !showQuests && (
         <>
           {topPanelExpanded ? (
-            <header aria-label="Панель гри" className="fixed inset-x-0 top-0 z-[190] border-b border-emerald-100/20 bg-gradient-to-b from-[#101c16]/95 to-[#07100c]/90 px-1 pt-[env(safe-area-inset-top)] shadow-[0_4px_18px_rgba(0,0,0,.48)] backdrop-blur-lg">
+            <header aria-label="Панель гри" className="dp-game-statusbar fixed inset-x-0 top-0 z-[190] border-b border-emerald-100/20 bg-gradient-to-b from-[#101c16]/95 to-[#07100c]/90 px-1 pt-[env(safe-area-inset-top)] shadow-[0_4px_18px_rgba(0,0,0,.48)] backdrop-blur-lg">
               <div className="flex h-12 w-full items-center gap-1 overflow-hidden whitespace-nowrap">
                 <button type="button" onClick={() => { closeGamePanels(); if (screen === 'CHAPEL_3D') setScreen('CHAPEL_2D'); else if (screen === 'MAP') setScreen(currentLoc.isBunker ? 'BUNKER' : currentLoc.isCity ? 'CITY' : currentLoc.is3D ? 'CHAPEL_2D' : 'FISHING'); else if (screen === 'BUNKER' && showBunkerMap) setShowBunkerMap(false); else setScreen('MAP'); }} aria-label="Назад" title="Назад" className="flex h-9 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-100/25 bg-emerald-950/55 text-emerald-100 shadow-inner active:scale-95">
                   <ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
@@ -2859,7 +2859,7 @@ export default function App() {
               </div>
             </header>
           ) : (
-            <button type="button" onClick={toggleTopPanel} aria-label="Показати панель" title="Показати панель" aria-expanded="false" className="fixed right-2 top-[env(safe-area-inset-top)] z-[191] flex h-9 w-10 items-center justify-center rounded-b-xl border border-t-0 border-emerald-100/30 bg-[#07100c]/75 text-emerald-50 shadow-lg backdrop-blur-md active:scale-95">
+            <button type="button" onClick={toggleTopPanel} aria-label="Показати панель" title="Показати панель" aria-expanded="false" className="dp-game-statusbar-toggle fixed right-2 top-[env(safe-area-inset-top)] z-[191] flex h-9 w-10 items-center justify-center rounded-b-xl border border-t-0 border-emerald-100/30 bg-[#07100c]/75 text-emerald-50 shadow-lg backdrop-blur-md active:scale-95">
               <ChevronDown className="h-5 w-5" strokeWidth={2.5} />
             </button>
           )}
