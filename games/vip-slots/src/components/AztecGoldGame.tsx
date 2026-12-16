@@ -73,6 +73,8 @@ export interface AztecRiskSceneState {
   revealedIdx: number | null;
   outcome: 'choosing' | 'won' | 'lost' | 'push';
   busy: boolean;
+  /** Номер спроби подвоєння в межах одного виграшного раунду. */
+  attemptNumber?: number;
 }
 
 export interface AztecSavedState {
@@ -530,6 +532,7 @@ if (evalResult.freeSpinsAwarded > 0) {
       revealedIdx: null,
       outcome: 'choosing',
       busy: false,
+      attemptNumber: 0,
     });
   }, [savedState, isSpinning, bonusStage.type]);
 
@@ -540,8 +543,22 @@ if (evalResult.freeSpinsAwarded > 0) {
     onUpdateState((prev) => ({ ...prev, riskableWin: 0, riskRoundId: null }));
   }, [savedState.riskableWin, isSpinning, onUpdateState]);
 
-  // The risk feature is a single attempt per winning spin: after a win or tie,
-  // the player may collect the current amount but cannot start another attempt.
+  const handleRepeatDouble = useCallback(async () => {
+    if (!riskScene || riskScene.busy || (riskScene.outcome !== 'won' && riskScene.outcome !== 'push')) return;
+    soundEngine.playDoubleButton();
+    soundEngine.playCardFlip();
+    const hand = await requestRiskHand();
+    setRiskScene({
+      ...riskScene,
+      dealer: hand.dealer,
+      choices: hand.choices,
+      revealedIdx: null,
+      outcome: 'choosing',
+      busy: false,
+      attemptNumber: (riskScene.attemptNumber ?? 0) + 1,
+    });
+  }, [riskScene]);
+
   const handleTakeRiskWin = useCallback(() => {
     if (!riskScene || riskScene.busy || riskScene.outcome === 'lost') return;
     const amount = riskScene.currentAmount;
@@ -569,16 +586,16 @@ if (evalResult.freeSpinsAwarded > 0) {
         riskScene.roundId,
         riskScene.currentAmount,
         `Піраміди · Ризик-гра DOUBLE (×2)`,
-        `credit-double-${riskScene.roundId}`
+        `credit-double-${riskScene.roundId}-${riskScene.attemptNumber ?? 0}`
       );
       soundEngine.playWin(false, 'aztec');
       const doubled = Math.round(riskScene.currentAmount * 2 * 100) / 100;
-      // Consume the round's only double chance immediately after a successful pick.
+      // Keep the winning round open: the player may risk the doubled amount again.
       onUpdateState((prev) => ({
         ...prev,
         lastWin: doubled,
         riskableWin: doubled,
-        riskRoundId: null,
+        riskRoundId: riskScene.roundId,
       }));
       setMatrixMessage(`ПОДВІЙНИЙ ВИГРАШ ${doubled.toLocaleString('uk-UA')}`);
       setRiskScene({
@@ -1311,30 +1328,47 @@ if (evalResult.freeSpinsAwarded > 0) {
               <div className="space-y-3">
                 <div className="text-base font-bold text-emerald-300">
                   Перемога! Виграш подвоєно до {riskScene.currentAmount.toLocaleString('uk-UA')} грн.
-                  Це єдина спроба подвоєння для цього виграшу.
                 </div>
-                <button
-                  type="button"
-                  onClick={handleTakeRiskWin}
-                  className="min-h-[44px] rounded-xl bg-emerald-500 px-6 text-sm font-bold text-stone-950"
-                >
-                  Забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
-                </button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleRepeatDouble}
+                    className="min-h-[44px] rounded-xl border border-emerald-300/60 bg-emerald-500/20 px-5 text-sm font-bold text-emerald-100"
+                  >
+                    Подвоїти ще раз
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTakeRiskWin}
+                    className="min-h-[44px] rounded-xl bg-emerald-500 px-6 text-sm font-bold text-stone-950"
+                  >
+                    Забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
+                  </button>
+                </div>
               </div>
             )}
 
             {riskScene.outcome === 'push' && (
               <div className="space-y-3">
                 <div className="text-base font-bold text-amber-300">
-                  Нічия! Сума збережена. Повторна спроба для цього виграшу недоступна.
+                  Нічия! Сума збережена. Можна повторити спробу або забрати виграш.
                 </div>
-                <button
-                  type="button"
-                  onClick={handleTakeRiskWin}
-                  className="min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-6 text-sm font-bold text-stone-100"
-                >
-                  Забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
-                </button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleRepeatDouble}
+                    className="min-h-[44px] rounded-xl border border-amber-300/50 bg-amber-500/15 px-5 text-sm font-bold text-amber-100"
+                  >
+                    Спробувати ще раз
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTakeRiskWin}
+                    className="min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-6 text-sm font-bold text-stone-100"
+                  >
+                    Забрати {riskScene.currentAmount.toLocaleString('uk-UA')} грн
+                  </button>
+                </div>
               </div>
             )}
 
