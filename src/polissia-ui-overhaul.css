@@ -328,3 +328,73 @@
   #root .title-menu-panel { gap: 6px !important; padding: 9px !important; }
   #root .title-menu-panel button { min-height: 40px !important; padding-block: 8px !important; }
 }
+
+
+/* Bestiary: archival catalogue cards and quiet parchment-backed reading surface. */
+#root .bestiary-modal-window .flex-1.overflow-y-auto {
+  background:
+    linear-gradient(rgba(20,17,13,.91),rgba(13,11,9,.94)),
+    url('../tex-parchment-linen%20(1).webp') center / 460px auto repeat !important;
+  background-blend-mode: multiply,soft-light;
+}
+#root .bestiary-modal-window .flex-1.overflow-y-auto > * {
+  border-color: rgba(190,148,75,.32) !important;
+}
+#root .bestiary-modal-window input {
+  color: #f0e5d0 !important;
+  background: rgba(10,9,7,.88) !important;
+  border: 1px solid rgba(190,148,75,.48) !important;
+}
+
+/* Amber workshop: a craftsman's bench, not a generic green dialog. */
+#root .amber-workshop-panel {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.68) !important;
+  border-radius: 8px !important;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.13),transparent 55%),
+    linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.48),inset 0 1px rgba(255,239,203,.08),0 18px 50px rgba(0,0,0,.7) !important;
+}
+#root .amber-workshop-panel > div:first-child {
+  border-color: rgba(190,148,75,.34) !important;
+  background: linear-gradient(90deg,rgba(92,65,31,.55),rgba(24,19,13,.4)) !important;
+}
+#root .amber-workshop-panel input,
+#root .amber-workshop-panel select,
+#root .amber-workshop-panel textarea {
+  color: #f0e5d0 !important;
+  background: rgba(8,7,6,.84) !important;
+  border-color: rgba(190,148,75,.46) !important;
+}
+
+/* Settlement screens: keep photo scenes photographic, but frame all interface chrome consistently. */
+#root .city-location-screen [class*="rounded-full"][class*="border"],
+#root .city-location-screen [class*="rounded-xl"][class*="border"],
+#root .city-location-screen [class*="rounded-lg"][class*="border"] {
+  border-color: rgba(190,148,75,.48);
+}
+#root .city-location-screen [class*="bg-[#07130e]"],
+#root .city-location-screen [class*="bg-[#09120d]"] {
+  background-color: rgba(24,19,13,.94) !important;
+}
+#root .city-location-screen [class*="text-emerald-200"],
+#root .city-location-screen [class*="text-emerald-100"] {
+  color: #d7bd85 !important;
+}
+#root .city-location-screen [class*="border-emerald-200"] {
+  border-color: rgba(190,148,75,.52) !important;
+}
+#root .city-location-screen [class*="bg-emerald-400"] {
+  background-color: #98713c !important;
+}
+
+/* Toasts and short-lived notices: legible against both daylight and night scenes. */
+#root .game-viewport [class*="fixed"][class*="top-20"][class*="pointer-events-none"],
+#root .game-viewport [class*="fixed"][class*="top-3"][class*="z-[260]"] {
+  color: #f1e5ce !important;
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(53,43,30,.97),rgba(14,12,10,.97)) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.58),inset 0 1px rgba(255,239,203,.08) !important;
+}
