@@ -791,3 +791,41 @@ html, body, #root {
     max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
   }
 }
+
+
+/* Forgotten Chapel 2D exploration — preserve the SVG landscape, unify only UI. */
+#root .chapel-exploration-screen { background: #0c0a08; color: #eadfc9; }
+#root .chapel-exploration-screen .chapel-back-button {
+  color: #eadfc9 !important;
+  border-color: rgba(190,148,75,.62) !important;
+  background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.94)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08), 0 5px 18px rgba(0,0,0,.42);
+}
+#root .chapel-exploration-screen .chapel-info-panel {
+  padding-top: 58px;
+  background: linear-gradient(180deg,transparent 0%,rgba(12,10,8,.72) 24%,rgba(12,10,8,.96) 58%);
+  text-shadow: 0 2px 5px rgba(0,0,0,.82);
+}
+#root .chapel-exploration-screen .chapel-kicker {
+  color: var(--dp-brass-hi);
+  font-family: Georgia,serif;
+}
+#root .chapel-exploration-screen .chapel-title {
+  color: #f0dfbd;
+  font-family: Georgia,serif;
+  letter-spacing: .025em;
+}
+#root .chapel-exploration-screen .chapel-description { color: #ded2bc; }
+#root .chapel-exploration-screen .chapel-enter-button {
+  color: #f0dfbd !important;
+  border-color: rgba(230,199,127,.72) !important;
+  background: linear-gradient(180deg,#594326 0%,#302315 48%,#17110b 100%) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.16), inset 0 0 0 1px rgba(0,0,0,.48), 0 8px 30px rgba(0,0,0,.5);
+  text-shadow: 0 1px 2px rgba(0,0,0,.72);
+}
+#root .chapel-exploration-screen .chapel-enter-button:hover { filter: brightness(1.12); }
+@media (max-width: 380px) {
+  #root .chapel-exploration-screen .chapel-info-panel { padding-left: 14px; padding-right: 14px; }
+  #root .chapel-exploration-screen .chapel-title { font-size: 1.65rem; }
+  #root .chapel-exploration-screen .chapel-description { font-size: .82rem; line-height: 1.45; }
+}
