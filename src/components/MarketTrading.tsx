@@ -382,7 +382,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   const buyerSpeaker = storyNode && MARKET_STORIES[storyNode] ? MARKET_STORIES[storyNode].speaker : 'Кривий · ЗЛОДІЙ';
 
   return (
-    <section className="absolute inset-0 z-30 overflow-hidden" aria-label="Торгівля на ринку">
+    <section className="market-trading-screen absolute inset-0 z-30 overflow-hidden" aria-label="Торгівля на ринку">
       <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/75 pointer-events-none" />
       <div className="absolute right-3 top-[max(62px,env(safe-area-inset-top))] z-40 flex gap-2">
         <button type="button" onClick={() => { setEditor(v => !v); setDrag(null); }} className="rounded-xl border border-amber-200/35 bg-[#171108]/90 px-3 py-2 text-[10px] font-black text-amber-100 shadow-lg">{editor ? 'Завершити налаштування' : 'Налаштувати хмаринки'}</button>
