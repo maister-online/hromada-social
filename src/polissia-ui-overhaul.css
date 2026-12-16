@@ -2322,3 +2322,99 @@ html, body, #root {
 ) > :first-child {
   background-color: rgba(13, 13, 11, .62);
 }
+
+
+/* Full audit pass: remaining standalone, scene-specific and utility windows. */
+/* Standalone overlays and utility dialogs discovered in the component audit. */
+#root :is(
+  .dp-hospital-card,
+  .dp-admin-modal > div,
+  .dp-magnet-editor > div,
+  .amber-workshop-panel,
+  .detector-game-screen .rpg-window,
+  .dp-chapel-discovery .rpg-window,
+  .city-detail-window,
+  .city-chat-window,
+  .home-gallery-window,
+  .egypt-profile-window,
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .bunker-dialog,
+  .title-menu-panel
+) {
+  background:
+    linear-gradient(rgba(7, 9, 8, .68), rgba(7, 9, 8, .68)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+}
+
+/* Full-screen shop and game-club panels contain their own nested cards. */
+#root .universal-store-screen :is(
+  .rounded-2xl.border,
+  .rounded-xl.border,
+  .rounded-lg.border
+),
+#root .gameclub-screen :is(
+  .club-card-back,
+  .club-game-tile,
+  .club-playing-card
+) {
+  background-image:
+    linear-gradient(rgba(7, 9, 8, .76), rgba(7, 9, 8, .76)),
+    var(--dp-window-photo) !important;
+  background-position: center;
+  background-size: cover;
+}
+
+/* Market's expandable bottom trade panel is a real window, not scene artwork. */
+#root .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div,
+#root .market-trading-screen .max-h-\\[42dvh\\] {
+  background-image:
+    linear-gradient(rgba(7, 9, 8, .72), rgba(7, 9, 8, .72)),
+    var(--dp-window-photo) !important;
+  background-position: center;
+  background-size: cover;
+}
+
+/* Cafe dialogue and floating scene panels use their own structural classes. */
+#root .city-cafe-photo-scene .pointer-events-auto.absolute.flex.flex-col {
+  background-image:
+    linear-gradient(rgba(7, 9, 8, .72), rgba(7, 9, 8, .72)),
+    var(--dp-window-photo) !important;
+  background-position: center;
+  background-size: cover;
+  color: #eadfc9 !important;
+}
+#root .dp-city-screen .city-detail-window > :not(:first-child),
+#root .city-chat-window > :not(:first-child),
+#root .amber-workshop-panel > :not(:first-child),
+#root .bunker-dialog-content > .bunker-character-card {
+  background-color: rgba(8, 10, 9, .38);
+}
+
+/* Small floating panels in the amber-washing location are nested UI, not scenery. */
+#root .dp-amber-screen :is(
+  .min-w-\\[154px\\].rounded-xl,
+  .rounded-2xl.border.border-amber-300\\/50
+) {
+  background-image:
+    linear-gradient(rgba(7, 9, 8, .78), rgba(7, 9, 8, .78)),
+    var(--dp-window-photo) !important;
+  background-position: center;
+  background-size: cover;
+}
+
+/* Keep the photo behind text while preserving the dedicated header strip. */
+#root :is(
+  .dp-hospital-card,
+  .dp-admin-modal > div,
+  .dp-magnet-editor > div,
+  .amber-workshop-panel,
+  .detector-game-screen .rpg-window,
+  .universal-store-screen,
+  .market-trading-screen .max-h-\\[42dvh\\],
+  .city-cafe-photo-scene .pointer-events-auto.absolute.flex.flex-col
+) :is(input,textarea,select) {
+  background-color: rgba(5, 7, 6, .86) !important;
+}
