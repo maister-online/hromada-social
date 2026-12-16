@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Package, Sparkles, X, Share2, ShieldCheck, ScanSearch, Fish, Gem, Search, Anchor, Map, PackageOpen, Wrench, Utensils, FlaskConical } from 'lucide-react';
+import { ArrowLeft, Check, Package, Sparkles, X, Share2, ShieldCheck, ScanSearch, Fish, Gem, Search, Anchor, Map, PackageOpen, Wrench, Utensils, FlaskConical } from 'lucide-react';
 import {
   BAITS,
   FEEDERS,
@@ -78,6 +78,22 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'amber-products', label: 'Готові бурштинові вироби' },
 ];
 
+const INVENTORY_GROUPS = [
+  { id: 'equipment', label: 'Екіпірування', icon: ShieldCheck, tabs: ['equipment'] },
+  { id: 'detector', label: 'Металопошук', icon: ScanSearch, tabs: ['gear'] },
+  { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'lures'] },
+  { id: 'amber', label: 'Бурштин', icon: Gem, tabs: ['amber', 'amber-products'] },
+  { id: 'finds', label: 'Знахідки', icon: Search, tabs: ['finds', 'artifacts'] },
+  { id: 'catch', label: 'Улов', icon: Anchor, tabs: ['fish', 'wildlife'] },
+  { id: 'misc', label: 'Різне', icon: PackageOpen, tabs: ['misc', 'valuable'] },
+] as const;
+
+type InventoryGroupId = typeof INVENTORY_GROUPS[number]['id'];
+
+function getInventoryGroup(tabId: InventoryTabId): InventoryGroupId {
+  return INVENTORY_GROUPS.find((group) => (group.tabs as readonly string[]).includes(tabId))?.id ?? 'equipment';
+}
+
 export const InventoryModal: React.FC<InventoryModalProps> = ({
   gameState,
   initialTab = 'equipment',
@@ -94,6 +110,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState<InventoryTabId>(initialTab);
+  const [activeGroup, setActiveGroup] = useState<InventoryGroupId>(() => getInventoryGroup(initialTab));
+  const [menuLevel, setMenuLevel] = useState<'categories' | 'subcategories' | 'items'>(() => initialTab === 'equipment' ? 'categories' : 'items');
   const [findsFilter, setFindsFilter] = useState<'all' | 'scrap' | 'coins' | 'jewelry' | 'relics'>('all');
   const [gearFilter, setGearFilter] = useState<'all' | 'detector' | 'magnet'>('all');
 
@@ -265,61 +283,67 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           </button>
         </div>
 
-        {/* Основні категорії рюкзака */}
-        <div className="inventory-category-grid grid grid-cols-2 sm:grid-cols-4 gap-2 px-3 sm:px-4 py-3 shrink-0">
-          {([
-            { id: 'equipment', label: 'Екіпірування', icon: ShieldCheck, tabs: ['equipment'] },
-            { id: 'detector', label: 'Металопошук', icon: ScanSearch, tabs: ['gear'] },
-            { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'lures'] },
-            { id: 'amber', label: 'Бурштин', icon: Gem, tabs: ['amber', 'amber-products'] },
-            { id: 'finds', label: 'Знахідки', icon: Search, tabs: ['finds', 'artifacts'] },
-            { id: 'catch', label: 'Улов', icon: Anchor, tabs: ['fish', 'wildlife'] },
-            { id: 'misc', label: 'Різне', icon: PackageOpen, tabs: ['misc', 'valuable'] },
-          ] as const).map((group) => {
-            const active = (group.tabs as readonly string[]).includes(tab);
-            const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
-            const Icon = group.icon;
-            return (
-              <button key={group.id} type="button" onClick={() => setTab(group.tabs[0] as InventoryTabId)} aria-pressed={active}
-                className={`inventory-category-tile flex min-h-[62px] items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${active ? 'is-active' : ''}`}>
-                <span className="inventory-category-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"><Icon className="h-5 w-5" /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] sm:text-xs font-black leading-tight">{group.label}</span>
-                  <span className="mt-1 block text-[9px] font-mono-num opacity-70">{total} предметів</span>
-                </span>
-                <span className="inventory-category-arrow text-xs opacity-45">›</span>
-              </button>
-            );
-          })}
-        </div>
+        {menuLevel !== 'items' && (
+          <div className="inventory-navigation flex-1 min-h-0 overflow-y-auto custom-scroll px-3 py-3 sm:px-5">
+            {menuLevel === 'categories' ? (
+              <div className="inventory-category-grid grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+                {INVENTORY_GROUPS.map((group) => {
+                  const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
+                  const Icon = group.icon;
+                  return (
+                    <button key={group.id} type="button"
+                      onClick={() => { setActiveGroup(group.id); setTab(group.tabs[0] as InventoryTabId); setMenuLevel('subcategories'); }}
+                      className="inventory-category-tile flex min-h-[76px] items-center gap-3 px-3 py-3 text-left transition-colors"
+                      aria-label={group.label}>
+                      <span className="inventory-category-icon flex h-11 w-11 shrink-0 items-center justify-center"><Icon className="h-6 w-6" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs sm:text-sm font-bold leading-tight">{group.label}</span>
+                        <span className="mt-1 block text-[10px] font-mono-num opacity-65">{total} предметів</span>
+                      </span>
+                      <span className="inventory-category-arrow text-lg opacity-55">›</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 border-b border-amber-100/15 pb-3">
+                  <span className="text-[10px] uppercase tracking-[.18em] text-amber-200/70">Розділ рюкзака</span>
+                  <span className="text-xs font-bold text-[#f0dfbd]">{INVENTORY_GROUPS.find((group) => group.id === activeGroup)?.label}</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {TABS.filter((item) => (INVENTORY_GROUPS.find((group) => group.id === activeGroup)?.tabs as readonly string[] | undefined)?.includes(item.id)).map((item) => {
+                    const cnt = countBadge(item.id);
+                    const Icon = item.id === 'equipment' ? ShieldCheck : item.id === 'gear' ? ScanSearch : item.id === 'amber' || item.id === 'amber-products' ? Gem : item.id === 'finds' ? Search : item.id === 'artifacts' ? Sparkles : item.id === 'fish' || item.id === 'wildlife' ? Fish : item.id === 'valuable' ? Map : item.id === 'misc' ? FlaskConical : item.id === 'baits' || item.id === 'lures' ? Utensils : item.id === 'rods' ? Anchor : Wrench;
+                    return (
+                      <button key={item.id} type="button"
+                        onClick={() => { setTab(item.id); setMenuLevel('items'); }}
+                        className="inventory-subcategory-chip flex min-h-[58px] items-center gap-3 px-3 py-3 text-left transition-colors">
+                        <Icon className="h-5 w-5 shrink-0" />
+                        <span className="min-w-0 flex-1 text-xs font-bold">{item.id === 'amber-products' ? 'Готові вироби' : item.label}</span>
+                        {cnt !== null && <span className="font-mono-num text-xs opacity-65">{cnt}</span>}
+                        <span className="text-lg opacity-50">›</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* Підкатегорії вибраного розділу */}
-        <div className="inventory-subcategory-rail flex items-center gap-2 px-3 sm:px-4 py-2 overflow-x-auto custom-scroll shrink-0">
-          {TABS.filter((item) => {
-            const groups: Record<string, string[]> = {
-              equipment: ['equipment'], detector: ['gear'],
-              fishing: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'lures'],
-              amber: ['amber', 'amber-products'], finds: ['finds', 'artifacts'],
-              catch: ['fish', 'wildlife'], misc: ['misc', 'valuable'],
-            };
-            const activeGroup = Object.keys(groups).find((groupId) => groups[groupId].includes(tab));
-            return activeGroup ? groups[activeGroup].includes(item.id) : false;
-          }).map((item) => {
-            const active = tab === item.id;
-            const cnt = countBadge(item.id);
-            const Icon = item.id === 'equipment' ? ShieldCheck : item.id === 'gear' ? ScanSearch : item.id === 'amber' || item.id === 'amber-products' ? Gem : item.id === 'finds' ? Search : item.id === 'artifacts' ? Sparkles : item.id === 'fish' || item.id === 'wildlife' ? Fish : item.id === 'valuable' ? Map : item.id === 'misc' ? FlaskConical : item.id === 'baits' || item.id === 'lures' ? Utensils : item.id === 'rods' ? Anchor : Wrench;
-            return (
-              <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={active}
-                className={`inventory-subcategory-chip min-h-[39px] inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-[10px] font-black whitespace-nowrap shrink-0 transition-all cursor-pointer ${active ? 'is-active' : ''}`}>
-                <Icon className="h-3.5 w-3.5" />
-                <span>{item.id === 'amber-products' ? 'Вироби' : item.label}</span>
-                {cnt !== null && <span className="font-mono-num opacity-70">({cnt})</span>}
-              </button>
-            );
-          })}
-        </div>
+        {menuLevel === 'items' && (
+          <div className="inventory-item-navigation flex items-center justify-between gap-3 px-4 py-2">
+            <button type="button" onClick={() => setMenuLevel('subcategories')}
+              className="inline-flex min-h-10 items-center gap-2 text-xs font-bold text-amber-100/85">
+              <ArrowLeft className="h-4 w-4" /> До підкатегорій
+            </button>
+            <span className="truncate text-xs font-bold text-[#f0dfbd]">{TABS.find((item) => item.id === tab)?.label}</span>
+          </div>
+        )}
 
         {/* Body */}
+        {menuLevel === 'items' && (
         <div className="inventory-content flex-1 overflow-y-auto custom-scroll p-3 sm:p-5 space-y-5">
           {tab === 'equipment' && (
             <section className="space-y-5">
@@ -335,7 +359,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 </div>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {equipmentSlots.map((slot) => (
-                    <button key={slot.label} type="button" onClick={() => setTab(slot.tab)}
+                    <button key={slot.label} type="button" onClick={() => { setTab(slot.tab); setActiveGroup(getInventoryGroup(slot.tab)); setMenuLevel('items'); }}
                       className="flex min-h-[68px] items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#07100c] px-3 py-2.5 text-left hover:border-emerald-400/45">
                       <span className="min-w-0">
                         <span className="block text-[10px] uppercase tracking-wide text-slate-400">{slot.label}</span>
@@ -1081,6 +1105,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             </section>
           )}
         </div>
+        )}
       </div>
     </div>
   );
