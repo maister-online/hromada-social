@@ -12,7 +12,7 @@ export function ControlOverlay({ detector, emptyDigNotice, onDig }: ControlOverl
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 select-none">
-      <div className="absolute right-[max(14px,env(safe-area-inset-right))] top-[max(76px,calc(env(safe-area-inset-top)+68px))] w-[126px] rounded-xl border border-emerald-300/25 bg-[#06110c]/90 p-2.5 text-emerald-100 shadow-xl backdrop-blur-sm">
+      <div className="chapel-detector-hud absolute right-[max(14px,env(safe-area-inset-right))] top-[max(76px,calc(env(safe-area-inset-top)+68px))] w-[126px] rounded-xl border border-emerald-300/25 bg-[#06110c]/90 p-2.5 text-emerald-100 shadow-xl backdrop-blur-sm">
         <div className="flex items-center justify-between gap-2 border-b border-emerald-200/15 pb-1.5">
           <span className="text-[8px] font-black tracking-[.16em] text-emerald-300">DETECTOR</span>
           <span className="font-mono-num text-[9px] text-emerald-200">{signalPct}%</span>
