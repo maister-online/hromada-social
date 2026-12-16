@@ -1726,3 +1726,85 @@ html, body, #root {
     padding: 10px !important;
   }
 }
+
+
+/* Shared controls for field screens: HUD and interaction chrome only. */
+#root :is(.dp-home-screen,.dp-amber-screen,.dp-city-screen,.dp-world-map-screen) {
+  color: #eadfc9;
+}
+#root :is(.dp-home-screen,.dp-amber-screen,.dp-city-screen,.dp-world-map-screen)
+  :is(button,[role="button"]) {
+  -webkit-tap-highlight-color: rgba(230,199,127,.14);
+  transition: border-color .14s ease,filter .14s ease,transform .12s ease;
+}
+#root :is(.dp-home-screen,.dp-amber-screen,.dp-city-screen,.dp-world-map-screen)
+  :is(button,[role="button"]):focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root :is(.dp-home-screen,.dp-amber-screen,.dp-city-screen,.dp-world-map-screen)
+  :is(button,[role="button"]):active:not(:disabled) {
+  transform: translateY(1px);
+}
+#root .dp-home-screen :is(button.home-egypt-action,.home-egypt-action),
+#root .dp-home-screen > div[class*="absolute"] button {
+  border-color: rgba(190,148,75,.48) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.34);
+}
+#root .dp-home-screen .home-egypt-panel {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.58) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(155deg,rgba(48,37,23,.97),rgba(15,13,9,.985)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 16px 44px rgba(0,0,0,.7) !important;
+}
+#root .dp-home-screen .home-egypt-panel :is(button,input) {
+  border-radius: 5px !important;
+  border-color: rgba(190,148,75,.38) !important;
+}
+#root .dp-amber-screen header > div,
+#root .dp-amber-screen header > button,
+#root .dp-amber-screen [class*="rounded-xl"][class*="border"] {
+  border-color: rgba(190,148,75,.42);
+}
+#root .dp-amber-screen [class*="bg-black/90"],
+#root .dp-amber-screen [class*="bg-black/70"] {
+  box-shadow: 0 8px 24px rgba(0,0,0,.5),inset 0 1px rgba(255,239,203,.05);
+}
+#root .dp-amber-screen button {
+  min-height: 40px;
+}
+#root .dp-city-screen .city-location-marker {
+  border-color: rgba(190,148,75,.58) !important;
+}
+#root .dp-city-screen .city-location-marker > span {
+  border-color: rgba(190,148,75,.5) !important;
+  background: linear-gradient(180deg,rgba(55,43,27,.97),rgba(10,12,9,.98)) !important;
+  color: #f0dfbd !important;
+}
+#root .dp-city-screen .city-chat-window {
+  border-color: rgba(190,148,75,.58) !important;
+  background: linear-gradient(155deg,rgba(42,34,23,.98),rgba(12,13,10,.99)) !important;
+}
+#root .dp-city-screen .city-chat-window > header {
+  background: linear-gradient(90deg,rgba(83,61,32,.85),rgba(18,16,11,.96)) !important;
+}
+#root .dp-city-screen .city-chat-window form {
+  border-color: rgba(190,148,75,.34) !important;
+}
+#root .dp-city-screen .city-chat-window input {
+  border: 1px solid rgba(190,148,75,.42) !important;
+  border-radius: 6px !important;
+}
+#root .dp-world-map-screen :is(.map-hud-action,.map-hud-panel) {
+  border-color: rgba(190,148,75,.58) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(145deg,rgba(45,37,25,.97),rgba(10,13,10,.98)) !important;
+  color: #eadfc9 !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.07),0 8px 22px rgba(0,0,0,.5) !important;
+}
+#root .dp-world-map-screen .map-hud-action svg { color: #dfbd78; }
+@media (max-width: 420px) {
+  #root .dp-home-screen .home-egypt-panel { border-radius: 6px !important; }
+  #root .dp-city-screen .city-chat-window { border-radius: 8px !important; }
+}
