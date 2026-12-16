@@ -2949,3 +2949,167 @@ html, body, #root {
   background-color: rgba(18,21,23,.88) !important;
   background-image: none !important;
 }
+
+
+/* FINAL GLOBAL WINDOW SKIN — applied after all legacy component styles. */
+:root {
+  --dp-window-ink: #e4e7e9;
+  --dp-window-muted: #b8bec2;
+  --dp-window-edge: rgba(202, 210, 214, .42);
+  --dp-window-photo-overlay: rgba(8, 11, 14, .66);
+}
+
+/* One real shared photograph covers the complete surface of every primary window. */
+#root :is(
+  .dp-window-photo-surface,
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .home-egypt-panel,
+  .home-gallery-window,
+  .city-detail-window,
+  .city-chat-window,
+  .amber-workshop-panel,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window,
+  .title-menu-panel,
+  .dp-new-game-confirm-window,
+  .dp-hospital-card,
+  .dp-admin-modal,
+  .dp-magnet-editor,
+  .universal-store-screen,
+  .market-trading-screen,
+  [role="dialog"]
+) {
+  color: var(--dp-window-ink) !important;
+  background:
+    linear-gradient(var(--dp-window-photo-overlay), var(--dp-window-photo-overlay)),
+    var(--dp-window-photo) center / cover no-repeat !important;
+  border-color: var(--dp-window-edge) !important;
+}
+
+/* Nested window surfaces: graphite and silver only, never legacy olive, brown or brass. */
+#root :is(
+  .dp-window-photo-surface,
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .home-egypt-panel,
+  .home-gallery-window,
+  .city-detail-window,
+  .city-chat-window,
+  .amber-workshop-panel,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window,
+  .title-menu-panel,
+  .dp-new-game-confirm-window,
+  .dp-hospital-card,
+  .dp-admin-modal,
+  .dp-magnet-editor,
+  .universal-store-screen,
+  .market-trading-screen,
+  [role="dialog"]
+) :is(
+  [class*="bg-amber"], [class*="bg-yellow"], [class*="bg-orange"],
+  [class*="bg-emerald"], [class*="bg-green"], [class*="bg-lime"],
+  [class*="bg-stone"], [class*="bg-yellow-"], [class*="bg-[#"]
+) {
+  color: var(--dp-window-ink) !important;
+  background-color: rgba(20, 24, 28, .88) !important;
+  background-image: none !important;
+  border-color: var(--dp-window-edge) !important;
+}
+
+/* Remove the old brown/green/gold text palette throughout all window contents. */
+#root :is(
+  .dp-window-photo-surface,
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .home-egypt-panel,
+  .home-gallery-window,
+  .city-detail-window,
+  .city-chat-window,
+  .amber-workshop-panel,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window,
+  .title-menu-panel,
+  .dp-new-game-confirm-window,
+  .dp-hospital-card,
+  .dp-admin-modal,
+  .dp-magnet-editor,
+  .universal-store-screen,
+  .market-trading-screen,
+  [role="dialog"]
+) :is(
+  [class*="text-amber"], [class*="text-yellow"], [class*="text-orange"],
+  [class*="text-emerald"], [class*="text-green"], [class*="text-lime"],
+  [class*="text-stone"]
+) {
+  color: #d9dfe2 !important;
+}
+
+/* Replace brass/olive outlines and brown shadows with a consistent silver edge. */
+#root :is(
+  .dp-window-photo-surface,
+  .inventory-modal-window,
+  .journal-modal-window,
+  .quest-modal-window,
+  .bestiary-modal-window,
+  .egypt-profile-window,
+  .home-egypt-panel,
+  .home-gallery-window,
+  .city-detail-window,
+  .city-chat-window,
+  .amber-workshop-panel,
+  .bunker-dialog,
+  .rpg-window,
+  .panel-window,
+  .title-menu-panel,
+  .dp-new-game-confirm-window,
+  .dp-hospital-card,
+  .dp-admin-modal,
+  .dp-magnet-editor,
+  .universal-store-screen,
+  .market-trading-screen,
+  [role="dialog"]
+) :is(
+  [class*="border-amber"], [class*="border-yellow"], [class*="border-orange"],
+  [class*="border-emerald"], [class*="border-green"], [class*="border-lime"],
+  [class*="ring-amber"], [class*="ring-green"]
+) {
+  border-color: var(--dp-window-edge) !important;
+  --tw-ring-color: var(--dp-window-edge) !important;
+}
+
+/* The shop's top bar and catalogue cards also carry the photo material. */
+#root .universal-store-screen > header,
+#root .universal-store-screen > div:not(.absolute) :is(button, article) {
+  background-image:
+    linear-gradient(rgba(9, 12, 15, .78), rgba(9, 12, 15, .82)),
+    var(--dp-window-photo) !important;
+  background-position: center;
+  background-size: cover;
+  color: var(--dp-window-ink) !important;
+  border-color: var(--dp-window-edge) !important;
+}
+#root .universal-store-screen > div.grid > button > img {
+  filter: saturate(.72) brightness(.78);
+}
+#root .universal-store-screen button[class*="bg-amber"],
+#root .universal-store-screen button[class*="bg-yellow"],
+#root .universal-store-screen button[class*="bg-emerald"],
+#root .universal-store-screen button[class*="bg-green"] {
+  background: rgba(52, 59, 64, .94) !important;
+  color: #edf0f2 !important;
+  border: 1px solid var(--dp-window-edge) !important;
+}
