@@ -1191,3 +1191,53 @@ html, body, #root {
   background-repeat: no-repeat !important;
   border: 0 !important;
 }
+
+
+/* Entry screen and per-location magnetic search editor. */
+#root .dp-title-screen .title-menu-panel {
+  border: 1px solid rgba(190,148,75,.64);
+  border-radius: 12px;
+  background:
+    linear-gradient(155deg,rgba(44,34,22,.92),rgba(10,8,6,.94)),
+    url("../tex-parchment-linen (1).webp") repeat;
+  background-size: auto,360px auto;
+  box-shadow: inset 0 1px rgba(255,239,203,.13),inset 0 0 0 3px rgba(0,0,0,.35),0 20px 58px rgba(0,0,0,.58);
+  padding: 12px;
+}
+#root .dp-title-screen .title-menu-panel button {
+  min-height: 42px;
+  color: #f0dfbd !important;
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 7px !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.12),0 4px 12px rgba(0,0,0,.38);
+  letter-spacing: .035em;
+}
+#root .dp-title-screen .title-menu-panel button:active {
+  filter: brightness(1.12);
+  transform: translateY(1px);
+}
+#root .dp-title-screen .title-menu-panel button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .dp-magnet-editor > div {
+  border-color: rgba(190,148,75,.64) !important;
+  color: #eadfc9 !important;
+  background:
+    linear-gradient(155deg,rgba(45,35,22,.94),rgba(10,8,6,.96)),
+    url("../tex-parchment-linen (1).webp") repeat !important;
+  background-size: auto,360px auto !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 12px 34px rgba(0,0,0,.66) !important;
+}
+#root .dp-magnet-editor input,
+#root .dp-magnet-editor select {
+  color: #f0e5d0 !important;
+  border-color: rgba(190,148,75,.5) !important;
+  background: #100d0a !important;
+}
+#root .dp-magnet-editor button {
+  color: #f0dfbd !important;
+  border-color: rgba(190,148,75,.56) !important;
+  background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
+}
