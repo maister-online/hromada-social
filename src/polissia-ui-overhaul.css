@@ -1808,3 +1808,76 @@ html, body, #root {
   #root .dp-home-screen .home-egypt-panel { border-radius: 6px !important; }
   #root .dp-city-screen .city-chat-window { border-radius: 8px !important; }
 }
+
+
+/* Account, club and detector UI — preserve all embedded game artwork. */
+#root .dp-auth-screen .dp-auth-card {
+  color: #eadfc9 !important;
+  border: 1px solid rgba(190,148,75,.62) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(155deg,rgba(48,37,23,.98),rgba(14,13,9,.99)) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.1),0 22px 70px rgba(0,0,0,.72) !important;
+}
+#root .dp-auth-screen .dp-auth-card h1 {
+  color: #f0d9a7 !important;
+  font-family: Cinzel,Georgia,serif !important;
+}
+#root .dp-auth-screen .dp-auth-card :is(input,button) {
+  border-radius: 6px !important;
+}
+#root .dp-auth-screen .dp-auth-card input {
+  border-color: rgba(190,148,75,.42) !important;
+  background: rgba(7,8,6,.78) !important;
+  color: #f0e5d0 !important;
+}
+#root .dp-auth-screen .dp-auth-card button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .gameclub-screen .gameclub-header {
+  border-bottom: 1px solid rgba(190,148,75,.58);
+  background: linear-gradient(90deg,rgba(62,45,25,.97),rgba(12,12,9,.98));
+  box-shadow: 0 8px 24px rgba(0,0,0,.48);
+}
+#root .gameclub-screen .club-back,
+#root .gameclub-screen .club-sound,
+#root .gameclub-screen .club-game-tile,
+#root .gameclub-screen .club-bet-controls button,
+#root .gameclub-screen .club-actions button {
+  border-radius: 6px;
+  border-color: rgba(190,148,75,.5);
+  -webkit-tap-highlight-color: rgba(230,199,127,.14);
+}
+#root .gameclub-screen .club-game-tile {
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 8px 22px rgba(0,0,0,.42);
+}
+#root .gameclub-screen :is(.club-section-title h2,.club-table-heading h1) {
+  color: #f0d9a7;
+  font-family: Cinzel,Georgia,serif;
+}
+#root .gameclub-screen :is(button,input):focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .gameclub-screen .club-bet-controls button.selected,
+#root .gameclub-screen .club-actions .club-play {
+  border-color: rgba(230,199,127,.9) !important;
+  background: linear-gradient(180deg,#d9b66f,#8c642f) !important;
+  color: #171009 !important;
+}
+#root .detector-game-screen .detector-action-button {
+  border-radius: 6px !important;
+  border-color: rgba(190,148,75,.55) !important;
+  box-shadow: inset 0 1px rgba(255,239,203,.08),0 5px 16px rgba(0,0,0,.55) !important;
+}
+#root .detector-game-screen .detector-action-button:focus-visible {
+  outline: 2px solid #e6c77f !important;
+  outline-offset: 2px;
+}
+#root .detector-game-screen .detector-action-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+@media (max-width: 420px) {
+  #root .dp-auth-screen .dp-auth-card { padding: 18px !important; }
+  #root .gameclub-screen .club-game-tile { min-height: 132px; }
+}
