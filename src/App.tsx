@@ -1776,128 +1776,39 @@ export default function App() {
     return true;
   }, [showToast]);
 
-  const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number, quantity = 1): boolean => {
-    const amount = Math.floor(quantity);
-    if (!Number.isFinite(amount) || amount < 1 || !Number.isFinite(finalPrice) || finalPrice <= 0 ||
-      ['bait', 'flavoring', 'groundbait', 'consumable'].includes(kind) ||
-      ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) ||
-      /(^|[_-])map($|[_-])/i.test(itemId)) return false;
-    const buildPatch = (source: SaveState): Partial<SaveState> | null => {
-      const has = (record: Record<string, number>) => (record[itemId] ?? 0) >= amount;
-      const take = (record: Record<string, number>) => ({ ...record, [itemId]: Math.max(0, (record[itemId] ?? 0) - amount) });
-      if (kind === 'bait' && has(source.baitInventory)) return { baitInventory: take(source.baitInventory) };
-      if (kind === 'flavoring' && has(source.flavoringInventory)) return { flavoringInventory: take(source.flavoringInventory) };
-      if (kind === 'groundbait' && has(source.groundbaitInventory)) return { groundbaitInventory: take(source.groundbaitInventory) };
-      if (kind === 'consumable' && has(source.consumableInventory)) return { consumableInventory: take(source.consumableInventory) };
-      if (amount !== 1) return null;
-      if (kind === 'rod' && source.ownedRodIds.includes(itemId) && source.equippedRodId !== itemId) return { ownedRodIds: source.ownedRodIds.filter(id => id !== itemId) };
-      if (kind === 'reel' && source.ownedReelIds.includes(itemId) && source.equippedReelId !== itemId) return { ownedReelIds: source.ownedReelIds.filter(id => id !== itemId) };
-      if (kind === 'line' && source.ownedLineIds.includes(itemId) && source.equippedLineId !== itemId) return { ownedLineIds: source.ownedLineIds.filter(id => id !== itemId) };
-      if (kind === 'float' && source.ownedFloatIds.includes(itemId) && source.equippedFloatId !== itemId) return { ownedFloatIds: source.ownedFloatIds.filter(id => id !== itemId) };
-      if (kind === 'hook' && source.ownedHookIds.includes(itemId) && source.equippedHookId !== itemId) return { ownedHookIds: source.ownedHookIds.filter(id => id !== itemId) };
-      if (kind === 'sinker' && source.ownedSinkerIds.includes(itemId) && source.equippedSinkerId !== itemId) return { ownedSinkerIds: source.ownedSinkerIds.filter(id => id !== itemId) };
-      if (kind === 'feeder' && source.ownedFeederIds.includes(itemId) && source.equippedFeederId !== itemId) return { ownedFeederIds: source.ownedFeederIds.filter(id => id !== itemId) };
-      if (kind === 'accessory' && source.ownedAccessoryIds.includes(itemId) && !source.equippedAccessoryIds.includes(itemId)) return { ownedAccessoryIds: source.ownedAccessoryIds.filter(id => id !== itemId) };
-      if (kind === 'bottomRig' && source.ownedBottomRigIds.includes(itemId) && source.equippedBottomRigId !== itemId) return { ownedBottomRigIds: source.ownedBottomRigIds.filter(id => id !== itemId) };
-      if (kind === 'gear' && source.ownedGearIds.includes(itemId) && !source.equippedGearIds.includes(itemId)) return { ownedGearIds: source.ownedGearIds.filter(id => id !== itemId) };
-      return null;
-    };
-    const current = stateRef.current;
-    const patch = buildPatch(current);
-    if (!patch) return false;
-    const payout = Math.max(1, Math.round(finalPrice));
-    const nextState: SaveState = {
-      ...current,
-      ...patch,
-      credits: current.credits + payout,
-      totalEarnedCredits: current.totalEarnedCredits + payout,
-    };
-    stateRef.current = nextState;
-    setGameState(nextState);
-    audioEngine.playCoin();
-    showToast('Продано з рюкзака за ₴ ' + payout);
-    return true;
-  }, [showToast]);
+  // Центральний ринок не приймає жодних предметів із рюкзака чи рибальських запасів.
+  const handleSellMarketInventory = useCallback((_kind: string, _itemId: string, _finalPrice: number, _quantity = 1): boolean => {
+    return false;
+  }, []);
 
-  const handleSellAllMarketGoods = useCallback((kind: 'fish' | 'loot' | 'all'): boolean => {
+  const handleSellAllMarketGoods = useCallback((): boolean => {
     const current = stateRef.current;
-    const isSellableLoot = (entry: SaveState['foundLoot'][number]) =>
-      !!LOOT_MAP[entry.itemId] &&
-      !['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(entry.itemId) &&
-      !/(^|[_-])map($|[_-])/i.test(entry.itemId);
-    if (kind === 'fish') {
-      const sellable = current.keepnet.filter(f => !f.isMutant && !FISH_MAP[f.speciesId]?.isMutant &&
-        (f.faunaKind ?? FISH_MAP[f.speciesId]?.faunaKind ?? 'fish') === 'fish');
-      if (!sellable.length) return false;
-      const soldIds = new Set(sellable.map(f => f.uid));
-      const payout = sellable.reduce((sum, f) => sum + Math.max(0, f.value), 0);
-      const nextState: SaveState = {
-        ...current,
-        keepnet: current.keepnet.filter(f => !soldIds.has(f.uid)),
-        credits: current.credits + payout,
-        totalEarnedCredits: current.totalEarnedCredits + payout,
-      };
-      stateRef.current = nextState;
-      setGameState(nextState);
-      audioEngine.playCoin();
-      showToast(`Усю рибу продано оптом за ₴ ${Math.round(payout)}!`);
-      return true;
-    }
-    if (kind === 'loot') {
-      const sellable = current.foundLoot.filter(isSellableLoot);
-      if (!sellable.length) return false;
-      const soldIds = new Set(sellable.map(item => item.uid));
-      const payout = sellable.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0);
-      const nextState: SaveState = {
-        ...current,
-        foundLoot: current.foundLoot.filter(item => !soldIds.has(item.uid)),
-        credits: current.credits + payout,
-        totalEarnedCredits: current.totalEarnedCredits + payout,
-      };
-      stateRef.current = nextState;
-      setGameState(nextState);
-      audioEngine.playCoin();
-      showToast(`Усі знахідки металошукача продано оптом за ₴ ${payout.toLocaleString('uk-UA')}!`);
-      return true;
-    }
-
-    // Загальний продаж повторює лише ті самі дозволені позиції, які показані в каталозі ринку.
-    // Бурштинові вироби, мутанти, карти та золоті монети не продаються.
+    const isSellableLoot = (entry: SaveState['foundLoot'][number]) => {
+      const definition = LOOT_MAP[entry.itemId];
+      return !!definition &&
+        definition.category !== 'consumable' &&
+        !['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(entry.itemId) &&
+        !/(^|[_-])map($|[_-])/i.test(entry.itemId);
+    };
     const sellableFauna = current.keepnet.filter(entry => {
       const species = FISH_MAP[entry.speciesId];
       const faunaKind = entry.faunaKind ?? species?.faunaKind ?? 'fish';
-      return !entry.isMutant && !species?.isMutant && ['fish', 'crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
+      return !entry.isMutant && !species?.isMutant &&
+        ['fish', 'crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
     });
     const sellableLoot = current.foundLoot.filter(isSellableLoot);
-    const owned = <T extends { id: string; name: string; price: number }>(
-      definitions: T[], ids: string[], equipped: string[],
-    ) => definitions.filter(item => ids.includes(item.id) && !equipped.includes(item.id));
-    const rodsToSell = owned(RODS.filter(item => ['rod_bamboo', 'rod_spin'].includes(item.id)), current.ownedRodIds, [current.equippedRodId]);
-    const reelsToSell = owned(REELS.filter(item => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id)), current.ownedReelIds, [current.equippedReelId]);
-    const linesToSell = owned(LINES.filter(item => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id)), current.ownedLineIds, [current.equippedLineId]);
-    const floatsToSell = owned(FLOATS.filter(item => ['float_wood', 'float_night_glow'].includes(item.id)), current.ownedFloatIds, [current.equippedFloatId]);
-    const feedersToSell = owned(FEEDERS.filter(item => item.id === 'feeder_spring'), current.ownedFeederIds, [current.equippedFeederId]);
-    const gearToSell = owned(GEAR_ITEMS, current.ownedGearIds, current.equippedGearIds);
-    const gearPayout = [...rodsToSell, ...reelsToSell, ...linesToSell, ...floatsToSell, ...feedersToSell, ...gearToSell]
-      .reduce((sum, item) => sum + Math.max(1, Math.round(item.price * 0.5)), 0);
     const payout = sellableFauna.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
-      sellableLoot.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
-      gearPayout;
-    const totalItems = sellableFauna.length + sellableLoot.length +
-      rodsToSell.length + reelsToSell.length + linesToSell.length + floatsToSell.length + feedersToSell.length + gearToSell.length;
+      sellableLoot.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0);
+    const totalItems = sellableFauna.length + sellableLoot.length;
     if (!totalItems || payout <= 0) return false;
+
     const soldFaunaIds = new Set(sellableFauna.map(item => item.uid));
     const soldLootIds = new Set(sellableLoot.map(item => item.uid));
     const nextState: SaveState = {
       ...current,
       keepnet: current.keepnet.filter(item => !soldFaunaIds.has(item.uid)),
       foundLoot: current.foundLoot.filter(item => !soldLootIds.has(item.uid)),
-      ownedRodIds: current.ownedRodIds.filter(id => !rodsToSell.some(item => item.id === id)),
-      ownedReelIds: current.ownedReelIds.filter(id => !reelsToSell.some(item => item.id === id)),
-      ownedLineIds: current.ownedLineIds.filter(id => !linesToSell.some(item => item.id === id)),
-      ownedFloatIds: current.ownedFloatIds.filter(id => !floatsToSell.some(item => item.id === id)),
-      ownedFeederIds: current.ownedFeederIds.filter(id => !feedersToSell.some(item => item.id === id)),
-      ownedGearIds: current.ownedGearIds.filter(id => !gearToSell.some(item => item.id === id)),
+      // Бурштинові вироби, все спорядження та рибальські запаси лишаються в інвентарі.
       credits: current.credits + payout,
       totalEarnedCredits: current.totalEarnedCredits + payout,
     };
