@@ -468,7 +468,7 @@ export const LOOT_ITEMS_CATALOG: LootItemDef[] = [
     category: 'consumable',
     rarity: 'common',
     sellValue: 35,
-    buyPrice: 65,
+    buyPrice: 80,
     minAnomalyReq: 0,
     weightKg: 0.5,
     accentColor: '#38bdf8',
