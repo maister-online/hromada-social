@@ -2053,6 +2053,13 @@ export default function App() {
     [showToast]
   );
 
+  const handleEquipOwnedFeeder = useCallback((feederId: string) => {
+    const item = FEEDERS.find((entry) => entry.id === feederId);
+    if (!item || !stateRef.current.ownedFeederIds.includes(feederId)) return;
+    setGameState((prev) => prev.ownedFeederIds.includes(feederId) ? { ...prev, equippedFeederId: feederId } : prev);
+    showToast(`Встановлено: ${item.name}`);
+  }, [showToast]);
+
   const handleBuyOrEquipFeeder = useCallback(
     (feederId: string) => {
       const item = FEEDERS.find((f) => f.id === feederId);
@@ -2845,7 +2852,7 @@ export default function App() {
           onEquipReel={handleBuyOrEquipReel}
           onEquipLine={handleBuyOrEquipLine}
           onEquipFloat={handleBuyOrEquipFloat}
-          onEquipFeeder={handleBuyOrEquipFeeder}
+          onEquipFeeder={handleEquipOwnedFeeder}
           onEquipHook={handleEquipHook}
           onEquipSinker={handleEquipSinker}
           onEquipBottomRig={handleEquipBottomRig}
