@@ -47,6 +47,7 @@ import {
   SINKERS,
   formatClock,
 } from './game/data';
+import { DETECTOR_UPGRADES } from './game/catalogDetector';
 import {
   AmberPiece,
   CaughtFish,
@@ -2390,6 +2391,20 @@ export default function App() {
     });
   }, [showToast]);
 
+  const handleUpgradeDetector = useCallback(() => {
+    const currentLevel = Math.max(1, Math.min(5, Math.floor(stateRef.current.detectorLevel ?? 1)));
+    const next = DETECTOR_UPGRADES[currentLevel];
+    if (!next || stateRef.current.credits < next.price) return;
+    audioEngine.playCoin();
+    showToast(`Металошукач покращено: ${next.name}`);
+    setGameState((prev) => {
+      const level = Math.max(1, Math.min(5, Math.floor(prev.detectorLevel ?? 1)));
+      const upgrade = DETECTOR_UPGRADES[level];
+      if (!upgrade || prev.credits < upgrade.price) return prev;
+      return { ...prev, credits: prev.credits - upgrade.price, detectorLevel: level + 1 };
+    });
+  }, [showToast]);
+
   const handleClaimQuest = useCallback(
     (questId: string) => {
       const q = QUESTS.find((item) => item.id === questId);
@@ -2866,6 +2881,7 @@ export default function App() {
           onBuyConsumable={handleBuyConsumable}
           onRepairTackle={handleRepairTackle}
           onUpgradeKeepnet={handleUpgradeKeepnet}
+          onUpgradeDetector={handleUpgradeDetector}
           onUseConsumable={handleUseConsumable}
           onClaimQuest={handleClaimQuest}
           onRestToTime={handleRestToTime}
