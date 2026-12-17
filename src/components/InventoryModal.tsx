@@ -128,6 +128,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const [gearFilter, setGearFilter] = useState<'all' | 'detector' | 'magnet'>('all');
   const [selectedRodType, setSelectedRodType] = useState<RodType | null>(() => RODS.find((rod) => rod.id === gameState.equippedRodId)?.type ?? null);
   const [activeEquipmentComponent, setActiveEquipmentComponent] = useState<string | null>(null);
+  // Keep the currently equipped rod visible even if an older save omitted it from ownedRodIds.
+  const ownedRodIds: string[] = [...new Set([...(gameState.ownedRodIds ?? []), gameState.equippedRodId])]
+    .filter((id) => RODS.some((rod) => rod.id === id));
   // A saved equipped feeder is authoritative if an older save omitted it from ownedFeederIds.
   const feederCatalogIds: string[] = ['feeder_spring', 'feeder_mesh'];
   const ownedFeederIds: string[] = [...new Set([...(gameState.ownedFeederIds ?? []), gameState.equippedFeederId])]
@@ -214,7 +217,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'equipment':
         return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, ['feeder_spring', 'feeder_mesh'].includes(gameState.equippedFeederId) ? gameState.equippedFeederId : '', gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : ''].filter(Boolean).length + gameState.equippedGearIds.length;
       case 'rods':
-        return gameState.ownedRodIds.filter((id) => RODS.some((item) => item.id === id)).length;
+        return ownedRodIds.length;
       case 'reels':
         return gameState.ownedReelIds.filter((id) => REELS.some((item) => item.id === id)).length;
       case 'lines':
@@ -419,7 +422,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <button type="button" onClick={() => setSelectedRodType(null)} className="text-xs font-semibold text-amber-200">Змінити тип</button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {RODS.filter((rod) => rod.type === selectedRodType && gameState.ownedRodIds.includes(rod.id)).map((rod) => {
+                    {RODS.filter((rod) => rod.type === selectedRodType && ownedRodIds.includes(rod.id)).map((rod) => {
                       const active = gameState.equippedRodId === rod.id;
                       return (
                         <button key={rod.id} type="button" onClick={() => onEquipRod(rod.id)} aria-pressed={active}
@@ -431,7 +434,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       );
                     })}
                   </div>
-                  {RODS.filter((rod) => rod.type === selectedRodType && gameState.ownedRodIds.includes(rod.id)).length === 0 && (
+                  {RODS.filter((rod) => rod.type === selectedRodType && ownedRodIds.includes(rod.id)).length === 0 && (
                     <p className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-400">У рюкзаку немає придбаних вудок цього типу.</p>
                   )}
 
@@ -515,7 +518,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 Вудки ({gameState.ownedRodIds.filter((id) => RODS.some((item) => item.id === id)).length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {RODS.filter((r) => gameState.ownedRodIds.includes(r.id)).map((r) => {
+                {RODS.filter((r) => ownedRodIds.includes(r.id)).map((r) => {
                   const active = gameState.equippedRodId === r.id;
                   const broken = (gameState.itemDurability[r.id] ?? 100) <= 0;
                   return (
