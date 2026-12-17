@@ -2175,7 +2175,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'rod' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((item) => {
+                  {RODS.filter((r) => gameState.ownedRodIds.includes(r.id)).map((item) => {
                     const active = item.id === rod.id;
                     const dur = Math.round(gameState.itemDurability[item.id] ?? 100);
                     return (
@@ -2207,7 +2207,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'reel' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id) && gameState.ownedReelIds.includes(r.id)).map((item) => {
+                  {REELS.filter((r) => gameState.ownedReelIds.includes(r.id)).map((item) => {
                     const active = item.id === reel.id;
                     const dur = Math.round(gameState.itemDurability[item.id] ?? 100);
                     return (
@@ -2237,7 +2237,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'line' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {LINES.filter((l) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(l.id) && gameState.ownedLineIds.includes(l.id)).map((item) => {
+                  {LINES.filter((l) => gameState.ownedLineIds.includes(l.id)).map((item) => {
                     const active = item.id === line.id;
                     const dur = Math.round(gameState.itemDurability[item.id] ?? 100);
                     return (
@@ -2267,7 +2267,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
               {rigTab === 'float' && rod.type === 'float' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {FLOATS.filter((f) => ['float_wood', 'float_night_glow'].includes(f.id) && gameState.ownedFloatIds.includes(f.id)).map((item) => {
+                  {FLOATS.filter((f) => gameState.ownedFloatIds.includes(f.id)).map((item) => {
                     const active = item.id === floatDef.id;
                     return (
                       <button
@@ -2305,7 +2305,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               {rigTab === 'rigs' && rod.type === 'feeder' && (
                 <div className="space-y-3">
                   <h4 className="text-xs font-bold text-slate-300">Годівниця</h4>
-                  {FEEDERS.filter((f) => f.id === 'feeder_spring' && gameState.ownedFeederIds.includes(f.id)).map((item) => {
+                  {FEEDERS.filter((f) => gameState.ownedFeederIds.includes(f.id)).map((item) => {
                     const active = item.id === feederDef.id;
                     return (
                       <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectFeeder(item.id)}
