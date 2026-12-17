@@ -457,7 +457,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       )}
                       {selectedRodType === 'feeder' && (
                         <>
-                          {renderEquipmentOptions('feeder', 'Годівниця', FEEDERS.filter((item) => gameState.ownedFeederIds.includes(item.id)), gameState.equippedFeederId, onEquipFeeder)}
+                          {renderEquipmentOptions('feeder', 'Годівниця', FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && gameState.ownedFeederIds.includes(item.id)), gameState.equippedFeederId, onEquipFeeder)}
                           <p className="rounded-lg border border-emerald-400/20 bg-emerald-950/20 p-3 text-[11px] text-emerald-200">Готова оснастка: гачок і грузило вже входять до комплекту годівниці. Окремо встановлювати їх не потрібно.</p>
                           {renderEquipmentOptions('bait', 'Наживка', BAITS.filter((item) => item.category !== 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0).map((item) => ({ id: item.id, name: item.name + ' · ' + gameState.baitInventory[item.id] + ' шт.' })), gameState.equippedBaitId, onEquipBait)}
                           <div className="overflow-hidden rounded-lg border border-white/10">
@@ -652,17 +652,17 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">Годівниця</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {FEEDERS.filter((f) => gameState.ownedFeederIds.includes(f.id)).map((f) => {
+                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && gameState.ownedFeederIds.includes(f.id)).map((f) => {
                   const active = gameState.equippedFeederId === f.id;
                   return (
                     <button key={f.id} type="button" onClick={() => onEquipFeeder(f.id)}
                       className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${active ? 'bg-emerald-950/60 border-emerald-400/60' : 'bg-[#070d0a] border-white/10 hover:border-white/25'}`}>
-                      <CatalogPhoto query="fishing spring feeder" fallbackQueries={['fishing feeder spring']} alt="Годівниця-пружина" className="w-full h-24 rounded-lg mb-2" />
+                      <CatalogPhoto query={f.id === 'feeder_spring' ? 'fishing spring feeder' : 'fishing cage feeder'} fallbackQueries={['fishing feeder']} alt={f.name} className="w-full h-24 rounded-lg mb-2" />
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-slate-100">Пружина</span>
+                        <span className="text-sm font-semibold text-slate-100">{f.name}</span>
                         {active && <Check className="w-4 h-4 text-emerald-400" />}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-1">Одна універсальна годівниця для донної риболовлі.</div>
+                      <div className="text-[11px] text-slate-400 mt-1">{f.description}</div>
                     </button>
                   );
                 })}
