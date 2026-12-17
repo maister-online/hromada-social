@@ -179,7 +179,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
   const goToSubcategories = () => setSubcategory(null);
 
   return (
-    <section className="universal-store-screen dp-window-photo-surface absolute inset-0 z-40 flex items-center justify-center p-3 text-white" aria-label="Універсальний магазин — купівля товарів">
+    <section className="universal-store-screen absolute inset-0 z-40 flex items-center justify-center bg-transparent p-3 text-white" aria-label="Універсальний магазин — купівля товарів">
       {!storeOpen ? (
         <>
         <button type="button" onClick={onClose} aria-label="Повернутися до міста" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-amber-100/35 bg-black/65 text-amber-50 shadow-lg backdrop-blur-sm"><X className="h-5 w-5" /></button>
