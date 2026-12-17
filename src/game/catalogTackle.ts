@@ -40,7 +40,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 3,
     sensitivity: 1.04,
     maxDurability: 100,
-    price: 460,
+    price: 690,
     description: 'Доступна початкова поплавкова вудка зі сталевими кільцями для прибережного лову.',
   },
   {
@@ -55,7 +55,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 5,
     sensitivity: 1.08,
     maxDurability: 100,
-    price: 830,
+    price: 1495,
     description: 'Компактний складаний бланк, зручний для швидкого переходу між береговими точками.',
   },
   {
@@ -70,7 +70,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 6,
     sensitivity: 1.05,
     maxDurability: 100,
-    price: 1140,
+    price: 2280,
     description: 'Живучий склопластиковий бланк, що витримує різкі ривки в очереті та корчах.',
   },
   {
@@ -85,7 +85,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 4,
     sensitivity: 1.24,
     maxDurability: 100,
-    price: 1300,
+    price: 2730,
     description: 'Надчутлива снасть для верховодки, краснопірки та обережного вечірнього карася.',
   },
   {
@@ -100,7 +100,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 9,
     sensitivity: 1.18,
     maxDurability: 100,
-    price: 1500,
+    price: 3750,
     description: 'Легкий карбоновий болонський бланк із дальнім закидом для ляща, лина та головня.',
   },
   {
@@ -115,7 +115,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 12,
     sensitivity: 1.26,
     maxDurability: 100,
-    price: 2210,
+    price: 6630,
     description: 'Високомодульне карбонове вудилище з миттєвою підсічкою та великим радіусом проводу.',
   },
   {
@@ -130,7 +130,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 6,
     sensitivity: 1.32,
     maxDurability: 100,
-    price: 1610,
+    price: 4025,
     description: 'Безкільцева махова вудка для швидкісного лову біля очерету й латаття.',
   },
   {
@@ -145,7 +145,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 14,
     sensitivity: 1.22,
     maxDurability: 100,
-    price: 2540,
+    price: 7620,
     description: 'Вудилище з дрібними кільцями на високих лапках для точного дальнього закиду ваглера.',
   },
   {
@@ -160,7 +160,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 10,
     sensitivity: 1.16,
     maxDurability: 100,
-    price: 2010,
+    price: 5630,
     description: 'Збалансована снасть, однаково ефективна як із поплавком, так і з легким грузилом.',
   },
   {
@@ -175,7 +175,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 10,
     sensitivity: 1.35,
     maxDurability: 100,
-    price: 1810,
+    price: 4525,
     description: 'Чутливий спінінг на окуня, форель, голавля та невелику щуку на мікроджиг і вертушки.',
   },
   {
@@ -190,7 +190,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 13,
     sensitivity: 1.28,
     maxDurability: 100,
-    price: 2420,
+    price: 7260,
     description: 'Класичний швидкий спінінг для воблерів, коливалок і силіконових віброхвостів.',
   },
   {
@@ -205,7 +205,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 17,
     sensitivity: 1.3,
     maxDurability: 100,
-    price: 3190,
+    price: 11165,
     description: 'Далекобійний бланк для полювання на жереха, судака й велику щуку в кар’єрі.',
   },
   {
@@ -220,7 +220,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 13,
     sensitivity: 1.12,
     maxDurability: 100,
-    price: 2130,
+    price: 6390,
     description: 'Товстостінний бланк із потужним комлем для облову придонних бровок і ям.',
   },
   {
@@ -235,7 +235,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 16,
     sensitivity: 1.3,
     maxDurability: 100,
-    price: 3770,
+    price: 14325,
     description: 'Потужне фідерне вудилище з чутливою квівертип-вершинкою для ляща, карася й коропа.',
   },
   {
@@ -250,7 +250,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 22,
     sensitivity: 1.24,
     maxDurability: 100,
-    price: 5700,
+    price: 25650,
     description: 'Пружний карповий бланк 3.5 lb для наддальніх закидів бойлів та важких годівниць.',
   },
   {
@@ -265,7 +265,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 18,
     sensitivity: 1.2,
     maxDurability: 100,
-    price: 7560,
+    price: 41580,
     description: 'Надпотужний композитний бланк для виважування велетенських сомів та водяних мутантів.',
   },
   {
@@ -280,7 +280,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 25,
     sensitivity: 1.46,
     maxDurability: 100,
-    price: 9360,
+    price: 56160,
     description: 'Армований титановий важкий спінінг із карбід-кремнієвими кільцями для Блакитного розлому.',
   },
 ];
@@ -295,7 +295,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 80,
     gearRatio: '4.1:1',
     maxDurability: 80,
-    price: 140,
+    price: 195,
     description: 'Потерта пластикова котушка з люфтом, годиться на легку рибку біля берега.',
   },
   {
@@ -317,7 +317,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 140,
     gearRatio: '1.0:1',
     maxDurability: 100,
-    price: 510,
+    price: 815,
     description: 'Класичний барабан із високою чутливістю до клювання через пальці.',
   },
   {
@@ -328,7 +328,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 130,
     gearRatio: '4.6:1',
     maxDurability: 100,
-    price: 780,
+    price: 1405,
     description: 'Важка залізна радянська класика зі складів Рокитного — майже не ламається.',
   },
   {
@@ -339,7 +339,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 160,
     gearRatio: '5.1:1',
     maxDurability: 100,
-    price: 1090,
+    price: 2400,
     description: 'Цільнометалева шпуля й посилені підшипники для боротьби з коропом і судаком.',
   },
   {
@@ -350,7 +350,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 185,
     gearRatio: '5.4:1',
     maxDurability: 100,
-    price: 1790,
+    price: 4655,
     description: 'Швидка безінерційна котушка з миттєвим стопором зворотного ходу.',
   },
   {
@@ -361,7 +361,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 280,
     gearRatio: '4.7:1',
     maxDurability: 100,
-    price: 2730,
+    price: 8735,
     description: 'Лонгкаст-шпуля з подвійним фрикціоном-байтранером для потужного виважування коропа.',
   },
   {
@@ -372,7 +372,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 320,
     gearRatio: '4.3:1',
     maxDurability: 100,
-    price: 3930,
+    price: 15720,
     description: 'Силова морсько-річкова лебідка для витягування сомів проти сильної течії.',
   },
   {
@@ -383,7 +383,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 260,
     gearRatio: '6.0:1',
     maxDurability: 100,
-    price: 5420,
+    price: 27100,
     description: 'Турнірна котушка на 11 закритих підшипниках із прецизійним вуглецевим фрикціоном.',
   },
   {
@@ -394,7 +394,7 @@ export const REELS_CATALOG: ReelDef[] = [
     lineCapacityM: 340,
     gearRatio: '5.8:1',
     maxDurability: 100,
-    price: 6690,
+    price: 36795,
     description: 'Бочковий силовий мультиплікатор бункерного виробництва для боротьби з Хазяїном Розлому.',
   },
 ];
@@ -426,7 +426,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#f1f5f9',
     tipHex: '#f97316',
-    price: 70,
+    price: 90,
     description: 'Легке гусяче перо миттєво реагує навіть на обережний дотик плітки чи верховодки.',
   },
   {
@@ -440,7 +440,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#e2e8f0',
     tipHex: '#ef4444',
-    price: 80,
+    price: 100,
     description: 'Непотоплюваний легкий поплавок, ідеальний для стоячої води на озерах.',
   },
   {
@@ -454,7 +454,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#38bdf8',
     tipHex: '#f43f5e',
-    price: 110,
+    price: 145,
     description: 'Міцний полімерний поплавок, стійкий до ударів об гранітні камені й очерет.',
   },
   {
@@ -468,7 +468,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#d97706',
     tipHex: '#fde047',
-    price: 190,
+    price: 265,
     description: 'Спортивний поплавок із надлегкого дерева бальси з високою плавучістю та чутливістю.',
   },
   {
@@ -482,7 +482,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#10b981',
     tipHex: '#fb7185',
-    price: 240,
+    price: 335,
     description: 'Тонкий видовжений корпус чітко показує як підйом, так і утоп поплавка.',
   },
   {
@@ -496,7 +496,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#ef4444',
     tipHex: '#fef08a',
-    price: 210,
+    price: 285,
     description: 'Куляста форма добре помітна здалеку на хвилях та не затягується течією.',
   },
   {
@@ -510,7 +510,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#0f172a',
     tipHex: '#f97316',
-    price: 350,
+    price: 525,
     description: 'Матчевий поплавок із підвантаженням в основі для точних закидів на 35+ метрів.',
   },
   {
@@ -524,7 +524,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#06b6d4',
     tipHex: '#facc15',
-    price: 380,
+    price: 570,
     description: 'Кегльоподібний корпус із довгим кілем тримає лінію на швидких перекатах Льви та Сновидовичів.',
   },
   {
@@ -538,7 +538,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#f97316',
     tipHex: '#fef9c3',
-    price: 410,
+    price: 615,
     description: 'Вантажопідйомний поплавок, який не топить активний живець при полюванні на щуку.',
   },
   {
@@ -552,7 +552,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#dc2626',
     tipHex: '#fde047',
-    price: 520,
+    price: 830,
     description: 'Масивний поплавок із наскрізним каналом для лову сома на жабу, виповзка чи живця.',
   },
   {
@@ -566,7 +566,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: false,
     colorHex: '#1e293b',
     tipHex: '#4ade80',
-    price: 620,
+    price: 1055,
     description: 'Оснащений хімічним світлячком — яскраво світиться в темряві й тумані.',
   },
   {
@@ -580,7 +580,7 @@ export const FLOATS_CATALOG: FloatDef[] = [
     electronic: true,
     colorHex: '#0284c7',
     tipHex: '#22d3ee',
-    price: 1020,
+    price: 2040,
     description: 'Розумний світлодіодний поплавок із датчиком нахилу: змінює колір при покльовці!',
   },
 ];
@@ -608,7 +608,7 @@ export const LINES_CATALOG: LineDef[] = [
     maxTensionKg: 30.0,
     visibilityPenalty: 0.02,
     maxDurability: 100,
-    price: 260,
+    price: 390,
     description: 'Надійна універсальна жилка середнього діаметра для карася, ляща й лина.',
   },
   {
@@ -620,7 +620,7 @@ export const LINES_CATALOG: LineDef[] = [
     maxTensionKg: 14.0,
     visibilityPenalty: 0.03,
     maxDurability: 100,
-    price: 470,
+    price: 750,
     description: 'Еластичний монофіл, що чудово амортизує різкі ривки коропа й головня.',
   },
   {
@@ -632,7 +632,7 @@ export const LINES_CATALOG: LineDef[] = [
     maxTensionKg: 16.0,
     visibilityPenalty: 0.0,
     maxDurability: 100,
-    price: 710,
+    price: 1280,
     description: 'Невидимий у воді флюорокарбон із високою стійкістю до щучих зубів і гранітних каменів.',
   },
   {
@@ -644,7 +644,7 @@ export const LINES_CATALOG: LineDef[] = [
     maxTensionKg: 24.0,
     visibilityPenalty: 0.09,
     maxDurability: 100,
-    price: 1080,
+    price: 2160,
     description: 'Силова товста жилка для важких донок, корчів та великої риби на течії.',
   },
   {
@@ -656,7 +656,7 @@ export const LINES_CATALOG: LineDef[] = [
     maxTensionKg: 30.0,
     visibilityPenalty: 0.06,
     maxDurability: 100,
-    price: 1670,
+    price: 4175,
     description: 'Надміцний 8-жильний плетений шнур майже без розтяжності для трофеїв і спінінга.',
   },
   {
@@ -668,7 +668,7 @@ export const LINES_CATALOG: LineDef[] = [
     maxTensionKg: 60.0,
     visibilityPenalty: 0,
     maxDurability: 100,
-    price: 4040,
+    price: 12120,
     description: 'Екрановане композитне волокно з лабораторії Величка — витримує навіть мутантів.',
   },
 ];
@@ -694,7 +694,7 @@ export const HOOKS_CATALOG: HookDef[] = [
     biteRateBonus: 1.08,
     hookRetentionBonus: 1.08,
     snagRiskMod: 1.0,
-    price: 80,
+    price: 105,
     description: 'Універсальний розмір під черв’яка, кукурудзу та перловку на ляща й лина.',
   },
   {
@@ -705,7 +705,7 @@ export const HOOKS_CATALOG: HookDef[] = [
     biteRateBonus: 1.0,
     hookRetentionBonus: 1.24,
     snagRiskMod: 1.15,
-    price: 180,
+    price: 245,
     description: 'Ковані товсті гачки для великого коропа, сома та монстрів із глибини.',
   },
   {
@@ -716,7 +716,7 @@ export const HOOKS_CATALOG: HookDef[] = [
     biteRateBonus: 1.1,
     hookRetentionBonus: 1.2,
     snagRiskMod: 0.95,
-    price: 230,
+    price: 320,
     description: 'Спеціальний вигин жала забезпечує надійну самопідсічку при лові на бойли та кукурудзу.',
   },
   {
@@ -727,7 +727,7 @@ export const HOOKS_CATALOG: HookDef[] = [
     biteRateBonus: 1.04,
     hookRetentionBonus: 1.28,
     snagRiskMod: 1.2,
-    price: 290,
+    price: 420,
     description: 'Класичний двійник для монтажу живця на щуку та судака.',
   },
   {
@@ -738,7 +738,7 @@ export const HOOKS_CATALOG: HookDef[] = [
     biteRateBonus: 1.05,
     hookRetentionBonus: 1.38,
     snagRiskMod: 1.38,
-    price: 400,
+    price: 600,
     description: 'Три вістря майже не залишають хижаку шансів на схід, але частіше чіпляють корчі.',
   },
   {
@@ -749,7 +749,7 @@ export const HOOKS_CATALOG: HookDef[] = [
     biteRateBonus: 1.06,
     hookRetentionBonus: 1.18,
     snagRiskMod: 0.45,
-    price: 440,
+    price: 705,
     description: 'Притиснуте жало дозволяє проводити приманки крізь найгустіші корчі без зачепів!',
   },
 ];
@@ -771,7 +771,7 @@ export const SINKERS_CATALOG: SinkerDef[] = [
     weightG: 25,
     castBonusM: 3,
     bottomStability: 1.1,
-    price: 100,
+    price: 130,
     description: 'Універсальне обтічне грузило для впевненого закиду на середню дистанцію.',
   },
   {
@@ -780,7 +780,7 @@ export const SINKERS_CATALOG: SinkerDef[] = [
     weightG: 75,
     castBonusM: 6,
     bottomStability: 1.4,
-    price: 220,
+    price: 295,
     description: 'Тяжке грузило для швидкої річкової течії та далекого закидання на дно.',
   },
   {
@@ -789,7 +789,7 @@ export const SINKERS_CATALOG: SinkerDef[] = [
     weightG: 40,
     castBonusM: 5,
     bottomStability: 1.25,
-    price: 280,
+    price: 390,
     description: 'Риба тягне волосінь вільно через трубку, не відчуваючи опору свинцю.',
   },
   {
@@ -798,7 +798,7 @@ export const SINKERS_CATALOG: SinkerDef[] = [
     weightG: 55,
     castBonusM: 8,
     bottomStability: 1.32,
-    price: 340,
+    price: 495,
     description: 'Аеродинамічна форма «крапля» пробиває зустрічний вітер і збільшує дальність закиду.',
   },
 ];
@@ -812,7 +812,7 @@ export const FEEDERS_CATALOG: FeederDef[] = [
     capacityG: 45,
     biteRateBoost: 0.14,
     weightBoost: 0.08,
-    price: 190,
+    price: 265,
     description: 'Традиційна спіральна пружина під макуху й пластилін для карасів та коропа.',
   },
   {
@@ -822,7 +822,7 @@ export const FEEDERS_CATALOG: FeederDef[] = [
     capacityG: 60,
     biteRateBoost: 0.2,
     weightBoost: 0.12,
-    price: 320,
+    price: 480,
     description: 'Універсальна сітчаста годівниця: доставляє прикормку на дно поруч із гачком та наживкою.',
   },
 ];
@@ -836,7 +836,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     biteSpeedBonus: 1.04,
     snagResistBonus: 0.05,
     lineBreakResist: 0.06,
-    price: 90,
+    price: 115,
     description: 'Запобігають перекручуванню волосіні при вимотуванні вертушок і на течії.',
   },
   {
@@ -846,7 +846,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     biteSpeedBonus: 1.05,
     snagResistBonus: 0.04,
     lineBreakResist: 0.05,
-    price: 100,
+    price: 130,
     description: 'Швидка та надійна застібка для заміни блешень і воблерів без перев’язування вузла.',
   },
   {
@@ -856,7 +856,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     biteSpeedBonus: 1.0,
     snagResistBonus: 0.12,
     lineBreakResist: 0.22,
-    price: 200,
+    price: 300,
     description: 'Тонкий титаново-сталевий повідець рятує від обрізу гострими зубами щуки й мутантів.',
   },
   {
@@ -866,7 +866,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     biteSpeedBonus: 1.07,
     snagResistBonus: 0.03,
     lineBreakResist: 0.02,
-    price: 70,
+    price: 90,
     description: 'Точно фіксують глибину спуску ковзного поплавка на будь-якій дистанції.',
   },
   {
@@ -876,7 +876,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     biteSpeedBonus: 1.02,
     snagResistBonus: 0.06,
     lineBreakResist: 0.14,
-    price: 140,
+    price: 190,
     description: 'Підсилюють вузол кріплення трійників та блешень під високим навантаженням.',
   },
   {
@@ -886,7 +886,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     biteSpeedBonus: 1.09,
     snagResistBonus: 0.24,
     lineBreakResist: 0.08,
-    price: 230,
+    price: 320,
     description: 'Відводить повідець від дна й годівниці, суттєво знижуючи ризик зачепу за корчі.',
   },
   {
@@ -897,7 +897,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     snagResistBonus: 0,
     lineBreakResist: 0,
     hasAcousticAlarm: true,
-    price: 530,
+    price: 900,
     description: 'Дає чіткий звуковий і світловий імпульс під час найменшої потяжки риби.',
   },
   {
@@ -908,7 +908,7 @@ export const ACCESSORIES_CATALOG: AccessoryDef[] = [
     snagResistBonus: 0,
     lineBreakResist: 0,
     hasAcousticAlarm: true,
-    price: 120,
+    price: 170,
     description: 'Класичні латунні бубенці з кріпленням на кінчик донки чи фідера.',
   },
 ];
