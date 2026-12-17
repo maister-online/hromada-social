@@ -181,10 +181,13 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
   return (
     <section className="universal-store-screen dp-window-photo-surface absolute inset-0 z-40 flex items-center justify-center p-3 text-white" aria-label="Універсальний магазин — купівля товарів">
       {!storeOpen ? (
+        <>
+        <button type="button" onClick={onClose} aria-label="Повернутися до міста" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-amber-100/35 bg-black/65 text-amber-50 shadow-lg backdrop-blur-sm"><X className="h-5 w-5" /></button>
         <button type="button" onClick={() => setStoreOpen(true)} className="relative z-10 rounded-2xl border border-amber-200/45 bg-[#211a10]/95 px-8 py-5 text-base font-black text-amber-100 shadow-2xl backdrop-blur-md">
           <span className="block text-[10px] font-bold tracking-[.2em] text-amber-200/65">УНІВЕРСАЛЬНИЙ МАГАЗИН</span>
           <span className="mt-1 block">КУПИТИ ТОВАРИ</span>
         </button>
+        </>
       ) : (
       <div className="relative z-10 flex max-h-[min(84dvh,760px)] w-[min(94vw,560px)] flex-col overflow-hidden rounded-2xl border border-amber-200/35 bg-[#17140f]/95 text-white shadow-[0_18px_60px_rgba(0,0,0,.72)] backdrop-blur-xl">
       <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-amber-200/20 bg-black/45 px-3 py-3 shadow-lg backdrop-blur-md">
@@ -228,7 +231,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
           </div>
         </div>
       ) : (
-        <div className="relative z-10 mx-auto h-[calc(100%-76px)] w-full max-w-3xl overflow-y-auto p-3 pb-[max(18px,env(safe-area-inset-bottom))]">
+        <div className="relative z-10 mx-auto min-h-0 w-full flex-1 overflow-y-auto p-3 pb-[max(14px,env(safe-area-inset-bottom))]">
           <button type="button" onClick={goToSubcategories} className="mb-3 flex items-center gap-2 rounded-lg border border-amber-100/20 bg-white/5 px-3 py-2 text-xs font-bold text-amber-100"><ArrowLeft className="h-4 w-4" /> {activeCategory?.title}</button>
           <div className="mb-3 flex items-center justify-between gap-2"><h3 className="text-sm font-black text-amber-100">{activeSubcategory?.title}</h3><span className="text-[10px] text-white/50">{rows.length} товарів</span></div>
           <div className="space-y-2">

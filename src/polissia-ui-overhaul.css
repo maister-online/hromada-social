@@ -3601,7 +3601,7 @@ html, body, #root {
    that could place the bubbles outside the visible market scene. */
 #root .market-trading-screen [data-market-bubble="buyer"] {
   left: 4% !important;
-  top: 8% !important;
+  top: max(104px, 13dvh) !important;
   width: 92% !important;
   min-height: clamp(108px, 18dvh, 150px) !important;
   max-height: 21dvh !important;
@@ -3612,7 +3612,7 @@ html, body, #root {
 }
 #root .market-trading-screen [data-market-bubble="seller"] {
   left: 4% !important;
-  top: 30% !important;
+  top: max(245px, 38dvh) !important;
   width: 92% !important;
   min-height: 64px !important;
   max-height: 12dvh !important;
@@ -3623,7 +3623,7 @@ html, body, #root {
 }
 #root .market-trading-screen [data-market-bubble="rumor"] {
   left: 5% !important;
-  top: 30% !important;
+  top: max(245px, 38dvh) !important;
   width: 90% !important;
   min-height: 74px !important;
   max-height: 16dvh !important;
