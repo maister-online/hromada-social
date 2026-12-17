@@ -431,7 +431,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <p className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-400">У рюкзаку немає придбаних вудок цього типу.</p>
                   )}
 
-                  {RODS.some((rod) => rod.type === selectedRodType && gameState.ownedRodIds.includes(rod.id)) && (
+                  {(selectedRodType === 'feeder' || RODS.some((rod) => rod.type === selectedRodType && gameState.ownedRodIds.includes(rod.id))) && (
                     <div className="space-y-3 rounded-xl border border-emerald-400/20 bg-[#07100c] p-4">
                       <h3 className="text-sm font-bold text-emerald-200">Налаштування комплекту</h3>
                       {renderEquipmentOptions('reel', 'Котушка', REELS.filter((item) => gameState.ownedReelIds.includes(item.id)), gameState.equippedReelId, onEquipReel)}
@@ -460,18 +460,19 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           <div className="overflow-hidden rounded-lg border border-white/10">
                             <div className="bg-black/20 px-3 py-2.5 text-xs font-semibold text-slate-100">Годівниця</div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-white/10 p-2">
-                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id)).map((item) => {
-                                const owned = gameState.ownedFeederIds.includes(item.id);
+                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && gameState.ownedFeederIds.includes(item.id)).map((item) => {
                                 const active = gameState.equippedFeederId === item.id;
-                                const canAfford = gameState.credits >= item.price;
                                 return (
-                                  <button key={item.id} type="button" onClick={() => onEquipFeeder(item.id)} disabled={!owned && !canAfford} aria-pressed={active}
-                                    className={`rounded-lg border p-2.5 text-left text-xs disabled:cursor-not-allowed disabled:opacity-45 ${active ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                  <button key={item.id} type="button" onClick={() => onEquipFeeder(item.id)} aria-pressed={active}
+                                    className={`rounded-lg border p-2.5 text-left text-xs ${active ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
                                     <span className="block font-semibold">{item.name}</span>
-                                    <span className="mt-1 block text-[10px] font-bold text-emerald-300">{active ? 'ВСТАНОВЛЕНО' : owned ? 'ВСТАНОВИТИ' : canAfford ? `КУПИТИ · ₴ ${item.price}` : `НЕ ВИСТАЧАЄ ₴ ${item.price - gameState.credits}`}</span>
+                                    <span className="mt-1 block text-[10px] font-bold text-emerald-300">{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
                                   </button>
                                 );
                               })}
+                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && gameState.ownedFeederIds.includes(item.id)).length === 0 && (
+                                <p className="col-span-full p-2 text-xs text-slate-400">Придбаних годівниць немає. Купівля доступна тільки в магазині.</p>
+                              )}
                             </div>
                           </div>
                           <p className="rounded-lg border border-emerald-400/20 bg-emerald-950/20 p-3 text-[11px] text-emerald-200">Готова оснастка: гачок і грузило вже входять до комплекту годівниці. Окремо встановлювати їх не потрібно.</p>
@@ -668,22 +669,23 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">Годівниця</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id)).map((f) => {
-                  const owned = gameState.ownedFeederIds.includes(f.id);
+                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && gameState.ownedFeederIds.includes(f.id)).map((f) => {
                   const active = gameState.equippedFeederId === f.id;
-                  const canAfford = gameState.credits >= f.price;
                   return (
-                    <button key={f.id} type="button" onClick={() => onEquipFeeder(f.id)} disabled={!owned && !canAfford}
-                      className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${active ? 'bg-emerald-950/60 border-emerald-400/60' : 'bg-[#070d0a] border-white/10 hover:border-white/25'}`}>
+                    <button key={f.id} type="button" onClick={() => onEquipFeeder(f.id)} aria-pressed={active}
+                      className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${active ? 'bg-emerald-950/60 border-emerald-400/60' : 'bg-[#070d0a] border-white/10 hover:border-white/25'}`}>
                       <CatalogPhoto query={f.id === 'feeder_spring' ? 'fishing spring feeder' : 'fishing cage feeder'} fallbackQueries={['fishing feeder']} alt={f.name} className="w-full h-24 rounded-lg mb-2" />
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-slate-100">{f.name}</span>
-                        <span className={`text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-slate-400'}`}>{active ? 'ВСТАНОВЛЕНО' : owned ? 'ВСТАНОВИТИ' : canAfford ? `КУПИТИ · ₴ ${f.price}` : `НЕ ВИСТАЧАЄ ₴ ${f.price - gameState.credits}`}</span>
+                        <span className={`text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-slate-400'}`}>{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-1">{f.description}</div>
                     </button>
                   );
                 })}
+                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && gameState.ownedFeederIds.includes(f.id)).length === 0 && (
+                  <p className="col-span-full rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-400">У рюкзаку немає придбаних годівниць. Придбати їх можна тільки в магазині.</p>
+                )}
               </div>
             </section>
           )}
