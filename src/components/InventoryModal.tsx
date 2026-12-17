@@ -34,6 +34,7 @@ export type InventoryTabId =
   | 'floats'
   | 'rigs'
   | 'baits'
+  | 'groundbaits'
   | 'lures'
   | 'fish'
   | 'wildlife'
@@ -59,6 +60,7 @@ interface InventoryModalProps {
   onEquipBottomRig: (rigId: string) => void;
   onToggleGearItem: (gearId: string) => void;
   onEquipBait: (baitId: string) => void;
+  onThrowGroundbait: (groundbaitId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
   onUseConsumable: (itemId: string) => void;
   onClose: () => void;
@@ -72,6 +74,7 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'floats', label: 'Поплавки' },
   { id: 'rigs', label: 'Годівниця' },
   { id: 'baits', label: 'Наживки' },
+  { id: 'groundbaits', label: 'Прикормка' },
   { id: 'lures', label: 'Приманки' },
   { id: 'fish', label: 'Риба' },
   { id: 'wildlife', label: 'Раки та живність' },
@@ -87,7 +90,7 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 const INVENTORY_GROUPS = [
   { id: 'equipment', label: 'Екіпірування', icon: ShieldCheck, tabs: ['equipment'] },
   { id: 'detector', label: 'Металопошук', icon: ScanSearch, tabs: ['gear'] },
-  { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'lures'] },
+  { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'groundbaits', 'lures'] },
   { id: 'amber', label: 'Бурштин', icon: Gem, tabs: ['amber', 'amber-products'] },
   { id: 'finds', label: 'Знахідки', icon: Search, tabs: ['finds', 'artifacts'] },
   { id: 'catch', label: 'Улов', icon: Anchor, tabs: ['fish', 'wildlife'] },
@@ -114,6 +117,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onEquipBottomRig,
   onToggleGearItem,
   onEquipBait,
+  onThrowGroundbait,
   onSelectFlavoring,
   onUseConsumable,
   onClose,
@@ -217,7 +221,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'rigs':
         return gameState.ownedFeederIds.filter((id) => FEEDERS.some((item) => item.id === id)).length;
       case 'baits':
-        return Object.values(gameState.baitInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.flavoringInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.groundbaitInventory).reduce((sum, qty) => sum + qty, 0);
+        return Object.values(gameState.baitInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.flavoringInventory).reduce((sum, qty) => sum + qty, 0);
+      case 'groundbaits':
+        return Object.values(gameState.groundbaitInventory).reduce((sum, qty) => sum + qty, 0);
       case 'lures':
         return BAITS.filter((bait) => bait.category === 'lure').reduce((sum, bait) => sum + (gameState.baitInventory[bait.id] ?? 0), 0);
       case 'fish':
@@ -436,6 +442,18 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           {renderEquipmentOptions('float', 'Поплавок', FLOATS.filter((item) => gameState.ownedFloatIds.includes(item.id)), gameState.equippedFloatId, onEquipFloat)}
                           {renderEquipmentOptions('hook', 'Гачок', HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)), gameState.equippedHookId, onEquipHook)}
                           {renderEquipmentOptions('sinker', 'Грузило', SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)), gameState.equippedSinkerId, onEquipSinker)}
+                          {renderEquipmentOptions('bait', 'Наживка', BAITS.filter((item) => item.category !== 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0).map((item) => ({ id: item.id, name: item.name + ' · ' + gameState.baitInventory[item.id] + ' шт.' })), gameState.equippedBaitId, onEquipBait)}
+                          <div className="overflow-hidden rounded-lg border border-white/10">
+                            <div className="bg-black/20 px-3 py-2.5 text-xs font-semibold text-slate-100">Прикормка</div>
+                            <div className="space-y-2 border-t border-white/10 p-2">
+                              {GROUNDBAITS.filter((item) => (gameState.groundbaitInventory[item.id] ?? 0) > 0).length === 0 ? <p className="p-2 text-xs text-slate-400">Прикормки немає в запасі.</p> : GROUNDBAITS.filter((item) => (gameState.groundbaitInventory[item.id] ?? 0) > 0).map((item) => {
+                                const active = gameState.activeGroundbaitByLoc[gameState.currentLocationId]?.groundbaitId === item.id;
+                                return <button key={item.id} type="button" disabled={!inFishing} onClick={() => onThrowGroundbait(item.id)} className={active ? 'w-full rounded-lg border border-emerald-400/50 bg-emerald-950/40 p-2.5 text-left text-xs text-emerald-200 disabled:opacity-40' : 'w-full rounded-lg border border-white/10 bg-black/20 p-2.5 text-left text-xs text-slate-200 disabled:opacity-40'}>
+                                  {item.name} · {gameState.groundbaitInventory[item.id]} пач. — {active ? 'АКТИВНА' : 'ЗАКОРМИТИ ТОЧКУ'}
+                                </button>;
+                              })}
+                            </div>
+                          </div>
                         </>
                       )}
                       {selectedRodType === 'feeder' && (
@@ -444,6 +462,18 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           {renderEquipmentOptions('hook', 'Гачок', HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)), gameState.equippedHookId, onEquipHook)}
                           {renderEquipmentOptions('sinker', 'Грузило', SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)), gameState.equippedSinkerId, onEquipSinker)}
                           {renderEquipmentOptions('bottomRig', 'Донний монтаж', BOTTOM_RIGS.filter((item) => gameState.ownedBottomRigIds.includes(item.id)), gameState.equippedBottomRigId, onEquipBottomRig)}
+                          {renderEquipmentOptions('bait', 'Наживка', BAITS.filter((item) => item.category !== 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0).map((item) => ({ id: item.id, name: item.name + ' · ' + gameState.baitInventory[item.id] + ' шт.' })), gameState.equippedBaitId, onEquipBait)}
+                          <div className="overflow-hidden rounded-lg border border-white/10">
+                            <div className="bg-black/20 px-3 py-2.5 text-xs font-semibold text-slate-100">Прикормка</div>
+                            <div className="space-y-2 border-t border-white/10 p-2">
+                              {GROUNDBAITS.filter((item) => (gameState.groundbaitInventory[item.id] ?? 0) > 0).length === 0 ? <p className="p-2 text-xs text-slate-400">Прикормки немає в запасі.</p> : GROUNDBAITS.filter((item) => (gameState.groundbaitInventory[item.id] ?? 0) > 0).map((item) => {
+                                const active = gameState.activeGroundbaitByLoc[gameState.currentLocationId]?.groundbaitId === item.id;
+                                return <button key={item.id} type="button" disabled={!inFishing} onClick={() => onThrowGroundbait(item.id)} className={active ? 'w-full rounded-lg border border-emerald-400/50 bg-emerald-950/40 p-2.5 text-left text-xs text-emerald-200 disabled:opacity-40' : 'w-full rounded-lg border border-white/10 bg-black/20 p-2.5 text-left text-xs text-slate-200 disabled:opacity-40'}>
+                                  {item.name} · {gameState.groundbaitInventory[item.id]} пач. — {active ? 'АКТИВНА' : 'ЗАКОРМИТИ ТОЧКУ'}
+                                </button>;
+                              })}
+                            </div>
+                          </div>
                         </>
                       )}
                       {selectedRodType === 'spinning' && renderEquipmentOptions(
@@ -720,32 +750,29 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 </div>
               </section>
 
-              <section className="space-y-2.5">
-                <h3 className="text-xs font-semibold text-slate-300">Прикормки в запасі</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {GROUNDBAITS.map((g) => {
-                    const qty = gameState.groundbaitInventory[g.id] ?? 0;
-                    return (
-                      <div
-                        key={g.id}
-                        className="p-3 rounded-xl border border-white/10 bg-[#070d0a] flex flex-col gap-2 text-xs"
-                      >
-                        <CatalogPhoto query={`fishing groundbait ${g.name}`} fallbackQueries={['fishing groundbait']} alt={g.name} className="w-full h-20 rounded-lg" />
-                        <div className="flex w-full items-center justify-between gap-2">
-                          <div>
-                            <div className="font-semibold text-slate-100">{g.name}</div>
-                            <div className="text-[11px] text-slate-400">{g.targetNote}</div>
-                          </div>
-                          <span className="font-mono-num font-semibold text-teal-300">{qty} шт.</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
             </div>
           )}
 
+          {tab === 'groundbaits' && (
+            <section className="space-y-3">
+              <h3 className="text-xs font-semibold text-slate-300">Прикормка для закорму поточної водойми</h3>
+              {!inFishing && <p className="text-[11px] text-slate-400">Закормити точку можна безпосередньо на локації риболовлі.</p>}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {GROUNDBAITS.map((item) => {
+                  const qty = gameState.groundbaitInventory[item.id] ?? 0;
+                  const active = gameState.activeGroundbaitByLoc[gameState.currentLocationId]?.groundbaitId === item.id;
+                  return (
+                    <button key={item.id} type="button" disabled={!inFishing || qty <= 0} onClick={() => onThrowGroundbait(item.id)}
+                      className={`rounded-xl border p-3 text-left disabled:opacity-40 ${active ? 'border-emerald-400/60 bg-emerald-950/40' : 'border-white/10 bg-black/20'}`}>
+                      <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-slate-100">{item.name}</span><span className="text-xs font-mono-num text-amber-300">{qty} пач.</span></div>
+                      <p className="mt-1 text-[11px] text-slate-400">{item.targetNote}</p>
+                      <span className="mt-2 block text-[10px] font-bold text-emerald-300">{active ? 'АКТИВНА НА ЦІЙ ТОЧЦІ' : 'ЗАКОРМИТИ ТОЧКУ'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           {tab === 'lures' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
