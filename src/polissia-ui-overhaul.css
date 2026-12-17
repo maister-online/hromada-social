@@ -2653,7 +2653,6 @@ html, body, #root {
 #root .dp-city-screen :is(
   .city-detail-window,
   .city-chat-window,
-  .universal-store-screen,
   .market-trading-screen > div[class*="bottom"] > div,
   .city-cafe-photo-scene article.pointer-events-auto,
   .city-hospital-photo-scene .absolute.inset-x-3.bottom-\[max\(14px\,env\(safe-area-inset-bottom\)\)\],
@@ -2980,8 +2979,6 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  .universal-store-screen,
-  .market-trading-screen,
   [role="dialog"]
 ) {
   color: var(--dp-window-ink) !important;
@@ -3148,8 +3145,6 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  .universal-store-screen,
-  .market-trading-screen,
   [role="dialog"]
 ) {
   color: var(--dp-window-ink) !important;
