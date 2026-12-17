@@ -1285,7 +1285,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const target = pickHookTarget();
     hookedTargetRef.current = target;
     setHookedSpecies(target.kind === 'fish' && target.species ? target.species : null);
-    const startFightDist = Number(Math.max(0.35, Math.min(activeCastSpotRef.current.distM, maxCastM)).toFixed(1));
+    const strikeDistance = rod.type === 'spinning' ? fishDistRef.current : activeCastSpotRef.current.distM;
+    const startFightDist = Number(Math.max(0.35, Math.min(strikeDistance, maxCastM)).toFixed(1));
     fishDistRef.current = startFightDist;
     setFishDistM(startFightDist);
     tensionRef.current = target.kind === 'loot' ? 0.25 : 0.35;
@@ -1300,7 +1301,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         ? `На гачку донна знахідка (${startFightDist} м) — тягніть обережно!`
         : `Є! ${target.species?.name ?? 'Риба'} на гачку (${startFightDist} м) — тягніть обережно!`
     );
-  }, [maxCastM, pickHookTarget]);
+  }, [maxCastM, pickHookTarget, rod.type]);
 
   const handleSnagJerk = useCallback(() => {
     if (phaseRef.current !== 'SNAGGED') return;
