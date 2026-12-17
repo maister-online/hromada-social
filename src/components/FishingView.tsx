@@ -514,9 +514,18 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const effectiveFishingDepthM = useMemo(() => {
     const maxSafe = Math.max(0.05, Number((fishingWaterSpot.depthM - 0.05).toFixed(2)));
     if (bottomLock || rigStats.isBottomMode) return maxSafe;
-    if (rigStats.isSpinningMode) return Math.min(maxSafe, 0.35);
+    if (rigStats.isSpinningMode) {
+      const lureDepth = ['popper', 'walker', 'lure_frog', 'lure_mouse', 'fly_lure'].includes(bait.id)
+        ? 0.08
+        : ['deep_wobbler', 'jig_lure', 'jerkbait'].includes(bait.id)
+          ? 1.5
+          : ['wobbler', 'rattlin', 'twister', 'shad', 'soft_worm'].includes(bait.id)
+            ? 0.9
+            : 0.45;
+      return Math.min(maxSafe, lureDepth);
+    }
     return Number(Math.max(0.05, Math.min(maxSafe, fishingDepthM)).toFixed(2));
-  }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode, rigStats.isSpinningMode]);
+  }, [bait.id, bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode, rigStats.isSpinningMode]);
   fishingDepthRef.current = effectiveFishingDepthM;
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
   const sonarProbeY = Math.max(
@@ -800,6 +809,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       location,
       rodType: rod.type,
       isLureMode: rigStats.isSpinningMode,
+      lureDepthM: effectiveFishingDepthM,
       rodLevelIndex: Math.max(0, rodIdx),
       floatDef,
       hookedSpecies,
@@ -830,6 +840,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       location,
       rodType: rod.type,
       isLureMode: rigStats.isSpinningMode,
+      lureDepthM: effectiveFishingDepthM,
       rodLevelIndex: Math.max(0, rodIdx),
       floatDef,
       hookedSpecies,
@@ -853,6 +864,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     }
   }, [
     aimBlockedByShore,
+    effectiveFishingDepthM,
     aimYaw,
     castDistM,
     chargeRatio,
