@@ -244,7 +244,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const rodLimit = rod.maxLoadKg * (1 + gearFightPowerBonus * 0.45);
     const reelLimit = reel.dragPowerKg;
     const lineLimit = line.maxTensionKg;
-    const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, reelLimit, lineLimit));
+    // Снасть обмежує найслабша ланка; не піднімаємо ліміт штучним мінімумом.
+    const maxGearLoadKg = Math.max(0, Math.min(rodLimit, reelLimit, lineLimit));
 
     const biteSpeedMult = Math.max(
       0.7,
