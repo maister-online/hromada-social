@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Coins, X } from 'lucide-react';
 import {
-  BAITS, FEEDERS, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, LINES, LOOT_ITEMS, REELS, RODS,
+  BAITS, BOTTOM_RIGS, FEEDERS, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, REELS, RODS, SINKERS,
 } from '../game/data';
 import type { SaveState } from '../game/types';
 
 type StoreCategory = 'fishing' | 'bait' | 'equipment' | 'consumables';
 type StoreSubcategory =
-  | 'rods' | 'reels' | 'lines' | 'floats' | 'feeder'
+  | 'rods' | 'reels' | 'lines' | 'floats' | 'feeder' | 'hooks' | 'sinkers' | 'bottomRigs'
   | 'baits' | 'lures' | 'groundbaits' | 'flavorings'
   | 'gear' | 'supplies';
 
@@ -19,6 +19,9 @@ interface UniversalStoreProps {
   onBuyLine: (id: string) => void;
   onBuyFloat: (id: string) => void;
   onBuyFeeder: (id: string) => void;
+  onBuyHook: (id: string) => void;
+  onBuySinker: (id: string) => void;
+  onBuyBottomRig: (id: string) => void;
   onBuyGear: (id: string) => void;
   onBuyPremiumGear: (id: string) => void;
   onBuyBait: (id: string) => void;
@@ -39,14 +42,17 @@ const CATEGORIES: {
   {
     id: 'fishing',
     title: 'Рибальські снасті',
-    subtitle: 'Вудки, котушки, волосінь, поплавки та пружини',
+    subtitle: 'Вудки, котушки, волосінь та складові оснастки',
     image: asset('assets/fish/carp_mirror.jpg'),
     subcategories: [
       { id: 'rods', title: 'Вудки', description: 'Поплавкова вудка та спінінг' },
       { id: 'reels', title: 'Котушки', description: 'Три робочі типи котушок' },
       { id: 'lines', title: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', title: 'Поплавки', description: 'Звичайний і нічний' },
-      { id: 'feeder', title: 'Пружина', description: 'Годівниця для донної ловлі' },
+      { id: 'feeder', title: 'Годівниця', description: 'Годівниця для донної ловлі' },
+      { id: 'hooks', title: 'Гачки', description: 'Гачки для поплавкової та донної ловлі' },
+      { id: 'sinkers', title: 'Грузила', description: 'Грузила для наявних монтажів' },
+      { id: 'bottomRigs', title: 'Донні монтажі', description: 'Готові монтажі для фідера' },
     ],
   },
   {
@@ -92,7 +98,7 @@ type StoreItem = {
 };
 
 export const UniversalStore: React.FC<UniversalStoreProps> = ({
-  gameState, onClose, onBuyRod, onBuyReel, onBuyLine, onBuyFloat, onBuyFeeder,
+  gameState, onClose, onBuyRod, onBuyReel, onBuyLine, onBuyFloat, onBuyFeeder, onBuyHook, onBuySinker, onBuyBottomRig,
   onBuyGear, onBuyPremiumGear, onBuyBait, onBuyFlavoring, onBuyGroundbait, onBuyConsumable,
 }) => {
   const [category, setCategory] = useState<StoreCategory | null>(null);
@@ -115,8 +121,13 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
       
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Поплавок', owned: gameState.ownedFloatIds.includes(item.id), buy: () => onBuyFloat(item.id) }));
     if (subcategory === 'feeder') return FEEDERS
-      
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Годівниця', owned: gameState.ownedFeederIds.includes(item.id), buy: () => onBuyFeeder(item.id) }));
+    if (subcategory === 'hooks') return HOOKS
+      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Гачок', owned: gameState.ownedHookIds.includes(item.id), buy: () => onBuyHook(item.id) }));
+    if (subcategory === 'sinkers') return SINKERS
+      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Грузило', owned: gameState.ownedSinkerIds.includes(item.id), buy: () => onBuySinker(item.id) }));
+    if (subcategory === 'bottomRigs') return BOTTOM_RIGS
+      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Донний монтаж', owned: gameState.ownedBottomRigIds.includes(item.id), buy: () => onBuyBottomRig(item.id) }));
     if (subcategory === 'baits') return BAITS
       .filter((item) => item.category !== 'lure')
       .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Упаковка · ' + item.packSize + ' шт.', owned: false, buy: () => onBuyBait(item.id) }));
