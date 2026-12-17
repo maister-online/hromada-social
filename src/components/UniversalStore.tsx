@@ -121,7 +121,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Поплавок', owned: gameState.ownedFloatIds.includes(item.id), buy: () => onBuyFloat(item.id) }));
     if (subcategory === 'feeder') return FEEDERS
       .filter((item) => item.id === 'feeder_spring' || item.id === 'feeder_mesh')
-      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Годівниця', owned: gameState.ownedFeederIds.includes(item.id), buy: () => onBuyFeeder(item.id) }));
+      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Годівниця', owned: gameState.ownedFeederIds.includes(item.id) || gameState.equippedFeederId === item.id, buy: () => onBuyFeeder(item.id) }));
     if (subcategory === 'hooks') return HOOKS
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Гачок', owned: gameState.ownedHookIds.includes(item.id), buy: () => onBuyHook(item.id) }));
     if (subcategory === 'sinkers') return SINKERS
