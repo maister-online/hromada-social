@@ -109,7 +109,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
     if (!subcategory) return [];
     if (subcategory === 'rods') return RODS
       
-      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Вудилище', owned: gameState.ownedRodIds.includes(item.id), buy: () => onBuyRod(item.id) }));
+      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Вудилище', owned: gameState.ownedRodIds.includes(item.id) || gameState.equippedRodId === item.id, buy: () => onBuyRod(item.id) }));
     if (subcategory === 'reels') return REELS
       
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Котушка', owned: gameState.ownedReelIds.includes(item.id), buy: () => onBuyReel(item.id) }));
