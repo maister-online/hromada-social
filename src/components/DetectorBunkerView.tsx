@@ -292,7 +292,12 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const pointerActive = useRef(false);
   const detectorLevel = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
   const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1] ?? DETECTOR_UPGRADES[0];
-  const signalThreshold = detectorStats.precision;
+  // Higher catalog precision makes it possible to pinpoint a target with a weaker signal.
+  // Keep the original level-1 threshold (0.82) and lower it gradually as precision improves.
+  const signalThreshold = Math.max(
+    0.70,
+    DETECTOR_UPGRADES[0].precision - (detectorStats.precision - DETECTOR_UPGRADES[0].precision)
+  );
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
   const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
 
