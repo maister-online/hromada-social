@@ -1417,15 +1417,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
     }
   }, [castToWaterSpot, releaseCast]);
 
-  const handleReelOutReset = useCallback(() => {
-    reelingRef.current = false;
-    setIsReeling(false);
-    hookedTargetRef.current = null;
-    setHookedSpecies(null);
-    setPhase('IDLE');
-    setStatusMsg('Снасть вимотано. Торкніться будь-де на водоймі для нового закиду.');
-  }, []);
-
   const handleSelectWaterSpot = useCallback(
     (yaw: number, distM: number, immediateCast = false) => {
       const bounded = clampCastToWaterBounds(location, yaw, distM, maxCastM);
