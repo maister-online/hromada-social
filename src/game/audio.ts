@@ -77,7 +77,6 @@ class PolissiaAudioEngine {
     this.syncBgmPlayback();
     if (this.waterEntryAudio) this.waterEntryAudio.muted = m;
     if (this.hookSetAudio) this.hookSetAudio.muted = m;
-    if (this.biteWaterAudio) this.biteWaterAudio.muted = m;
   }
 
   public isMuted(): boolean {
@@ -255,22 +254,32 @@ class PolissiaAudioEngine {
     });
   }
 
-  // Very quiet real water plop for the float dipping before the hook (SFXMint, CC0 1.0).
-  private biteWaterAudio: HTMLAudioElement | null = null;
-
+  // Clear two-strike fishing bell synthesized locally: no external MP3 or network dependency.
   public playBiteBell(): void {
-    if (this.muted || typeof Audio === 'undefined') return;
-    if (!this.biteWaterAudio) {
-      this.biteWaterAudio = new Audio('https://sfxmint.com/dl/water-plop-01.mp3');
-      this.biteWaterAudio.preload = 'none';
-      this.biteWaterAudio.volume = 0.035;
-    }
-    this.biteWaterAudio.muted = this.muted;
-    this.biteWaterAudio.volume = 0.035;
-    this.biteWaterAudio.currentTime = 0;
-    this.biteWaterAudio.play().catch(() => {
-      // Retry on the next user interaction if the browser blocks external audio.
-    });
+    if (this.muted || typeof window === 'undefined') return;
+    this.init();
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const strike = (when: number) => {
+      // Two slightly inharmonic partials create a bright, recognizable metal bell tone.
+      [1760, 2637].forEach((frequency, index) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(frequency, when);
+        gain.gain.setValueAtTime(0.0001, when);
+        gain.gain.linearRampToValueAtTime(index === 0 ? 0.19 : 0.075, when + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, when + (index === 0 ? 0.72 : 0.48));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(when);
+        osc.stop(when + 0.74);
+      });
+    };
+    const now = ctx.currentTime + 0.015;
+    strike(now);
+    strike(now + 0.24);
   }
 
   // Short natural fishing-line snap transient for setting the hook (SFXMint, CC0 1.0).
