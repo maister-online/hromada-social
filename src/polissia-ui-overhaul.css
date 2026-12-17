@@ -3850,3 +3850,144 @@ html, body, #root {
   filter: none !important;
   opacity: 1 !important;
 }
+
+
+/* -------------------------------------------------------------------------
+   FINAL CANONICAL UI SKIN
+   One material for every window, button, panel and information insert.
+   World/location photography, map art, gameplay canvases and 3D scenes are
+   intentionally excluded. The top information HUD is the sole grey surface.
+   ------------------------------------------------------------------------- */
+:root {
+  --dp-ui-surface-photo: var(--dp-window-photo);
+  --dp-ui-ink: #eee6d7;
+  --dp-ui-edge: rgba(193, 174, 139, .62);
+  --dp-ui-shadow: 0 8px 24px rgba(0,0,0,.42);
+  --dp-ui-photo-overlay: linear-gradient(0deg, rgba(10, 11, 11, .58), rgba(10, 11, 11, .46));
+}
+
+/* Every actual application window shares the supplied texture. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal > div, .dp-magnet-editor > div,
+  .detector-game-screen .rpg-window, .dp-chapel-discovery .rpg-window,
+  .dp-fishing-screen .panel-window,
+  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
+) {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: #171615 !important;
+  background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.08), var(--dp-ui-shadow) !important;
+}
+
+/* Headers and all nested information cards use that same material too. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
+) :is(header, [role="dialog"], .panel-field, .inventory-navigation,
+  .inventory-content, .inventory-category-tile, .inventory-subcategory-chip,
+  [data-market-bubble], article, section > div,
+  [class*="rounded-lg"][class*="border"],
+  [class*="rounded-xl"][class*="border"],
+  [class*="rounded-2xl"][class*="border"]) {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: #171615 !important;
+  background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+}
+
+/* One button skin and one selected/disabled treatment in every UI window. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
+) :is(button, [role="button"], [role="tab"]) {
+  color: var(--dp-ui-ink) !important;
+  border: 1px solid var(--dp-ui-edge) !important;
+  border-radius: 7px !important;
+  background-color: #171615 !important;
+  background-image: linear-gradient(rgba(12,13,13,.48),rgba(12,13,13,.58)), var(--dp-ui-surface-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 3px 10px rgba(0,0,0,.24) !important;
+}
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
+) :is(button, [role="button"], [role="tab"]):is(:hover, [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) {
+  border-color: rgba(226, 205, 164, .92) !important;
+  background-image: linear-gradient(rgba(28,26,22,.30),rgba(12,12,11,.42)), var(--dp-ui-surface-photo) !important;
+}
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
+) :is(button, [role="button"], [role="tab"]):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Top information strip: intentionally neutral grey, never brown/green. */
+#root .game-viewport > div[class*="fixed"][class*="top-0"][class*="z-[190]"] {
+  color: #edf0f2 !important;
+  border-color: rgba(190, 199, 205, .62) !important;
+  background: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.18) !important;
+}
+#root .game-viewport > div[class*="fixed"][class*="top-0"][class*="z-[190]"] :is(button, [role="button"]) {
+  color: #f1f3f4 !important;
+  border-color: rgba(205, 213, 218, .68) !important;
+  background: linear-gradient(180deg, #626d75, #343d44) !important;
+}
+
+/* Never paint the full-screen location/photo scene or the gameplay render. */
+#root :is(
+  .city-market-photo-scene, .city-universal-store-photo-scene,
+  .city-cafe-photo-scene, .city-restaurant-photo-scene,
+  .city-railway-photo-scene, .city-trade-photo-scene,
+  .city-amber-workshop-photo-scene, .city-warehouse-photo-scene,
+  .city-hospital-photo-scene, .city-police-photo-scene,
+  .dp-title-screen, .dp-home-screen, .dp-city-screen,
+  .dp-amber-screen, .dp-world-map-screen, .detector-game-screen
+) {
+  background-color: transparent;
+}
+#root :is(
+  .city-market-photo-scene, .city-universal-store-photo-scene,
+  .city-cafe-photo-scene, .city-restaurant-photo-scene,
+  .city-railway-photo-scene, .city-trade-photo-scene,
+  .city-amber-workshop-photo-scene, .city-warehouse-photo-scene,
+  .city-hospital-photo-scene, .city-police-photo-scene
+) > :first-child {
+  background-color: transparent;
+  background-image: none;
+}
