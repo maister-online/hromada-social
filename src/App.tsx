@@ -2397,18 +2397,17 @@ export default function App() {
     const upgrade = DETECTOR_UPGRADES[level];
     if (!upgrade || current.credits < upgrade.price) return;
 
+    const nextState = {
+      ...current,
+      credits: current.credits - upgrade.price,
+      detectorLevel: level + 1,
+    };
+    // Update the ref synchronously so a rapid second tap cannot buy another
+    // level using the same pre-render balance.
+    stateRef.current = nextState;
+    setGameState(nextState);
     audioEngine.playCoin();
     showToast(`Металошукач покращено: ${upgrade.name}`);
-    setGameState((prev) => {
-      const currentLevel = Math.max(1, Math.min(5, Math.floor(prev.detectorLevel ?? 1)));
-      const nextUpgrade = DETECTOR_UPGRADES[currentLevel];
-      if (!nextUpgrade || prev.credits < nextUpgrade.price) return prev;
-      return {
-        ...prev,
-        credits: prev.credits - nextUpgrade.price,
-        detectorLevel: currentLevel + 1,
-      };
-    });
   }, [showToast]);
 
   const handleClaimQuest = useCallback(
