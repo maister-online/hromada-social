@@ -59,6 +59,7 @@ import {
   ScreenMode,
   WeatherType,
 } from './game/types';
+import { getRestaurantTasks, getRestaurantTaskMatches } from './game/restaurantTasks';
 import { AMBER_CURRENCY_UAH, AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
@@ -2431,6 +2432,35 @@ export default function App() {
     },
     [showToast]
   );
+
+  const handleCompleteRestaurantTask = useCallback((taskId: string) => {
+    const current = stateRef.current;
+    const task = getRestaurantTasks(current.day).find((entry) => entry.id === taskId);
+    if (!task || current.completedQuestIds.includes(taskId)) return;
+    const eligible = getRestaurantTaskMatches(current.keepnet, task).slice(0, task.targetCount);
+    if (eligible.length < task.targetCount) return;
+
+    audioEngine.playCatch(false);
+    showToast(`Замовлення «${task.title}» виконано! +₴ ${task.rewardCredits.toLocaleString('uk-UA')} · +${task.rewardXp} XP`);
+    const submittedUids = new Set(eligible.map((entry) => entry.uid));
+    setGameState((prev) => {
+      const currentTask = getRestaurantTasks(prev.day).find((entry) => entry.id === taskId);
+      if (!currentTask || prev.completedQuestIds.includes(taskId)) return prev;
+      const currentMatches = getRestaurantTaskMatches(prev.keepnet, currentTask).slice(0, currentTask.targetCount);
+      if (currentMatches.length < currentTask.targetCount) return prev;
+      const currentUids = new Set(currentMatches.map((entry) => entry.uid));
+      const nextXp = prev.xp + currentTask.rewardXp;
+      return {
+        ...prev,
+        keepnet: prev.keepnet.filter((entry) => !currentUids.has(entry.uid)),
+        credits: prev.credits + currentTask.rewardCredits,
+        totalEarnedCredits: prev.totalEarnedCredits + currentTask.rewardCredits,
+        xp: nextXp,
+        level: calcLevel(nextXp),
+        completedQuestIds: [...prev.completedQuestIds, taskId],
+      };
+    });
+  }, [showToast]);
 
   const handleRestToTime = useCallback(
     (targetHour: number, advanceDay: boolean) => {
