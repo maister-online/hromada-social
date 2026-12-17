@@ -336,6 +336,16 @@ export class ShoreFishingScene {
     };
   }
 
+  public useProceduralBackdrop(): void {
+    // A missing or broken location photo must never leave the entire fishing
+    // scene transparent over the dark page background.
+    this.isPhotoMode = false;
+    this.renderer.setClearColor(0x0b1418, 1);
+    this.skyMesh.visible = true;
+    this.scene.fog = null;
+    this.waterMat.uniforms.uPhotoOverlay.value = 0.0;
+  }
+
   public triggerWaterSplash(strength = 0.85): void {
     this.rippleTime = this.clock.getElapsedTime();
     this.rippleStrength = strength;
