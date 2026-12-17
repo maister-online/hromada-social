@@ -311,7 +311,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </div>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              {keepnetDef.name} · Кредити {gameState.credits} · Бурштин {amberPieces.length} шт. · {amberWeightTotal.toFixed(1)} г
+              {keepnetDef.name} · У садку {gameState.keepnet.length} екз. · Кредити {gameState.credits} · Бурштин {amberPieces.length} шт. · {amberWeightTotal.toFixed(1)} г
               {keepnetBonusKg > 0 ? ` (+${keepnetBonusKg} кг спорядження)` : ''} ·{' '}
               <span className="font-mono-num text-amber-300">
                 {keepnetWeight.toFixed(1)}/{totalKeepnetCap} кг
