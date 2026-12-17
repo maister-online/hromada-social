@@ -194,7 +194,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
   const [drag, setDrag] = useState<{ id: Bubble['id']; mode: 'move' | 'resize'; x: number; y: number; box: Bubble } | null>(null);
   const [step, setStep] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [selected, setSelected] = useState<{ kind: 'fish' | 'wildlife' | 'loot' | 'inventory' | 'amberProduct' | 'amberRaw'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string; fraction?: AmberFractionId; weightG?: number } | null>(null);
+  const [selected, setSelected] = useState<{ kind: 'fish' | 'wildlife' | 'loot' | 'inventory' | 'amberRaw'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string; fraction?: AmberFractionId; weightG?: number } | null>(null);
   const [saleQuantity, setSaleQuantity] = useState(1);
   const [offer, setOffer] = useState(0);
   const [status, setStatus] = useState('');
@@ -293,19 +293,9 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
         weightG,
       };
     });
-    const amberProducts = (gameState.amberProducts ?? []).map(product => ({
-      kind: 'amberProduct' as const,
-      uid: product.uid,
-      name: product.name,
-      itemKind: 'amberProduct',
-      detail: `${product.category} · ${product.weightG.toFixed(2)} г · ${AMBER_FRACTION_LABELS[product.fraction]}`,
-      price: Math.max(1, Math.round(product.marketValueUah)),
-      category: 'Бурштинові вироби',
-      quantity: 1,
-    }));
     // На Центральному ринку продаються лише улов і дозволені знахідки.
     // Рибальські запаси та спорядження з інвентарю тут не продаються.
-    return [...fish, ...loot, ...rawAmber, ...amberProducts];
+    return [...fish, ...loot, ...rawAmber];
   }, [gameState]);
   const goodsCount = goods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
 
@@ -352,9 +342,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
     else if (selected.kind === 'amberRaw') {
       if (!selected.fraction || !selected.weightG || !onSellAmberRaw(selected.fraction, selected.weightG, offer)) { setStatus('Цю бурштинову знахідку вже продано або її немає в рюкзаку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     }
-    else if (selected.kind === 'amberProduct') {
-      if (!onSellAmberProduct(selected.uid, offer)) { setStatus('Цей бурштиновий виріб уже продано або його немає в рюкзаку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
-    }
+
     else if (!onSellInventory(selected.itemKind ?? '', selected.uid, offer, saleQuantity)) { setStatus('Цей товар уже відсутній або його не можна продати.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     setStatus(`Домовилися! «${selected.name}» продано за ₴ ${offer}.`);
     setLastPlayerLine(`Домовилися. «${selected.name}» за ₴ ${offer}.`); setSelected(null); setSaleQuantity(1); setStep(4);
@@ -430,7 +418,6 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                 const categoryDefs = [
                   { id: 'Риба', label: 'Риба', matches: (item: typeof goods[number]) => item.kind === 'fish' && item.category === 'Риба' },
                   { id: 'Сирий бурштин', label: 'Сирі бурштинові знахідки', matches: (item: typeof goods[number]) => item.kind === 'amberRaw' },
-                  { id: 'Бурштинові вироби', label: 'Готові бурштинові вироби', matches: (item: typeof goods[number]) => item.kind === 'amberProduct' },
                   { id: 'Предмети', label: 'Предмети та знахідки металошукачем', matches: (item: typeof goods[number]) => item.kind === 'loot' },
                   { id: 'Раки та живність', label: 'Раки та живність', matches: (item: typeof goods[number]) => item.category === 'Раки та живність' },
                   { id: 'Знахідки', label: 'Інші знахідки', matches: (item: typeof goods[number]) => item.category === 'Знахідки' || item.category === 'Артефакти' },
@@ -439,7 +426,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                 const selectedGroup = categoryDefs.find(group => group.id === goodsCategory);
                 const visibleGoods = selectedGroup ? goods.filter(selectedGroup.matches) : [];
                 // Готові бурштинові вироби залишаються окремо; сирі бурштинові знахідки входять у загальний продаж.
-                const allSellableGoods = goods.filter(item => item.kind !== 'amberProduct');
+                const allSellableGoods = goods;
                 const allSellableCount = allSellableGoods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                 const allSellableTotal = allSellableGoods.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
                 return !goodsCategory ? <>
