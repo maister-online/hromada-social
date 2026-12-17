@@ -243,6 +243,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onBuyConsumable,
   onRepairTackle,
   onUpgradeKeepnet,
+  onUpgradeDetector,
   onUseConsumable,
   onClaimQuest,
   onRestToTime,
