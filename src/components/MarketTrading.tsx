@@ -8,6 +8,7 @@ type Bubble = { id: 'buyer' | 'seller' | 'rumor'; x: number; y: number; width: n
 type Props = {
   gameState: SaveState;
   onSellFish: (uid: string, finalPrice?: number) => void;
+  onSellWildlife: (uid: string, finalPrice: number) => boolean;
   onSellLoot: (uid: string, finalPrice?: number) => void;
   onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
@@ -174,7 +175,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLoot, onSellInventory, onSellAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWildlife, onSellLoot, onSellInventory, onSellAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
@@ -249,7 +250,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
       .map(f => {
         const faunaKind = f.faunaKind ?? FISH_MAP[f.speciesId]?.faunaKind ?? 'fish';
         return {
-          kind: 'fish' as const, uid: f.uid, name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
+          kind: faunaKind === 'fish' ? 'fish' as const : 'wildlife' as const, uid: f.uid, name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
           detail: `${f.weightKg.toFixed(2)} кг · ${f.lengthCm} см`, price: Math.max(1, Math.round(f.value)),
           category: faunaKind === 'fish' ? 'Риба' : 'Раки та живність', quantity: 1,
         };
@@ -360,6 +361,9 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellLo
   const accept = () => {
     if (!selected || offer <= 0 || offer > selected.price * saleQuantity * 1.5) return;
     if (selected.kind === 'fish') onSellFish(selected.uid, offer);
+    else if (selected.kind === 'wildlife') {
+      if (!onSellWildlife(selected.uid, offer)) { setStatus('Цю живність уже продано або її немає в садку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
+    }
     else if (selected.kind === 'loot') onSellLoot(selected.uid, offer);
     else if (selected.kind === 'amberProduct') {
       if (!onSellAmberProduct(selected.uid, offer)) { setStatus('Цей бурштиновий виріб уже продано або його немає в рюкзаку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
