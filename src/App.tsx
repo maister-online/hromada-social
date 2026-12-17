@@ -2849,6 +2849,7 @@ export default function App() {
           onEquipBottomRig={handleEquipBottomRig}
           onToggleGearItem={handleBuyOrToggleGearItem}
           onEquipBait={handleSelectBait}
+          onThrowGroundbait={handleThrowGroundbait}
           onSelectFlavoring={handleSelectFlavoring}
           onUseConsumable={handleUseConsumable}
           onClose={closeGamePanels}
