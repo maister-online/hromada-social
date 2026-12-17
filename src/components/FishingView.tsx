@@ -371,6 +371,19 @@ export const FishingView: React.FC<FishingViewProps> = ({
     visible: boolean;
   }>({ xPct: 50, yPct: 56, visible: false });
 
+  // Keep the visible rig controls aligned with the selected fishing method.
+  useEffect(() => {
+    if (rigStats.isSpinningMode && ['hook', 'sinker', 'float', 'rigs', 'groundbait'].includes(rigTab)) {
+      setRigTab('bait');
+    } else if (['hook', 'sinker', 'float'].includes(rigTab) && rod.type !== 'float') {
+      setRigTab('rod');
+    } else if (rigTab === 'rigs' && rod.type !== 'feeder') {
+      setRigTab('rod');
+    } else if (rigTab === 'groundbait' && rod.type === 'spinning') {
+      setRigTab('bait');
+    }
+  }, [rigStats.isSpinningMode, rigTab, rod.type]);
+
   // Refs for real-time 60Hz physics loop
   const phaseRef = useRef<FishingVisualPhase>('IDLE');
   phaseRef.current = phase;
@@ -481,7 +494,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       maxCastM,
       gameState.timeOfDay,
       gameState.weather,
-      Boolean(activeGb),
+      Boolean(activeGb && !rigStats.isSpinningMode),
       sonarScan
     ).filter((blip) => blip.distM >= sonarProfileStartM && blip.distM <= sonarProfileEndM);
     return localTargets.map((blip) => ({
@@ -493,7 +506,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       )),
       strength: blip.sizeClass === 'giant' ? 1 : blip.sizeClass === 'large' ? 0.86 : blip.sizeClass === 'medium' ? 0.68 : 0.48,
     }));
-  }, [activeGb, gameState.timeOfDay, gameState.weather, location, maxCastM, sonarCastSpot.yaw, sonarMaxDepth, sonarProfileEndM, sonarProfileRangeM, sonarProfileStartM, sonarScan]);
+  }, [activeGb, gameState.timeOfDay, gameState.weather, location, maxCastM, rigStats.isSpinningMode, sonarCastSpot.yaw, sonarMaxDepth, sonarProfileEndM, sonarProfileRangeM, sonarProfileStartM, sonarScan]);
   const sonarDepthTicks = Array.from({ length: 5 }, (_, index) => ({
     depth: (sonarMaxDepth * index) / 4,
     y: sonarWaterTopY + (sonarWaterHeight * index) / 4,
@@ -611,8 +624,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const candidates = pool.length > 0 ? pool : [FISH_SPECIES[0]];
     const weighted: FishSpeciesDef[] = [];
 
-    const gbMutant = activeGbDef ? activeGbDef.mutantBoost : 0;
-    const gbWeight = activeGbDef ? activeGbDef.weightBoost : 0;
+    const gbMutant = activeGbDef && !rigStats.isSpinningMode ? activeGbDef.mutantBoost : 0;
+    const gbWeight = activeGbDef && !rigStats.isSpinningMode ? activeGbDef.weightBoost : 0;
 
     for (const sp of candidates) {
       let w =
@@ -695,6 +708,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     location,
     maxCastM,
     rigStats.isBottomMode,
+    rigStats.isSpinningMode,
     rigStats.weightBoostMult,
   ]);
 
@@ -913,7 +927,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           audioEngine.playWaterEntry();
           sceneRef.current?.triggerWaterSplash(1.0);
           setPhase('WAITING');
-          const gbSpeed = activeGbDef ? 1 + activeGbDef.biteRateBoost : 1;
+          const gbSpeed = activeGbDef && !rigStats.isSpinningMode ? 1 + activeGbDef.biteRateBoost : 1;
           const biteRate = Math.max(0.75, Math.min(1.8, rigStats.biteSpeedMult * gbSpeed));
           // Give fish time to find the bait; even good tackle cannot cause an instant bite.
           waitTimerRef.current = rigStats.isSpinningMode
@@ -968,7 +982,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           if (Math.random() > takeChance) {
             audioEngine.playSplash(0.16);
             setPhase('WAITING');
-            const gbSpeed = activeGbDef ? 1 + activeGbDef.biteRateBoost : 1;
+            const gbSpeed = activeGbDef && !rigStats.isSpinningMode ? 1 + activeGbDef.biteRateBoost : 1;
             const biteRate = Math.max(0.75, Math.min(1.8, rigStats.biteSpeedMult * gbSpeed));
             waitTimerRef.current = (5 + Math.random() * 13) / biteRate;
             setStatusMsg('Риба торкнулася наживки, але не взяла. Чекаємо...');
@@ -1710,7 +1724,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
             <div className="grid grid-cols-2 gap-2">
               <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('bait'); setBaitFilter('all'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Наживка · {bait.name}</button>
-              <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('groundbait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Прикормка · {activeGbDef?.name ?? (activeGb ? 'Активна' : 'обрати')}</button>
+              {rod.type !== 'spinning' && !rigStats.isSpinningMode && <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('groundbait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Прикормка · {activeGbDef?.name ?? (activeGb ? 'Активна' : 'обрати')}</button>}
               {energyQty > 0 && !isEnergyActive && <button type="button" onClick={() => { onUseConsumable('energy_stalker'); setShowLocationMenu(false); }} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold">Енергетик ({energyQty})</button>}
               <button type="button" onClick={() => { setShowLocationMenu(false); setRigTab('rod'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Wrench className="mr-2 inline h-4 w-4 text-sky-300" />Екіпіровка</button>
               <button type="button" onClick={() => { setShowLocationMenu(false); setShowKeepnet(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Package className="mr-2 inline h-4 w-4 text-amber-300" />Садок ({gameState.keepnet.length})</button>
