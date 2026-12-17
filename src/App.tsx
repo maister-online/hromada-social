@@ -1146,11 +1146,11 @@ export default function App() {
     return true;
   }, [showToast]);
 
-  const handleSellAmberRaw = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
+  const handleSellAmberRaw = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number, finalPrice?: number): boolean => {
     const current = stateRef.current;
     const batch = consumeAmberBatch(current.amberRawFinds ?? [], fraction, weightG);
     if (!batch.consumedPieces.length) return false;
-    const payout = Math.round(getAmberBatchRawValueUah(fraction, batch.consumedWeightG));
+    const payout = Math.round(Number.isFinite(finalPrice) && (finalPrice ?? 0) > 0 ? finalPrice! : getAmberBatchRawValueUah(fraction, batch.consumedWeightG));
     if (!Number.isFinite(payout) || payout <= 0) return false;
     const nextState: SaveState = {
       ...current,
@@ -1797,9 +1797,11 @@ export default function App() {
         ['fish', 'crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
     });
     const sellableLoot = current.foundLoot.filter(isSellableLoot);
+    const rawAmber = current.amberRawFinds ?? [];
+    const amberPayout = rawAmber.reduce((sum, piece) => sum + Math.round(getAmberBatchRawValueUah(piece.fraction, piece.weightG)), 0);
     const payout = sellableFauna.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
-      sellableLoot.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0);
-    const totalItems = sellableFauna.length + sellableLoot.length;
+      sellableLoot.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) + amberPayout;
+    const totalItems = sellableFauna.length + sellableLoot.length + rawAmber.length;
     if (!totalItems || payout <= 0) return false;
 
     const soldFaunaIds = new Set(sellableFauna.map(item => item.uid));
@@ -1808,7 +1810,10 @@ export default function App() {
       ...current,
       keepnet: current.keepnet.filter(item => !soldFaunaIds.has(item.uid)),
       foundLoot: current.foundLoot.filter(item => !soldLootIds.has(item.uid)),
-      // Бурштинові вироби, все спорядження та рибальські запаси лишаються в інвентарі.
+      amberRawFinds: [],
+      amberRawPieces: 0,
+      amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), ...rawAmber.map(piece => piece.uid)])],
+      // Готові бурштинові вироби, валюта «Бурштин», спорядження та рибальські запаси не продаються гуртом.
       credits: current.credits + payout,
       totalEarnedCredits: current.totalEarnedCredits + payout,
     };
