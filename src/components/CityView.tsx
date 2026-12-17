@@ -81,6 +81,9 @@ interface CityViewProps {
   onBuyLine: (id: string) => void;
   onBuyFloat: (id: string) => void;
   onBuyFeeder: (id: string) => void;
+  onBuyHook: (id: string) => void;
+  onBuySinker: (id: string) => void;
+  onBuyBottomRig: (id: string) => void;
   onBuyGear: (id: string) => void;
   onBuyPremiumGear: (id: string) => void;
   onBuyBait: (id: string) => void;
@@ -89,7 +92,7 @@ interface CityViewProps {
   onBuyConsumable: (id: string) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onBuyVehicle, onBuyRod, onBuyReel, onBuyLine, onBuyFloat, onBuyFeeder, onBuyGear, onBuyPremiumGear, onBuyBait, onBuyFlavoring, onBuyGroundbait, onBuyConsumable }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onSellMarketFish, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onBuyVehicle, onBuyRod, onBuyReel, onBuyLine, onBuyFloat, onBuyFeeder, onBuyHook, onBuySinker, onBuyBottomRig, onBuyGear, onBuyPremiumGear, onBuyBait, onBuyFlavoring, onBuyGroundbait, onBuyConsumable }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
@@ -284,6 +287,9 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           onBuyLine={onBuyLine}
           onBuyFloat={onBuyFloat}
           onBuyFeeder={onBuyFeeder}
+          onBuyHook={onBuyHook}
+          onBuySinker={onBuySinker}
+          onBuyBottomRig={onBuyBottomRig}
           onBuyGear={onBuyGear}
           onBuyPremiumGear={onBuyPremiumGear}
           onBuyBait={onBuyBait}
