@@ -325,7 +325,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     : null;
 
   const isEnergyActive = gameState.energyBoostUntilMs > Date.now();
-  const effectiveRetrieveSpeed = reel.retrieveSpeed * (isEnergyActive ? 1.3 : 1.0);
+  // Speed up lure retrieve and fish play-in while keeping reel differences meaningful.
+  const effectiveRetrieveSpeed = reel.retrieveSpeed * 1.8 * (isEnergyActive ? 1.3 : 1.0);
 
   // Real-time fishing state
   const [phase, setPhase] = useState<FishingVisualPhase>('IDLE');
@@ -1017,7 +1018,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             sceneRef.current?.triggerWaterSplash(0.8);
             setPhase('BITE');
             biteWindowRef.current = 2.6 + rigStats.catchRetentionBonus;
-            setStatusMsg('КЛЮЄ! Тисніть [ПІДСІКТИ] або [Пробіл]!');
+            setStatusMsg(rigStats.isBottomMode ? 'ДЗВІНОК! ФІДЕР КЛЮЄ — торкніться екрана, щоб підсікти!' : 'КЛЮЄ! Тисніть [ПІДСІКТИ] або [Пробіл]!');
           }
         }
       } else if (curPhase === 'BITE') {
@@ -1896,13 +1897,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
       </div>
 
       {/* COMPACT RIGHT-SIDE FISHING TENSION METER */}
-      {(phase === 'WAITING' && rigStats.isSpinningMode || phase === 'FIGHTING') && (
+      {((phase === 'WAITING' && (rigStats.isSpinningMode || rigStats.isBottomMode)) || (phase === 'NIBBLE' || phase === 'BITE') && rigStats.isBottomMode || phase === 'FIGHTING') && (
         <div
           className="pointer-events-none fixed right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 rounded-xl border border-cyan-300/20 bg-[#06131b]/90 px-1.5 py-2 shadow-lg backdrop-blur-sm flex items-stretch gap-2"
           aria-label={`Відстань до приманки або риби ${fishDistM.toFixed(1)} метрів. Натяг волосіні ${Math.round(tensionRatio * 100)} відсотків`}
         >
           <div className="flex flex-col items-center gap-1">
-            <span className="text-[7px] font-bold uppercase tracking-wider text-cyan-200 [writing-mode:vertical-rl] rotate-180">{phase === 'WAITING' ? 'Приманка' : 'Дистанція'}</span>
+            <span className="text-[7px] font-bold uppercase tracking-wider text-cyan-200 [writing-mode:vertical-rl] rotate-180">{phase === 'WAITING' ? (rigStats.isBottomMode ? 'Закид' : 'Приманка') : phase === 'FIGHTING' ? 'До берега' : 'Закид'}</span>
             <span className="font-mono-num text-[11px] font-black text-white">{fishDistM.toFixed(1)} м</span>
             <div className="relative h-32 w-3 rounded-full border border-cyan-200/25 bg-slate-950/90 overflow-hidden">
               <div className="absolute inset-x-0 bottom-0 h-px bg-emerald-300/70" />
@@ -1978,12 +1979,12 @@ export const FishingView: React.FC<FishingViewProps> = ({
         )}
         {phase === 'WAITING' && rigStats.isBottomMode && (
           <div className="pointer-events-none rounded-lg border border-amber-200/25 bg-[#171208]/75 px-3 py-2 text-[10px] font-semibold text-amber-100 shadow-lg backdrop-blur-sm">
-            Фідер лежить на дні — очікуйте клювання
+            Фідер на дні · закид {activeCastSpot.distM.toFixed(1)} м · очікуйте клювання
           </div>
         )}
         {phase === 'BITE' && (
           <div className="pointer-events-none rounded-lg border border-rose-300/40 bg-rose-950/80 px-4 py-2 text-xs font-bold text-rose-100 shadow-lg">
-            КЛЮЄ! Торкніться екрана, щоб підсікти
+            ДЗВІНОК! КЛЮЄ — торкніться, щоб підсікти
           </div>
         )}
         {phase === 'FIGHTING' && (
