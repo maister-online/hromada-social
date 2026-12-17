@@ -2261,6 +2261,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-400 mt-1">
+                          {item.typeLabel} · тест {item.testRangeLabel} · до {item.maxLoadKg} кг · закид +{item.castBonusM} м
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-1">
                           {item.typeLabel} · {item.lengthM}м · до {item.maxLoadKg} кг · +{item.castBonusM}м закид
                         </div>
                       </button>
