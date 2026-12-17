@@ -2368,7 +2368,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               {rigTab === 'rigs' && rod.type === 'feeder' && (
                 <div className="space-y-3">
                   <h4 className="text-xs font-bold text-slate-300">Годівниця</h4>
-                  {FEEDERS.filter((f) => gameState.ownedFeederIds.includes(f.id)).map((item) => {
+                  {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && gameState.ownedFeederIds.includes(f.id)).map((item) => {
                     const active = item.id === feederDef.id;
                     return (
                       <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectFeeder(item.id)}
