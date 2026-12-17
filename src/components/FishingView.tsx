@@ -228,9 +228,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
       0
     );
 
-    const isSpinningMode = bait.category === 'lure';
-    const isFloatMode = rod.type === 'float' && !isSpinningMode;
-    const isBottomMode = rod.type === 'feeder' && !isSpinningMode;
+    const isSpinningMode = rod.type === 'spinning';
+    const isFloatMode = rod.type === 'float';
+    const isBottomMode = rod.type === 'feeder';
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -514,8 +514,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const effectiveFishingDepthM = useMemo(() => {
     const maxSafe = Math.max(0.05, Number((fishingWaterSpot.depthM - 0.05).toFixed(2)));
     if (bottomLock || rigStats.isBottomMode) return maxSafe;
+    if (rigStats.isSpinningMode) return Math.min(maxSafe, 0.35);
     return Number(Math.max(0.05, Math.min(maxSafe, fishingDepthM)).toFixed(2));
-  }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode]);
+  }, [bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode, rigStats.isSpinningMode]);
   fishingDepthRef.current = effectiveFishingDepthM;
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
   const sonarProbeY = Math.max(
@@ -940,13 +941,13 @@ export const FishingView: React.FC<FishingViewProps> = ({
           );
         }
       } else if (curPhase === 'WAITING') {
-        if (rigStats.isSpinningMode) {
-          // Спінінг працює лише під час підмотування: приманка рухається до берега.
+        if (rigStats.isSpinningMode || rigStats.isBottomMode) {
+          // Спінінгова проводка та вимотування донної оснастки виконуються лише під час утримання кнопки.
           if (reelingRef.current) {
             fishDistRef.current = Math.max(0.35, fishDistRef.current - effectiveRetrieveSpeed * 0.9 * dt);
             setFishDistM(Number(fishDistRef.current.toFixed(1)));
-            waitTimerRef.current -= dt;
-            if (waitTimerRef.current <= 0) {
+            if (rigStats.isSpinningMode) waitTimerRef.current -= dt;
+            if (rigStats.isSpinningMode && waitTimerRef.current <= 0) {
               const strikeChance = Math.min(0.72, 0.30 + (bait.predatorBonus ?? 0) * 0.12 + (bait.biteSpeedBonus - 1) * 0.18);
               if (Math.random() < strikeChance) {
                 audioEngine.playBiteBell();
@@ -963,7 +964,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               reelingRef.current = false;
               setIsReeling(false);
               setPhase('IDLE');
-              setStatusMsg('Приманка біля берега. Закиньте в іншу точку.');
+              setStatusMsg(rigStats.isSpinningMode ? 'Приманка біля берега. Закиньте в іншу точку.' : 'Донну оснастку вимотано до берега. Можна закидати знову.');
             }
           }
         } else {
@@ -1385,10 +1386,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const cur = phaseRef.current;
     if (cur === 'IDLE') startCharge();
     else if (cur === 'NIBBLE' || cur === 'BITE') performStrike();
-    else if (cur === 'WAITING' && rigStats.isSpinningMode) {
+    else if (cur === 'WAITING' && (rigStats.isSpinningMode || rigStats.isBottomMode)) {
       reelingRef.current = true;
       setIsReeling(true);
-      setStatusMsg('Проводка приманки — підмотування…');
+      setStatusMsg(rigStats.isSpinningMode ? 'Проводка приманки — підмотування…' : 'Вимотування донної оснастки — утримуйте кнопку.');
     }
     else if (cur === 'FIGHTING') {
       reelingRef.current = true;
@@ -1396,7 +1397,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     } else if (cur === 'SNAGGED') {
       handleSnagJerk();
     }
-  }, [handleSnagJerk, performStrike, rigStats.isSpinningMode, startCharge]);
+  }, [handleSnagJerk, performStrike, rigStats.isSpinningMode, rigStats.isBottomMode, startCharge]);
 
   const handlePrimaryUp = useCallback(() => {
     const cur = phaseRef.current;
@@ -1528,7 +1529,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const energyQty = gameState.consumableInventory['energy_stalker'] ?? 0;
 
   const filteredBaits = useMemo(() => {
-    return BAITS.filter((b) => baitFilter === 'all' || b.category === baitFilter).sort(
+    return BAITS.filter((b) => {
+      const compatible = rigStats.isSpinningMode ? b.category === 'lure' : b.category !== 'lure';
+      return compatible && (baitFilter === 'all' || b.category === baitFilter);
+    }).sort(
       (a, b) => {
         const qa = gameState.baitInventory[a.id] ?? 0;
         const qb = gameState.baitInventory[b.id] ?? 0;
@@ -1537,7 +1541,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         return 0;
       }
     );
-  }, [baitFilter, gameState.baitInventory]);
+  }, [baitFilter, gameState.baitInventory, rigStats.isSpinningMode]);
 
   const h = gameState.timeOfDay;
   const photoBrightness =
@@ -2641,7 +2645,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       )}
 
       {/* Slim touch-first depth control: no card, no editor panel, pointer capture works on mobile. */}
-      {showSonar && createPortal(
+      {showSonar && !rigStats.isSpinningMode && createPortal(
         <div
           role="slider"
           aria-label="Глибина поплавка та наживки"
