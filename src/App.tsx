@@ -2393,6 +2393,8 @@ export default function App() {
 
   const handleUpgradeDetector = useCallback(() => {
     const current = stateRef.current;
+    // Модернізація доступна лише після придбання самого металошукача.
+    if (!current.ownedGearIds.includes('gear_metal_detector')) return;
     const level = Math.max(1, Math.min(5, Math.floor(current.detectorLevel ?? 1)));
     const upgrade = DETECTOR_UPGRADES[level];
     if (!upgrade || current.credits < upgrade.price) return;
@@ -2402,8 +2404,7 @@ export default function App() {
       credits: current.credits - upgrade.price,
       detectorLevel: level + 1,
     };
-    // Update the ref synchronously so a rapid second tap cannot buy another
-    // level using the same pre-render balance.
+    // Оновлюємо ref синхронно, щоб повторний дотик не витратив старий баланс.
     stateRef.current = nextState;
     setGameState(nextState);
     audioEngine.playCoin();
