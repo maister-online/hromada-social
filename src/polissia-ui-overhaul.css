@@ -3850,3 +3850,79 @@ html, body, #root {
   filter: none !important;
   opacity: 1 !important;
 }
+
+
+/* FINAL FIX: bunker character dialogue must not veil the bunker photograph.
+   Keep the actual dialogue card intact; only remove the full-screen scrim. */
+#root .bunker-scene .bunker-dialog-backdrop {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* FINAL GLOBAL HEADER PASS: every window title strip uses worn grey steel.
+   This intentionally overrides older brown/gold header rules and ornaments. */
+#root :is(
+  .rpg-window-header,
+  .bunker-dialog-topbar,
+  .detector-topbar,
+  .gameclub-header,
+  .city-chat-window > header,
+  .universal-store-screen > header,
+  .universal-store-screen > div.relative.z-10 > header,
+  .inventory-modal-window > :first-child,
+  .dp-home-screen .home-egypt-panel > .rpg-window-header,
+  [role="dialog"] > header,
+  [aria-modal="true"] > header,
+  .panel-window > header,
+  .rpg-window > header
+) {
+  color: #e2e7ea !important;
+  border-color: rgba(190,200,207,.48) !important;
+  border-bottom-color: rgba(190,200,207,.58) !important;
+  background:
+    repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,rgba(255,255,255,.12),transparent 42%),
+    linear-gradient(145deg,#626c74 0%,#394249 42%,#1a2025 100%) !important;
+  background-image:
+    repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,rgba(255,255,255,.12),transparent 42%),
+    linear-gradient(145deg,#626c74 0%,#394249 42%,#1a2025 100%) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.16), inset 0 -1px rgba(0,0,0,.38) !important;
+}
+#root :is(
+  .rpg-window-header,
+  .bunker-dialog-topbar,
+  .detector-topbar,
+  .gameclub-header,
+  .city-chat-window > header,
+  .universal-store-screen > header,
+  .universal-store-screen > div.relative.z-10 > header,
+  .inventory-modal-window > :first-child,
+  [role="dialog"] > header,
+  [aria-modal="true"] > header,
+  .panel-window > header,
+  .rpg-window > header
+) :is(h1,h2,h3,h4,p,span,strong,small,label) {
+  color: #e2e7ea !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.72) !important;
+}
+#root :is(
+  .rpg-window-header,
+  .bunker-dialog-topbar,
+  .detector-topbar,
+  .gameclub-header,
+  .city-chat-window > header,
+  .universal-store-screen > header,
+  .universal-store-screen > div.relative.z-10 > header,
+  .inventory-modal-window > :first-child,
+  [role="dialog"] > header,
+  [aria-modal="true"] > header,
+  .panel-window > header,
+  .rpg-window > header
+) button {
+  color: #e2e7ea !important;
+  border-color: rgba(190,200,207,.58) !important;
+}
