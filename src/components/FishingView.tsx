@@ -958,18 +958,18 @@ export const FishingView: React.FC<FishingViewProps> = ({
             rigStats.isSpinningMode
               ? `Приманка у воді (${activeCastSpotRef.current.distM.toFixed(1)} м). Утримуйте підмотування для проводки.`
               : rigStats.isBottomMode
-                ? `Донна оснастка на дні (${activeCastSpotRef.current.distM.toFixed(1)} м). Очікування клювання або утримуйте «Вимотати».`
+                ? `Фідерна оснастка на дні (${activeCastSpotRef.current.distM.toFixed(1)} м). Очікування клювання.`
                 : `Поплавок на воді (${activeCastSpotRef.current.distM.toFixed(1)} м · спуск ${fishingDepthRef.current.toFixed(1)} м). Торкніться води щоб перекинути`
           );
         }
       } else if (curPhase === 'WAITING') {
-        if (rigStats.isSpinningMode || rigStats.isBottomMode) {
-          // Спінінгова проводка та вимотування донної оснастки виконуються лише під час утримання кнопки.
+        if (rigStats.isSpinningMode) {
+          // Спінінгова проводка: атака можлива лише під час руху штучної приманки.
           if (reelingRef.current) {
             fishDistRef.current = Math.max(0.35, fishDistRef.current - effectiveRetrieveSpeed * 0.9 * dt);
             setFishDistM(Number(fishDistRef.current.toFixed(1)));
-            if (rigStats.isSpinningMode) waitTimerRef.current -= dt;
-            if (rigStats.isSpinningMode && waitTimerRef.current <= 0) {
+            waitTimerRef.current -= dt;
+            if (waitTimerRef.current <= 0) {
               const strikeChance = Math.min(0.72, 0.30 + (bait.predatorBonus ?? 0) * 0.12 + (bait.biteSpeedBonus - 1) * 0.18);
               if (Math.random() < strikeChance) {
                 audioEngine.playBiteBell();
@@ -1408,10 +1408,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const cur = phaseRef.current;
     if (cur === 'IDLE') startCharge();
     else if (cur === 'NIBBLE' || cur === 'BITE') performStrike();
-    else if (cur === 'WAITING' && (rigStats.isSpinningMode || rigStats.isBottomMode)) {
+    else if (cur === 'WAITING' && rigStats.isSpinningMode) {
       reelingRef.current = true;
       setIsReeling(true);
-      setStatusMsg(rigStats.isSpinningMode ? 'Проводка приманки — підмотування…' : 'Вимотування донної оснастки — утримуйте кнопку.');
+      setStatusMsg('Проводка приманки — підмотування…');
     }
     else if (cur === 'FIGHTING') {
       reelingRef.current = true;
@@ -1419,7 +1419,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     } else if (cur === 'SNAGGED') {
       handleSnagJerk();
     }
-  }, [handleSnagJerk, performStrike, rigStats.isSpinningMode, rigStats.isBottomMode, startCharge]);
+  }, [handleSnagJerk, performStrike, rigStats.isSpinningMode, startCharge]);
 
   const handlePrimaryUp = useCallback(() => {
     const cur = phaseRef.current;
@@ -1639,11 +1639,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
           // In spinning mode, touching and holding anywhere on the water is the retrieve.
           // Do not start a recast while the lure is already in the water.
           if (phaseRef.current === 'WAITING' && rigStats.isSpinningMode) {
-            e.preventDefault();
-            handlePrimaryDown();
-            return;
-          }
-          if (phaseRef.current === 'WAITING' && rigStats.isBottomMode) {
             e.preventDefault();
             handlePrimaryDown();
             return;
@@ -1976,9 +1971,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
             Торкніться води й утримуйте палець для закиду
           </div>
         )}
-        {phase === 'WAITING' && (rigStats.isSpinningMode || rigStats.isBottomMode) && (
+        {phase === 'WAITING' && rigStats.isSpinningMode && (
           <div className="pointer-events-none rounded-lg border border-cyan-200/25 bg-[#06131b]/75 px-3 py-2 text-[10px] font-semibold text-cyan-100 shadow-lg backdrop-blur-sm">
-            Утримуйте палець на екрані — {rigStats.isSpinningMode ? 'проводка приманки' : 'вимотування снасті'}
+            Утримуйте палець на екрані — проводка приманки
+          </div>
+        )}
+        {phase === 'WAITING' && rigStats.isBottomMode && (
+          <div className="pointer-events-none rounded-lg border border-amber-200/25 bg-[#171208]/75 px-3 py-2 text-[10px] font-semibold text-amber-100 shadow-lg backdrop-blur-sm">
+            Фідер лежить на дні — очікуйте клювання
           </div>
         )}
         {phase === 'BITE' && (
