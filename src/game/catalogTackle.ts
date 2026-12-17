@@ -240,9 +240,9 @@ export const RODS_CATALOG: RodDef[] = [
   },
   {
     id: 'rod_carp',
-    name: 'Фідер важкого класу «Хеві-160»',
+    name: 'Фідер 60–160 г',
     type: 'feeder',
-    typeLabel: 'Важкий фідер',
+    typeLabel: 'Тест 60–160 г',
     lengthM: 3.6,
     weightG: 350,
     testRangeLabel: '60–160 г',
@@ -255,9 +255,9 @@ export const RODS_CATALOG: RodDef[] = [
   },
   {
     id: 'rod_catfish',
-    name: 'Фідер екстраважкого класу «Хеві-350»',
+    name: 'Фідер 120–350 г',
     type: 'feeder',
-    typeLabel: 'Екстраважкий фідер',
+    typeLabel: 'Тест 120–350 г',
     lengthM: 2.8,
     weightG: 460,
     testRangeLabel: '120–350 г',
