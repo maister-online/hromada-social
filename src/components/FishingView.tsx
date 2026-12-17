@@ -904,7 +904,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
           const gbSpeed = activeGbDef ? 1 + activeGbDef.biteRateBoost : 1;
           const biteRate = Math.max(0.75, Math.min(1.8, rigStats.biteSpeedMult * gbSpeed));
           // Give fish time to find the bait; even good tackle cannot cause an instant bite.
-          waitTimerRef.current = (8 + Math.random() * 14) / biteRate;
+          waitTimerRef.current = rod.type === 'spinning'
+            ? 0.9 + Math.random() * 1.3
+            : (8 + Math.random() * 14) / biteRate;
           setStatusMsg(
             rod.type === 'spinning'
               ? `Приманка у воді (${activeCastSpotRef.current.distM.toFixed(1)} м). Утримуйте підмотування для проводки.`
@@ -931,7 +933,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 setStatusMsg('Проводка приманки… продовжуйте підмотування.');
               }
             }
-            if (fishDistRef.current <= 0.36 && phaseRef.current === 'WAITING') {
+            if (fishDistRef.current <= 0.36 && phaseRef.current === 'WAITING' && waitTimerRef.current > 0) {
               reelingRef.current = false;
               setIsReeling(false);
               setPhase('IDLE');
