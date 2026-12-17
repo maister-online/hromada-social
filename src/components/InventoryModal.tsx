@@ -6,7 +6,6 @@ import {
   FISH_MAP,
   HOOKS,
   SINKERS,
-  BOTTOM_RIGS,
   FLAVORINGS,
   FLOATS,
   GEAR_ITEMS,
@@ -459,9 +458,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       {selectedRodType === 'feeder' && (
                         <>
                           {renderEquipmentOptions('feeder', 'Годівниця', FEEDERS.filter((item) => gameState.ownedFeederIds.includes(item.id)), gameState.equippedFeederId, onEquipFeeder)}
-                          {renderEquipmentOptions('hook', 'Гачок', HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)), gameState.equippedHookId, onEquipHook)}
-                          {renderEquipmentOptions('sinker', 'Грузило', SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)), gameState.equippedSinkerId, onEquipSinker)}
-                          {renderEquipmentOptions('bottomRig', 'Донний монтаж', BOTTOM_RIGS.filter((item) => gameState.ownedBottomRigIds.includes(item.id)), gameState.equippedBottomRigId, onEquipBottomRig)}
+                          <p className="rounded-lg border border-emerald-400/20 bg-emerald-950/20 p-3 text-[11px] text-emerald-200">Готова оснастка: гачок і грузило вже входять до комплекту годівниці. Окремо встановлювати їх не потрібно.</p>
                           {renderEquipmentOptions('bait', 'Наживка', BAITS.filter((item) => item.category !== 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0).map((item) => ({ id: item.id, name: item.name + ' · ' + gameState.baitInventory[item.id] + ' шт.' })), gameState.equippedBaitId, onEquipBait)}
                           <div className="overflow-hidden rounded-lg border border-white/10">
                             <div className="bg-black/20 px-3 py-2.5 text-xs font-semibold text-slate-100">Прикормка</div>
