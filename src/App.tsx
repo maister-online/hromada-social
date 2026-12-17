@@ -1798,7 +1798,8 @@ export default function App() {
     });
     const sellableLoot = current.foundLoot.filter(isSellableLoot);
     const rawAmber = current.amberRawFinds ?? [];
-    const amberPayout = rawAmber.reduce((sum, piece) => sum + Math.round(getAmberBatchRawValueUah(piece.fraction, piece.weightG)), 0);
+    const amberWeightByFraction = rawAmber.reduce((totals, piece) => { totals.set(piece.fraction, (totals.get(piece.fraction) ?? 0) + piece.weightG); return totals; }, new Map<import('./game/types').AmberFractionId, number>());
+    const amberPayout = [...amberWeightByFraction.entries()].reduce((sum, [fraction, weightG]) => sum + Math.round(getAmberBatchRawValueUah(fraction, weightG)), 0);
     const payout = sellableFauna.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
       sellableLoot.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) + amberPayout;
     const totalItems = sellableFauna.length + sellableLoot.length + rawAmber.length;
