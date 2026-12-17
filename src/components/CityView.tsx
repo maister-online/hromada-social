@@ -39,6 +39,7 @@ type CityPlace = {
 const CAFE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Cafe_interior_with_seller_and_41fdc465_2K.jpg`;
 const RESTAURANT_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Two_men_inside_restaurant_interior_2d591076_2K.jpg`;
 const MARKET_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/markup_1000004758~2.jpg`;
+const UNIVERSAL_STORE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/UniversalStore.jpg`;
 const POLICE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/police-station.jpg`;
 const RAILWAY_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Створити_сталкерську_атмосферу_к…_6c0fdb45_2K.jpg`;
 const TRADE_IMAGE_URL = `${import.meta.env.BASE_URL}assets/city/Прибери_магічні_речі_Сталкер_атм…_13a2776d_2K.jpg`;
@@ -106,6 +107,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
   const [restaurantImageFailed, setRestaurantImageFailed] = useState(false);
   const [marketImageFailed, setMarketImageFailed] = useState(false);
+  const [storeImageFailed, setStoreImageFailed] = useState(false);
   const [policeImageFailed, setPoliceImageFailed] = useState(false);
   const [railwayImageFailed, setRailwayImageFailed] = useState(false);
   const [tradeImageFailed, setTradeImageFailed] = useState(false);
@@ -314,24 +316,41 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
           <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellWildlife={onSellMarketWildlife} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onSellAmberRaw={onSellAmberRaw} onSellAllMarketGoods={onSellAllMarketGoods} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
         </section>
       ) : activePlace?.id === 'shop' ? (
-        <UniversalStore
-          gameState={gameState}
-          onClose={() => setActiveId(null)}
-          onBuyRod={onBuyRod}
-          onBuyReel={onBuyReel}
-          onBuyLine={onBuyLine}
-          onBuyFloat={onBuyFloat}
-          onBuyFeeder={onBuyFeeder}
-          onBuyHook={onBuyHook}
-          onBuySinker={onBuySinker}
-          onBuyBottomRig={onBuyBottomRig}
-          onBuyGear={onBuyGear}
-          onBuyPremiumGear={onBuyPremiumGear}
-          onBuyBait={onBuyBait}
-          onBuyFlavoring={onBuyFlavoring}
-          onBuyGroundbait={onBuyGroundbait}
-          onBuyConsumable={onBuyConsumable}
-        />
+        <section className="city-universal-store-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Універсальний магазин Рокитного">
+          {!storeImageFailed ? (
+            <img
+              src={UNIVERSAL_STORE_IMAGE_URL}
+              alt="Інтер'єр універсального магазину Рокитного"
+              draggable={false}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setStoreImageFailed(true)}
+              className="absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
+            />
+          ) : (
+            <div className="absolute inset-0 z-0 flex items-center justify-center bg-[#17110c] p-6 text-center">
+              <p className="text-lg font-bold text-amber-100">Фото універсального магазину не завантажилося</p>
+            </div>
+          )}
+          <UniversalStore
+            gameState={gameState}
+            onClose={() => setActiveId(null)}
+            onBuyRod={onBuyRod}
+            onBuyReel={onBuyReel}
+            onBuyLine={onBuyLine}
+            onBuyFloat={onBuyFloat}
+            onBuyFeeder={onBuyFeeder}
+            onBuyHook={onBuyHook}
+            onBuySinker={onBuySinker}
+            onBuyBottomRig={onBuyBottomRig}
+            onBuyGear={onBuyGear}
+            onBuyPremiumGear={onBuyPremiumGear}
+            onBuyBait={onBuyBait}
+            onBuyFlavoring={onBuyFlavoring}
+            onBuyGroundbait={onBuyGroundbait}
+            onBuyConsumable={onBuyConsumable}
+          />
+        </section>
       ) : activePlace?.id === 'cafe' ? (
         <section className="city-cafe-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Інтер'єр кафе">
           <div
