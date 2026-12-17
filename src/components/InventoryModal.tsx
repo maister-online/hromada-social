@@ -208,7 +208,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const countBadge = (id: InventoryTabId) => {
     switch (id) {
       case 'equipment':
-        return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, gameState.equippedFeederId === 'feeder_spring' ? gameState.equippedFeederId : '', gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : ''].filter(Boolean).length + gameState.equippedGearIds.length;
+        return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, ['feeder_spring', 'feeder_mesh'].includes(gameState.equippedFeederId) ? gameState.equippedFeederId : '', gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : ''].filter(Boolean).length + gameState.equippedGearIds.length;
       case 'rods':
         return gameState.ownedRodIds.filter((id) => RODS.some((item) => item.id === id)).length;
       case 'reels':
