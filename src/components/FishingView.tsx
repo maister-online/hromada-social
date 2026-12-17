@@ -427,6 +427,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const waitTimerRef = useRef(0);
   const biteWindowRef = useRef(0);
   const tickAudioTimerRef = useRef(0);
+  const bottomPullBellTimerRef = useRef(0);
 
   const onDamageTackleRef = useRef(onDamageTackle);
   onDamageTackleRef.current = onDamageTackle;
@@ -1122,6 +1123,15 @@ export const FishingView: React.FC<FishingViewProps> = ({
         } else {
           if (fishPullKg > dragKg) {
             fishDistRef.current = Math.min(fightMaxDist, fishDistRef.current + dt * 2.0);
+            if (rigStats.isBottomMode) {
+              bottomPullBellTimerRef.current -= dt;
+              if (bottomPullBellTimerRef.current <= 0) {
+                audioEngine.playBiteBell();
+                bottomPullBellTimerRef.current = 1.8;
+              }
+            }
+          } else {
+            bottomPullBellTimerRef.current = 0;
           }
           active.staminaLeft = Math.max(0, active.staminaLeft - dt * 0.35);
         }
