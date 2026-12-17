@@ -2869,7 +2869,6 @@ export default function App() {
           onSellAllLoot={handleSellAllLoot}
           onHaggleBaryga={handleHaggleBaryga}
           onBuyMarketBundle={handleBuyMarketBundle}
-          onBuyOrEquipRod={handleBuyOrEquipRod}
           onBuyOrEquipReel={handleBuyOrEquipReel}
           onBuyOrEquipLine={handleBuyOrEquipLine}
           onBuyOrEquipFloat={handleBuyOrEquipFloat}
