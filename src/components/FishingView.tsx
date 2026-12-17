@@ -220,7 +220,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
       0
     );
 
-    const isBottomMode = gameState.equippedFeederId === 'feeder_spring';
+    const isSpinningMode = rod.type === 'spinning';
+    const isFloatMode = rod.type === 'float';
+    const isBottomMode = rod.type === 'feeder' && gameState.equippedFeederId === 'feeder_spring';
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -252,7 +254,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
     const snagRiskMult = Math.max(0.2, BASE_CATCH_SNAG_RISK * (1 - gearSnagEscapeBonus * 0.5));
 
-    const hasAcousticAlarm = !isBottomMode && floatDef.electronic;
+    const hasAcousticAlarm = isFloatMode && floatDef.electronic;
 
     const hasLandingNet = gearLandingBonus > 0;
 
@@ -267,12 +269,16 @@ export const FishingView: React.FC<FishingViewProps> = ({
       gearLandingBonus,
       catchRetentionBonus: BASE_CATCH_RETENTION_BONUS,
       isBottomMode,
+      isSpinningMode,
+      isFloatMode,
       hasAcousticAlarm,
       hasLandingNet,
       flavQty,
     };
   }, [
     bait.biteSpeedBonus,
+    rod.type,
+    gameState.equippedFeederId,
     equippedGearItems,
     feederDef,
     flavoringDef,
@@ -904,11 +910,39 @@ export const FishingView: React.FC<FishingViewProps> = ({
           );
         }
       } else if (curPhase === 'WAITING') {
-        waitTimerRef.current -= dt;
-        if (waitTimerRef.current <= 0) {
-          setPhase('NIBBLE');
-          waitTimerRef.current = 1.4 + Math.random() * 2.8;
-          setStatusMsg('Ледь помітні дотики до наживки...');
+        if (rod.type === 'spinning') {
+          // Спінінг працює лише під час підмотування: приманка рухається до берега.
+          if (reelingRef.current) {
+            fishDistRef.current = Math.max(0.35, fishDistRef.current - effectiveRetrieveSpeed * 0.9 * dt);
+            setFishDistM(Number(fishDistRef.current.toFixed(1)));
+            waitTimerRef.current -= dt;
+            if (waitTimerRef.current <= 0) {
+              const strikeChance = Math.min(0.72, 0.30 + (bait.predatorBonus ?? 0) * 0.12 + (bait.biteSpeedBonus - 1) * 0.18);
+              if (Math.random() < strikeChance) {
+                audioEngine.playBiteBell();
+                sceneRef.current?.triggerWaterSplash(0.8);
+                setPhase('BITE');
+                biteWindowRef.current = 2.2 + rigStats.catchRetentionBonus;
+                setStatusMsg('АТАКА! Хижак схопив приманку — підсікайте!');
+              } else {
+                waitTimerRef.current = 0.7 + Math.random() * 1.2;
+                setStatusMsg('Проводка приманки… продовжуйте підмотування.');
+              }
+            }
+            if (fishDistRef.current <= 0.36 && phaseRef.current === 'WAITING') {
+              reelingRef.current = false;
+              setIsReeling(false);
+              setPhase('IDLE');
+              setStatusMsg('Приманка біля берега. Закиньте в іншу точку.');
+            }
+          }
+        } else {
+          waitTimerRef.current -= dt;
+          if (waitTimerRef.current <= 0) {
+            setPhase('NIBBLE');
+            waitTimerRef.current = 1.4 + Math.random() * 2.8;
+            setStatusMsg('Ледь помітні дотики до наживки...');
+          }
         }
       } else if (curPhase === 'NIBBLE') {
         waitTimerRef.current -= dt;
@@ -1311,13 +1345,18 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const cur = phaseRef.current;
     if (cur === 'IDLE') startCharge();
     else if (cur === 'NIBBLE' || cur === 'BITE') performStrike();
+    else if (cur === 'WAITING' && rod.type === 'spinning') {
+      reelingRef.current = true;
+      setIsReeling(true);
+      setStatusMsg('Проводка приманки — підмотування…');
+    }
     else if (cur === 'FIGHTING') {
       reelingRef.current = true;
       setIsReeling(true);
     } else if (cur === 'SNAGGED') {
       handleSnagJerk();
     }
-  }, [handleSnagJerk, performStrike, startCharge]);
+  }, [handleSnagJerk, performStrike, rod.type, startCharge]);
 
   const handlePrimaryUp = useCallback(() => {
     const cur = phaseRef.current;
@@ -1852,7 +1891,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           </div>
         )}
 
-        {phase === 'WAITING' && (
+        {phase === 'WAITING' && rod.type !== 'spinning' && (
           <button
             type="button"
             onClick={handleReelOutReset}
@@ -1881,8 +1920,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
               ? 'ВІДПУСТИТИ!'
               : phase === 'BITE' || phase === 'NIBBLE'
                 ? 'ПІДСІКТИ!'
-                : phase === 'FIGHTING'
-                  ? isReeling ? 'ПІДМОТУВАННЯ…' : 'УТРИМУЙ: ТЯГНИ'
+                : phase === 'WAITING' && rod.type === 'spinning'
+                  ? isReeling ? 'ПРОВОДКА…' : 'УТРИМУЙ: ПІДМОТУВАТИ'
+                  : phase === 'FIGHTING'
+                    ? isReeling ? 'ПІДМОТУВАННЯ…' : 'УТРИМУЙ: ТЯГНИ'
                   : phase === 'SNAGGED'
                     ? 'ВІДЧЕПИТИ!'
                     : 'ОЧІКУВАННЯ'}
