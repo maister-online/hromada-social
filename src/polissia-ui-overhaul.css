@@ -2100,8 +2100,7 @@ html, body, #root {
   outline-offset: 2px;
 }
 #root :is(.dp-title-screen,.dp-home-screen,.dp-city-screen,.dp-amber-screen,
-  .detector-game-screen,.polissia-map-interface,.gameclub-screen,.universal-store-screen,
-  .market-trading-screen) :is(button,[role="button"]) {
+  .detector-game-screen,.polissia-map-interface,.gameclub-screen,) :is(button,[role="button"]) {
   -webkit-tap-highlight-color: rgba(230,199,127,.14);
 }
 @media (max-width: 520px) {
@@ -2123,8 +2122,7 @@ html, body, #root {
 }
 @media (prefers-reduced-motion: reduce) {
   #root :is(.dp-title-screen,.dp-home-screen,.dp-city-screen,.dp-amber-screen,
-    .detector-game-screen,.polissia-map-interface,.gameclub-screen,.universal-store-screen,
-    .market-trading-screen) :is(button,[role="button"]) {
+    .detector-game-screen,.polissia-map-interface,.gameclub-screen,) :is(button,[role="button"]) {
     transition: none !important;
     animation: none !important;
   }
@@ -2414,8 +2412,7 @@ html, body, #root {
   .dp-magnet-editor > div,
   .amber-workshop-panel,
   .detector-game-screen .rpg-window,
-  .universal-store-screen,
-  .market-trading-screen .max-h-\\[42dvh\\],
+   .max-h-\\[42dvh\\],
   .city-cafe-photo-scene .pointer-events-auto.absolute.flex.flex-col
 ) :is(input,textarea,select) {
   background-color: rgba(5, 7, 6, .86) !important;
@@ -2494,8 +2491,7 @@ html, body, #root {
   .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
   .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
   .dp-magnet-editor,.detector-game-screen .rpg-window,
-  .dp-chapel-discovery .rpg-window,.universal-store-screen,
-  .market-trading-screen,.gameclub-screen
+  .dp-chapel-discovery .rpg-window,,.gameclub-screen
 ) :is(
   [class*="bg-emerald"],[class*="bg-green"],[class*="bg-lime"],
   [class*="bg-amber"],[class*="bg-yellow"],[class*="bg-orange"],
@@ -2514,8 +2510,7 @@ html, body, #root {
   .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
   .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
   .dp-magnet-editor,.detector-game-screen .rpg-window,
-  .dp-chapel-discovery .rpg-window,.universal-store-screen,
-  .market-trading-screen,.gameclub-screen
+  .dp-chapel-discovery .rpg-window,,.gameclub-screen
 ) :is(h1,h2,h3,h4,p,label,small,span,strong) {
   text-shadow: none;
 }
@@ -2526,8 +2521,7 @@ html, body, #root {
   .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
   .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
   .dp-magnet-editor,.detector-game-screen .rpg-window,
-  .dp-chapel-discovery .rpg-window,.universal-store-screen,
-  .market-trading-screen,.gameclub-screen
+  .dp-chapel-discovery .rpg-window,,.gameclub-screen
 ) :is(button,[role="button"]) {
   color: #e6e7e5 !important;
   border-color: rgba(190, 194, 194, .38) !important;
@@ -2683,36 +2677,31 @@ html, body, #root {
 /* Neutralize every legacy amber/green/brown utility color inside city windows.
    This catches nested tabs, chips, purchase buttons, status labels and dialogs. */
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="text-amber"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="text-emerald"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="text-green"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="text-yellow"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
@@ -2722,22 +2711,19 @@ html, body, #root {
 
 /* The same neutral edge is used instead of brass, olive or green outlines. */
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="border-amber"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="border-emerald"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
@@ -2747,36 +2733,31 @@ html, body, #root {
 
 /* Colored action fills become graphite; disabled states remain visibly disabled. */
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="bg-amber"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="bg-emerald"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="bg-green"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="bg-yellow"],
 #root .dp-city-screen :is(
-  .city-detail-window,.city-chat-window,.universal-store-screen,
-  .market-trading-screen,.city-cafe-photo-scene,.city-hospital-photo-scene,
+  .city-detail-window,.city-chat-window,.city-cafe-photo-scene,.city-hospital-photo-scene,
   .city-warehouse-photo-scene,.city-amber-workshop-photo-scene,
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
@@ -2817,65 +2798,30 @@ html, body, #root {
   border-color: var(--dp-city-edge) !important;
 }
 
-/* Market character/rumour speech bubbles and the bottom trading menu. */
-#root .dp-city-screen .market-trading-screen article.pointer-events-auto {
-  color: #e5e8e9 !important;
-  border-color: var(--dp-city-edge) !important;
-  background:
-    linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.80)),
-    var(--dp-window-photo) center / cover no-repeat !important;
-}
-#root .dp-city-screen .market-trading-screen article.pointer-events-auto :is(span,p,b,strong) {
-  color: #e2e5e6 !important;
-}
+/* Market speech bubbles keep their own parchment surfaces from MarketTrading.tsx.
+   The bottom interaction panel is the only persistent dark market overlay. */
 #root .dp-city-screen .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div {
-  color: #e7e9e9 !important;
-  border-color: var(--dp-city-edge) !important;
-  background:
-    linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.82)),
-    var(--dp-window-photo) center / cover no-repeat !important;
+  max-height: min(48dvh, 430px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-#root .dp-city-screen .market-trading-screen button {
-  border-color: var(--dp-city-edge);
+#root .dp-city-screen .market-trading-screen article[data-market-bubble="buyer"] {
+  width: min(48vw, 520px) !important;
+  max-height: 42dvh;
+  overflow-y: auto;
 }
-#root .dp-city-screen .market-trading-screen button[class*="bg-amber"],
-#root .dp-city-screen .market-trading-screen button[class*="bg-emerald"],
-#root .dp-city-screen .market-trading-screen button[class*="bg-green"] {
-  color: #edf0f1 !important;
-  background: rgba(48,54,58,.94) !important;
+#root .dp-city-screen .market-trading-screen article[data-market-bubble="buyer"] p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  #root .dp-city-screen .market-trading-screen article[data-market-bubble="buyer"] {
+    left: 3% !important;
+    top: max(72px, 10dvh) !important;
+    width: min(92vw, 440px) !important;
+    max-height: 38dvh;
+  }
 }
 
-/* Universal shop: retain product photography, but unify its header, category cards,
-   subcategory cards, catalogue rows, prices and buy buttons. */
-#root .dp-city-screen .universal-store-screen > header {
-  color: #e7e9e9 !important;
-  border-color: var(--dp-city-edge) !important;
-  background:
-    linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.82)),
-    var(--dp-window-photo) center / cover no-repeat !important;
-}
-#root .dp-city-screen .universal-store-screen :is(article,button[class*="rounded-2xl"],button[class*="rounded-xl"]) {
-  color: #e5e8e9 !important;
-  border-color: var(--dp-city-edge) !important;
-}
-#root .dp-city-screen .universal-store-screen article,
-#root .dp-city-screen .universal-store-screen > div:not(.grid) button {
-  background:
-    linear-gradient(rgba(10,13,15,.78),rgba(10,13,15,.84)),
-    var(--dp-window-photo) center / cover no-repeat !important;
-}
-#root .dp-city-screen .universal-store-screen > div.grid > button {
-  background-color: rgba(12,15,17,.74) !important;
-}
-#root .dp-city-screen .universal-store-screen article button {
-  color: #edf0f1 !important;
-  border: 1px solid var(--dp-city-edge) !important;
-  background: rgba(48,54,58,.94) !important;
-}
-#root .dp-city-screen .universal-store-screen article button:disabled {
-  color: #a5aaad !important;
-  background: rgba(25,28,30,.82) !important;
-}
 
 /* City marker/editor and the basic detail sheet also follow graphite/silver. */
 #root .dp-city-screen .city-location-marker > span {
@@ -3010,8 +2956,7 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  .universal-store-screen,
-  .market-trading-screen,
+  ,
   [role="dialog"]
 ) :is(
   [class*="bg-amber"], [class*="bg-yellow"], [class*="bg-orange"],
@@ -3045,8 +2990,7 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  .universal-store-screen,
-  .market-trading-screen,
+  ,
   [role="dialog"]
 ) :is(
   [class*="text-amber"], [class*="text-yellow"], [class*="text-orange"],
@@ -3077,8 +3021,7 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  .universal-store-screen,
-  .market-trading-screen,
+  ,
   [role="dialog"]
 ) :is(
   [class*="border-amber"], [class*="border-yellow"], [class*="border-orange"],
@@ -3236,7 +3179,7 @@ html, body, #root {
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
   .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
-  .dp-magnet-editor,.universal-store-screen,.market-trading-screen
+  .dp-magnet-editor,
 ) :is(
   [class*="bg-amber"],[class*="bg-yellow"],[class*="bg-orange"],
   [class*="bg-emerald"],[class*="bg-green"],[class*="bg-lime"],
@@ -3255,7 +3198,7 @@ html, body, #root {
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
   .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
-  .dp-magnet-editor,.universal-store-screen,.market-trading-screen
+  .dp-magnet-editor,
 ) :is(
   [class*="text-amber"],[class*="text-yellow"],[class*="text-orange"],
   [class*="text-emerald"],[class*="text-green"],[class*="text-lime"],
@@ -3270,7 +3213,7 @@ html, body, #root {
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
   .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
-  .dp-magnet-editor,.universal-store-screen,.market-trading-screen
+  .dp-magnet-editor,
 ) :is(
   [class*="border-amber"],[class*="border-yellow"],[class*="border-orange"],
   [class*="border-emerald"],[class*="border-green"],[class*="border-lime"],
@@ -3287,7 +3230,7 @@ html, body, #root {
   .journal-modal-window,.quest-modal-window,.bestiary-modal-window,
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
-  .universal-store-screen,.market-trading-screen
+  
 ) :is(header,[class*="bg-gradient"],[class*="from-[#"],[class*="via-[#"],[class*="to-[#"]) {
   color: var(--dp-window-ink) !important;
   background-color: rgba(23, 28, 32, .90) !important;
@@ -3381,10 +3324,6 @@ html, body, #root {
 #root .universal-store-screen > header {
   background: linear-gradient(90deg,rgba(28,32,34,.78),rgba(10,13,15,.82)) !important;
   backdrop-filter: blur(4px);
-}
-#root .universal-store-screen > div {
-  background: transparent !important;
-  background-image: none !important;
 }
 #root .universal-store-screen > div.grid > button,
 #root .universal-store-screen > div:not(.grid) button,
