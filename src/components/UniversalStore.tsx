@@ -137,10 +137,10 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
         name: item.name,
         price: item.price,
         detail: item.id === 'line_mono_4'
-          ? 'Міцність до 5 кг'
+          ? `Клас до 5 кг · фактичний розрив ${item.maxTensionKg} кг`
           : item.id === 'line_medium'
-            ? 'Міцність 5–50 кг'
-            : 'Міцність 50+ кг',
+            ? `Клас 5–50 кг · фактичний розрив ${item.maxTensionKg} кг`
+            : `Клас 50+ кг · фактичний розрив ${item.maxTensionKg} кг`,
         owned: gameState.ownedLineIds.includes(item.id),
         buy: () => onBuyLine(item.id),
       }));
