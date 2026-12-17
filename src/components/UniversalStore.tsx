@@ -108,16 +108,8 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
   const rows: StoreItem[] = (() => {
     if (!subcategory) return [];
     if (subcategory === 'rods') {
-      const testBounds = (label: string) => {
-        const [min, max] = label.split(/[–-]/).map((part) => Number.parseFloat(part.replace(',', '.')));
-        return { min: Number.isFinite(min) ? min : 0, max: Number.isFinite(max) ? max : 0 };
-      };
       return [...RODS]
-        .sort((a, b) => {
-          const aTest = testBounds(a.testRangeLabel);
-          const bTest = testBounds(b.testRangeLabel);
-          return aTest.min - bTest.min || aTest.max - bTest.max;
-        })
+        .sort((a, b) => a.testMinG - b.testMinG || a.testMaxG - b.testMaxG)
         .map((item) => ({
           id: item.id,
           name: item.name,
