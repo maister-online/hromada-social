@@ -3970,3 +3970,16 @@ html, body, #root {
   background: linear-gradient(180deg, #626d75, #343d44) !important;
   background-image: linear-gradient(180deg, #626d75, #343d44) !important;
 }
+
+
+/* Preserve the scene-first interaction layers: no full-screen scrim behind
+   bunker dialogue or backpack, so their original location photographs remain
+   fully visible. Only the actual dialog window above receives the UI skin. */
+#root .bunker-scene .bunker-dialog-backdrop,
+#root .dp-inventory-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
