@@ -1651,7 +1651,9 @@ html, body, #root {
    without applying popup rules to the photographed locations behind them. */
 #root .universal-store-screen {
   color: var(--dp-window-paper) !important;
-  background-color: #090806 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
 }
 #root .universal-store-screen > header {
   border-bottom: 1px solid rgba(190,148,75,.48) !important;
@@ -2450,7 +2452,6 @@ html, body, #root {
   .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
   .dp-magnet-editor,.detector-game-screen .rpg-window,
   .dp-chapel-discovery .rpg-window,
-  .universal-store-screen,.market-trading-screen,
   .gameclub-screen .club-card-back,.gameclub-screen .club-game-tile,
   .gameclub-screen .club-playing-card,
   .city-cafe-photo-scene .pointer-events-auto.absolute.flex.flex-col
