@@ -474,7 +474,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                                   </button>
                                 );
                               })}
-                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && ownedFeederIds.includes(item.id)).length === 0 && (
+                              {FEEDERS.filter((item) => feederCatalogIds.includes(item.id) && ownedFeederIds.includes(item.id)).length === 0 && (
                                 <p className="col-span-full p-2 text-xs text-slate-400">Придбаних годівниць немає. Купівля доступна тільки в магазині.</p>
                               )}
                             </div>
@@ -687,7 +687,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     </button>
                   );
                 })}
-                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && ownedFeederIds.includes(f.id)).length === 0 && (
+                {FEEDERS.filter((f) => feederCatalogIds.includes(f.id) && ownedFeederIds.includes(f.id)).length === 0 && (
                   <p className="col-span-full rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-400">У рюкзаку немає придбаних годівниць. Придбати їх можна тільки в магазині.</p>
                 )}
               </div>
