@@ -1526,6 +1526,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
     showKeepnet,
     showRigDrawer,
     showSonar,
+    rigStats.isSpinningMode,
+    rigStats.isBottomMode,
   ]);
 
   const { clock } = formatClock(gameState.timeOfDay);
@@ -1623,6 +1625,18 @@ export const FishingView: React.FC<FishingViewProps> = ({
             showBaitDrawer ||
             showRigDrawer
           ) {
+            return;
+          }
+          // In spinning mode, touching and holding anywhere on the water is the retrieve.
+          // Do not start a recast while the lure is already in the water.
+          if (phaseRef.current === 'WAITING' && rigStats.isSpinningMode) {
+            e.preventDefault();
+            handlePrimaryDown();
+            return;
+          }
+          if (phaseRef.current === 'WAITING' && rigStats.isBottomMode) {
+            e.preventDefault();
+            handlePrimaryDown();
             return;
           }
           if ((phaseRef.current === 'IDLE' || phaseRef.current === 'WAITING') && sceneRef.current) {
@@ -1878,14 +1892,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
       </div>
 
       {/* COMPACT RIGHT-SIDE FISHING TENSION METER */}
-      {phase === 'FIGHTING' && (
+      {(phase === 'WAITING' && rigStats.isSpinningMode || phase === 'FIGHTING') && (
         <div
-          className="pointer-events-none fixed right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 rounded-xl border border-cyan-300/20 bg-[#06131b]/80 px-1.5 py-2 shadow-lg backdrop-blur-sm flex items-stretch gap-2"
-          aria-label={`Риба на відстані ${fishDistM.toFixed(1)} метрів. Натяг волосіні ${Math.round(tensionRatio * 100)} відсотків`}
+          className="pointer-events-none fixed right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 rounded-xl border border-cyan-300/20 bg-[#06131b]/90 px-1.5 py-2 shadow-lg backdrop-blur-sm flex items-stretch gap-2"
+          aria-label={`Відстань до приманки або риби ${fishDistM.toFixed(1)} метрів. Натяг волосіні ${Math.round(tensionRatio * 100)} відсотків`}
         >
           <div className="flex flex-col items-center gap-1">
-            <span className="text-[7px] font-bold uppercase tracking-wider text-cyan-200 [writing-mode:vertical-rl] rotate-180">Дистанція</span>
-            <span className="font-mono-num text-[9px] font-black text-white">{fishDistM.toFixed(1)}м</span>
+            <span className="text-[7px] font-bold uppercase tracking-wider text-cyan-200 [writing-mode:vertical-rl] rotate-180">{phase === 'WAITING' ? 'Приманка' : 'Дистанція'}</span>
+            <span className="font-mono-num text-[11px] font-black text-white">{fishDistM.toFixed(1)} м</span>
             <div className="relative h-32 w-3 rounded-full border border-cyan-200/25 bg-slate-950/90 overflow-hidden">
               <div className="absolute inset-x-0 bottom-0 h-px bg-emerald-300/70" />
               <div className="absolute left-0 right-0 h-1 rounded-full bg-amber-300 shadow-[0_0_8px_#fbbf24] transition-[bottom] duration-100" style={{ bottom: `${Math.max(0, Math.min(100, (fishDistM / Math.max(1, maxCastM)) * 100))}%` }} />
@@ -1948,45 +1962,26 @@ export const FishingView: React.FC<FishingViewProps> = ({
           </div>
         )}
 
-        {phase === 'WAITING' && rigStats.isBottomMode && (
-          <button
-            type="button"
-            onPointerDown={handlePrimaryDown}
-            onPointerUp={handlePrimaryUp}
-            onPointerCancel={handlePrimaryUp}
-            className="pointer-events-auto btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-xs font-semibold"
-          >Утримуйте · вимотати</button>
+        {phase === 'IDLE' && (
+          <div className="pointer-events-none rounded-lg border border-white/20 bg-[#07110d]/75 px-3 py-2 text-[10px] font-semibold text-slate-100 shadow-lg backdrop-blur-sm">
+            Торкніться води й утримуйте палець для закиду
+          </div>
         )}
-
-        <button
-          type="button"
-          onPointerDown={handlePrimaryDown}
-          onPointerUp={handlePrimaryUp}
-          onPointerCancel={handlePrimaryUp}
-          className={`pointer-events-auto btn-tactile min-h-[54px] min-w-[150px] inline-flex items-center justify-center gap-2 px-5 py-3 font-bold text-sm rounded-xl cursor-pointer touch-none shadow-lg ${
-            phase === 'FIGHTING'
-              ? 'bg-gradient-to-b from-emerald-500 to-emerald-700 text-white border border-emerald-300/60 shadow-[0_6px_22px_rgba(16,185,129,0.35)]'
-              : phase === 'BITE' || phase === 'NIBBLE'
-                ? 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-300/60'
-                : 'btn-primary-amber'
-          }`}
-          aria-label={phase === 'FIGHTING' ? 'Утримуйте, щоб підмотувати волосінь' : 'Основна дія риболовлі'}
-        >
-          <Anchor className="w-4 h-4" />
-          {phase === 'IDLE'
-            ? 'ЗАКИНУТИ'
-            : phase === 'CHARGING'
-              ? 'ВІДПУСТИТИ!'
-              : phase === 'BITE' || phase === 'NIBBLE'
-                ? 'ПІДСІКТИ!'
-                : phase === 'WAITING' && rigStats.isSpinningMode
-                  ? isReeling ? 'ПРОВОДКА…' : 'УТРИМУЙ: ПІДМОТУВАТИ'
-                  : phase === 'FIGHTING'
-                    ? isReeling ? 'ПІДМОТУВАННЯ…' : 'УТРИМУЙ: ТЯГНИ'
-                  : phase === 'SNAGGED'
-                    ? 'ВІДЧЕПИТИ!'
-                    : 'ОЧІКУВАННЯ'}
-        </button>
+        {phase === 'WAITING' && (rigStats.isSpinningMode || rigStats.isBottomMode) && (
+          <div className="pointer-events-none rounded-lg border border-cyan-200/25 bg-[#06131b]/75 px-3 py-2 text-[10px] font-semibold text-cyan-100 shadow-lg backdrop-blur-sm">
+            Утримуйте палець на екрані — {rigStats.isSpinningMode ? 'проводка приманки' : 'вимотування снасті'}
+          </div>
+        )}
+        {phase === 'BITE' && (
+          <div className="pointer-events-none rounded-lg border border-rose-300/40 bg-rose-950/80 px-4 py-2 text-xs font-bold text-rose-100 shadow-lg">
+            КЛЮЄ! Торкніться екрана, щоб підсікти
+          </div>
+        )}
+        {phase === 'FIGHTING' && (
+          <div className="pointer-events-none rounded-lg border border-emerald-300/30 bg-emerald-950/75 px-3 py-2 text-[10px] font-semibold text-emerald-100 shadow-lg">
+            Утримуйте палець на екрані, щоб тягнути рибу
+          </div>
+        )}
       </div>
 
       {/* TOUCH BAIT DRAWER MODAL */}
