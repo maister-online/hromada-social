@@ -937,7 +937,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
           setStatusMsg(
             rigStats.isSpinningMode
               ? `Приманка у воді (${activeCastSpotRef.current.distM.toFixed(1)} м). Утримуйте підмотування для проводки.`
-              : `Поплавок на воді (${activeCastSpotRef.current.distM.toFixed(1)} м · спуск ${fishingDepthRef.current.toFixed(1)} м). Торкніться води щоб перекинути`
+              : rigStats.isBottomMode
+                ? `Донна оснастка на дні (${activeCastSpotRef.current.distM.toFixed(1)} м). Очікування клювання або утримуйте «Вимотати».`
+                : `Поплавок на воді (${activeCastSpotRef.current.distM.toFixed(1)} м · спуск ${fishingDepthRef.current.toFixed(1)} м). Торкніться води щоб перекинути`
           );
         }
       } else if (curPhase === 'WAITING') {
@@ -1627,6 +1629,11 @@ export const FishingView: React.FC<FishingViewProps> = ({
               return;
             }
             const qty = gameState.baitInventory[bait.id] ?? 0;
+            const baitMatchesRod = rod.type === 'spinning' ? bait.category === 'lure' : bait.category !== 'lure';
+            if (!baitMatchesRod) {
+              setStatusMsg(rod.type === 'spinning' ? 'Для спінінга встановіть блешню, воблер або іншу штучну приманку.' : 'Для цієї вудки встановіть натуральну або рослинну наживку.');
+              return;
+            }
             if (!isRecast && qty <= 0) {
               setStatusMsg('Закінчилась вибрана наживка! Оберіть іншу в меню або купіть у Бункері.');
               return;
@@ -1935,12 +1942,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
           </div>
         )}
 
-        {phase === 'WAITING' && !rigStats.isSpinningMode && (
+        {phase === 'WAITING' && rigStats.isBottomMode && (
           <button
             type="button"
-            onClick={handleReelOutReset}
+            onPointerDown={handlePrimaryDown}
+            onPointerUp={handlePrimaryUp}
+            onPointerCancel={handlePrimaryUp}
             className="pointer-events-auto btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-xs font-semibold"
-          >Вимотати</button>
+          >Утримуйте · вимотати</button>
         )}
 
         <button
