@@ -2442,7 +2442,6 @@ export default function App() {
 
     audioEngine.playCatch(false);
     showToast(`Замовлення «${task.title}» виконано! +₴ ${task.rewardCredits.toLocaleString('uk-UA')} · +${task.rewardXp} XP`);
-    const submittedUids = new Set(eligible.map((entry) => entry.uid));
     setGameState((prev) => {
       const currentTask = getRestaurantTasks(prev.day).find((entry) => entry.id === taskId);
       if (!currentTask || prev.completedQuestIds.includes(taskId)) return prev;
@@ -2711,6 +2710,7 @@ export default function App() {
           goldCoins={gameState.goldCoins ?? 0}
           amberShards={gameState.amberShards ?? 0}
           gameState={gameState}
+          onCompleteRestaurantTask={handleCompleteRestaurantTask}
           onSellMarketFish={handleSellFish}
           onSellMarketWildlife={handleSellWildlife}
           onSellMarketLoot={handleSellLoot}
