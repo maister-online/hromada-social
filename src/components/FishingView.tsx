@@ -1683,7 +1683,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('bait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Наживка · {bait.name}</button>
+              <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('bait'); setBaitFilter(rod.type === 'spinning' ? 'lure' : 'all'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Наживка · {bait.name}</button>
               <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('groundbait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Прикормка · {activeGbDef?.name ?? (activeGb ? 'Активна' : 'обрати')}</button>
               {energyQty > 0 && !isEnergyActive && <button type="button" onClick={() => { onUseConsumable('energy_stalker'); setShowLocationMenu(false); }} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold">Енергетик ({energyQty})</button>}
               <button type="button" onClick={() => { setShowLocationMenu(false); setRigTab('rod'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Wrench className="mr-2 inline h-4 w-4 text-sky-300" />Екіпіровка</button>
@@ -2065,17 +2065,17 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   { id: 'rod', label: 'Вудка' },
                   { id: 'reel', label: 'Котушка' },
                   { id: 'line', label: 'Волосінь' },
-                  { id: 'float', label: 'Поплавок' },
-                  { id: 'rigs', label: 'Годівниця' },
+                  ...(rod.type === 'float' ? [{ id: 'float' as RigTab, label: 'Поплавок' }] : []),
+                  ...(rod.type === 'feeder' ? [{ id: 'rigs' as RigTab, label: 'Годівниця' }] : []),
                   { id: 'flavor_acc', label: 'Ароматизатор' },
-                  { id: 'bait', label: 'Наживка' },
+                  { id: 'bait', label: rod.type === 'spinning' ? 'Приманка' : 'Наживка' },
                   { id: 'groundbait', label: 'Прикормка' },
                 ] as { id: RigTab; label: string }[]
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setRigTab(tab.id)}
+                  onClick={() => { setRigTab(tab.id); if (tab.id === 'bait') setBaitFilter(rod.type === 'spinning' ? 'lure' : 'all'); }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
                     rigTab === tab.id
                       ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
@@ -2252,7 +2252,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'float' && (
+              {rigTab === 'float' && rod.type === 'float' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {FLOATS.filter((f) => ['float_wood', 'float_night_glow'].includes(f.id) && gameState.ownedFloatIds.includes(f.id)).map((item) => {
                     const active = item.id === floatDef.id;
@@ -2289,7 +2289,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'rigs' && (
+              {rigTab === 'rigs' && rod.type === 'feeder' && (
                 <div className="space-y-3">
                   <h4 className="text-xs font-bold text-slate-300">Годівниця</h4>
                   {FEEDERS.filter((f) => f.id === 'feeder_spring' && gameState.ownedFeederIds.includes(f.id)).map((item) => {
