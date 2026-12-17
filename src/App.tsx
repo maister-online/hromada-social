@@ -1321,10 +1321,6 @@ export default function App() {
   const handleCatchFish = useCallback(
     (fish: CaughtFish, released: boolean) => {
       const sp = FISH_MAP[fish.speciesId];
-      const baseXp = Math.round(
-        18 + fish.weightKg * 12 + (fish.isMutant ? 45 : 0) + (fish.isTrophy ? 30 : 0)
-      );
-      const earnedXp = released ? Math.round(baseXp * 1.45) : baseXp;
       const goldCoinDrop = fish.isMutant && Math.random() < (sp?.rarity === 'legendary' ? 0.28 : 0.12) ? 1 : 0;
 
       const cur = stateRef.current;
@@ -1380,7 +1376,6 @@ export default function App() {
         // Ignore a repeated catch callback so one fish UID cannot award XP,
         // increase totals, or create duplicate journal entries twice.
         if ((prev.fishingJournal ?? []).some((entry) => entry.uid === fish.uid)) return prev;
-        const nextXp = prev.xp + earnedXp;
         const prevRec = prev.discovered[fish.speciesId];
         const prevPersonal = prev.personalRecords[fish.speciesId];
         const newRecord = !prevPersonal || fish.weightKg > prevPersonal.maxWeightKg;
@@ -1413,8 +1408,6 @@ export default function App() {
 
         return {
           ...prev,
-          xp: nextXp,
-          level: calcLevel(nextXp),
           totalCaughtCount: prev.totalCaughtCount + 1,
           goldCoins: (prev.goldCoins ?? 0) + goldCoinDrop,
           keepnet: released ? prev.keepnet : [...prev.keepnet, fish],
