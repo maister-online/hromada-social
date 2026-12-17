@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Coins, MessageCircle, Move, Maximize2, ShoppingBag, X } from 'lucide-react';
 import { FISH_MAP, LOOT_ITEMS, LOOT_MAP } from '../game/data';
 import type { AmberFractionId, SaveState } from '../game/types';
-import { AMBER_FRACTION_LABELS, getAmberRawValueUah } from '../game/amberEconomy';
+import { AMBER_FRACTION_LABELS, getAmberBatchRawValueUah } from '../game/amberEconomy';
 
 type Bubble = { id: 'buyer' | 'seller' | 'rumor'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
 type Props = {
@@ -278,17 +278,21 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
           quantity: 1,
         };
       });
-    const rawAmber = (gameState.amberRawFinds ?? []).map(piece => ({
-      kind: 'amberRaw' as const,
-      uid: piece.uid,
-      name: `Сирий бурштин · ${AMBER_FRACTION_LABELS[piece.fraction]}`,
-      detail: `${piece.weightG.toFixed(2)} г · знайдено в Поліссі`,
-      price: Math.max(1, Math.round(getAmberRawValueUah(piece))),
-      category: 'Сирий бурштин',
-      quantity: 1,
-      fraction: piece.fraction,
-      weightG: piece.weightG,
-    }));
+    const rawAmber = [...new Set((gameState.amberRawFinds ?? []).map(piece => piece.fraction))].map(fraction => {
+      const pieces = (gameState.amberRawFinds ?? []).filter(piece => piece.fraction === fraction);
+      const weightG = pieces.reduce((sum, piece) => sum + piece.weightG, 0);
+      return {
+        kind: 'amberRaw' as const,
+        uid: fraction,
+        name: `Сирий бурштин · ${AMBER_FRACTION_LABELS[fraction]}`,
+        detail: `${weightG.toFixed(2)} г · ${pieces.length} знахідок`,
+        price: Math.max(1, Math.round(getAmberBatchRawValueUah(fraction, weightG))),
+        category: 'Сирий бурштин',
+        quantity: 1,
+        fraction,
+        weightG,
+      };
+    });
     const amberProducts = (gameState.amberProducts ?? []).map(product => ({
       kind: 'amberProduct' as const,
       uid: product.uid,
