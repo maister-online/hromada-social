@@ -17,8 +17,8 @@ type CafeDialogue = { id: number; name: string; text: string; x: number; y: numb
 type CafeDrag = { id: number; mode: 'move' | 'resize'; startX: number; startY: number; startLeft: number; startTop: number; startWidth: number; startHeight: number };
 type RestaurantPanel = { id: number; title: string; content: string; x: number; y: number; width: number; height: number };
 const DEFAULT_RESTAURANT_PANELS: RestaurantPanel[] = [
-  { id: 1, title: 'Щоденні замовлення', content: 'Тут з’являтимуться щоденні замовлення ресторану.', x: 3, y: 62, width: 45, height: 30 },
-  { id: 2, title: 'Завдання на вилов', content: 'Тут будуть завдання на вилов риби та іншої здобичі.', x: 52, y: 62, width: 45, height: 30 },
+  { id: 1, title: 'Щоденні замовлення', content: 'Щодня ресторан і колекціонер шукають різну здобич Полісся.', x: 3, y: 62, width: 45, height: 30 },
+  { id: 2, title: 'Завдання на вилов', content: 'Окремі рибальські випробування з оплатою та досвідом за здачу улову.', x: 52, y: 62, width: 45, height: 30 },
 ];
 
 const DEFAULT_CAFE_DIALOGUES: CafeDialogue[] = [
@@ -124,7 +124,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
       const saved = localStorage.getItem('wild-polissia-restaurant-panels-v1');
       if (!saved) return DEFAULT_RESTAURANT_PANELS;
       const parsed: unknown = JSON.parse(saved);
-      return Array.isArray(parsed) && parsed.length === 2 && parsed.every((item) => item && typeof item === 'object' && typeof item.id === 'number' && typeof item.title === 'string' && typeof item.content === 'string' && [item.x, item.y, item.width, item.height].every((value) => typeof value === 'number' && Number.isFinite(value))) ? parsed as RestaurantPanel[] : DEFAULT_RESTAURANT_PANELS;
+      return Array.isArray(parsed) && parsed.length === 2 && parsed.every((item) => item && typeof item === 'object' && typeof item.id === 'number' && typeof item.title === 'string' && typeof item.content === 'string' && [item.x, item.y, item.width, item.height].every((value) => typeof value === 'number' && Number.isFinite(value))) ? (parsed as RestaurantPanel[]).map((item) => ({ ...item, content: item.content === 'Тут з’являтимуться щоденні замовлення ресторану.' ? DEFAULT_RESTAURANT_PANELS[0].content : item.content === 'Тут будуть завдання на вилов риби та іншої здобичі.' ? DEFAULT_RESTAURANT_PANELS[1].content : item.content })) : DEFAULT_RESTAURANT_PANELS;
     } catch { return DEFAULT_RESTAURANT_PANELS; }
   });
   const restaurantDragRef = useRef<CafeDrag | null>(null);
