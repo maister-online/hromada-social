@@ -4,6 +4,9 @@ import {
   BAITS,
   FEEDERS,
   FISH_MAP,
+  HOOKS,
+  SINKERS,
+  BOTTOM_RIGS,
   FLAVORINGS,
   FLOATS,
   GEAR_ITEMS,
@@ -16,7 +19,7 @@ import {
   REELS,
   RODS,
 } from '../game/data';
-import { SaveState } from '../game/types';
+import { RodType, SaveState } from '../game/types';
 import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
 import { CatalogPhoto } from './CatalogPhoto';
@@ -51,6 +54,9 @@ interface InventoryModalProps {
   onEquipLine: (lineId: string) => void;
   onEquipFloat: (floatId: string) => void;
   onEquipFeeder: (feederId: string) => void;
+  onEquipHook: (hookId: string) => void;
+  onEquipSinker: (sinkerId: string) => void;
+  onEquipBottomRig: (rigId: string) => void;
   onToggleGearItem: (gearId: string) => void;
   onEquipBait: (baitId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
@@ -103,6 +109,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onEquipLine,
   onEquipFloat,
   onEquipFeeder,
+  onEquipHook,
+  onEquipSinker,
+  onEquipBottomRig,
   onToggleGearItem,
   onEquipBait,
   onSelectFlavoring,
@@ -114,6 +123,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const [menuLevel, setMenuLevel] = useState<'categories' | 'subcategories' | 'items'>(() => initialTab === 'equipment' ? 'categories' : 'items');
   const [findsFilter, setFindsFilter] = useState<'all' | 'scrap' | 'coins' | 'jewelry' | 'relics'>('all');
   const [gearFilter, setGearFilter] = useState<'all' | 'detector' | 'magnet'>('all');
+  const [selectedRodType, setSelectedRodType] = useState<RodType | null>(null);
 
   const amberPieces = gameState.amberRawFinds ?? [];
   const amberWeightTotal = amberPieces.reduce((sum, piece) => sum + (Number(piece.weightG) || 0), 0);
@@ -353,65 +363,171 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         {menuLevel === 'items' && (
         <div className="inventory-content flex-1 overflow-y-auto custom-scroll p-3 sm:p-5 space-y-5">
           {tab === 'equipment' && (
-            <section className="space-y-5">
-              <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/25 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-300">Поточний комплект</div>
-                    <div className="mt-1 text-sm font-semibold text-slate-100">Усе встановлене спорядження в одному місці</div>
-                  </div>
-                  <span className="rounded-lg bg-black/30 px-3 py-1.5 text-[11px] font-semibold text-emerald-200">
-                    {gameState.equippedGearIds.length} активних предметів
-                  </span>
-                </div>
-                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {equipmentSlots.map((slot) => (
-                    <button key={slot.label} type="button" onClick={() => { setTab(slot.tab); setActiveGroup(getInventoryGroup(slot.tab)); setMenuLevel('items'); }}
-                      className="flex min-h-[68px] items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#07100c] px-3 py-2.5 text-left hover:border-emerald-400/45">
-                      <span className="min-w-0">
-                        <span className="block text-[10px] uppercase tracking-wide text-slate-400">{slot.label}</span>
-                        <span className="mt-0.5 block truncate text-xs font-semibold text-slate-100">{slot.name}</span>
-                      </span>
-                      <span className="shrink-0 rounded-md border border-white/10 px-2 py-1 text-[10px] font-bold text-emerald-300">ЗМІНИТИ</span>
+            <section className="space-y-4">
+              <div className="rounded-xl border border-white/10 bg-[#07100c] p-4">
+                <h3 className="text-sm font-bold text-slate-100">Вибери тип вудки</h3>
+                <p className="mt-1 text-xs text-slate-400">Після вибору побачиш тільки свої вудки та складові для цього типу лову.</p>
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {([
+                    { id: 'float' as const, label: 'Поплавкова вудка' },
+                    { id: 'feeder' as const, label: 'Фідерна вудка' },
+                    { id: 'spinning' as const, label: 'Спінінг' },
+                  ]).map((choice) => (
+                    <button key={choice.id} type="button" onClick={() => setSelectedRodType(choice.id)}
+                      className={`min-h-12 rounded-lg border px-3 py-3 text-left text-xs font-bold ${selectedRodType === choice.id ? 'border-emerald-400/60 bg-emerald-950/50 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                      {choice.label}
                     </button>
                   ))}
                 </div>
-                <div className="mt-4 rounded-xl border border-emerald-400/20 bg-[#06100b] p-3.5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-bold text-emerald-200">НАДІТЕ СПОРЯДЖЕННЯ</h3>
-                    <span className="text-[10px] text-slate-400">{equippedGearItems.length} активних</span>
-                  </div>
-                  {equippedGearItems.length === 0 ? (
-                    <p className="text-xs text-slate-400">Наразі немає додаткового спорядження на персонажі.</p>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {equippedGearItems.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/25 p-2.5">
-                          <div className="min-w-0">
-                            <div className="truncate text-xs font-semibold text-slate-100">{item.name}</div>
-                            <div className="text-[10px] text-emerald-300">НАДІТО · Стан {durText(item.id)}</div>
-                          </div>
-                          <button type="button" onClick={() => onToggleGearItem(item.id)} className="min-h-9 shrink-0 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 text-[10px] font-bold text-rose-200">ЗНЯТИ</button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <p className="mt-3 text-[10px] text-slate-400">Натисни «Змінити», щоб відкрити потрібну категорію та вибрати інший предмет із наявних.</p>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-white/10 bg-[#070d0a] p-4 space-y-3">
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className="rounded-lg border border-white/10 bg-black/20 p-2.5">
-                      <div className="text-[10px] text-slate-400">Садок</div>
-                      <div className="mt-1 text-xs font-semibold text-slate-100">{keepnetDef.name}</div>
-                      <div className="text-[10px] text-amber-300">{totalKeepnetCap} кг місткість</div>
-                    </div>
-                    
+              {selectedRodType && (
+                <>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-sm font-bold text-slate-100">
+                      {selectedRodType === 'float' ? 'Поплавкові вудки' : selectedRodType === 'feeder' ? 'Фідерні вудки' : 'Спінінги'}
+                    </h3>
+                    <button type="button" onClick={() => setSelectedRodType(null)} className="text-xs font-semibold text-amber-200">Змінити тип</button>
                   </div>
-                </div>
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {RODS.filter((rod) => rod.type === selectedRodType && gameState.ownedRodIds.includes(rod.id)).map((rod) => {
+                      const active = gameState.equippedRodId === rod.id;
+                      return (
+                        <button key={rod.id} type="button" onClick={() => onEquipRod(rod.id)} aria-pressed={active}
+                          className={`rounded-lg border p-3 text-left ${active ? 'border-emerald-400/60 bg-emerald-950/40' : 'border-white/10 bg-black/20'}`}>
+                          <span className="block text-xs font-bold text-slate-100">{rod.name}</span>
+                          <span className="mt-1 block text-[10px] text-slate-400">{rod.typeLabel} · {rod.lengthM} м · тест {rod.testRangeLabel}</span>
+                          <span className="mt-2 block text-[10px] font-bold text-emerald-300">{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {RODS.filter((rod) => rod.type === selectedRodType && gameState.ownedRodIds.includes(rod.id)).length === 0 && (
+                    <p className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-400">У рюкзаку немає придбаних вудок цього типу.</p>
+                  )}
+
+                  {RODS.some((rod) => rod.id === gameState.equippedRodId && rod.type === selectedRodType) && (
+                    <div className="space-y-3 rounded-xl border border-emerald-400/20 bg-[#07100c] p-4">
+                      <h3 className="text-sm font-bold text-emerald-200">Складові встановленої вудки</h3>
+                      <div className="space-y-3">
+                        <div>
+                          <div className="mb-2 text-xs font-semibold text-slate-200">Котушка</div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {REELS.filter((item) => gameState.ownedReelIds.includes(item.id)).map((item) => (
+                              <button key={item.id} type="button" onClick={() => onEquipReel(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedReelId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                {item.name} {gameState.equippedReelId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="mb-2 text-xs font-semibold text-slate-200">Волосінь</div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {LINES.filter((item) => gameState.ownedLineIds.includes(item.id)).map((item) => (
+                              <button key={item.id} type="button" onClick={() => onEquipLine(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedLineId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                {item.name} {gameState.equippedLineId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {selectedRodType === 'float' && (
+                          <>
+                            <div>
+                              <div className="mb-2 text-xs font-semibold text-slate-200">Поплавок</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {FLOATS.filter((item) => gameState.ownedFloatIds.includes(item.id)).map((item) => (
+                                  <button key={item.id} type="button" onClick={() => onEquipFloat(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedFloatId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                    {item.name} {gameState.equippedFloatId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="mb-2 text-xs font-semibold text-slate-200">Гачок</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)).map((item) => (
+                                  <button key={item.id} type="button" onClick={() => onEquipHook(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedHookId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                    {item.name} {gameState.equippedHookId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="mb-2 text-xs font-semibold text-slate-200">Грузило</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)).map((item) => (
+                                  <button key={item.id} type="button" onClick={() => onEquipSinker(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedSinkerId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                    {item.name} {gameState.equippedSinkerId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          </>
+                        )}
+
+                        {selectedRodType === 'feeder' && (
+                          <>
+                            <div>
+                              <div className="mb-2 text-xs font-semibold text-slate-200">Годівниця</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {FEEDERS.filter((item) => gameState.ownedFeederIds.includes(item.id)).map((item) => (
+                                  <button key={item.id} type="button" onClick={() => onEquipFeeder(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedFeederId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                    {item.name} {gameState.equippedFeederId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="mb-2 text-xs font-semibold text-slate-200">Гачок</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)).map((item) => (
+                                  <button key={item.id} type="button" onClick={() => onEquipHook(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedHookId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                    {item.name} {gameState.equippedHookId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="mb-2 text-xs font-semibold text-slate-200">Грузило</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)).map((item) => (
+                                  <button key={item.id} type="button" onClick={() => onEquipSinker(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedSinkerId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                    {item.name} {gameState.equippedSinkerId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="mb-2 text-xs font-semibold text-slate-200">Донний монтаж</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {BOTTOM_RIGS.filter((item) => gameState.ownedBottomRigIds.includes(item.id)).map((item) => (
+                                  <button key={item.id} type="button" onClick={() => onEquipBottomRig(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedBottomRigId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                    {item.name} {gameState.equippedBottomRigId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          </>
+                        )}
+
+                        {selectedRodType === 'spinning' && (
+                          <div>
+                            <div className="mb-2 text-xs font-semibold text-slate-200">Штучні приманки</div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {BAITS.filter((item) => item.category === 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0).map((item) => (
+                                <button key={item.id} type="button" onClick={() => onEquipBait(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedBaitId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+                                  {item.name} · {gameState.baitInventory[item.id]} шт. {gameState.equippedBaitId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
             </section>
           )}
 
