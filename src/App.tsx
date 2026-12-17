@@ -1818,7 +1818,7 @@ export default function App() {
     return true;
   }, [showToast]);
 
-  const handleSellAllMarketGoods = useCallback((kind: 'fish' | 'loot'): boolean => {
+  const handleSellAllMarketGoods = useCallback((kind: 'fish' | 'loot' | 'all'): boolean => {
     const current = stateRef.current;
     const isSellableLoot = (entry: SaveState['foundLoot'][number]) =>
       !!LOOT_MAP[entry.itemId] &&
@@ -1842,20 +1842,108 @@ export default function App() {
       showToast(`Усю рибу продано оптом за ₴ ${Math.round(payout)}!`);
       return true;
     }
-    const sellable = current.foundLoot.filter(isSellableLoot);
-    if (!sellable.length) return false;
-    const soldIds = new Set(sellable.map(item => item.uid));
-    const payout = sellable.reduce((sum, item) => sum + Math.max(0, item.value), 0);
+    if (kind === 'loot') {
+      const sellable = current.foundLoot.filter(isSellableLoot);
+      if (!sellable.length) return false;
+      const soldIds = new Set(sellable.map(item => item.uid));
+      const payout = sellable.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0);
+      const nextState: SaveState = {
+        ...current,
+        foundLoot: current.foundLoot.filter(item => !soldIds.has(item.uid)),
+        credits: current.credits + payout,
+        totalEarnedCredits: current.totalEarnedCredits + payout,
+      };
+      stateRef.current = nextState;
+      setGameState(nextState);
+      audioEngine.playCoin();
+      showToast(`Усі знахідки металошукача продано оптом за ₴ ${payout.toLocaleString('uk-UA')}!`);
+      return true;
+    }
+
+    // Загальний продаж повторює лише ті самі дозволені позиції, які показані в каталозі ринку.
+    // Бурштинові вироби, мутанти, карти та золоті монети не продаються.
+    const sellableFauna = current.keepnet.filter(entry => {
+      const species = FISH_MAP[entry.speciesId];
+      const faunaKind = entry.faunaKind ?? species?.faunaKind ?? 'fish';
+      return !entry.isMutant && !species?.isMutant && ['fish', 'crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
+    });
+    const sellableLoot = current.foundLoot.filter(isSellableLoot);
+    const eligibleStock = <T extends { id: string; pricePerPack: number; packSize: number }>(
+      definitions: T[], inventory: Record<string, number>,
+    ) => definitions.filter(item => (inventory[item.id] ?? 0) > 0 && !isSellableBlockedMarketId(item.id));
+    const isSellableBlockedMarketId = (itemId: string) =>
+      ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) ||
+      /(^|[_-])map($|[_-])/i.test(itemId);
+    const baitItems = eligibleStock(BAITS, current.baitInventory);
+    const flavorItems = eligibleStock(FLAVORINGS, current.flavoringInventory);
+    const groundbaitItems = eligibleStock(GROUNDBAITS, current.groundbaitInventory);
+    const consumableItems = Object.entries(current.consumableInventory)
+      .filter(([id, qty]) => qty > 0 && !isSellableBlockedMarketId(id))
+      .flatMap(([id, qty]) => {
+        const def = LOOT_MAP[id];
+        return def?.category === 'consumable' ? [{ id, qty, unitPrice: Math.max(1, Math.round(def.sellValue)) }] : [];
+      });
+    const owned = <T extends { id: string; name: string; price: number }>(
+      definitions: T[], ids: string[], equipped: string[],
+    ) => definitions.filter(item => ids.includes(item.id) && !equipped.includes(item.id));
+    const rodsToSell = owned(RODS.filter(item => ['rod_bamboo', 'rod_spin'].includes(item.id)), current.ownedRodIds, [current.equippedRodId]);
+    const reelsToSell = owned(REELS.filter(item => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id)), current.ownedReelIds, [current.equippedReelId]);
+    const linesToSell = owned(LINES.filter(item => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id)), current.ownedLineIds, [current.equippedLineId]);
+    const floatsToSell = owned(FLOATS.filter(item => ['float_wood', 'float_night_glow'].includes(item.id)), current.ownedFloatIds, [current.equippedFloatId]);
+    const feedersToSell = owned(FEEDERS.filter(item => item.id === 'feeder_spring'), current.ownedFeederIds, [current.equippedFeederId]);
+    const gearToSell = owned(GEAR_ITEMS, current.ownedGearIds, current.equippedGearIds);
+    const stockPayout = <T extends { id: string; pricePerPack: number; packSize: number }>(
+      definitions: T[], inventory: Record<string, number>,
+    ) => definitions.reduce((sum, item) => {
+      const qty = inventory[item.id] ?? 0;
+      if (qty <= 0 || isSellableBlockedMarketId(item.id)) return sum;
+      return sum + Math.max(1, Math.round(item.pricePerPack / Math.max(1, item.packSize) * 0.5)) * qty;
+    }, 0);
+    const inventoryPayout = stockPayout(BAITS, current.baitInventory) +
+      stockPayout(FLAVORINGS, current.flavoringInventory) +
+      stockPayout(GROUNDBAITS, current.groundbaitInventory) +
+      consumableItems.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+    const gearPayout = [...rodsToSell, ...reelsToSell, ...linesToSell, ...floatsToSell, ...feedersToSell, ...gearToSell]
+      .reduce((sum, item) => sum + Math.max(1, Math.round(item.price * 0.5)), 0);
+    const payout = sellableFauna.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
+      sellableLoot.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
+      inventoryPayout + gearPayout;
+    const totalItems = sellableFauna.length + sellableLoot.length +
+      baitItems.reduce((sum, item) => sum + (current.baitInventory[item.id] ?? 0), 0) +
+      flavorItems.reduce((sum, item) => sum + (current.flavoringInventory[item.id] ?? 0), 0) +
+      groundbaitItems.reduce((sum, item) => sum + (current.groundbaitInventory[item.id] ?? 0), 0) +
+      consumableItems.reduce((sum, item) => sum + item.qty, 0) +
+      rodsToSell.length + reelsToSell.length + linesToSell.length + floatsToSell.length + feedersToSell.length + gearToSell.length;
+    if (!totalItems || payout <= 0) return false;
+    const soldFaunaIds = new Set(sellableFauna.map(item => item.uid));
+    const soldLootIds = new Set(sellableLoot.map(item => item.uid));
+    const zeroSold = (record: Record<string, number>, definitions: { id: string }[]) => {
+      const next = { ...record };
+      definitions.forEach(item => { if ((next[item.id] ?? 0) > 0 && !isSellableBlockedMarketId(item.id)) next[item.id] = 0; });
+      return next;
+    };
     const nextState: SaveState = {
       ...current,
-      foundLoot: current.foundLoot.filter(item => !soldIds.has(item.uid)),
+      keepnet: current.keepnet.filter(item => !soldFaunaIds.has(item.uid)),
+      foundLoot: current.foundLoot.filter(item => !soldLootIds.has(item.uid)),
+      baitInventory: zeroSold(current.baitInventory, BAITS),
+      flavoringInventory: zeroSold(current.flavoringInventory, FLAVORINGS),
+      groundbaitInventory: zeroSold(current.groundbaitInventory, GROUNDBAITS),
+      consumableInventory: Object.fromEntries(Object.entries(current.consumableInventory).map(([id, qty]) =>
+        qty > 0 && !isSellableBlockedMarketId(id) && LOOT_MAP[id]?.category === 'consumable' ? [id, 0] : [id, qty])),
+      ownedRodIds: current.ownedRodIds.filter(id => !rodsToSell.some(item => item.id === id)),
+      ownedReelIds: current.ownedReelIds.filter(id => !reelsToSell.some(item => item.id === id)),
+      ownedLineIds: current.ownedLineIds.filter(id => !linesToSell.some(item => item.id === id)),
+      ownedFloatIds: current.ownedFloatIds.filter(id => !floatsToSell.some(item => item.id === id)),
+      ownedFeederIds: current.ownedFeederIds.filter(id => !feedersToSell.some(item => item.id === id)),
+      ownedGearIds: current.ownedGearIds.filter(id => !gearToSell.some(item => item.id === id)),
       credits: current.credits + payout,
       totalEarnedCredits: current.totalEarnedCredits + payout,
     };
     stateRef.current = nextState;
     setGameState(nextState);
     audioEngine.playCoin();
-    showToast(`Усі знахідки металошукача продано оптом за ₴ ${Math.round(payout)}!`);
+    showToast(`Увесь дозволений товар продано: ${totalItems} од. · ₴ ${payout.toLocaleString('uk-UA')}!`);
     return true;
   }, [showToast]);
 
