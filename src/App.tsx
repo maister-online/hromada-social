@@ -2098,6 +2098,51 @@ export default function App() {
     showToast(`Встановлено монтаж: ${item.name}`);
   }, [showToast]);
 
+  const handleBuyOrEquipHook = useCallback((hookId: string) => {
+    const item = HOOKS.find((entry) => entry.id === hookId);
+    if (!item) return;
+    const owned = stateRef.current.ownedHookIds.includes(hookId);
+    if (!owned && stateRef.current.credits < item.price) return;
+    if (!owned) audioEngine.playCoin();
+    setGameState((prev) => {
+      const has = prev.ownedHookIds.includes(hookId);
+      if (!has && prev.credits < item.price) return prev;
+      return { ...prev, credits: has ? prev.credits : prev.credits - item.price,
+        ownedHookIds: has ? prev.ownedHookIds : [...prev.ownedHookIds, hookId], equippedHookId: hookId };
+    });
+    showToast(owned ? `Встановлено гачок: ${item.name}` : `Куплено гачок: ${item.name}`);
+  }, [showToast]);
+
+  const handleBuyOrEquipSinker = useCallback((sinkerId: string) => {
+    const item = SINKERS.find((entry) => entry.id === sinkerId);
+    if (!item) return;
+    const owned = stateRef.current.ownedSinkerIds.includes(sinkerId);
+    if (!owned && stateRef.current.credits < item.price) return;
+    if (!owned) audioEngine.playCoin();
+    setGameState((prev) => {
+      const has = prev.ownedSinkerIds.includes(sinkerId);
+      if (!has && prev.credits < item.price) return prev;
+      return { ...prev, credits: has ? prev.credits : prev.credits - item.price,
+        ownedSinkerIds: has ? prev.ownedSinkerIds : [...prev.ownedSinkerIds, sinkerId], equippedSinkerId: sinkerId };
+    });
+    showToast(owned ? `Встановлено грузило: ${item.name}` : `Куплено грузило: ${item.name}`);
+  }, [showToast]);
+
+  const handleBuyOrEquipBottomRig = useCallback((rigId: string) => {
+    const item = BOTTOM_RIGS.find((entry) => entry.id === rigId);
+    if (!item) return;
+    const owned = stateRef.current.ownedBottomRigIds.includes(rigId);
+    if (!owned && stateRef.current.credits < item.price) return;
+    if (!owned) audioEngine.playCoin();
+    setGameState((prev) => {
+      const has = prev.ownedBottomRigIds.includes(rigId);
+      if (!has && prev.credits < item.price) return prev;
+      return { ...prev, credits: has ? prev.credits : prev.credits - item.price,
+        ownedBottomRigIds: has ? prev.ownedBottomRigIds : [...prev.ownedBottomRigIds, rigId], equippedBottomRigId: rigId };
+    });
+    showToast(owned ? `Встановлено монтаж: ${item.name}` : `Куплено монтаж: ${item.name}`);
+  }, [showToast]);
+
   const handleBuyOrToggleGearItem = useCallback(
     (gearId: string) => {
       const item = GEAR_ITEMS.find((g) => g.id === gearId);
@@ -2577,6 +2622,9 @@ export default function App() {
           onBuyLine={handleBuyOrEquipLine}
           onBuyFloat={handleBuyOrEquipFloat}
           onBuyFeeder={handleBuyOrEquipFeeder}
+          onBuyHook={handleBuyOrEquipHook}
+          onBuySinker={handleBuyOrEquipSinker}
+          onBuyBottomRig={handleBuyOrEquipBottomRig}
           onBuyGear={handleBuyOrToggleGearItem}
           onBuyPremiumGear={handleBuyPremiumGear}
           onBuyBait={handleBuyBaitPack}
