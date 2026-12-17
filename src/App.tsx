@@ -1779,6 +1779,7 @@ export default function App() {
   const handleSellMarketInventory = useCallback((kind: string, itemId: string, finalPrice: number, quantity = 1): boolean => {
     const amount = Math.floor(quantity);
     if (!Number.isFinite(amount) || amount < 1 || !Number.isFinite(finalPrice) || finalPrice <= 0 ||
+      ['bait', 'flavoring', 'groundbait', 'consumable'].includes(kind) ||
       ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) ||
       /(^|[_-])map($|[_-])/i.test(itemId)) return false;
     const buildPatch = (source: SaveState): Partial<SaveState> | null => {
@@ -1868,21 +1869,6 @@ export default function App() {
       return !entry.isMutant && !species?.isMutant && ['fish', 'crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
     });
     const sellableLoot = current.foundLoot.filter(isSellableLoot);
-    const eligibleStock = <T extends { id: string; pricePerPack: number; packSize: number }>(
-      definitions: T[], inventory: Record<string, number>,
-    ) => definitions.filter(item => (inventory[item.id] ?? 0) > 0 && !isSellableBlockedMarketId(item.id));
-    const isSellableBlockedMarketId = (itemId: string) =>
-      ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(itemId) ||
-      /(^|[_-])map($|[_-])/i.test(itemId);
-    const baitItems = eligibleStock(BAITS, current.baitInventory);
-    const flavorItems = eligibleStock(FLAVORINGS, current.flavoringInventory);
-    const groundbaitItems = eligibleStock(GROUNDBAITS, current.groundbaitInventory);
-    const consumableItems = Object.entries(current.consumableInventory)
-      .filter(([id, qty]) => qty > 0 && !isSellableBlockedMarketId(id))
-      .flatMap(([id, qty]) => {
-        const def = LOOT_MAP[id];
-        return def?.category === 'consumable' ? [{ id, qty, unitPrice: Math.max(1, Math.round(def.sellValue)) }] : [];
-      });
     const owned = <T extends { id: string; name: string; price: number }>(
       definitions: T[], ids: string[], equipped: string[],
     ) => definitions.filter(item => ids.includes(item.id) && !equipped.includes(item.id));
@@ -1892,45 +1878,20 @@ export default function App() {
     const floatsToSell = owned(FLOATS.filter(item => ['float_wood', 'float_night_glow'].includes(item.id)), current.ownedFloatIds, [current.equippedFloatId]);
     const feedersToSell = owned(FEEDERS.filter(item => item.id === 'feeder_spring'), current.ownedFeederIds, [current.equippedFeederId]);
     const gearToSell = owned(GEAR_ITEMS, current.ownedGearIds, current.equippedGearIds);
-    const stockPayout = <T extends { id: string; pricePerPack: number; packSize: number }>(
-      definitions: T[], inventory: Record<string, number>,
-    ) => definitions.reduce((sum, item) => {
-      const qty = inventory[item.id] ?? 0;
-      if (qty <= 0 || isSellableBlockedMarketId(item.id)) return sum;
-      return sum + Math.max(1, Math.round(item.pricePerPack / Math.max(1, item.packSize) * 0.5)) * qty;
-    }, 0);
-    const inventoryPayout = stockPayout(BAITS, current.baitInventory) +
-      stockPayout(FLAVORINGS, current.flavoringInventory) +
-      stockPayout(GROUNDBAITS, current.groundbaitInventory) +
-      consumableItems.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
     const gearPayout = [...rodsToSell, ...reelsToSell, ...linesToSell, ...floatsToSell, ...feedersToSell, ...gearToSell]
       .reduce((sum, item) => sum + Math.max(1, Math.round(item.price * 0.5)), 0);
     const payout = sellableFauna.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
       sellableLoot.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
-      inventoryPayout + gearPayout;
+      gearPayout;
     const totalItems = sellableFauna.length + sellableLoot.length +
-      baitItems.reduce((sum, item) => sum + (current.baitInventory[item.id] ?? 0), 0) +
-      flavorItems.reduce((sum, item) => sum + (current.flavoringInventory[item.id] ?? 0), 0) +
-      groundbaitItems.reduce((sum, item) => sum + (current.groundbaitInventory[item.id] ?? 0), 0) +
-      consumableItems.reduce((sum, item) => sum + item.qty, 0) +
       rodsToSell.length + reelsToSell.length + linesToSell.length + floatsToSell.length + feedersToSell.length + gearToSell.length;
     if (!totalItems || payout <= 0) return false;
     const soldFaunaIds = new Set(sellableFauna.map(item => item.uid));
     const soldLootIds = new Set(sellableLoot.map(item => item.uid));
-    const zeroSold = (record: Record<string, number>, definitions: { id: string }[]) => {
-      const next = { ...record };
-      definitions.forEach(item => { if ((next[item.id] ?? 0) > 0 && !isSellableBlockedMarketId(item.id)) next[item.id] = 0; });
-      return next;
-    };
     const nextState: SaveState = {
       ...current,
       keepnet: current.keepnet.filter(item => !soldFaunaIds.has(item.uid)),
       foundLoot: current.foundLoot.filter(item => !soldLootIds.has(item.uid)),
-      baitInventory: zeroSold(current.baitInventory, BAITS),
-      flavoringInventory: zeroSold(current.flavoringInventory, FLAVORINGS),
-      groundbaitInventory: zeroSold(current.groundbaitInventory, GROUNDBAITS),
-      consumableInventory: Object.fromEntries(Object.entries(current.consumableInventory).map(([id, qty]) =>
-        qty > 0 && !isSellableBlockedMarketId(id) && LOOT_MAP[id]?.category === 'consumable' ? [id, 0] : [id, qty])),
       ownedRodIds: current.ownedRodIds.filter(id => !rodsToSell.some(item => item.id === id)),
       ownedReelIds: current.ownedReelIds.filter(id => !reelsToSell.some(item => item.id === id)),
       ownedLineIds: current.ownedLineIds.filter(id => !linesToSell.some(item => item.id === id)),
