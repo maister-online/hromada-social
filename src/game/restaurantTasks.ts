@@ -20,11 +20,19 @@ const FISH_ORDERS = ['roach', 'crucian', 'bream', 'pike_river'];
 const WILDLIFE_ORDERS = ['wild_frog', 'wild_turtle', 'wild_snail', 'wild_mussel'];
 const MUTANT_ORDERS = ['mutant_ghost_fish', 'mutant_swamp_frog', 'mutant_armored_crayfish', 'crucian_glow'];
 
-const pickForDay = (items: string[], day: number, offset = 0) =>
-  items[((Math.max(1, Math.floor(day)) - 1 + offset) % items.length)];
+export function getRestaurantDayKey(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
-export function getRestaurantTasks(day: number): RestaurantTask[] {
-  const dayKey = Math.max(1, Math.floor(day));
+const pickForDay = (items: string[], dayKey: string, offset = 0) => {
+  const dayNumber = Number(dayKey.replace(/\\D/g, '')) || 1;
+  return items[((dayNumber + offset) % items.length)];
+};
+
+export function getRestaurantTasks(dayKey = getRestaurantDayKey()): RestaurantTask[] {
   const fishId = pickForDay(FISH_ORDERS, dayKey);
   const wildlifeId = pickForDay(WILDLIFE_ORDERS, dayKey, 1);
   const mutantId = pickForDay(MUTANT_ORDERS, dayKey, 2);
