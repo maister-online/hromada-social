@@ -104,35 +104,16 @@ const SHOP_CATEGORY_GROUPS: {
   items: { id: ShopCategory; label: string; description: string }[];
 }[] = [
   {
-    title: 'Рибальські снасті',
-    items: [
-      { id: 'reels', label: 'Котушки', description: 'Усі моделі: тяга, швидкість і місткість' },
-      { id: 'lines', label: 'Волосінь', description: 'Три класи міцності' },
-      { id: 'floats', label: 'Поплавки', description: 'Звичайний і нічний' },
-      { id: 'rigs', label: 'Пружина', description: 'Годівниця для донної ловлі' },
-      { id: 'keepnet', label: 'Садок', description: 'Місткість для збереження улову' },
-    ],
-  },
-  {
-    title: 'Наживки та підгодовування',
-    items: [
-      { id: 'baits', label: 'Наживки', description: 'Живі, рослинні та спеціальні' },
-      { id: 'lures', label: 'Приманки', description: 'Приманки для спінінга' },
-      { id: 'groundbaits', label: 'Прикормки', description: 'Суміші для підгодовування' },
-      { id: 'flavorings', label: 'Ароматизатори', description: 'Діпи та добавки до наживки' },
-    ],
-  },
-  {
     title: 'Пошук та спорядження',
     items: [
-      { id: 'gear', label: 'Металошукач і магніт', description: 'Два пошукові інструменти' },
+      { id: 'gear', label: 'Металошукач і магніт', description: 'Пошукові інструменти та їхнє покращення' },
     ],
   },
   {
     title: 'Майстерня та забезпечення',
     items: [
       { id: 'supplies', label: 'Витратники', description: 'Корисні предмети для походу' },
-      { id: 'repair', label: 'Ремонт', description: 'Речі, які потребують ремонту' },
+      { id: 'repair', label: 'Ремонт', description: 'Ремонт уже придбаного спорядження' },
       { id: 'quests', label: 'Контракти майстра', description: 'Завдання та винагороди' },
     ],
   },
@@ -199,7 +180,7 @@ const BUNKER_HOTSPOTS: BunkerHotspot[] = [
     labelLeftPct: 61,
     labelTopPct: 18,
     displayName: 'Майстер',
-    shortAction: 'Снасті · Ремонт',
+    shortAction: 'Металошукач · Ремонт',
   },
   {
     id: 'baryga',
