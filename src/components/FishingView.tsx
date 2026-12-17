@@ -242,8 +242,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
       rod.castBonusM + gearCastBonusM;
 
     const rodLimit = rod.maxLoadKg * (1 + gearFightPowerBonus * 0.45);
+    const reelLimit = reel.dragPowerKg;
     const lineLimit = line.maxTensionKg;
-    const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, lineLimit));
+    const maxGearLoadKg = Math.max(2.5, Math.min(rodLimit, reelLimit, lineLimit));
 
     const biteSpeedMult = Math.max(
       0.7,
@@ -295,6 +296,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     floatDef.electronic,
     gameState.flavoringInventory,
     line.maxTensionKg,
+    reel.dragPowerKg,
     rod.castBonusM,
     rod.maxLoadKg,
     rod.sensitivity,
