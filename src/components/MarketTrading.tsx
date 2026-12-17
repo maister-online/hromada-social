@@ -424,7 +424,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                 const countFor = (group: typeof categoryDefs[number]) => goods.filter(group.matches).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                 const selectedGroup = categoryDefs.find(group => group.id === goodsCategory);
                 const visibleGoods = selectedGroup ? goods.filter(selectedGroup.matches) : [];
-                // Готові бурштинові вироби залишаються окремо; сирі бурштинові знахідки входять у загальний продаж.
+                // На центральному ринку продаються лише здобуті знахідки, риба та живність; готові вироби не приймаються.
                 const allSellableGoods = goods;
                 const allSellableCount = allSellableGoods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                 const allSellableTotal = allSellableGoods.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
@@ -444,7 +444,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                         <span className="shrink-0 rounded-lg bg-amber-400/15 px-2.5 py-1 text-[10px] font-black text-amber-200">{countFor(group)}</span>
                       </button>
                     ))}
-                    {!goods.length && <p className="p-3 text-center text-xs text-white/60">Поки що немає товарів для продажу. Мутанти, карти, золоті монети й бурштин не приймаються.</p>}
+                    {!goods.length && <p className="p-3 text-center text-xs text-white/60">Поки що немає товарів для продажу. Мутанти, карти, золоті монети та готові вироби не приймаються.</p>}
                   </div>
                   <button type="button" onClick={() => { setShowGoods(false); setGoodsCategory(''); setSelected(null); setShowRumor(false); setStoryNode(null); setShowRareOffers(false); setStatus(''); setStep(0); }} className="w-full rounded-lg border border-amber-200/30 bg-amber-100/[.06] px-3 py-2.5 text-[10px] font-black text-amber-100">← Назад до меню торгівлі</button>
                 </> : <>
