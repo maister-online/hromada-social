@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronUp, Footprints, Pickaxe, Radar, Signal, Trophy, X } from 'lucide-react';
 import { LOOT_ITEMS } from '../game/data';
+import { DETECTOR_UPGRADES } from '../game/catalogDetector';
 import { FoundLootEntry, LootItemDef, SaveState } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
 import { Stalker3D } from './Stalker3D';
@@ -290,7 +291,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const digTimer = useRef<number | null>(null);
   const pointerActive = useRef(false);
   const detectorLevel = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
-  const detectorStats = { range: 27, maxDepth: 1, precision: 0.82 };
+  const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1] ?? DETECTOR_UPGRADES[0];
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
   const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
 
@@ -450,7 +451,13 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   // Переводимо дальність у масштаб карти (1 м ≈ 1.5 умовної одиниці),
   // щоб сигнал змінювався плавно й не залишався майже всюди слабким.
   const signalRangeOnMap = detectorStats.range * 1.5;
-  const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / signalRangeOnMap)) : 0;
+  // Precision is a quality multiplier: level 1 preserves the original signal,
+  // while each upgrade makes the same target produce a clearer signal.
+  const basePrecision = DETECTOR_UPGRADES[0].precision;
+  const signalThreshold = basePrecision;
+  const signalStrength = nearest
+    ? Math.max(0, Math.min(1, (1 - nearest.distance / signalRangeOnMap) * (detectorStats.precision / basePrecision)))
+    : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
   const foundCount = detectorTargets.filter((target) =>
     gameState.foundLoot.some((entry) => entry.uid === `md_${locationId}_${target.id}`) ||
@@ -461,7 +468,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const magnetRopeLengthMeters = magnetTarget ? Math.hypot((magnetTarget.x - player.x) * 0.82, magnetTarget.y - player.y) / 1.5 : 0;
   // Дальність закидання збільшена приблизно до 15 метрів.
   const magnetMaxCastDistance = 22.5;
-  const canDig = Boolean(detectorEquipped && detectorDurability > 0 && nearest && signalStrength >= detectorStats.precision && readyTargetId === nearest.id);
+  const canDig = Boolean(detectorEquipped && detectorDurability > 0 && nearest && signalStrength >= signalThreshold && readyTargetId === nearest.id);
 
   // Рух з інерцією: плавний розгін/гальмування, однакова швидкість по діагоналі
   // та незалежність від FPS. Керування не телепортує персонажа по карті.
@@ -814,7 +821,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
     }
     setScanning(true);
     playSignal(signalStrength);
-    if (signalStrength >= detectorStats.precision && nearest) {
+    if (signalStrength >= signalThreshold && nearest) {
       setReadyTargetId(nearest.id);
       setStatus(`Сильний сигнал! Під котушкою є метал. Глибина залягання: ${nearest.depth}. Можна копати.`);
     } else if (signalStrength >= 0.35) {

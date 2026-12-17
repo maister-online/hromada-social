@@ -47,6 +47,7 @@ import {
   SINKERS,
   formatClock,
 } from './game/data';
+import { DETECTOR_UPGRADES } from './game/catalogDetector';
 import {
   AmberPiece,
   CaughtFish,
@@ -2390,6 +2391,26 @@ export default function App() {
     });
   }, [showToast]);
 
+  const handleUpgradeDetector = useCallback(() => {
+    const current = stateRef.current;
+    // Модернізація доступна лише після придбання самого металошукача.
+    if (!current.ownedGearIds.includes('gear_metal_detector')) return;
+    const level = Math.max(1, Math.min(5, Math.floor(current.detectorLevel ?? 1)));
+    const upgrade = DETECTOR_UPGRADES[level];
+    if (!upgrade || current.credits < upgrade.price) return;
+
+    const nextState = {
+      ...current,
+      credits: current.credits - upgrade.price,
+      detectorLevel: level + 1,
+    };
+    // Оновлюємо ref синхронно, щоб повторний дотик не витратив старий баланс.
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast(`Металошукач покращено: ${upgrade.name}`);
+  }, [showToast]);
+
   const handleClaimQuest = useCallback(
     (questId: string) => {
       const q = QUESTS.find((item) => item.id === questId);
@@ -2854,7 +2875,6 @@ export default function App() {
           onSellAllLoot={handleSellAllLoot}
           onHaggleBaryga={handleHaggleBaryga}
           onBuyMarketBundle={handleBuyMarketBundle}
-          onBuyOrEquipRod={handleBuyOrEquipRod}
           onBuyOrEquipReel={handleBuyOrEquipReel}
           onBuyOrEquipLine={handleBuyOrEquipLine}
           onBuyOrEquipFloat={handleBuyOrEquipFloat}
@@ -2866,6 +2886,7 @@ export default function App() {
           onBuyConsumable={handleBuyConsumable}
           onRepairTackle={handleRepairTackle}
           onUpgradeKeepnet={handleUpgradeKeepnet}
+          onUpgradeDetector={handleUpgradeDetector}
           onUseConsumable={handleUseConsumable}
           onClaimQuest={handleClaimQuest}
           onRestToTime={handleRestToTime}

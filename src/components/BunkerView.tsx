@@ -46,6 +46,7 @@ import {
   getDailyMarketDemand,
 } from '../game/data';
 import { CharacterId, FishSpeciesDef, SaveState, WeatherType } from '../game/types';
+import { DETECTOR_UPGRADES } from '../game/catalogDetector';
 import { CharacterPortrait } from './CharacterPortrait';
 import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
@@ -64,7 +65,6 @@ interface BunkerViewProps {
   onSellAllLoot: (totalPrice?: number) => void;
   onHaggleBaryga: () => void;
   onBuyMarketBundle: (bundleId: string) => void;
-  onBuyOrEquipRod: (rodId: string) => void;
   onBuyOrEquipReel: (reelId: string) => void;
   onBuyOrEquipLine: (lineId: string) => void;
   onBuyOrEquipFloat: (floatId: string) => void;
@@ -76,6 +76,7 @@ interface BunkerViewProps {
   onBuyConsumable: (itemId: string) => void;
   onRepairTackle: (itemId: string, cost: number) => void;
   onUpgradeKeepnet: () => void;
+  onUpgradeDetector: () => void;
   onUseConsumable: (itemId: string) => void;
   onClaimQuest: (questId: string) => void;
   onRestToTime: (targetHour: number, advanceDay: boolean) => void;
@@ -84,7 +85,6 @@ interface BunkerViewProps {
 }
 
 type ShopCategory =
-  | 'rods'
   | 'reels'
   | 'lines'
   | 'floats'
@@ -106,8 +106,7 @@ const SHOP_CATEGORY_GROUPS: {
   {
     title: 'Рибальські снасті',
     items: [
-      { id: 'rods', label: 'Вудки', description: 'Поплавкова вудка та спінінг' },
-      { id: 'reels', label: 'Котушки', description: 'Три робочі типи котушок' },
+      { id: 'reels', label: 'Котушки', description: 'Усі моделі: тяга, швидкість і місткість' },
       { id: 'lines', label: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', label: 'Поплавки', description: 'Звичайний і нічний' },
       { id: 'rigs', label: 'Пружина', description: 'Годівниця для донної ловлі' },
@@ -140,7 +139,6 @@ const SHOP_CATEGORY_GROUPS: {
 ];
 
 const SHOP_CATEGORY_LABELS: Record<ShopCategory, string> = {
-  rods: 'Вудки',
   reels: 'Котушки',
   lines: 'Волосінь',
   floats: 'Поплавки',
@@ -229,7 +227,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onSellAllLoot,
   onHaggleBaryga,
   onBuyMarketBundle,
-  onBuyOrEquipRod,
   onBuyOrEquipReel,
   onBuyOrEquipLine,
   onBuyOrEquipFloat,
@@ -241,6 +238,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onBuyConsumable,
   onRepairTackle,
   onUpgradeKeepnet,
+  onUpgradeDetector,
   onUseConsumable,
   onClaimQuest,
   onRestToTime,
@@ -1036,75 +1034,9 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                     </div>
                   )}
 
-                  {shopCat === 'rods' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id)).map((r) => {
-                        const owned = gameState.ownedRodIds.includes(r.id);
-                        const equipped = gameState.equippedRodId === r.id;
-                        const canBuy = gameState.credits >= r.price;
-                        const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
-                        return (
-                          <div
-                            key={r.id}
-                            className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                          >
-                            <CatalogPhoto query={`fishing rod ${r.name}`} fallbackQueries={['fishing rod']} alt={r.name} className="w-full h-28 rounded-lg mb-3" />
-                            <div>
-                              <div className="flex justify-between gap-2 text-xs">
-                                <span className="text-sky-300 font-medium">
-                                  {r.typeLabel} · {r.lengthM} м · Тест {r.testRangeLabel}
-                                </span>
-                                <span className="font-mono-num text-amber-300">
-                                  До {r.maxLoadKg} кг · +{r.castBonusM} м
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between gap-2 mt-1">
-                                <h4 className="text-base font-semibold text-slate-100">{r.name}</h4>
-                                {owned && (
-                                  <span
-                                    className={`font-mono-num text-xs font-bold ${
-                                      dur <= 25
-                                        ? 'text-rose-400'
-                                        : dur <= 60
-                                          ? 'text-amber-300'
-                                          : 'text-emerald-300'
-                                    }`}
-                                  >
-                                    {dur}%
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xs text-slate-400 mt-1">{r.description}</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => onBuyOrEquipRod(r.id)}
-                              disabled={!owned && !canBuy}
-                              className={`w-full min-h-[40px] py-2 rounded-lg text-xs font-semibold ${
-                                equipped
-                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                  : owned
-                                    ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                    : canBuy
-                                      ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              {equipped
-                                ? 'Екіпіровано'
-                                : owned
-                                  ? 'Взяти в руки'
-                                  : `Купити (₴ ${r.price})`}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
                   {shopCat === 'reels' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id)).map((r) => {
+                      {REELS.map((r) => {
                         const owned = gameState.ownedReelIds.includes(r.id);
                         const equipped = gameState.equippedReelId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1559,6 +1491,42 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                             );
                           })}
                         </div>
+                      </section>
+
+                      <section className="space-y-3 rounded-xl border border-amber-300/20 bg-black/20 p-4">
+                        {(() => {
+                          const level = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
+                          const current = DETECTOR_UPGRADES[level - 1];
+                          const next = DETECTOR_UPGRADES[level];
+                          const ownsDetector = gameState.ownedGearIds.includes('gear_metal_detector');
+                          return (
+                            <>
+                              <div>
+                                <h3 className="text-sm font-semibold text-amber-200">Покращення металошукача</h3>
+                                {ownsDetector ? (
+                                  <p className="mt-1 text-xs text-slate-300">Поточний рівень: {current.name} · дальність {current.range} м · глибина до {current.maxDepth} · точність {Math.round(current.precision * 100)}%</p>
+                                ) : (
+                                  <p className="mt-1 text-xs text-amber-200/80">Спочатку придбай металошукач «Сталкер». Без приладу модернізація недоступна.</p>
+                                )}
+                              </div>
+                              {ownsDetector && next ? (
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-slate-100">Наступний рівень: {next.name}</p>
+                                    <p className="text-xs text-slate-400">Дальність {next.range} м · глибина до {next.maxDepth} · точність {Math.round(next.precision * 100)}%</p>
+                                    <p className="mt-1 text-xs font-bold text-amber-300">Ціна: ₴ {next.price.toLocaleString('uk-UA')}</p>
+                                  </div>
+                                  <button type="button" onClick={onUpgradeDetector} disabled={gameState.credits < next.price}
+                                    className="min-h-[40px] rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 disabled:bg-slate-700 disabled:text-slate-400">
+                                    {gameState.credits < next.price ? 'Не вистачає коштів' : 'Покращити'}
+                                  </button>
+                                </div>
+                              ) : ownsDetector ? (
+                                <p className="text-xs font-semibold text-emerald-300">Максимальний рівень металошукача.</p>
+                              ) : null}
+                            </>
+                          );
+                        })()}
                       </section>
 
                     </div>

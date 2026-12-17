@@ -197,6 +197,8 @@ export interface RodDef {
   lengthM: number;
   weightG: number;
   testRangeLabel: string;
+  testMinG: number;
+  testMaxG: number;
   maxLoadKg: number;
   castBonusM: number;
   sensitivity: number;
