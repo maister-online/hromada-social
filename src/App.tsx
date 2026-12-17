@@ -2138,7 +2138,8 @@ export default function App() {
       const has = prev.ownedBottomRigIds.includes(rigId);
       if (!has && prev.credits < item.price) return prev;
       return { ...prev, credits: has ? prev.credits : prev.credits - item.price,
-        ownedBottomRigIds: has ? prev.ownedBottomRigIds : [...prev.ownedBottomRigIds, rigId], equippedBottomRigId: rigId };
+        ownedBottomRigIds: has ? prev.ownedBottomRigIds : [...prev.ownedBottomRigIds, rigId], equippedBottomRigId: rigId,
+        itemDurability: has ? prev.itemDurability : { ...prev.itemDurability, [rigId]: item.maxDurability } };
     });
     showToast(owned ? `Встановлено монтаж: ${item.name}` : `Куплено монтаж: ${item.name}`);
   }, [showToast]);
