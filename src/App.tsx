@@ -2077,6 +2077,27 @@ export default function App() {
     [showToast]
   );
 
+  const handleEquipHook = useCallback((hookId: string) => {
+    const item = HOOKS.find((entry) => entry.id === hookId);
+    if (!item || !stateRef.current.ownedHookIds.includes(hookId)) return;
+    setGameState((prev) => prev.ownedHookIds.includes(hookId) ? { ...prev, equippedHookId: hookId } : prev);
+    showToast(`Встановлено гачок: ${item.name}`);
+  }, [showToast]);
+
+  const handleEquipSinker = useCallback((sinkerId: string) => {
+    const item = SINKERS.find((entry) => entry.id === sinkerId);
+    if (!item || !stateRef.current.ownedSinkerIds.includes(sinkerId)) return;
+    setGameState((prev) => prev.ownedSinkerIds.includes(sinkerId) ? { ...prev, equippedSinkerId: sinkerId } : prev);
+    showToast(`Встановлено грузило: ${item.name}`);
+  }, [showToast]);
+
+  const handleEquipBottomRig = useCallback((rigId: string) => {
+    const item = BOTTOM_RIGS.find((entry) => entry.id === rigId);
+    if (!item || !stateRef.current.ownedBottomRigIds.includes(rigId)) return;
+    setGameState((prev) => prev.ownedBottomRigIds.includes(rigId) ? { ...prev, equippedBottomRigId: rigId } : prev);
+    showToast(`Встановлено монтаж: ${item.name}`);
+  }, [showToast]);
+
   const handleBuyOrToggleGearItem = useCallback(
     (gearId: string) => {
       const item = GEAR_ITEMS.find((g) => g.id === gearId);
@@ -2774,6 +2795,9 @@ export default function App() {
           onEquipLine={handleBuyOrEquipLine}
           onEquipFloat={handleBuyOrEquipFloat}
           onEquipFeeder={handleBuyOrEquipFeeder}
+          onEquipHook={handleEquipHook}
+          onEquipSinker={handleEquipSinker}
+          onEquipBottomRig={handleEquipBottomRig}
           onToggleGearItem={handleBuyOrToggleGearItem}
           onEquipBait={handleSelectBait}
           onSelectFlavoring={handleSelectFlavoring}
