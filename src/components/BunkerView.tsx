@@ -1481,7 +1481,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                     <div className="bg-[#0b130f] border border-white/10 rounded-xl p-5 flex flex-col justify-between space-y-4">
                       <div>
                         <span className="text-xs text-amber-300 font-mono-num">
-                          Садок · Рівень {gameState.keepnetLevel}/4
+                          Садок · Рівень {gameState.keepnetLevel}/{KEEPNET_UPGRADES.length}
                         </span>
                         <h4 className="text-base font-semibold text-slate-100 mt-1">
                           {KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.name ?? 'Базовий садок'}
