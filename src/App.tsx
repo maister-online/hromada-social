@@ -59,7 +59,7 @@ import {
   ScreenMode,
   WeatherType,
 } from './game/types';
-import { getRestaurantTasks, getRestaurantTaskMatches } from './game/restaurantTasks';
+import { getRestaurantDayKey, getRestaurantTasks, getRestaurantTaskMatches } from './game/restaurantTasks';
 import { AMBER_CURRENCY_UAH, AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
@@ -2429,7 +2429,7 @@ export default function App() {
 
   const handleCompleteRestaurantTask = useCallback((taskId: string) => {
     const current = stateRef.current;
-    const task = getRestaurantTasks(current.day).find((entry) => entry.id === taskId);
+    const task = getRestaurantTasks(getRestaurantDayKey()).find((entry) => entry.id === taskId);
     if (!task || current.completedQuestIds.includes(taskId)) return;
     const eligible = getRestaurantTaskMatches(current.keepnet, task).slice(0, task.targetCount);
     if (eligible.length < task.targetCount) return;
@@ -2437,7 +2437,7 @@ export default function App() {
     audioEngine.playCatch(false);
     showToast(`Замовлення «${task.title}» виконано! +₴ ${task.rewardCredits.toLocaleString('uk-UA')} · +${task.rewardXp} XP`);
     setGameState((prev) => {
-      const currentTask = getRestaurantTasks(prev.day).find((entry) => entry.id === taskId);
+      const currentTask = getRestaurantTasks(getRestaurantDayKey()).find((entry) => entry.id === taskId);
       if (!currentTask || prev.completedQuestIds.includes(taskId)) return prev;
       const currentMatches = getRestaurantTaskMatches(prev.keepnet, currentTask).slice(0, currentTask.targetCount);
       if (currentMatches.length < currentTask.targetCount) return prev;
