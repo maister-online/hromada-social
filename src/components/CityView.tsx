@@ -311,7 +311,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellWildlife={onSellMarketWildlife} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onSellAmberProduct={onSellAmberProduct} onSellAllMarketGoods={onSellAllMarketGoods} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
+          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellWildlife={onSellMarketWildlife} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onSellAmberProduct={onSellAmberProduct} onSellAmberRaw={onSellAmberRaw} onSellAllMarketGoods={onSellAllMarketGoods} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
         </section>
       ) : activePlace?.id === 'shop' ? (
         <UniversalStore
