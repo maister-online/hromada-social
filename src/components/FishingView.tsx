@@ -220,9 +220,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
       0
     );
 
-    const isSpinningMode = rod.type === 'spinning';
-    const isFloatMode = rod.type === 'float';
-    const isBottomMode = rod.type === 'feeder';
+    const isSpinningMode = bait.category === 'lure';
+    const isFloatMode = rod.type === 'float' && !isSpinningMode;
+    const isBottomMode = rod.type === 'feeder' && !isSpinningMode;
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -277,6 +277,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     };
   }, [
     bait.biteSpeedBonus,
+    bait.category,
     rod.type,
     gameState.equippedFeederId,
     equippedGearItems,
@@ -302,7 +303,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const rodIdx = RODS.findIndex((r) => r.id === rod.id);
   // Float tackle is a short-range setup; feeder/donka and spinning use their actual gear limits.
   const gearCastLimitM = Math.min(location.maxCastDistanceM + rigStats.totalCastBonusM, reel.lineCapacityM, line.lengthM);
-  const maxCastM = rod.type === 'float' ? Math.min(6, gearCastLimitM) : gearCastLimitM;
+  const maxCastM = rigStats.isFloatMode ? Math.min(6, gearCastLimitM) : gearCastLimitM;
   const keepnetCap =
     (KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.capacityKg ?? 15) +
     rigStats.keepnetBonusKg;
@@ -775,6 +776,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const scene = new ShoreFishingScene(mountRef.current, {
       location,
       rodType: rod.type,
+      isLureMode: rigStats.isSpinningMode,
       rodLevelIndex: Math.max(0, rodIdx),
       floatDef,
       hookedSpecies,
@@ -804,6 +806,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     sceneRef.current?.updateSync({
       location,
       rodType: rod.type,
+      isLureMode: rigStats.isSpinningMode,
       rodLevelIndex: Math.max(0, rodIdx),
       floatDef,
       hookedSpecies,
@@ -841,6 +844,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     location,
     maxCastM,
     phase,
+    rigStats.isSpinningMode,
     rod.type,
     rodIdx,
     tensionRatio,
@@ -904,17 +908,17 @@ export const FishingView: React.FC<FishingViewProps> = ({
           const gbSpeed = activeGbDef ? 1 + activeGbDef.biteRateBoost : 1;
           const biteRate = Math.max(0.75, Math.min(1.8, rigStats.biteSpeedMult * gbSpeed));
           // Give fish time to find the bait; even good tackle cannot cause an instant bite.
-          waitTimerRef.current = rod.type === 'spinning'
+          waitTimerRef.current = rigStats.isSpinningMode
             ? 0.9 + Math.random() * 1.3
             : (8 + Math.random() * 14) / biteRate;
           setStatusMsg(
-            rod.type === 'spinning'
+            rigStats.isSpinningMode
               ? `Приманка у воді (${activeCastSpotRef.current.distM.toFixed(1)} м). Утримуйте підмотування для проводки.`
               : `Поплавок на воді (${activeCastSpotRef.current.distM.toFixed(1)} м · спуск ${fishingDepthRef.current.toFixed(1)} м). Торкніться води щоб перекинути`
           );
         }
       } else if (curPhase === 'WAITING') {
-        if (rod.type === 'spinning') {
+        if (rigStats.isSpinningMode) {
           // Спінінг працює лише під час підмотування: приманка рухається до берега.
           if (reelingRef.current) {
             fishDistRef.current = Math.max(0.35, fishDistRef.current - effectiveRetrieveSpeed * 0.9 * dt);
@@ -1177,6 +1181,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     rigStats.biteSpeedMult,
     rigStats.hasAcousticAlarm,
     rigStats.isBottomMode,
+    rigStats.isSpinningMode,
     rigStats.hasLandingNet,
     rigStats.catchRetentionBonus,
     rigStats.maxGearLoadKg,
@@ -1287,7 +1292,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const target = pickHookTarget();
     hookedTargetRef.current = target;
     setHookedSpecies(target.kind === 'fish' && target.species ? target.species : null);
-    const strikeDistance = rod.type === 'spinning' ? fishDistRef.current : activeCastSpotRef.current.distM;
+    const strikeDistance = rigStats.isSpinningMode ? fishDistRef.current : activeCastSpotRef.current.distM;
     const startFightDist = Number(Math.max(0.35, Math.min(strikeDistance, maxCastM)).toFixed(1));
     fishDistRef.current = startFightDist;
     setFishDistM(startFightDist);
@@ -1303,7 +1308,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         ? `На гачку донна знахідка (${startFightDist} м) — тягніть обережно!`
         : `Є! ${target.species?.name ?? 'Риба'} на гачку (${startFightDist} м) — тягніть обережно!`
     );
-  }, [maxCastM, pickHookTarget, rod.type]);
+  }, [maxCastM, pickHookTarget, rigStats.isSpinningMode]);
 
   const handleSnagJerk = useCallback(() => {
     if (phaseRef.current !== 'SNAGGED') return;
@@ -1358,7 +1363,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const cur = phaseRef.current;
     if (cur === 'IDLE') startCharge();
     else if (cur === 'NIBBLE' || cur === 'BITE') performStrike();
-    else if (cur === 'WAITING' && rod.type === 'spinning') {
+    else if (cur === 'WAITING' && rigStats.isSpinningMode) {
       reelingRef.current = true;
       setIsReeling(true);
       setStatusMsg('Проводка приманки — підмотування…');
@@ -1369,7 +1374,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     } else if (cur === 'SNAGGED') {
       handleSnagJerk();
     }
-  }, [handleSnagJerk, performStrike, rod.type, startCharge]);
+  }, [handleSnagJerk, performStrike, rigStats.isSpinningMode, startCharge]);
 
   const handlePrimaryUp = useCallback(() => {
     const cur = phaseRef.current;
@@ -1904,7 +1909,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           </div>
         )}
 
-        {phase === 'WAITING' && rod.type !== 'spinning' && (
+        {phase === 'WAITING' && !rigStats.isSpinningMode && (
           <button
             type="button"
             onClick={handleReelOutReset}
@@ -1933,7 +1938,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               ? 'ВІДПУСТИТИ!'
               : phase === 'BITE' || phase === 'NIBBLE'
                 ? 'ПІДСІКТИ!'
-                : phase === 'WAITING' && rod.type === 'spinning'
+                : phase === 'WAITING' && rigStats.isSpinningMode
                   ? isReeling ? 'ПРОВОДКА…' : 'УТРИМУЙ: ПІДМОТУВАТИ'
                   : phase === 'FIGHTING'
                     ? isReeling ? 'ПІДМОТУВАННЯ…' : 'УТРИМУЙ: ТЯГНИ'
@@ -2081,14 +2086,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   ...(rod.type === 'float' ? [{ id: 'float' as RigTab, label: 'Поплавок' }] : []),
                   ...(rod.type === 'feeder' ? [{ id: 'rigs' as RigTab, label: 'Годівниця' }] : []),
                   { id: 'flavor_acc', label: 'Ароматизатор' },
-                  { id: 'bait', label: rod.type === 'spinning' ? 'Приманка' : 'Наживка' },
+                  { id: 'bait', label: 'Наживка / приманка' },
                   ...(rod.type !== 'spinning' ? [{ id: 'groundbait' as RigTab, label: 'Прикормка' }] : []),
                 ] as { id: RigTab; label: string }[]
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => { setRigTab(tab.id); if (tab.id === 'bait') setBaitFilter(rod.type === 'spinning' ? 'lure' : 'all'); }}
+                  onClick={() => { setRigTab(tab.id); if (tab.id === 'bait') setBaitFilter('all'); }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
                     rigTab === tab.id
                       ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
