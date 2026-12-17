@@ -806,16 +806,6 @@ export const SINKERS_CATALOG: SinkerDef[] = [
 // 7. ГОДІВНИЦІ (5 видів)
 export const FEEDERS_CATALOG: FeederDef[] = [
   {
-    id: 'feeder_none',
-    name: 'Без годівниці (чистий монтаж)',
-    feederKind: 'spring',
-    capacityG: 0,
-    biteRateBoost: 0,
-    weightBoost: 0,
-    price: 0,
-    description: 'Класичний легкий монтаж без додаткової годівниці.',
-  },
-  {
     id: 'feeder_spring',
     name: 'Годівниця «Пружина»',
     feederKind: 'spring',
@@ -827,43 +817,13 @@ export const FEEDERS_CATALOG: FeederDef[] = [
   },
   {
     id: 'feeder_mesh',
-    name: 'Сітчаста годівниця «Клітка»',
+    name: 'Стандартна годівниця «Клітка»',
     feederKind: 'mesh',
     capacityG: 60,
     biteRateBoost: 0.2,
     weightBoost: 0.12,
     price: 263,
-    description: 'Швидко вимиває прикормку на дні, створюючи густу кормову доріжку для ляща.',
-  },
-  {
-    id: 'feeder_closed',
-    name: 'Закрита годівниця «Опариш»',
-    feederKind: 'closed',
-    capacityG: 50,
-    biteRateBoost: 0.22,
-    weightBoost: 0.1,
-    price: 315,
-    description: 'Утримує мотиля й опариша на сильній течії без миттєвого вимивання.',
-  },
-  {
-    id: 'feeder_method',
-    name: 'Фідерна годівниця «Флет-Метод»',
-    feederKind: 'feeder',
-    capacityG: 70,
-    biteRateBoost: 0.28,
-    weightBoost: 0.18,
-    price: 441,
-    description: 'Презентує наживку точно на верхівці прикормки — рекордний результат по білій рибі.',
-  },
-  {
-    id: 'feeder_carp',
-    name: 'Карпова годівниця «Ракета-Карп»',
-    feederKind: 'carp',
-    capacityG: 95,
-    biteRateBoost: 0.34,
-    weightBoost: 0.26,
-    price: 609,
-    description: 'Містка важка годівниця під бойли та пелетс для залучення трофейного коропа й амура.',
+    description: 'Універсальна сітчаста годівниця: доставляє прикормку на дно поруч із гачком та наживкою.',
   },
 ];
 
