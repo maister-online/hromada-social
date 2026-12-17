@@ -1210,9 +1210,20 @@ export class ShoreFishingScene {
 
       this.bobberWorldPos.set(bx, 0.06 + dipY, bz);
       this.bobberRig.group.position.copy(this.bobberWorldPos);
-      const lureDiveProgress = phase === 'WAITING' ? THREE.MathUtils.clamp(phaseAge * 0.45, 0, 1) : 1;
-      const retrieveLift = isReeling ? 0.55 : 1;
-      this.spinningLure.position.set(bx, 0.045 - Math.min(1.5, this.sync.lureDepthM) * 0.2 * lureDiveProgress * retrieveLift + Math.sin(elapsed * 9) * (spinning && isReeling ? 0.025 : 0), bz);
+      const lureDiveProgress = phase === 'WAITING' ? THREE.MathUtils.clamp(phaseAge * 0.7, 0, 1) : 1;
+      const castDistance = Math.max(0.35, this.sync.castTargetDistanceM);
+      const retrieveProgress = spinning
+        ? 1 - THREE.MathUtils.clamp(fishDistanceM / castDistance, 0, 1)
+        : 0;
+      // Lure depth is tied to its catalog running layer; during retrieve it
+      // gradually rises as it approaches shore instead of jumping to a fixed depth.
+      const retrieveLift = isReeling && spinning ? 1 - retrieveProgress * 0.45 : 1;
+      const lureDepthWorld = Math.min(6, Math.max(0.05, this.sync.lureDepthM)) * 0.24;
+      this.spinningLure.position.set(
+        bx,
+        0.045 - lureDepthWorld * lureDiveProgress * retrieveLift + Math.sin(elapsed * 9) * (spinning && isReeling ? 0.025 : 0),
+        bz
+      );
       this.spinningLure.rotation.y = Math.sin(elapsed * 11) * (spinning && isReeling ? 0.35 : 0.08);
       this.spinningLure.rotation.z = Math.sin(elapsed * 7) * 0.12;
       this.bobberRig.rippleRing.position.set(bx, 0.09, bz);
@@ -1247,7 +1258,9 @@ export class ShoreFishingScene {
         const x = THREE.MathUtils.lerp(_v1.x, _v2.x, t);
         const z = THREE.MathUtils.lerp(_v1.z, _v2.z, t);
         const sag = Math.sin(t * Math.PI) * slack;
-        const y = Math.max(0.03, THREE.MathUtils.lerp(_v1.y, lineEndY, t) - sag);
+        const lineY = THREE.MathUtils.lerp(_v1.y, lineEndY, t) - sag;
+        // The spinning line must terminate at the submerged lure, not be clamped to the water surface.
+        const y = this.sync.isLureMode ? lineY : Math.max(0.03, lineY);
         this.linePositions[i * 3] = x;
         this.linePositions[i * 3 + 1] = y;
         this.linePositions[i * 3 + 2] = z;
