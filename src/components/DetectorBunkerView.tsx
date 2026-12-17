@@ -292,7 +292,6 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const pointerActive = useRef(false);
   const detectorLevel = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
   const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1] ?? DETECTOR_UPGRADES[0];
-  const signalThreshold = detectorStats.precision;
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
   const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
 
@@ -452,7 +451,13 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   // Переводимо дальність у масштаб карти (1 м ≈ 1.5 умовної одиниці),
   // щоб сигнал змінювався плавно й не залишався майже всюди слабким.
   const signalRangeOnMap = detectorStats.range * 1.5;
-  const signalStrength = nearest ? Math.max(0, Math.min(1, 1 - nearest.distance / signalRangeOnMap)) : 0;
+  // Precision is a quality multiplier: level 1 preserves the original signal,
+  // while each upgrade makes the same target produce a clearer signal.
+  const basePrecision = DETECTOR_UPGRADES[0].precision;
+  const signalThreshold = basePrecision;
+  const signalStrength = nearest
+    ? Math.max(0, Math.min(1, (1 - nearest.distance / signalRangeOnMap) * (detectorStats.precision / basePrecision)))
+    : 0;
   const displayedSignalStrength = scanning ? signalStrength : 0;
   const foundCount = detectorTargets.filter((target) =>
     gameState.foundLoot.some((entry) => entry.uid === `md_${locationId}_${target.id}`) ||
