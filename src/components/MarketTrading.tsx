@@ -11,7 +11,6 @@ type Props = {
   onSellWildlife: (uid: string, finalPrice: number) => boolean;
   onSellLoot: (uid: string, finalPrice?: number) => void;
   onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
-  onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
   onSellAmberRaw: (fraction: AmberFractionId, weightG: number, finalPrice?: number) => boolean;
   onSellAllMarketGoods: () => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
@@ -176,7 +175,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWildlife, onSellLoot, onSellInventory, onSellAmberProduct, onSellAmberRaw, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWildlife, onSellLoot, onSellInventory, onSellAmberRaw, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
