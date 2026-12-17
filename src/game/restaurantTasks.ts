@@ -28,7 +28,7 @@ export function getRestaurantDayKey(date = new Date()): string {
 }
 
 const pickForDay = (items: string[], dayKey: string, offset = 0) => {
-  const dayNumber = Number(dayKey.replace(/\\D/g, '')) || 1;
+  const dayNumber = Number(dayKey.replace(/\D/g, '')) || 1;
   return items[((dayNumber + offset) % items.length)];
 };
 
