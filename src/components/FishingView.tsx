@@ -513,19 +513,21 @@ export const FishingView: React.FC<FishingViewProps> = ({
   }));
   const effectiveFishingDepthM = useMemo(() => {
     const maxSafe = Math.max(0.05, Number((fishingWaterSpot.depthM - 0.05).toFixed(2)));
-    if (bottomLock || rigStats.isBottomMode) return maxSafe;
+    // A spinning lure determines its own running layer. A stale bottom-lock
+    // from a previously selected feeder must never force a lure to the bottom.
     if (rigStats.isSpinningMode) {
-      const lureDepth = ['popper', 'walker', 'lure_frog', 'lure_mouse', 'fly_lure'].includes(bait.id)
+      const lureDepth = bait.depthLayer === 'surface'
         ? 0.08
-        : ['deep_wobbler', 'jig_lure', 'jerkbait'].includes(bait.id)
-          ? 1.5
-          : ['wobbler', 'rattlin', 'twister', 'shad', 'soft_worm'].includes(bait.id)
-            ? 0.9
-            : 0.45;
+        : bait.depthLayer === 'bottom'
+          ? maxSafe
+          : bait.depthLayer === 'mid'
+            ? Math.min(maxSafe, 0.9)
+            : Math.min(maxSafe, 0.45);
       return Math.min(maxSafe, lureDepth);
     }
+    if (bottomLock || rigStats.isBottomMode) return maxSafe;
     return Number(Math.max(0.05, Math.min(maxSafe, fishingDepthM)).toFixed(2));
-  }, [bait.id, bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode, rigStats.isSpinningMode]);
+  }, [bait.depthLayer, bottomLock, fishingDepthM, fishingWaterSpot.depthM, rigStats.isBottomMode, rigStats.isSpinningMode]);
   fishingDepthRef.current = effectiveFishingDepthM;
   const sonarHookDepthM = Math.min(effectiveFishingDepthM, Math.max(0.05, sonarWaterSpot.depthM - 0.05));
   const sonarProbeY = Math.max(
@@ -535,6 +537,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
   const handleChangeFishingDepth = useCallback(
     (nextDepthM: number, lockBottom = false) => {
+      if (rigStats.isSpinningMode) return;
       const castSpot = phaseRef.current === 'IDLE' || phaseRef.current === 'CHARGING'
         ? { yaw: aimYawRef.current, distM: castDistRef.current }
         : activeCastSpotRef.current;
@@ -551,7 +554,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
         fishingDepthRef.current = clamped;
       }
     },
-    [location, maxCastM]
+    [location, maxCastM, rigStats.isSpinningMode]
   );
 
   const sonarDepthControlMax = Math.max(0.05, Math.min(sonarMaxDepth, fishingWaterSpot.depthM - 0.05));
@@ -1262,10 +1265,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
       setFishDistM(dist);
 
       const maxSafeDepth = Math.max(0.4, Number((spot.depthM - 0.1).toFixed(1)));
-      if (bottomLockRef.current || rigStats.isBottomMode) {
+      if (rigStats.isBottomMode || (bottomLockRef.current && !rigStats.isSpinningMode)) {
         setFishingDepthM(maxSafeDepth);
         fishingDepthRef.current = maxSafeDepth;
-      } else if (fishingDepthRef.current > maxSafeDepth) {
+      } else if (!rigStats.isSpinningMode && fishingDepthRef.current > maxSafeDepth) {
         setFishingDepthM(maxSafeDepth);
         fishingDepthRef.current = maxSafeDepth;
       }
