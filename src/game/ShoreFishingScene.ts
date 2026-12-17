@@ -1116,8 +1116,9 @@ export class ShoreFishingScene {
       phase === 'SNAGGED';
 
     const spinning = this.sync.isLureMode;
-    this.bobberRig.group.visible = showLine && !spinning;
-    this.bobberRig.rippleRing.visible = showLine && !spinning && phase !== 'CASTING';
+    const bottomRig = this.sync.rodType === 'feeder';
+    this.bobberRig.group.visible = showLine && !spinning && !bottomRig;
+    this.bobberRig.rippleRing.visible = showLine && !spinning && !bottomRig && phase !== 'CASTING';
     this.spinningLure.visible = showLine && spinning && phase !== 'CASTING';
     this.fishingLine.visible = showLine;
 
@@ -1158,7 +1159,7 @@ export class ShoreFishingScene {
           ? this.visualFightDistanceM
           : phase === 'SNAGGED'
             ? fishDistanceM
-            : spinning && phase === 'WAITING'
+            : phase === 'WAITING' && (spinning || bottomRig)
               ? fishDistanceM
               : this.sync.castTargetDistanceM;
       const dist = this.toVisualWaterDist(rawDist, this.sync.maxCastDistanceM);
