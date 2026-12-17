@@ -3397,3 +3397,26 @@ html, body, #root {
   background-image: none !important;
   backdrop-filter: blur(3px);
 }
+
+
+/* FIX: never place the shared dark photo/backdrop over the actual game location.
+   Location artwork must come only from each location's own scene component. */
+#root .game-viewport {
+  background-color: #060a08 !important;
+  background-image: none !important;
+}
+#root .city-location-screen,
+#root .dp-city-screen,
+#root .city-market-photo-scene {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .city-market-photo-scene > img {
+  filter: none !important;
+  opacity: 1 !important;
+}
+#root .city-market-photo-scene .market-trading-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
