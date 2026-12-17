@@ -46,7 +46,7 @@ const CATEGORIES: {
     image: asset('assets/fish/carp_mirror.jpg'),
     subcategories: [
       { id: 'rods', title: 'Вудки', description: 'Поплавкова вудка та спінінг' },
-      { id: 'reels', title: 'Котушки', description: 'Три робочі типи котушок' },
+      { id: 'reels', title: 'Котушки', description: 'Усі моделі з різною тягою, швидкістю та місткістю' },
       { id: 'lines', title: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', title: 'Поплавки', description: 'Звичайний і нічний' },
       { id: 'feeder', title: 'Годівниця', description: 'Готова годівниця з вбудованою оснасткою' },
@@ -109,7 +109,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
     if (!subcategory) return [];
     if (subcategory === 'rods') return RODS
       
-      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Вудилище', owned: gameState.ownedRodIds.includes(item.id) || gameState.equippedRodId === item.id, buy: () => onBuyRod(item.id) }));
+      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: `${item.typeLabel} · ${item.lengthM} м · тест ${item.testRangeLabel} · до ${item.maxLoadKg} кг · закид +${item.castBonusM} м`, owned: gameState.ownedRodIds.includes(item.id) || gameState.equippedRodId === item.id, buy: () => onBuyRod(item.id) }));
     if (subcategory === 'reels') return REELS
       
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Котушка', owned: gameState.ownedReelIds.includes(item.id), buy: () => onBuyReel(item.id) }));
