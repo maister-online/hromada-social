@@ -476,9 +476,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           </div>
                         </>
                       )}
-                      {selectedRodType === 'spinning' && renderEquipmentOptions(
+                      {renderEquipmentOptions(
                         'lure',
-                        'Штучні приманки',
+                        'Штучна приманка · блешня / воблер',
                         BAITS.filter((item) => item.category === 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0)
                           .map((item) => ({ id: item.id, name: `${item.name} · ${gameState.baitInventory[item.id]} шт.` })),
                         gameState.equippedBaitId,
