@@ -122,7 +122,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
           id: item.id,
           name: item.name,
           price: item.price,
-          detail: \`Тест \${item.testRangeLabel} · \${item.typeLabel} · \${item.lengthM} м · до \${item.maxLoadKg} кг · закид +\${item.castBonusM} м\`,
+          detail: `Тест ${item.testRangeLabel} · ${item.typeLabel} · ${item.lengthM} м · до ${item.maxLoadKg} кг · закид +${item.castBonusM} м`,
           owned: gameState.ownedRodIds.includes(item.id) || gameState.equippedRodId === item.id,
           buy: () => onBuyRod(item.id),
         }));
