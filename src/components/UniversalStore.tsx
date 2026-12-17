@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Coins, X } from 'lucide-react';
 import {
-  BAITS, BOTTOM_RIGS, FEEDERS, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, REELS, RODS, SINKERS,
+  BAITS, FEEDERS, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, HOOKS, LINES, LOOT_ITEMS, REELS, RODS, SINKERS,
 } from '../game/data';
 import type { SaveState } from '../game/types';
 
 type StoreCategory = 'fishing' | 'bait' | 'equipment' | 'consumables';
 type StoreSubcategory =
-  | 'rods' | 'reels' | 'lines' | 'floats' | 'feeder' | 'hooks' | 'sinkers' | 'bottomRigs'
+  | 'rods' | 'reels' | 'lines' | 'floats' | 'feeder' | 'hooks' | 'sinkers'
   | 'baits' | 'lures' | 'groundbaits' | 'flavorings'
   | 'gear' | 'supplies';
 
@@ -49,10 +49,9 @@ const CATEGORIES: {
       { id: 'reels', title: 'Котушки', description: 'Три робочі типи котушок' },
       { id: 'lines', title: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', title: 'Поплавки', description: 'Звичайний і нічний' },
-      { id: 'feeder', title: 'Годівниця', description: 'Годівниця для донної ловлі' },
-      { id: 'hooks', title: 'Гачки', description: 'Гачки для поплавкової та донної ловлі' },
-      { id: 'sinkers', title: 'Грузила', description: 'Грузила для наявних монтажів' },
-      { id: 'bottomRigs', title: 'Донні монтажі', description: 'Готові монтажі для фідера' },
+      { id: 'feeder', title: 'Годівниця', description: 'Готова годівниця з вбудованою оснасткою' },
+      { id: 'hooks', title: 'Гачки', description: 'Для поплавкової снасті; у фідері входять до комплекту годівниці' },
+      { id: 'sinkers', title: 'Грузила', description: 'Для поплавкової снасті; у фідері входять до комплекту годівниці' },
     ],
   },
   {
@@ -126,8 +125,6 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Гачок', owned: gameState.ownedHookIds.includes(item.id), buy: () => onBuyHook(item.id) }));
     if (subcategory === 'sinkers') return SINKERS
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Грузило', owned: gameState.ownedSinkerIds.includes(item.id), buy: () => onBuySinker(item.id) }));
-    if (subcategory === 'bottomRigs') return BOTTOM_RIGS
-      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Донний монтаж', owned: gameState.ownedBottomRigIds.includes(item.id), buy: () => onBuyBottomRig(item.id) }));
     if (subcategory === 'baits') return BAITS
       .filter((item) => item.category !== 'lure')
       .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Упаковка · ' + item.packSize + ' шт.', owned: false, buy: () => onBuyBait(item.id) }));
