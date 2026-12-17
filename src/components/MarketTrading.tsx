@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Coins, MessageCircle, Move, Maximize2, ShoppingBag, X } from 'lucide-react';
-import { BAITS, FEEDERS, FISH_MAP, FLAVORINGS, FLOATS, GEAR_ITEMS, GROUNDBAITS, LINES, LOOT_ITEMS, LOOT_MAP, REELS, RODS } from '../game/data';
-import type { SaveState } from '../game/types';
-import { AMBER_FRACTION_LABELS } from '../game/amberEconomy';
+import { FISH_MAP, LOOT_ITEMS, LOOT_MAP } from '../game/data';
+import type { AmberFractionId, SaveState } from '../game/types';
+import { AMBER_FRACTION_LABELS, getAmberBatchRawValueUah } from '../game/amberEconomy';
 
 type Bubble = { id: 'buyer' | 'seller' | 'rumor'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
 type Props = {
@@ -11,8 +11,8 @@ type Props = {
   onSellWildlife: (uid: string, finalPrice: number) => boolean;
   onSellLoot: (uid: string, finalPrice?: number) => void;
   onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
-  onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
-  onSellAllMarketGoods: (kind: 'fish' | 'loot' | 'all') => boolean;
+  onSellAmberRaw: (fraction: AmberFractionId, weightG: number, finalPrice?: number) => boolean;
+  onSellAllMarketGoods: () => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
   onClose: () => void;
@@ -24,7 +24,7 @@ const DEFAULT_BUBBLES: Bubble[] = [
   { id: 'rumor', x: 61, y: 15, width: 36, height: 20, tail: 'right' },
 ];
 const STORAGE_KEY = 'wild-polissya-market-bubbles-v1';
-const BLOCKED_LOOT_IDS = new Set(['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map']);
+const BLOCKED_LOOT_IDS = new Set(['loot_coin', 'mdx_treasure_map', 'treasure_map']);
 const isBlockedMarketLoot = (itemId: string) => BLOCKED_LOOT_IDS.has(itemId) || /(^|[_-])map($|[_-])/i.test(itemId);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 type StoryChoice = { label: string; next: string };
@@ -175,7 +175,7 @@ const MARKET_STORIES: Record<string, StoryNode> = {
 };
 
 
-export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWildlife, onSellLoot, onSellInventory, onSellAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
+export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWildlife, onSellLoot, onSellInventory, onSellAmberRaw, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onClose }) => {
   const [editor, setEditor] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>(() => {
     try {
@@ -193,7 +193,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
   const [drag, setDrag] = useState<{ id: Bubble['id']; mode: 'move' | 'resize'; x: number; y: number; box: Bubble } | null>(null);
   const [step, setStep] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [selected, setSelected] = useState<{ kind: 'fish' | 'wildlife' | 'loot' | 'inventory' | 'amberProduct'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string } | null>(null);
+  const [selected, setSelected] = useState<{ kind: 'fish' | 'wildlife' | 'loot' | 'inventory' | 'amberRaw'; uid: string; name: string; price: number; itemKind?: string; quantity?: number; category?: string; fraction?: AmberFractionId; weightG?: number } | null>(null);
   const [saleQuantity, setSaleQuantity] = useState(1);
   const [offer, setOffer] = useState(0);
   const [status, setStatus] = useState('');
@@ -250,43 +250,51 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
       .map(f => {
         const faunaKind = f.faunaKind ?? FISH_MAP[f.speciesId]?.faunaKind ?? 'fish';
         return {
-          kind: faunaKind === 'fish' ? 'fish' as const : 'wildlife' as const, uid: f.uid, name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
-          detail: `${f.weightKg.toFixed(2)} кг · ${f.lengthCm} см`, price: Math.max(1, Math.round(f.value)),
-          category: faunaKind === 'fish' ? 'Риба' : 'Раки та живність', quantity: 1,
+          kind: faunaKind === 'fish' ? 'fish' as const : 'wildlife' as const,
+          uid: f.uid,
+          name: FISH_MAP[f.speciesId]?.name ?? f.speciesId,
+          detail: `${f.weightKg.toFixed(2)} кг · ${f.lengthCm} см`,
+          price: Math.max(1, Math.round(f.value)),
+          category: faunaKind === 'fish' ? 'Риба' : 'Раки та живність',
+          quantity: 1,
         };
       });
-    const loot = gameState.foundLoot.filter(entry => !!LOOT_MAP[entry.itemId] && !isBlockedMarketLoot(entry.itemId)).map(entry => {
-      const def = LOOT_MAP[entry.itemId]!;
-      const category = def.category === 'artifact' ? 'Артефакти'
-        : def.category === 'consumable' ? 'Витратні предмети' : 'Знахідки';
+    const loot = gameState.foundLoot
+      .filter(entry => {
+        const definition = LOOT_MAP[entry.itemId];
+        return !!definition && definition.category !== 'consumable' && !isBlockedMarketLoot(entry.itemId);
+      })
+      .map(entry => {
+        const def = LOOT_MAP[entry.itemId]!;
+        const category = def.category === 'artifact' ? 'Артефакти' : 'Знахідки';
+        return {
+          kind: 'loot' as const,
+          uid: entry.uid,
+          name: def.name,
+          detail: def.marketGroup ? `Знахідка · ${def.marketGroup}` : 'Знахідка',
+          price: Math.max(1, Math.round(entry.value)),
+          category,
+          quantity: 1,
+        };
+      });
+    const rawAmber = [...new Set((gameState.amberRawFinds ?? []).map(piece => piece.fraction))].map(fraction => {
+      const pieces = (gameState.amberRawFinds ?? []).filter(piece => piece.fraction === fraction);
+      const weightG = pieces.reduce((sum, piece) => sum + piece.weightG, 0);
       return {
-        kind: 'loot' as const, uid: entry.uid, name: def.name,
-        detail: def.marketGroup ? `Знахідка · ${def.marketGroup}` : 'Знахідка',
-        price: Math.max(1, Math.round(entry.value)), category, quantity: 1,
+        kind: 'amberRaw' as const,
+        uid: fraction,
+        name: `Сирий бурштин · ${AMBER_FRACTION_LABELS[fraction]}`,
+        detail: `${weightG.toFixed(2)} г · ${pieces.length} знахідок`,
+        price: Math.max(1, Math.round(getAmberBatchRawValueUah(fraction, weightG))),
+        category: 'Сирий бурштин',
+        quantity: 1,
+        fraction,
+        weightG,
       };
     });
-    const owned = (
-      kind: string, entries: { id: string; name: string; price: number }[],
-      ids: string[], equipped: string[],
-    ) => entries.filter(item => ids.includes(item.id) && !equipped.includes(item.id)).map(item => ({
-      kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
-      detail: 'Спорядження · не встановлено', price: Math.max(1, Math.round(item.price * 0.5)),
-      category: kind === 'gear' && ['gear_metal_detector', 'gear_magnet_fishing'].includes(item.id)
-        ? 'Металошукач і магніт'
-        : kind === 'gear' ? 'Інше спорядження' : 'Рибальське спорядження',
-      quantity: 1,
-    }));
-    const amberProducts = (gameState.amberProducts ?? []).map(product => ({
-      kind: 'amberProduct' as const,
-      uid: product.uid,
-      name: product.name,
-      itemKind: 'amberProduct',
-      detail: `${product.category} · ${product.weightG.toFixed(2)} г · ${AMBER_FRACTION_LABELS[product.fraction]}`,
-      price: Math.max(1, Math.round(product.marketValueUah)),
-      category: 'Бурштинові вироби',
-      quantity: 1,
-    }));
-    return [...fish, ...loot, ...amberProducts, ...gear];
+    // На Центральному ринку продаються лише улов і дозволені знахідки.
+    // Рибальські запаси та спорядження з інвентарю тут не продаються.
+    return [...fish, ...loot, ...rawAmber];
   }, [gameState]);
   const goodsCount = goods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
 
@@ -330,9 +338,10 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
       if (!onSellWildlife(selected.uid, offer)) { setStatus('Цю живність уже продано або її немає в садку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     }
     else if (selected.kind === 'loot') onSellLoot(selected.uid, offer);
-    else if (selected.kind === 'amberProduct') {
-      if (!onSellAmberProduct(selected.uid, offer)) { setStatus('Цей бурштиновий виріб уже продано або його немає в рюкзаку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
+    else if (selected.kind === 'amberRaw') {
+      if (!selected.fraction || !selected.weightG || !onSellAmberRaw(selected.fraction, selected.weightG, offer)) { setStatus('Цю бурштинову знахідку вже продано або її немає в рюкзаку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     }
+
     else if (!onSellInventory(selected.itemKind ?? '', selected.uid, offer, saleQuantity)) { setStatus('Цей товар уже відсутній або його не можна продати.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     setStatus(`Домовилися! «${selected.name}» продано за ₴ ${offer}.`);
     setLastPlayerLine(`Домовилися. «${selected.name}» за ₴ ${offer}.`); setSelected(null); setSaleQuantity(1); setStep(4);
@@ -363,24 +372,24 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
           const isRumor = b.id === 'rumor';
           const bubbleSpeaker = isRumor ? (activeRumor ? `${activeRumor.speaker} · ЧУТКИ` : 'ВІКНО ЧУТОК') : b.id === 'buyer' ? buyerSpeaker : 'Ви · гравець';
           const bubbleText = isRumor ? (activeRumor?.text ?? 'Тут з’являтимуться чутки, місцеві історії та підказки.') : b.id === 'buyer' ? buyerLine : sellerLine;
-          return <article key={b.id} style={{ left: b.id === 'buyer' && !editor ? '4%' : b.x+'%', top: b.id === 'buyer' && !editor ? '12%' : b.y+'%', width: (b.id === 'buyer' ? (editor ? Math.max(b.width, 52) : 48) : b.width)+'%', minHeight: (b.id === 'buyer' ? (editor ? Math.max(b.height, 19) : 17) : b.height)+'%' }} className={`pointer-events-auto absolute overflow-hidden rounded-[7px] border-[3px] p-[3px] shadow-[0_16px_44px_rgba(0,0,0,.88)] ${isRumor ? 'border-[#75420d] bg-[linear-gradient(145deg,#f5c85b,#d99a32)] text-[#2b1a08] ring-2 ring-amber-200/70' : b.id === 'buyer' ? 'border-[#8c6a3c] bg-[linear-gradient(145deg,#3b3022,#100e0b_48%,#21190f)] text-[#f1e5ce] ring-1 ring-[#d8b77d]/50' : 'border-[#49351f] bg-[linear-gradient(145deg,#f3e2bd,#d8c096)] text-[#352719]'} ${b.id === 'buyer' ? 'rounded-sm' : 'rounded-br-[18px]'}`}>
+          return <article key={b.id} style={{ left: b.id === 'buyer' && !editor ? '4%' : b.x+'%', top: b.id === 'buyer' && !editor ? '12%' : b.y+'%', width: (b.id === 'buyer' ? (editor ? Math.max(b.width, 52) : 48) : b.width)+'%', minHeight: (b.id === 'buyer' ? (editor ? Math.max(b.height, 19) : 17) : b.height)+'%' }} className={`pointer-events-auto absolute overflow-hidden rounded-[7px] border-[3px] p-[3px] shadow-[0_16px_44px_rgba(0,0,0,.88)] ${isRumor ? 'border-[#75420d] bg-[linear-gradient(145deg,#f5c85b,#d99a32)] text-[#2b1a08] ring-2 ring-amber-200/70' : b.id === 'buyer' ? 'border-[#9a7444] bg-[linear-gradient(145deg,rgba(246,231,198,.97),rgba(218,193,148,.95))] text-[#352719] ring-1 ring-[#d8b77d]/50' : 'border-[#49351f] bg-[linear-gradient(145deg,#f3e2bd,#d8c096)] text-[#352719]'} ${b.id === 'buyer' ? 'rounded-sm' : 'rounded-br-[18px]'}`}>
             {b.id === 'buyer' ? (
-              <div className="relative flex min-h-[112px] items-stretch gap-3 border border-[#b08a54]/55 bg-[linear-gradient(115deg,rgba(0,0,0,.32),rgba(32,24,14,.88))] p-2.5 sm:min-h-[132px]">
+              <div className="relative flex min-h-[112px] items-stretch gap-3 border border-[#b08a54]/55 bg-[linear-gradient(115deg,rgba(250,239,211,.94),rgba(225,204,164,.92))] p-2.5 sm:min-h-[132px]">
                 <div className="absolute inset-[4px] border border-[#d3ad70]/15 pointer-events-none"/>
-                <div className="relative w-[clamp(76px,23vw,112px)] shrink-0 self-stretch overflow-hidden border-2 border-[#a88755] bg-[#17120d] shadow-[0_4px_16px_rgba(0,0,0,.8)]">
+                <div className="relative w-[clamp(76px,23vw,112px)] shrink-0 self-stretch overflow-hidden border-2 border-[#a88755] bg-[#d8c49b] shadow-[0_4px_16px_rgba(0,0,0,.22)]">
                   <img src="https://images.pexels.com/photos/19828922/pexels-photo-19828922/free-photo-of-a-person-at-a-market-stall.jpeg?auto=compress&dpr=1&w=320" alt="Кривий — портрет персонажа" loading="eager" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/10"/>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent"/>
                 </div>
                 <div className="relative min-w-0 flex-1 py-1 pr-1">
                   <div className="flex items-center gap-2 border-b border-[#b18b55]/45 pb-1.5">
-                    <span className="text-[10px] font-black uppercase tracking-[.18em] text-[#e5bd72] drop-shadow">{bubbleSpeaker}</span>
+                    <span className="text-[10px] font-black uppercase tracking-[.18em] text-[#76512a] drop-shadow">{bubbleSpeaker}</span>
                     {editor && <button onPointerDown={e => pointerStart(b.id,'move',e)} className="ml-auto flex items-center gap-1 text-[9px] font-bold text-[#d7bd91]"><Move className="h-3 w-3"/>Рухати</button>}
                   </div>
                   <div className="mt-2 flex items-start gap-2">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#c59b5c] shadow-[0_0_8px_#c59b5c]"/>
-                    <p className="text-[clamp(13px,3.5vw,17px)] font-semibold leading-[1.35] tracking-[.01em] text-[#f3eadb] drop-shadow-[0_2px_3px_rgba(0,0,0,.9)]">{bubbleText}</p>
+                    <p className="text-[clamp(13px,3.5vw,17px)] font-semibold leading-[1.35] tracking-[.01em] text-[#352719] drop-shadow-[0_1px_1px_rgba(255,255,255,.55)]">{bubbleText}</p>
                   </div>
-                  <div className="absolute bottom-0 right-1 text-[8px] font-bold tracking-[.22em] text-[#8e7149]/75">ДИКЕ ПОЛІССЯ</div>
+                  <div className="absolute bottom-0 right-1 text-[8px] font-bold tracking-[.22em] text-[#765b35]/75">ДИКЕ ПОЛІССЯ</div>
                 </div>
                 {editor && <button onPointerDown={e => pointerStart(b.id,'resize',e)} className="absolute bottom-1 right-1 flex h-7 w-7 touch-none items-center justify-center rounded border border-[#a98753] bg-[#17120d] text-[#e3c18a]"><Maximize2 className="h-4 w-4"/></button>}
               </div>
@@ -398,7 +407,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
 
       {!menuOpen && <button type="button" onClick={() => setMenuOpen(true)} className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-md border-2 border-[#8c6a3c] bg-[linear-gradient(145deg,#3b3022,#100e0b_48%,#21190f)] px-5 py-2.5 text-[10px] font-black tracking-[.18em] text-[#f1e5ce] shadow-[0_8px_24px_rgba(0,0,0,.8),inset_0_1px_0_rgba(216,183,125,.25)]">ВЗАЄМОДІЯ · РИНОК</button>}
       {menuOpen && <div className="absolute inset-x-0 bottom-0 z-40 px-3 pb-[max(4px,env(safe-area-inset-bottom))]">
-        <div className="mx-auto max-h-[34dvh] w-full max-w-2xl overflow-y-auto rounded-[7px] border-[3px] border-[#8c6a3c] bg-[linear-gradient(145deg,rgba(59,48,34,.86),rgba(16,14,11,.84)_48%,rgba(33,25,15,.86))] p-3 text-[#f1e5ce] shadow-[0_-12px_32px_rgba(0,0,0,.62)] ring-1 ring-[#d8b77d]/50 backdrop-blur-[2px]">
+        <div className="mx-auto max-h-[34dvh] w-full max-w-2xl overflow-y-auto rounded-[7px] border-[3px] border-[#8c6a3c] bg-[linear-gradient(145deg,rgba(59,48,34,.48),rgba(16,14,11,.42)_48%,rgba(33,25,15,.46))] p-3 text-[#f1e5ce] shadow-[0_-8px_20px_rgba(0,0,0,.28)] ring-1 ring-[#d8b77d]/40">
           <div className="mb-2 flex items-center justify-between border-b border-[#b18b55]/45 pb-2"><span className="text-[10px] font-black uppercase tracking-[.18em] text-[#e5bd72]">Ринок · Дике Полісся</span><div className="flex items-center gap-3"><span className="flex items-center gap-1 text-xs font-black text-amber-100"><Coins className="h-3.5 w-3.5"/>{gameState.credits} ₴</span><button type="button" onClick={() => setMenuOpen(false)} aria-label="Закрити меню ринку" className="flex h-8 w-8 items-center justify-center rounded-sm border border-[#a98753]/70 bg-black/35 text-[#f1e5ce]"><X className="h-4 w-4"/></button></div></div>
           {editor ? <p className="rounded-lg bg-amber-300/10 p-2 text-[10px] text-amber-100">Перетягни хмаринку за «Рухати», зміни розмір за куток. Позиції збережуться на цьому пристрої.</p> :
             showRareOffers ? <div className="space-y-2"><p className="rounded-lg border border-amber-300/25 bg-amber-300/10 p-2 text-[10px] text-amber-100">Лише дві особливі пропозиції на сьогодні. Нові з’являться наступного реального календарного дня.</p>{dailyStock.length ? dailyStock.map((stock) => { const item = RARE_OFFERS.find(entry => entry.itemId === stock.itemId); if (!item) return null; const bought = purchasedToday.includes(stock.itemId); const regularPrice = item.price; return <article key={stock.itemId} className="rounded-xl border border-amber-200/20 bg-white/[.06] p-3"><div className="flex items-start justify-between gap-2"><b className="text-xs text-amber-100">{item.name}</b><div className="text-right"><s className="block text-[9px] text-white/40">₴ {regularPrice}</s><b className="shrink-0 text-xs text-amber-300">₴ {stock.price}</b></div></div><p className="my-2 text-[10px] leading-relaxed text-white/65">{item.description}</p><p className="mb-2 text-[9px] font-bold text-emerald-300">На 50% дешевше за звичайну ціну</p><button type="button" disabled={bought || gameState.credits < stock.price} onClick={() => { const boughtNow = onBuyMarketLoot(stock.itemId, stock.price); setStatus(boughtNow ? 'Придбано: ' + item.name + '.' : 'Не вдалося завершити покупку. Перевірте баланс і наявність пропозиції.'); setLastPlayerLine(boughtNow ? 'Забираю «' + item.name + '». Дякую.' : 'Ця пропозиція вже недоступна або не вистачає гривень.'); if (boughtNow) setStep(4); }} className="w-full rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-black text-black disabled:opacity-40">{bought ? 'Сьогодні вже продано' : gameState.credits < stock.price ? 'Не вистачає грошей' : `Купити за ₴ ${stock.price}`}</button></article>; }) : <p className="rounded-lg border border-red-300/25 bg-red-300/10 p-3 text-center text-xs text-red-100">Сьогоднішні пропозиції тимчасово відсутні. Зайди завтра або повернися до розмови.</p>}<div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => { setShowRareOffers(false); setShowGoods(false); setStoryNode(null); setSelected(null); setShowRumor(false); setStatus(''); setStep(0); setLastPlayerLine('Повертаюся до меню ринку.'); }} className="rounded-lg border border-amber-200/30 bg-amber-100/[.06] px-3 py-2.5 text-[10px] font-black text-amber-100">← Назад до меню ринку</button><button type="button" onClick={onClose} className="rounded-lg border border-white/20 bg-white/[.06] px-3 py-2.5 text-[10px] font-black text-white">Вийти з локації</button></div></div> :
@@ -406,23 +415,17 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
             showGoods ? <div className="space-y-2">
               {(() => {
                 const categoryDefs = [
-                  { id: 'Риба', label: 'Риба', matches: (item: typeof goods[number]) => item.kind === 'fish' && item.category === 'Риба', bulk: 'fish' as const },
-                  { id: 'Бурштинові вироби', label: 'Готові бурштинові вироби', matches: (item: typeof goods[number]) => item.kind === 'amberProduct' },
+                  { id: 'Риба', label: 'Риба', matches: (item: typeof goods[number]) => item.kind === 'fish' && item.category === 'Риба' },
+                  { id: 'Сирий бурштин', label: 'Сирі бурштинові знахідки', matches: (item: typeof goods[number]) => item.kind === 'amberRaw' },
                   { id: 'Предмети', label: 'Предмети та знахідки металошукачем', matches: (item: typeof goods[number]) => item.kind === 'loot' },
                   { id: 'Раки та живність', label: 'Раки та живність', matches: (item: typeof goods[number]) => item.category === 'Раки та живність' },
                   { id: 'Знахідки', label: 'Інші знахідки', matches: (item: typeof goods[number]) => item.category === 'Знахідки' || item.category === 'Артефакти' },
-                  { id: 'Рибальське спорядження', label: 'Рибальське спорядження', matches: (item: typeof goods[number]) => item.category === 'Рибальське спорядження' },
-                  { id: 'Металошукач і магніт', label: 'Металошукач і магніт', matches: (item: typeof goods[number]) => item.category === 'Металошукач і магніт' },
-                  { id: 'Інше спорядження', label: 'Інше спорядження', matches: (item: typeof goods[number]) => item.category === 'Інше спорядження' },
                 ];
                 const countFor = (group: typeof categoryDefs[number]) => goods.filter(group.matches).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                 const selectedGroup = categoryDefs.find(group => group.id === goodsCategory);
                 const visibleGoods = selectedGroup ? goods.filter(selectedGroup.matches) : [];
-                const bulkKind = goodsCategory === 'Риба' ? 'fish' : goodsCategory === 'Предмети' ? 'loot' : null;
-                const bulkItems = bulkKind ? visibleGoods : [];
-                const bulkTotal = bulkItems.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
-                // Бурштинові вироби залишаються окремою категорією та не входять у загальний продаж.
-                const allSellableGoods = goods.filter(item => item.kind !== 'amberProduct');
+                // На центральному ринку продаються лише здобуті знахідки, риба та живність; готові вироби не приймаються.
+                const allSellableGoods = goods;
                 const allSellableCount = allSellableGoods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                 const allSellableTotal = allSellableGoods.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
                 return !goodsCategory ? <>
@@ -430,7 +433,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                   {allSellableCount > 0 && <div className="rounded-xl border border-emerald-300/30 bg-emerald-300/[.08] p-2.5">
                     <div className="mb-2 flex items-center justify-between gap-2 text-[10px]"><span className="font-bold text-emerald-100">Увесь дозволений товар · {allSellableCount} од.</span><b className="text-emerald-200">₴ {allSellableTotal.toLocaleString('uk-UA')}</b></div>
                     {bulkConfirmCategory === '__all__' ? <div className="grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => { const ok = onSellAllMarketGoods('all'); setBulkConfirmCategory(null); setStatus(ok ? 'Увесь дозволений товар продано.' : 'Не вдалося продати: товарів більше немає.'); setGoodsCategory(''); }} className="rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black">Підтвердити продаж усього</button>
+                      <button type="button" onClick={() => { const ok = onSellAllMarketGoods(); setBulkConfirmCategory(null); setStatus(ok ? 'Увесь дозволений товар продано.' : 'Не вдалося продати: товарів більше немає.'); setGoodsCategory(''); }} className="rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black">Підтвердити продаж усього</button>
                       <button type="button" onClick={() => setBulkConfirmCategory(null)} className="rounded-lg border border-white/20 px-3 py-2 text-[10px] font-bold">Скасувати</button>
                     </div> : <button type="button" onClick={() => setBulkConfirmCategory('__all__')} className="w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black">Продати все · ₴ {allSellableTotal.toLocaleString('uk-UA')}</button>}
                   </div>}
@@ -441,7 +444,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                         <span className="shrink-0 rounded-lg bg-amber-400/15 px-2.5 py-1 text-[10px] font-black text-amber-200">{countFor(group)}</span>
                       </button>
                     ))}
-                    {!goods.length && <p className="p-3 text-center text-xs text-white/60">Поки що немає товарів для продажу. Мутанти, карти, золоті монети й бурштин не приймаються.</p>}
+                    {!goods.length && <p className="p-3 text-center text-xs text-white/60">Поки що немає товарів для продажу. Мутанти, карти, золоті монети та готові вироби не приймаються.</p>}
                   </div>
                   <button type="button" onClick={() => { setShowGoods(false); setGoodsCategory(''); setSelected(null); setShowRumor(false); setStoryNode(null); setShowRareOffers(false); setStatus(''); setStep(0); }} className="w-full rounded-lg border border-amber-200/30 bg-amber-100/[.06] px-3 py-2.5 text-[10px] font-black text-amber-100">← Назад до меню торгівлі</button>
                 </> : <>
@@ -449,15 +452,8 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                     <b className="text-xs text-amber-100">{selectedGroup?.label ?? goodsCategory}</b>
                     <button type="button" onClick={() => { setGoodsCategory(''); setBulkConfirmCategory(null); }} className="rounded-lg border border-white/20 px-3 py-1.5 text-[10px] font-bold text-white">← Категорії</button>
                   </div>
-                  {bulkKind && bulkItems.length > 0 && <div className="rounded-xl border border-emerald-300/25 bg-emerald-300/[.07] p-2.5">
-                    <div className="mb-2 flex items-center justify-between gap-2 text-[10px]"><span className="font-bold text-emerald-100">Оптова здача · {bulkItems.length} од.</span><b className="text-emerald-200">₴ {bulkTotal}</b></div>
-                    {bulkConfirmCategory === goodsCategory ? <div className="grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => { const ok = onSellAllMarketGoods(bulkKind); setBulkConfirmCategory(null); setStatus(ok ? 'Усю категорію продано оптом.' : 'Не вдалося продати: товарів більше немає.'); }} className="rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black">Підтвердити продаж</button>
-                      <button type="button" onClick={() => setBulkConfirmCategory(null)} className="rounded-lg border border-white/20 px-3 py-2 text-[10px] font-bold">Скасувати</button>
-                    </div> : <button type="button" onClick={() => setBulkConfirmCategory(goodsCategory)} className="w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black">Продати все оптом</button>}
-                  </div>}
                   <div className="max-h-[22dvh] space-y-1.5 overflow-y-auto">
-                    {visibleGoods.length ? visibleGoods.map(item => <button key={item.kind + ':' + item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}{item.kind === 'inventory' ? '/шт.' : ''}</b></button>) : <p className="p-3 text-center text-xs text-white/60">У цій категорії зараз немає товарів.</p>}
+                    {visibleGoods.length ? visibleGoods.map(item => <button key={item.kind + ':' + item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}</b></button>) : <p className="p-3 text-center text-xs text-white/60">У цій категорії зараз немає товарів.</p>}
                   </div>
                   <button type="button" onClick={() => { setGoodsCategory(''); setBulkConfirmCategory(null); }} className="w-full rounded-lg border border-amber-200/30 bg-amber-100/[.06] px-3 py-2.5 text-[10px] font-black text-amber-100">← Назад до категорій</button>
                 </>;

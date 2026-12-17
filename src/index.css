@@ -3639,3 +3639,22 @@ html, body, #root {
 @media (prefers-reduced-motion: reduce) {
   .inventory-category-tile, .inventory-subcategory-chip, .inventory-content button { transition: none !important; }
 }
+
+
+/* Central Market: keep the location photo visible beneath its dialogue UI. */
+#root .city-market-photo-scene {
+  isolation: isolate;
+}
+#root .city-market-photo-scene > img {
+  z-index: 0;
+}
+#root .city-market-photo-scene .market-trading-screen {
+  z-index: 20 !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+#root .city-market-photo-scene .market-trading-screen::before,
+#root .city-market-photo-scene .market-trading-screen::after {
+  content: none !important;
+  display: none !important;
+}

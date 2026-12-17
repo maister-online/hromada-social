@@ -80,7 +80,7 @@ interface CityViewProps {
   onExchangeAmberRaw: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
   onStartAmberProduction: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
   onCollectAmberProduct: (jobUid: string) => boolean;
-  onSellAllMarketGoods: (kind: 'fish' | 'loot' | 'all') => boolean;
+  onSellAllMarketGoods: () => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
   onBuyVehicle: (vehicleId: string) => boolean;
@@ -311,7 +311,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
               <X className="h-5 w-5" />
             </button>
           </div>
-          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellWildlife={onSellMarketWildlife} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onSellAmberProduct={onSellAmberProduct} onSellAllMarketGoods={onSellAllMarketGoods} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
+          <MarketTrading gameState={gameState} onSellFish={onSellMarketFish} onSellWildlife={onSellMarketWildlife} onSellLoot={onSellMarketLoot} onSellInventory={onSellMarketInventory} onSellAmberRaw={onSellAmberRaw} onSellAllMarketGoods={onSellAllMarketGoods} onBuyMarketLoot={onBuyMarketLoot} onUpdateThiefDailyStock={onUpdateThiefDailyStock} onClose={() => setActiveId(null)} />
         </section>
       ) : activePlace?.id === 'shop' ? (
         <UniversalStore
