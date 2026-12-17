@@ -63,12 +63,12 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Vite-generated assets include a content hash in their filename. Their URL
-// changes whenever their contents change, so they are safe to retain across
-// deployments and avoid downloading unchanged code/media again.
-function isContentHashedAsset(url) {
+// Reuse only artwork and media between app versions. JavaScript, CSS and fonts
+// are deliberately not migrated: an older visual system must never survive an
+// update and compete with the current interface styles.
+function isReusableMediaAsset(url) {
   const pathname = new URL(url).pathname;
-  return /-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2?|webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm)$/i.test(pathname);
+  return /\.(?:webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm)$/i.test(pathname);
 }
 
 self.addEventListener('activate', (event) => {
@@ -76,9 +76,8 @@ self.addEventListener('activate', (event) => {
     const names = await caches.keys();
     const currentAssets = await caches.open(ASSET_CACHE);
 
-    // Carry forward only content-addressed files. Public files with stable
-    // names are deliberately not migrated, so changed photos/audio/models are
-    // fetched from the current deployment instead of serving stale content.
+    // Carry forward only image/audio/video/3D media so offline location artwork
+    // remains available. Old scripts, stylesheets and fonts are never reused.
     const previousAssetCaches = names.filter((name) =>
       name.startsWith(CACHE_PREFIX + 'assets-') && name !== ASSET_CACHE
     );
@@ -95,7 +94,7 @@ self.addEventListener('activate', (event) => {
     for (const cacheName of previousAssetCaches) {
       const previous = await caches.open(cacheName);
       for (const request of await previous.keys()) {
-        if (!isContentHashedAsset(request.url) || await currentAssets.match(request)) continue;
+        if (!isReusableMediaAsset(request.url) || await currentAssets.match(request)) continue;
         const response = await previous.match(request);
         const bytes = response ? await getAssetSize(response) : 0;
         if (!response || !Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_ENTRY_BYTES) continue;
