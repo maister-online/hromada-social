@@ -3519,3 +3519,31 @@ html, body, #root {
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window .rounded-lg.border :is(b,p,span) {
   color: #e2e6e8 !important;
 }
+
+
+/* GLOBAL FIX: the shared window-photo asset must never cover a location scene.
+   Keep scene photography owned by each location component; use solid window
+   surfaces and transparent full-screen backdrops throughout the game. */
+:root {
+  --dp-window-photo: none !important;
+  --dp-window-photo-overlay: transparent !important;
+}
+#root .dp-chapel-discovery,
+#root .detector-result-backdrop,
+#root .detector-digging-backdrop {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+}
+#root .detector-result-window,
+#root .dp-chapel-discovery > [role="dialog"] {
+  background: linear-gradient(155deg, rgba(37, 32, 25, .96), rgba(13, 12, 10, .98)) !important;
+  background-image: none !important;
+}
+#root .market-trading-screen,
+#root .universal-store-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
