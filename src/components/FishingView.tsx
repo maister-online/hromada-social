@@ -1191,6 +1191,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
         );
         return;
       }
+      if (rod.type === 'spinning' && bait.category !== 'lure') {
+        setStatusMsg('Для спінінга потрібна штучна приманка. Оберіть її у вкладці «Приманка».');
+        return;
+      }
       const qty = gameState.baitInventory[bait.id] ?? 0;
       if (!isRecast && qty <= 0) {
         setStatusMsg('Закінчилась вибрана наживка! Оберіть іншу в меню або купіть у Бункері.');
