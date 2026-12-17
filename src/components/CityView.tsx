@@ -14,6 +14,11 @@ type PlaceId =
 
 type CafeDialogue = { id: number; name: string; text: string; x: number; y: number; width: number; height: number };
 type CafeDrag = { id: number; mode: 'move' | 'resize'; startX: number; startY: number; startLeft: number; startTop: number; startWidth: number; startHeight: number };
+type RestaurantPanel = { id: number; title: string; content: string; x: number; y: number; width: number; height: number };
+const DEFAULT_RESTAURANT_PANELS: RestaurantPanel[] = [
+  { id: 1, title: 'Щоденні замовлення', content: 'Тут з’являтимуться щоденні замовлення ресторану.', x: 3, y: 62, width: 45, height: 30 },
+  { id: 2, title: 'Завдання на вилов', content: 'Тут будуть завдання на вилов риби та іншої здобичі.', x: 52, y: 62, width: 45, height: 30 },
+];
 
 const DEFAULT_CAFE_DIALOGUES: CafeDialogue[] = [
   { id: 1, name: '', text: '', x: 3, y: 64, width: 44, height: 25 },
@@ -111,6 +116,33 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
   const mapRef = useRef<HTMLElement | null>(null);
   const activePlace = places.find((place) => place.id === activeId);
   const [cafeEditorOpen, setCafeEditorOpen] = useState(false);
+  const [restaurantEditorOpen, setRestaurantEditorOpen] = useState(false);
+  const [restaurantPanels, setRestaurantPanels] = useState<RestaurantPanel[]>(() => {
+    try {
+      const saved = localStorage.getItem('wild-polissia-restaurant-panels-v1');
+      if (!saved) return DEFAULT_RESTAURANT_PANELS;
+      const parsed: unknown = JSON.parse(saved);
+      return Array.isArray(parsed) && parsed.length === 2 && parsed.every((item) => item && typeof item === 'object' && typeof item.id === 'number' && typeof item.title === 'string' && typeof item.content === 'string' && [item.x, item.y, item.width, item.height].every((value) => typeof value === 'number' && Number.isFinite(value))) ? parsed as RestaurantPanel[] : DEFAULT_RESTAURANT_PANELS;
+    } catch { return DEFAULT_RESTAURANT_PANELS; }
+  });
+  const restaurantDragRef = useRef<CafeDrag | null>(null);
+  useEffect(() => { try { localStorage.setItem('wild-polissia-restaurant-panels-v1', JSON.stringify(restaurantPanels)); } catch { /* storage may be unavailable */ } }, [restaurantPanels]);
+  const startRestaurantPanelInteraction = (id: number, mode: 'move' | 'resize', event: React.PointerEvent<HTMLElement>) => {
+    if (!restaurantEditorOpen) return;
+    event.preventDefault(); event.stopPropagation();
+    const panel = restaurantPanels.find((item) => item.id === id); if (!panel) return;
+    restaurantDragRef.current = { id, mode, startX: event.clientX, startY: event.clientY, startLeft: panel.x, startTop: panel.y, startWidth: panel.width, startHeight: panel.height };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveRestaurantPanelInteraction = (event: React.PointerEvent<HTMLElement>) => {
+    const drag = restaurantDragRef.current; if (!restaurantEditorOpen || !drag) return;
+    const dx = (event.clientX - drag.startX) / window.innerWidth * 100; const dy = (event.clientY - drag.startY) / window.innerHeight * 100;
+    setRestaurantPanels((current) => current.map((panel) => {
+      if (panel.id !== drag.id) return panel;
+      if (drag.mode === 'move') return { ...panel, x: Math.max(0, Math.min(100 - panel.width, drag.startLeft + dx)), y: Math.max(8, Math.min(100 - panel.height, drag.startTop + dy)) };
+      return { ...panel, width: Math.max(24, Math.min(70, 100 - panel.x, drag.startWidth + dx)), height: Math.max(14, Math.min(55, 100 - panel.y, drag.startHeight + dy)) };
+    }));
+  };
 
   const [cafeDialogues, setCafeDialogues] = useState<CafeDialogue[]>(() => {
     try {
@@ -368,6 +400,20 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
         </section>
       ) : activePlace?.id === 'restaurant' ? (
         <section className="city-restaurant-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Ресторан Рокитного">
+          <div className="pointer-events-none absolute inset-0 z-20 touch-none" onPointerMove={moveRestaurantPanelInteraction} onPointerUp={() => { restaurantDragRef.current = null; }} onPointerCancel={() => { restaurantDragRef.current = null; }}>
+            {restaurantPanels.map((panel) => (
+              <article key={panel.id} className="pointer-events-auto absolute flex flex-col overflow-hidden rounded-xl border-2 border-[#9b7545]/90 bg-[linear-gradient(145deg,rgba(255,248,222,.97),rgba(224,199,151,.95))] text-[#392719] shadow-[0_8px_28px_rgba(0,0,0,.55),inset_0_0_0_2px_rgba(255,255,255,.5)]" style={{ left: panel.x + "%", top: panel.y + "%", width: panel.width + "%", height: panel.height + "%" }}>
+                <div className={"flex min-h-9 items-center justify-between gap-2 border-b border-[#8a6339]/45 bg-[#79532f]/15 px-2.5 py-1.5 " + (restaurantEditorOpen ? "cursor-move touch-none" : "")}>
+                  {restaurantEditorOpen ? <input aria-label={"Назва вікна ресторану " + panel.id} value={panel.title} onChange={(event) => setRestaurantPanels((items) => items.map((item) => item.id === panel.id ? { ...item, title: event.target.value } : item))} className="min-w-0 flex-1 bg-transparent text-xs font-black outline-none placeholder:text-[#735b3e]" placeholder="Назва вікна" /> : <h3 className="truncate text-xs font-black">{panel.title}</h3>}
+                  {restaurantEditorOpen && <span onPointerDown={(event) => startRestaurantPanelInteraction(panel.id, "move", event)} className="shrink-0 cursor-move touch-none text-[9px] font-bold uppercase tracking-wider text-[#755432]">Перетягни</span>}
+                </div>
+                <div className="min-h-0 flex-1 p-2.5">
+                  {restaurantEditorOpen ? <textarea aria-label={"Вміст вікна ресторану " + panel.id} value={panel.content} onChange={(event) => setRestaurantPanels((items) => items.map((item) => item.id === panel.id ? { ...item, content: event.target.value } : item))} className="h-full w-full resize-none bg-transparent text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed outline-none placeholder:text-[#735b3e]" placeholder="Вміст вікна" /> : <p className="whitespace-pre-wrap text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed">{panel.content}</p>}
+                </div>
+                {restaurantEditorOpen && <button type="button" aria-label="Змінити розмір вікна ресторану" onPointerDown={(event) => startRestaurantPanelInteraction(panel.id, "resize", event)} className="absolute bottom-0 right-0 flex h-7 w-7 touch-none cursor-nwse-resize items-end justify-end bg-[#79532f]/20 p-1 text-[#684827]"><span className="text-lg font-black leading-none">⌟</span></button>}
+              </article>
+            ))}
+          </div>
           {!restaurantImageFailed ? (
             <img
               src={RESTAURANT_IMAGE_URL}
@@ -387,6 +433,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </div>
           )}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 bg-gradient-to-b from-black/75 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
+            <button type="button" onClick={() => { setRestaurantEditorOpen((open) => !open); restaurantDragRef.current = null; }} className="pointer-events-auto absolute right-16 top-[max(12px,env(safe-area-inset-top))] rounded-lg border border-amber-100/35 bg-black/65 px-3 py-2 text-[10px] font-black text-amber-50 shadow-lg backdrop-blur-sm sm:right-20 sm:top-5">{restaurantEditorOpen ? "Готово" : "Редагувати вікна"}</button>
             <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/70 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
               <h2 className="text-base font-black">Ресторан</h2>
