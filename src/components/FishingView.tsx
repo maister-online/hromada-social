@@ -342,6 +342,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const [fishingDepthM, setFishingDepthM] = useState(1.8);
   const [bottomLock, setBottomLock] = useState(false);
   const [isAimingRecast, setIsAimingRecast] = useState(false);
+  const [backdropFailed, setBackdropFailed] = useState(false);
   const [aimBlockedByShore, setAimBlockedByShore] = useState(false);
   const [dragLevel, setDragLevel] = useState(5); // 1..10 friction brake
   const [tensionRatio, setTensionRatio] = useState(0);
@@ -1569,11 +1570,15 @@ export const FishingView: React.FC<FishingViewProps> = ({
   return (
     <div className="game-viewport dp-fishing-screen relative w-screen h-screen overflow-hidden bg-[#060b09] select-none">
       {/* Real Location Photo Backdrop when configured */}
-      {location.backdropPhotoUrl && (
+      {location.backdropPhotoUrl && !backdropFailed && (
         <img
           src={location.backdropPhotoUrl}
           alt={location.name}
           referrerPolicy="no-referrer"
+          onError={() => {
+            setBackdropFailed(true);
+            sceneRef.current?.useProceduralBackdrop();
+          }}
           style={{ filter: `brightness(${photoBrightness})` }}
           className="fixed inset-0 w-full h-full object-cover object-center z-0 pointer-events-none select-none"
           draggable={false}
