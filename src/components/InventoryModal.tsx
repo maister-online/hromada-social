@@ -128,6 +128,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const [gearFilter, setGearFilter] = useState<'all' | 'detector' | 'magnet'>('all');
   const [selectedRodType, setSelectedRodType] = useState<RodType | null>(null);
   const [activeEquipmentComponent, setActiveEquipmentComponent] = useState<string | null>(null);
+  // A saved equipped feeder is authoritative if an older save omitted it from ownedFeederIds.
+  const ownedFeederIds = [...new Set([...(gameState.ownedFeederIds ?? []), gameState.equippedFeederId])]
+    .filter((id) => id === 'feeder_spring' || id === 'feeder_mesh');
 
   const amberPieces = gameState.amberRawFinds ?? [];
   const amberWeightTotal = amberPieces.reduce((sum, piece) => sum + (Number(piece.weightG) || 0), 0);
@@ -460,7 +463,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           <div className="overflow-hidden rounded-lg border border-white/10">
                             <div className="bg-black/20 px-3 py-2.5 text-xs font-semibold text-slate-100">Годівниця</div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-white/10 p-2">
-                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && gameState.ownedFeederIds.includes(item.id)).map((item) => {
+                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && ownedFeederIds.includes(item.id)).map((item) => {
                                 const active = gameState.equippedFeederId === item.id;
                                 return (
                                   <button key={item.id} type="button" onClick={() => onEquipFeeder(item.id)} aria-pressed={active}
@@ -470,7 +473,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                                   </button>
                                 );
                               })}
-                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && gameState.ownedFeederIds.includes(item.id)).length === 0 && (
+                              {FEEDERS.filter((item) => ['feeder_spring', 'feeder_mesh'].includes(item.id) && ownedFeederIds.includes(item.id)).length === 0 && (
                                 <p className="col-span-full p-2 text-xs text-slate-400">Придбаних годівниць немає. Купівля доступна тільки в магазині.</p>
                               )}
                             </div>
@@ -669,7 +672,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">Годівниця</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && gameState.ownedFeederIds.includes(f.id)).map((f) => {
+                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && ownedFeederIds.includes(f.id)).map((f) => {
                   const active = gameState.equippedFeederId === f.id;
                   return (
                     <button key={f.id} type="button" onClick={() => onEquipFeeder(f.id)} aria-pressed={active}
@@ -683,7 +686,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     </button>
                   );
                 })}
-                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && gameState.ownedFeederIds.includes(f.id)).length === 0 && (
+                {FEEDERS.filter((f) => ['feeder_spring', 'feeder_mesh'].includes(f.id) && ownedFeederIds.includes(f.id)).length === 0 && (
                   <p className="col-span-full rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-400">У рюкзаку немає придбаних годівниць. Придбати їх можна тільки в магазині.</p>
                 )}
               </div>
