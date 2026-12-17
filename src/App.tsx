@@ -2091,18 +2091,18 @@ export default function App() {
       const item = FEEDERS.find((f) => f.id === feederId);
       if (!item) return;
       const cur = stateRef.current;
-      const owned = cur.ownedFeederIds.includes(feederId);
+      const owned = cur.ownedFeederIds.includes(feederId) || cur.equippedFeederId === feederId;
       if (!owned && cur.credits < item.price) return;
 
       audioEngine.playCoin();
       showToast(owned ? `Встановлено: ${item.name}` : `Куплено годівницю: ${item.name}`);
       setGameState((prev) => {
-        const has = prev.ownedFeederIds.includes(feederId);
+        const has = prev.ownedFeederIds.includes(feederId) || prev.equippedFeederId === feederId;
         if (!has && prev.credits < item.price) return prev;
         return {
           ...prev,
           credits: has ? prev.credits : prev.credits - item.price,
-          ownedFeederIds: has ? prev.ownedFeederIds : [...prev.ownedFeederIds, feederId],
+          ownedFeederIds: [...new Set([...prev.ownedFeederIds, feederId])],
           equippedFeederId: feederId,
         };
       });
