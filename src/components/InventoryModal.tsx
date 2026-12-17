@@ -269,7 +269,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           ) : items.map((item) => (
             <button key={item.id} type="button" onClick={() => onChoose(item.id)} aria-pressed={equippedId === item.id}
               className={`rounded-lg border p-2.5 text-left text-xs ${equippedId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-              {item.name} {equippedId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+              {item.name} {equippedId === item.id ? '· ВСТАНОВЛЕНО' : '· ВСТАНОВИТИ'}
             </button>
           ))}
         </div>
@@ -431,9 +431,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <p className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-400">У рюкзаку немає придбаних вудок цього типу.</p>
                   )}
 
-                  {RODS.some((rod) => rod.id === gameState.equippedRodId && rod.type === selectedRodType) && (
+                  {RODS.some((rod) => rod.type === selectedRodType && gameState.ownedRodIds.includes(rod.id)) && (
                     <div className="space-y-3 rounded-xl border border-emerald-400/20 bg-[#07100c] p-4">
-                      <h3 className="text-sm font-bold text-emerald-200">Складові встановленої вудки</h3>
+                      <h3 className="text-sm font-bold text-emerald-200">Налаштування комплекту</h3>
                       {renderEquipmentOptions('reel', 'Котушка', REELS.filter((item) => gameState.ownedReelIds.includes(item.id)), gameState.equippedReelId, onEquipReel)}
                       {renderEquipmentOptions('line', 'Волосінь', LINES.filter((item) => gameState.ownedLineIds.includes(item.id)), gameState.equippedLineId, onEquipLine)}
                       {selectedRodType === 'float' && (
