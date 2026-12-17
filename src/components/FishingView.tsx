@@ -24,6 +24,8 @@ import {
   FEEDERS,
   FEEDER_MAP,
   FISH_MAP,
+  HOOKS,
+  SINKERS,
   FISH_SPECIES,
   FLAVORINGS,
   FLAVORING_MAP,
@@ -93,6 +95,8 @@ type RigTab =
   | 'line'
   | 'float'
   | 'rigs'
+  | 'hook'
+  | 'sinker'
   | 'flavor_acc'
   | 'bait'
   | 'groundbait';
@@ -118,6 +122,8 @@ interface FishingViewProps {
   onSelectLine: (lineId: string) => void;
   onSelectFloat: (floatId: string) => void;
   onSelectFeeder: (feederId: string) => void;
+  onSelectHook: (hookId: string) => void;
+  onSelectSinker: (sinkerId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
   onOpenQuests: () => void;
@@ -146,6 +152,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onSelectLine,
   onSelectFloat,
   onSelectFeeder,
+  onSelectHook,
+  onSelectSinker,
   onSelectFlavoring,
   onDamageTackle,
   onOpenQuests,
@@ -1701,7 +1709,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('bait'); setBaitFilter(rod.type === 'spinning' ? 'lure' : 'all'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Наживка · {bait.name}</button>
+              <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('bait'); setBaitFilter('all'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Наживка · {bait.name}</button>
               <button type="button" disabled={phase !== 'IDLE'} onClick={() => { setShowLocationMenu(false); setRigTab('groundbait'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold disabled:opacity-50">Прикормка · {activeGbDef?.name ?? (activeGb ? 'Активна' : 'обрати')}</button>
               {energyQty > 0 && !isEnergyActive && <button type="button" onClick={() => { onUseConsumable('energy_stalker'); setShowLocationMenu(false); }} className="btn-tactile btn-field min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold">Енергетик ({energyQty})</button>}
               <button type="button" onClick={() => { setShowLocationMenu(false); setRigTab('rod'); setShowRigDrawer(true); }} className="btn-tactile btn-field min-h-[48px] rounded-xl px-3 text-left text-sm font-semibold"><Wrench className="mr-2 inline h-4 w-4 text-sky-300" />Екіпіровка</button>
@@ -2085,6 +2093,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   { id: 'line', label: 'Волосінь' },
                   ...(rod.type === 'float' ? [{ id: 'float' as RigTab, label: 'Поплавок' }] : []),
                   ...(rod.type === 'feeder' ? [{ id: 'rigs' as RigTab, label: 'Годівниця' }] : []),
+                  ...(rod.type !== 'spinning' ? [{ id: 'hook' as RigTab, label: 'Гачок' }, { id: 'sinker' as RigTab, label: 'Грузило' }] : []),
                   { id: 'flavor_acc', label: 'Ароматизатор' },
                   { id: 'bait', label: 'Наживка / приманка' },
                   ...(rod.type !== 'spinning' ? [{ id: 'groundbait' as RigTab, label: 'Прикормка' }] : []),
@@ -2270,6 +2279,28 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
+              {rigTab === 'hook' && rod.type !== 'spinning' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)).map((item) => {
+                    const active = gameState.equippedHookId === item.id;
+                    return <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectHook(item.id)} className={active ? 'rounded-xl border border-emerald-400/60 bg-emerald-950/40 p-3 text-left text-xs text-emerald-200 disabled:opacity-50' : 'rounded-xl border border-white/10 bg-[#09120e] p-3 text-left text-xs text-slate-200 disabled:opacity-50'}>
+                      <span className="block font-bold">{item.name}</span><span className="mt-1 block text-[10px]">{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
+                    </button>;
+                  })}
+                </div>
+              )}
+
+              {rigTab === 'sinker' && rod.type !== 'spinning' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)).map((item) => {
+                    const active = gameState.equippedSinkerId === item.id;
+                    return <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectSinker(item.id)} className={active ? 'rounded-xl border border-emerald-400/60 bg-emerald-950/40 p-3 text-left text-xs text-emerald-200 disabled:opacity-50' : 'rounded-xl border border-white/10 bg-[#09120e] p-3 text-left text-xs text-slate-200 disabled:opacity-50'}>
+                      <span className="block font-bold">{item.name}</span><span className="mt-1 block text-[10px]">{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
+                    </button>;
+                  })}
+                </div>
+              )}
+
               {rigTab === 'float' && rod.type === 'float' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {FLOATS.filter((f) => gameState.ownedFloatIds.includes(f.id)).map((item) => {
@@ -2294,7 +2325,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                             />
                             {item.name}
                           </span>
-                          {active && <Check className="w-4 h-4 text-amber-300" />}
+                          <span className="text-[10px] font-bold text-amber-300">{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
                         </div>
                         <div className="text-[11px] text-slate-400 mt-1">
                           Чутливість +{Math.round(item.biteSensitivityBonus * 100)}%
