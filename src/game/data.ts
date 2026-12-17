@@ -574,7 +574,7 @@ export const GROUNDBAITS: GroundbaitDef[] = [
   {
     id: 'gb_universal',
     name: 'Прикормка «Поліський мікс»',
-    pricePerPack: 65,
+    pricePerPack: 130,
     packSize: 3,
     biteRateBoost: 0.35,
     weightBoost: 0.1,
@@ -585,7 +585,7 @@ export const GROUNDBAITS: GroundbaitDef[] = [
   {
     id: 'gb_carp',
     name: 'Прикормка «Короп-Ваніль»',
-    pricePerPack: 110,
+    pricePerPack: 220,
     packSize: 3,
     biteRateBoost: 0.45,
     weightBoost: 0.25,
@@ -596,7 +596,7 @@ export const GROUNDBAITS: GroundbaitDef[] = [
   {
     id: 'gb_predator',
     name: 'Кров’яний атрактант «Хижак»',
-    pricePerPack: 150,
+    pricePerPack: 300,
     packSize: 3,
     biteRateBoost: 0.4,
     weightBoost: 0.22,
@@ -607,7 +607,7 @@ export const GROUNDBAITS: GroundbaitDef[] = [
   {
     id: 'gb_anomaly',
     name: 'Ізотопна прикормка «Маяк-9»',
-    pricePerPack: 270,
+    pricePerPack: 540,
     packSize: 3,
     biteRateBoost: 0.5,
     weightBoost: 0.3,
@@ -619,12 +619,12 @@ export const GROUNDBAITS: GroundbaitDef[] = [
 
 export const KEEPNET_UPGRADES: GearUpgradeDef[] = [
   { level: 1, name: 'Брезентовий садок (15 кг)', capacityKg: 15, price: 0, description: 'Базовий садок для перших виходів.' },
-  { level: 2, name: 'Прогумований садок (35 кг)', capacityKg: 35, price: 450, description: 'Міцна сітка для тривалого лову звичайної риби та живності.' },
-  { level: 3, name: 'Титанова сітка (70 кг)', capacityKg: 70, price: 1200, description: 'Посилений садок для важких трофеїв і великої кількості улову.' },
-  { level: 4, name: 'Кріо-контейнер бункера (140 кг)', capacityKg: 140, price: 2550, description: 'Герметичний контейнер для великого змішаного улову.' },
-  { level: 5, name: 'Промисловий садок (220 кг)', capacityKg: 220, price: 5250, description: 'Посилена конструкція для тривалих експедицій.' },
-  { level: 6, name: 'Експедиційний контейнер (350 кг)', capacityKg: 350, price: 10500, description: 'Великий контейнер для риби, раків, комах і поліської фауни.' },
-  { level: 7, name: 'Арктичний контейнер (500 кг)', capacityKg: 500, price: 19000, description: 'Максимальна місткість для найдовших експедицій.' },
+  { level: 2, name: 'Прогумований садок (35 кг)', capacityKg: 35, price: 1600, description: 'Міцна сітка для тривалого лову звичайної риби та живності.' },
+  { level: 3, name: 'Титанова сітка (70 кг)', capacityKg: 70, price: 4200, description: 'Посилений садок для важких трофеїв і великої кількості улову.' },
+  { level: 4, name: 'Кріо-контейнер бункера (140 кг)', capacityKg: 140, price: 8950, description: 'Герметичний контейнер для великого змішаного улову.' },
+  { level: 5, name: 'Промисловий садок (220 кг)', capacityKg: 220, price: 18400, description: 'Посилена конструкція для тривалих експедицій.' },
+  { level: 6, name: 'Експедиційний контейнер (350 кг)', capacityKg: 350, price: 36750, description: 'Великий контейнер для риби, раків, комах і поліської фауни.' },
+  { level: 7, name: 'Арктичний контейнер (500 кг)', capacityKg: 500, price: 66500, description: 'Максимальна місткість для найдовших експедицій.' },
 ];
 
 // ПЕРСОНАЖІ БУНКЕРА (4 сталкери на локації «Бункер Рокитне»)
@@ -856,7 +856,7 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
   {
     id: 'bundle_poacher',
     name: 'Набір «Мішечок рибака»',
-    price: 330,
+    price: 560,
     tag: 'Вигідна закупівля (-20%)',
     description: '12 шт. Живця + 15 шт. Гнойового черв’яка + 10 шт. Мотиля.',
     baits: { minnow: 12, worm: 15, bloodworm: 10 },
@@ -864,7 +864,7 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
   {
     id: 'bundle_carp_pro',
     name: 'Короповий набір «Солодке дно»',
-    price: 410,
+    price: 695,
     tag: 'Для великої мирної риби',
     description: '12 шт. Бойлів + 12 шт. Пелетсу + 15 шт. Вареного гороху + 2 пачки «Короп-Ваніль».',
     baits: { boilies: 12, pellets: 12, boiled_pea: 15 },
@@ -873,7 +873,7 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
   {
     id: 'bundle_groundbait',
     name: 'Прикормковий мікс «Три стихії»',
-    price: 310,
+    price: 525,
     tag: 'Підкормка для точок',
     description: '2 пачки «Поліського міксу» + 2 пачки «Короп-Ваніль».',
     groundbaits: { gb_universal: 2, gb_carp: 2 },
@@ -881,7 +881,7 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
   {
     id: 'bundle_anomaly',
     name: 'Контрабанда «Зона-Профі»',
-    price: 600,
+    price: 1020,
     tag: 'Рідкісний товар',
     description: '6 шт. Аномального біо-реагенту + 1 пачка ізотопної прикормки «Маяк-9».',
     baits: { anomaly_paste: 6 },
@@ -890,7 +890,7 @@ export const MARKET_BUNDLES: MarketBundleDef[] = [
   {
     id: 'bundle_survival',
     name: 'Польовий пайок сталкера',
-    price: 360,
+    price: 610,
     tag: 'Провізія та енергія',
     description: '1 Енергетик «Сталкер» зі знижкою.',
     consumables: { energy_stalker: 1 },
