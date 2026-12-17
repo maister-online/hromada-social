@@ -3926,3 +3926,50 @@ html, body, #root {
   color: #e2e7ea !important;
   border-color: rgba(190,200,207,.58) !important;
 }
+
+
+/* BACKPACK: the fixed viewport wrapper is only a click-to-close hit area.
+   It must never paint a second full-screen panel over the active location. */
+#root .dp-inventory-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Final backpack-only palette enforcement. Replace legacy green and brown
+   utility fills on every control/state with the same worn steel surface. */
+#root .dp-inventory-screen button,
+#root .dp-inventory-screen [role="button"] {
+  color: #e0e5e8 !important;
+  border-color: rgba(166,177,185,.62) !important;
+  background:
+    repeating-linear-gradient(100deg,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,rgba(255,255,255,.12),transparent 42%),
+    linear-gradient(145deg,#59636b 0%,#343c43 42%,#171d22 100%) !important;
+}
+#root .dp-inventory-screen button :is(svg,span,strong,small),
+#root .dp-inventory-screen [role="button"] :is(svg,span,strong,small) {
+  color: #e0e5e8 !important;
+}
+#root .dp-inventory-screen button:disabled,
+#root .dp-inventory-screen [role="button"][aria-disabled="true"] {
+  color: #929ba1 !important;
+  border-color: rgba(140,150,157,.28) !important;
+  background: linear-gradient(145deg,#30373c,#171c20) !important;
+  opacity: .58;
+}
+#root .dp-inventory-screen .inventory-modal-window > :first-child {
+  color: #e2e7ea !important;
+  border-bottom-color: rgba(190,200,207,.58) !important;
+  background:
+    repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,rgba(255,255,255,.12),transparent 42%),
+    linear-gradient(145deg,#626c74 0%,#394249 42%,#1a2025 100%) !important;
+}
+#root .dp-inventory-screen :is(.text-emerald-300,.text-emerald-200,.text-emerald-100,
+  .text-green-300,.text-green-200,.text-green-100,.text-amber-300,.text-amber-200,
+  .text-amber-100,.text-yellow-300,.text-yellow-200,.text-orange-300) {
+  color: #d4dbe0 !important;
+}
