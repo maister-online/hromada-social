@@ -402,7 +402,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
         </section>
       ) : activePlace?.id === 'restaurant' ? (
         <section className="city-restaurant-photo-scene fixed inset-0 z-40 overflow-hidden bg-[#080706]" aria-label="Ресторан Рокитного">
-          <div className="pointer-events-none absolute inset-0 z-20 touch-none" onPointerMove={moveRestaurantPanelInteraction} onPointerUp={() => { restaurantDragRef.current = null; }} onPointerCancel={() => { restaurantDragRef.current = null; }}>
+          <div className="pointer-events-none absolute inset-0 z-20" onPointerMove={moveRestaurantPanelInteraction} onPointerUp={() => { restaurantDragRef.current = null; }} onPointerCancel={() => { restaurantDragRef.current = null; }}>
             {restaurantPanels.map((panel) => (
               <article key={panel.id} className="pointer-events-auto absolute flex flex-col overflow-hidden rounded-xl border-2 border-[#9b7545]/90 bg-[linear-gradient(145deg,rgba(255,248,222,.97),rgba(224,199,151,.95))] text-[#392719] shadow-[0_8px_28px_rgba(0,0,0,.55),inset_0_0_0_2px_rgba(255,255,255,.5)]" style={{ left: panel.x + "%", top: panel.y + "%", width: panel.width + "%", height: panel.height + "%" }}>
                 <div className={"flex min-h-9 items-center justify-between gap-2 border-b border-[#8a6339]/45 bg-[#79532f]/15 px-2.5 py-1.5 " + (restaurantEditorOpen ? "cursor-move touch-none" : "")}>
