@@ -1498,13 +1498,18 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           const level = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
                           const current = DETECTOR_UPGRADES[level - 1];
                           const next = DETECTOR_UPGRADES[level];
+                          const ownsDetector = gameState.ownedGearIds.includes('gear_metal_detector');
                           return (
                             <>
                               <div>
                                 <h3 className="text-sm font-semibold text-amber-200">Покращення металошукача</h3>
-                                <p className="mt-1 text-xs text-slate-300">Поточний рівень: {current.name} · дальність {current.range} м · глибина до {current.maxDepth} · точність {Math.round(current.precision * 100)}%</p>
+                                {ownsDetector ? (
+                                  <p className="mt-1 text-xs text-slate-300">Поточний рівень: {current.name} · дальність {current.range} м · глибина до {current.maxDepth} · точність {Math.round(current.precision * 100)}%</p>
+                                ) : (
+                                  <p className="mt-1 text-xs text-amber-200/80">Спочатку придбай металошукач «Сталкер». Без приладу модернізація недоступна.</p>
+                                )}
                               </div>
-                              {next ? (
+                              {ownsDetector && next ? (
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                   <div className="min-w-0">
                                     <p className="text-sm font-bold text-slate-100">Наступний рівень: {next.name}</p>
@@ -1516,7 +1521,9 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                     {gameState.credits < next.price ? 'Не вистачає коштів' : 'Покращити'}
                                   </button>
                                 </div>
-                              ) : <p className="text-xs font-semibold text-emerald-300">Максимальний рівень металошукача.</p>}
+                              ) : ownsDetector ? (
+                                <p className="text-xs font-semibold text-emerald-300">Максимальний рівень металошукача.</p>
+                              ) : null}
                             </>
                           );
                         })()}
