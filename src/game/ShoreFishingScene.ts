@@ -206,7 +206,9 @@ export class ShoreFishingScene {
       this.phaseEnteredAt = this.clock.getElapsedTime();
       if (next.phase === 'FIGHTING') {
         // Start the visual retrieve at the real cast point; never teleport the float to the fish.
-        this.visualFightDistanceM = Math.max(next.castTargetDistanceM, next.fishDistanceM);
+        this.visualFightDistanceM = next.rodType === 'spinning'
+          ? next.fishDistanceM
+          : Math.max(next.castTargetDistanceM, next.fishDistanceM);
       }
     }
 
