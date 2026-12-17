@@ -206,15 +206,15 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       case 'equipment':
         return [gameState.equippedRodId, gameState.equippedReelId, gameState.equippedLineId, gameState.equippedFloatId, gameState.equippedFeederId === 'feeder_spring' ? gameState.equippedFeederId : '', gameState.equippedBaitId, gameState.equippedFlavoringId !== 'flav_none' ? gameState.equippedFlavoringId : ''].filter(Boolean).length + gameState.equippedGearIds.length;
       case 'rods':
-        return gameState.ownedRodIds.filter((id) => ['rod_bamboo', 'rod_spin'].includes(id)).length;
+        return gameState.ownedRodIds.filter((id) => RODS.some((item) => item.id === id)).length;
       case 'reels':
-        return gameState.ownedReelIds.filter((id) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(id)).length;
+        return gameState.ownedReelIds.filter((id) => REELS.some((item) => item.id === id)).length;
       case 'lines':
-        return gameState.ownedLineIds.filter((id) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(id)).length;
+        return gameState.ownedLineIds.filter((id) => LINES.some((item) => item.id === id)).length;
       case 'floats':
-        return gameState.ownedFloatIds.filter((id) => ['float_wood', 'float_night_glow'].includes(id)).length;
+        return gameState.ownedFloatIds.filter((id) => FLOATS.some((item) => item.id === id)).length;
       case 'rigs':
-        return (gameState.ownedFeederIds.includes('feeder_spring') ? 1 : 0);
+        return gameState.ownedFeederIds.filter((id) => FEEDERS.some((item) => item.id === id)).length;
       case 'baits':
         return Object.values(gameState.baitInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.flavoringInventory).reduce((sum, qty) => sum + qty, 0) + Object.values(gameState.groundbaitInventory).reduce((sum, qty) => sum + qty, 0);
       case 'lures':
@@ -418,10 +418,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'rods' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Вудки ({gameState.ownedRodIds.filter((id) => ['rod_bamboo', 'rod_spin'].includes(id)).length}/2)
+                Вудки ({gameState.ownedRodIds.filter((id) => RODS.some((item) => item.id === id)).length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id) && gameState.ownedRodIds.includes(r.id)).map((r) => {
+                {RODS.filter((r) => gameState.ownedRodIds.includes(r.id)).map((r) => {
                   const active = gameState.equippedRodId === r.id;
                   const broken = (gameState.itemDurability[r.id] ?? 100) <= 0;
                   return (
@@ -461,10 +461,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'reels' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Котушки ({gameState.ownedReelIds.filter((id) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(id)).length}/3)
+                Котушки ({gameState.ownedReelIds.filter((id) => REELS.some((item) => item.id === id)).length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id) && gameState.ownedReelIds.includes(r.id)).map((r) => {
+                {REELS.filter((r) => gameState.ownedReelIds.includes(r.id)).map((r) => {
                   const active = gameState.equippedReelId === r.id;
                   return (
                     <button
@@ -500,10 +500,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'lines' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Волосінь ({gameState.ownedLineIds.filter((id) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(id)).length}/3)
+                Волосінь ({gameState.ownedLineIds.filter((id) => LINES.some((item) => item.id === id)).length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {LINES.filter((l) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(l.id) && gameState.ownedLineIds.includes(l.id)).map((l) => {
+                {LINES.filter((l) => gameState.ownedLineIds.includes(l.id)).map((l) => {
                   const active = gameState.equippedLineId === l.id;
                   return (
                     <button
@@ -534,10 +534,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'floats' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">
-                Поплавки ({gameState.ownedFloatIds.filter((id) => ['float_wood', 'float_night_glow'].includes(id)).length}/2)
+                Поплавки ({gameState.ownedFloatIds.filter((id) => FLOATS.some((item) => item.id === id)).length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {FLOATS.filter((f) => ['float_wood', 'float_night_glow'].includes(f.id) && gameState.ownedFloatIds.includes(f.id)).map((f) => {
+                {FLOATS.filter((f) => gameState.ownedFloatIds.includes(f.id)).map((f) => {
                   const active = gameState.equippedFloatId === f.id;
                   return (
                     <button
@@ -579,7 +579,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">Годівниця</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {FEEDERS.filter((f) => f.id === 'feeder_spring' && gameState.ownedFeederIds.includes(f.id)).map((f) => {
+                {FEEDERS.filter((f) => gameState.ownedFeederIds.includes(f.id)).map((f) => {
                   const active = gameState.equippedFeederId === f.id;
                   return (
                     <button key={f.id} type="button" onClick={() => onEquipFeeder(f.id)}
