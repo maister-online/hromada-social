@@ -2100,7 +2100,8 @@ html, body, #root {
   outline-offset: 2px;
 }
 #root :is(.dp-title-screen,.dp-home-screen,.dp-city-screen,.dp-amber-screen,
-  .detector-game-screen,.polissia-map-interface,.gameclub-screen,) :is(button,[role="button"]) {
+  .detector-game-screen,.polissia-map-interface,.gameclub-screen
+) :is(button,[role="button"]) {
   -webkit-tap-highlight-color: rgba(230,199,127,.14);
 }
 @media (max-width: 520px) {
@@ -2122,7 +2123,8 @@ html, body, #root {
 }
 @media (prefers-reduced-motion: reduce) {
   #root :is(.dp-title-screen,.dp-home-screen,.dp-city-screen,.dp-amber-screen,
-    .detector-game-screen,.polissia-map-interface,.gameclub-screen,) :is(button,[role="button"]) {
+    .detector-game-screen,.polissia-map-interface,.gameclub-screen
+) :is(button,[role="button"]) {
     transition: none !important;
     animation: none !important;
   }
@@ -2491,7 +2493,7 @@ html, body, #root {
   .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
   .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
   .dp-magnet-editor,.detector-game-screen .rpg-window,
-  .dp-chapel-discovery .rpg-window,,.gameclub-screen
+  .dp-chapel-discovery .rpg-window,.gameclub-screen
 ) :is(
   [class*="bg-emerald"],[class*="bg-green"],[class*="bg-lime"],
   [class*="bg-amber"],[class*="bg-yellow"],[class*="bg-orange"],
@@ -2510,7 +2512,7 @@ html, body, #root {
   .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
   .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
   .dp-magnet-editor,.detector-game-screen .rpg-window,
-  .dp-chapel-discovery .rpg-window,,.gameclub-screen
+  .dp-chapel-discovery .rpg-window,.gameclub-screen
 ) :is(h1,h2,h3,h4,p,label,small,span,strong) {
   text-shadow: none;
 }
@@ -2521,7 +2523,7 @@ html, body, #root {
   .amber-workshop-panel,.bunker-dialog,.rpg-window,.panel-window,
   .title-menu-panel,.dp-hospital-card,.dp-admin-modal,
   .dp-magnet-editor,.detector-game-screen .rpg-window,
-  .dp-chapel-discovery .rpg-window,,.gameclub-screen
+  .dp-chapel-discovery .rpg-window,.gameclub-screen
 ) :is(button,[role="button"]) {
   color: #e6e7e5 !important;
   border-color: rgba(190, 194, 194, .38) !important;
@@ -2862,25 +2864,6 @@ html, body, #root {
   color: #e7e9e9 !important;
   background-color: #171b1e !important;
 }
-#root .dp-city-screen .market-trading-screen article.pointer-events-auto > div.relative.flex {
-  color: #e5e8e9 !important;
-  border-color: var(--dp-city-edge) !important;
-  background: linear-gradient(rgba(12,15,17,.82),rgba(12,15,17,.90)) !important;
-}
-#root .dp-city-screen .market-trading-screen article.pointer-events-auto > div.relative.flex > div[class*="w-["] {
-  border-color: var(--dp-city-edge) !important;
-  background-color: #111518 !important;
-}
-#root .dp-city-screen .market-trading-screen article.pointer-events-auto :is(
-  [class*="border-[#"],[class*="text-[#"],[class*="bg-[#"]
-) {
-  color: #e0e4e5 !important;
-  border-color: rgba(202,208,211,.34) !important;
-}
-#root .dp-city-screen .market-trading-screen article.pointer-events-auto [class*="bg-[linear-gradient"] {
-  background-image: none !important;
-  background-color: rgba(17,20,23,.90) !important;
-}
 #root .dp-city-screen .city-hospital-photo-scene [class*="border-[#"],
 #root .dp-city-screen .city-hospital-photo-scene [class*="bg-[#"],
 #root .dp-city-screen .city-hospital-photo-scene [class*="text-[#"],
@@ -2956,7 +2939,6 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  ,
   [role="dialog"]
 ) :is(
   [class*="bg-amber"], [class*="bg-yellow"], [class*="bg-orange"],
@@ -2990,7 +2972,6 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  ,
   [role="dialog"]
 ) :is(
   [class*="text-amber"], [class*="text-yellow"], [class*="text-orange"],
@@ -3021,7 +3002,6 @@ html, body, #root {
   .dp-hospital-card,
   .dp-admin-modal,
   .dp-magnet-editor,
-  ,
   [role="dialog"]
 ) :is(
   [class*="border-amber"], [class*="border-yellow"], [class*="border-orange"],
@@ -3031,30 +3011,6 @@ html, body, #root {
   border-color: var(--dp-window-edge) !important;
   --tw-ring-color: var(--dp-window-edge) !important;
 }
-
-/* The shop's top bar and catalogue cards also carry the photo material. */
-#root .universal-store-screen > header,
-#root .universal-store-screen > div:not(.absolute) :is(button, article) {
-  background-image:
-    linear-gradient(rgba(9, 12, 15, .78), rgba(9, 12, 15, .82)),
-    var(--dp-window-photo) !important;
-  background-position: center;
-  background-size: cover;
-  color: var(--dp-window-ink) !important;
-  border-color: var(--dp-window-edge) !important;
-}
-#root .universal-store-screen > div.grid > button > img {
-  filter: saturate(.72) brightness(.78);
-}
-#root .universal-store-screen button[class*="bg-amber"],
-#root .universal-store-screen button[class*="bg-yellow"],
-#root .universal-store-screen button[class*="bg-emerald"],
-#root .universal-store-screen button[class*="bg-green"] {
-  background: rgba(52, 59, 64, .94) !important;
-  color: #edf0f2 !important;
-  border: 1px solid var(--dp-window-edge) !important;
-}
-
 
 /* ===== WHOLE-GAME WINDOW AUDIT FIX — backpack, home and every nested window =====
    This is deliberately centralized here so future windows inherit one material.
@@ -3179,7 +3135,7 @@ html, body, #root {
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
   .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
-  .dp-magnet-editor,
+  .dp-magnet-editor
 ) :is(
   [class*="bg-amber"],[class*="bg-yellow"],[class*="bg-orange"],
   [class*="bg-emerald"],[class*="bg-green"],[class*="bg-lime"],
@@ -3198,7 +3154,7 @@ html, body, #root {
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
   .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
-  .dp-magnet-editor,
+  .dp-magnet-editor
 ) :is(
   [class*="text-amber"],[class*="text-yellow"],[class*="text-orange"],
   [class*="text-emerald"],[class*="text-green"],[class*="text-lime"],
@@ -3213,7 +3169,7 @@ html, body, #root {
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
   .dp-new-game-confirm-window,.dp-hospital-card,.dp-admin-modal,
-  .dp-magnet-editor,
+  .dp-magnet-editor
 ) :is(
   [class*="border-amber"],[class*="border-yellow"],[class*="border-orange"],
   [class*="border-emerald"],[class*="border-green"],[class*="border-lime"],
@@ -3229,8 +3185,7 @@ html, body, #root {
   .inventory-modal-window,.home-egypt-panel,.home-gallery-window,
   .journal-modal-window,.quest-modal-window,.bestiary-modal-window,
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
-  .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface,
-  
+  .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface
 ) :is(header,[class*="bg-gradient"],[class*="from-[#"],[class*="via-[#"],[class*="to-[#"]) {
   color: var(--dp-window-ink) !important;
   background-color: rgba(23, 28, 32, .90) !important;
@@ -3293,44 +3248,6 @@ html, body, #root {
 }
 #root .detector-result-window :is([class*="border-amber"],[class*="border-emerald"],[class*="border-green"],[class*="border-yellow"],[class*="border-orange"]) {
   border-color: var(--dp-window-edge) !important;
-}
-
-
-/* CITY PHOTO SCENES — keep the actual market/shop location photograph visible
-   behind the interactive store windows. The window content remains readable. */
-#root .city-market-photo-scene .market-trading-screen {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-}
-#root .city-market-photo-scene .market-trading-screen > header,
-#root .city-market-photo-scene .market-trading-screen > div:not([class*="absolute"]) {
-  background-color: rgba(10, 13, 15, .58) !important;
-  background-image: none !important;
-  backdrop-filter: blur(3px);
-}
-#root .city-market-photo-scene .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div {
-  background: linear-gradient(155deg,rgba(24,28,30,.78),rgba(10,12,14,.84)) !important;
-  backdrop-filter: blur(5px);
-}
-#root .city-market-photo-scene .market-trading-screen [role="dialog"] {
-  background: linear-gradient(155deg,rgba(35,39,41,.88),rgba(12,15,17,.92)) !important;
-}
-#root .universal-store-screen {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-}
-#root .universal-store-screen > header {
-  background: linear-gradient(90deg,rgba(28,32,34,.78),rgba(10,13,15,.82)) !important;
-  backdrop-filter: blur(4px);
-}
-#root .universal-store-screen > div.grid > button,
-#root .universal-store-screen > div:not(.grid) button,
-#root .universal-store-screen article {
-  background-color: rgba(17,21,23,.68) !important;
-  background-image: none !important;
-  backdrop-filter: blur(3px);
 }
 
 
