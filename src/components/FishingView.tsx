@@ -574,9 +574,12 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const spot = getWaterSpotInfo(location, castSpot.yaw, castSpot.distM, maxCastM);
     const isDeepSpot = spot.depthNorm >= 0.62;
     const isShallowSpot = spot.depthNorm <= 0.34;
+    const activeHookDepth = rigStats.isSpinningMode
+      ? effectiveFishingDepthM
+      : fishingDepthRef.current;
     const hookDepth = Math.min(
       Math.max(0.05, spot.depthM - 0.05),
-      Math.max(0.05, fishingDepthRef.current)
+      Math.max(0.05, activeHookDepth)
     );
     const depthRatio = hookDepth / Math.max(0.8, spot.depthM);
     const depthLayer: 'surface' | 'mid' | 'bottom' =
@@ -721,6 +724,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     gameState.weather,
     location,
     maxCastM,
+    effectiveFishingDepthM,
     rigStats.isBottomMode,
     rigStats.isSpinningMode,
     rigStats.weightBoostMult,
