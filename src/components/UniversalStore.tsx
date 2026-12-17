@@ -103,19 +103,19 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
   const rows: StoreItem[] = (() => {
     if (!subcategory) return [];
     if (subcategory === 'rods') return RODS
-      .filter((item) => ['rod_bamboo', 'rod_spin'].includes(item.id))
+      
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Вудилище', owned: gameState.ownedRodIds.includes(item.id), buy: () => onBuyRod(item.id) }));
     if (subcategory === 'reels') return REELS
-      .filter((item) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id))
+      
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Котушка', owned: gameState.ownedReelIds.includes(item.id), buy: () => onBuyReel(item.id) }));
     if (subcategory === 'lines') return LINES
-      .filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id))
+      
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Волосінь', owned: gameState.ownedLineIds.includes(item.id), buy: () => onBuyLine(item.id) }));
     if (subcategory === 'floats') return FLOATS
-      .filter((item) => ['float_wood', 'float_night_glow'].includes(item.id))
+      
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Поплавок', owned: gameState.ownedFloatIds.includes(item.id), buy: () => onBuyFloat(item.id) }));
     if (subcategory === 'feeder') return FEEDERS
-      .filter((item) => item.id === 'feeder_spring')
+      
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Годівниця', owned: gameState.ownedFeederIds.includes(item.id), buy: () => onBuyFeeder(item.id) }));
     if (subcategory === 'baits') return BAITS
       .filter((item) => item.category !== 'lure')
