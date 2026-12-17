@@ -41,6 +41,7 @@ export interface ShoreSceneSync {
   location: LocationDef;
   rodType: RodType;
   isLureMode: boolean;
+  lureDepthM: number;
   rodLevelIndex: number;
   floatDef?: FloatDef;
   hookedSpecies?: FishSpeciesDef | null;
@@ -1209,7 +1210,9 @@ export class ShoreFishingScene {
 
       this.bobberWorldPos.set(bx, 0.06 + dipY, bz);
       this.bobberRig.group.position.copy(this.bobberWorldPos);
-      this.spinningLure.position.set(bx, 0.045 + Math.sin(elapsed * 9) * (spinning && isReeling ? 0.025 : 0), bz);
+      const lureDiveProgress = phase === 'WAITING' ? THREE.MathUtils.clamp(phaseAge * 0.45, 0, 1) : 1;
+      const retrieveLift = isReeling ? 0.55 : 1;
+      this.spinningLure.position.set(bx, 0.045 - Math.min(1.5, this.sync.lureDepthM) * 0.2 * lureDiveProgress * retrieveLift + Math.sin(elapsed * 9) * (spinning && isReeling ? 0.025 : 0), bz);
       this.spinningLure.rotation.y = Math.sin(elapsed * 11) * (spinning && isReeling ? 0.35 : 0.08);
       this.spinningLure.rotation.z = Math.sin(elapsed * 7) * 0.12;
       this.bobberRig.rippleRing.position.set(bx, 0.09, bz);
@@ -1236,9 +1239,9 @@ export class ShoreFishingScene {
     // Update 3D catenary line from rod tip to bobber
     if (showLine) {
       this.rodRig.tipMarker.getWorldPosition(_v1);
-      _v2.copy(this.bobberWorldPos);
+      _v2.copy(this.sync.isLureMode ? this.spinningLure.position : this.bobberWorldPos);
       const slack = this.sync.isLureMode ? 0.012 : phase === 'FIGHTING' || isReeling ? 0.04 : 0.38;
-      const lineEndY = this.sync.isLureMode ? 0.05 : this.bobberWorldPos.y + 0.18;
+      const lineEndY = this.sync.isLureMode ? this.spinningLure.position.y : this.bobberWorldPos.y + 0.18;
       for (let i = 0; i < 12; i++) {
         const t = i / 11;
         const x = THREE.MathUtils.lerp(_v1.x, _v2.x, t);
