@@ -2728,6 +2728,8 @@ export default function App() {
           onSelectLine={handleBuyOrEquipLine}
           onSelectFloat={handleBuyOrEquipFloat}
           onSelectFeeder={handleBuyOrEquipFeeder}
+          onSelectHook={handleEquipHook}
+          onSelectSinker={handleEquipSinker}
           onSelectFlavoring={handleSelectFlavoring}
           onDamageTackle={handleDamageTackle}
           onOpenQuests={openQuests}
