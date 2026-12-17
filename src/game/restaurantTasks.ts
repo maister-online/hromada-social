@@ -49,7 +49,7 @@ export function getRestaurantTasks(dayKey = getRestaurantDayKey()): RestaurantTa
       targetSpeciesId: fishId,
       targetCount: 2,
       rewardCredits: 420,
-      rewardXp: 80,
+      rewardXp: 12,
     },
     {
       id: `restaurant:${dayKey}:order-wildlife`,
@@ -59,7 +59,7 @@ export function getRestaurantTasks(dayKey = getRestaurantDayKey()): RestaurantTa
       targetSpeciesId: wildlifeId,
       targetCount: 1,
       rewardCredits: 360,
-      rewardXp: 70,
+      rewardXp: 10,
     },
     {
       id: `restaurant:${dayKey}:order-mutant`,
@@ -70,7 +70,7 @@ export function getRestaurantTasks(dayKey = getRestaurantDayKey()): RestaurantTa
       requireMutant: true,
       targetCount: 1,
       rewardCredits: 950,
-      rewardXp: 180,
+      rewardXp: 25,
     },
     {
       id: `restaurant:${dayKey}:catch-weight`,
@@ -82,7 +82,7 @@ export function getRestaurantTasks(dayKey = getRestaurantDayKey()): RestaurantTa
       minWeightKg: 0.25,
       targetCount: 3,
       rewardCredits: 620,
-      rewardXp: 120,
+      rewardXp: 15,
     },
     {
       id: `restaurant:${dayKey}:catch-trophy`,
@@ -93,7 +93,7 @@ export function getRestaurantTasks(dayKey = getRestaurantDayKey()): RestaurantTa
       requireTrophy: true,
       targetCount: 1,
       rewardCredits: 780,
-      rewardXp: 150,
+      rewardXp: 20,
     },
   ];
 }
