@@ -46,6 +46,7 @@ import {
   getDailyMarketDemand,
 } from '../game/data';
 import { CharacterId, FishSpeciesDef, SaveState, WeatherType } from '../game/types';
+import { DETECTOR_UPGRADES } from '../game/catalogDetector';
 import { CharacterPortrait } from './CharacterPortrait';
 import { FishIllustration } from './FishIllustration';
 import { ItemIllustration } from './ItemIllustration';
@@ -76,6 +77,7 @@ interface BunkerViewProps {
   onBuyConsumable: (itemId: string) => void;
   onRepairTackle: (itemId: string, cost: number) => void;
   onUpgradeKeepnet: () => void;
+  onUpgradeDetector: () => void;
   onUseConsumable: (itemId: string) => void;
   onClaimQuest: (questId: string) => void;
   onRestToTime: (targetHour: number, advanceDay: boolean) => void;
@@ -107,7 +109,7 @@ const SHOP_CATEGORY_GROUPS: {
     title: 'Рибальські снасті',
     items: [
       { id: 'rods', label: 'Вудки', description: 'Поплавкова вудка та спінінг' },
-      { id: 'reels', label: 'Котушки', description: 'Три робочі типи котушок' },
+      { id: 'reels', label: 'Котушки', description: 'Усі моделі: тяга, швидкість і місткість' },
       { id: 'lines', label: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', label: 'Поплавки', description: 'Звичайний і нічний' },
       { id: 'rigs', label: 'Пружина', description: 'Годівниця для донної ловлі' },
@@ -1038,7 +1040,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'rods' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {RODS.filter((r) => ['rod_bamboo', 'rod_spin'].includes(r.id)).map((r) => {
+                      {RODS.map((r) => {
                         const owned = gameState.ownedRodIds.includes(r.id);
                         const equipped = gameState.equippedRodId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1104,7 +1106,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {shopCat === 'reels' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {REELS.filter((r) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(r.id)).map((r) => {
+                      {REELS.map((r) => {
                         const owned = gameState.ownedReelIds.includes(r.id);
                         const equipped = gameState.equippedReelId === r.id;
                         const canBuy = gameState.credits >= r.price;
@@ -1559,6 +1561,35 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                             );
                           })}
                         </div>
+                      </section>
+
+                      <section className="space-y-3 rounded-xl border border-amber-300/20 bg-black/20 p-4">
+                        {(() => {
+                          const level = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
+                          const current = DETECTOR_UPGRADES[level - 1];
+                          const next = DETECTOR_UPGRADES[level];
+                          return (
+                            <>
+                              <div>
+                                <h3 className="text-sm font-semibold text-amber-200">Покращення металошукача</h3>
+                                <p className="mt-1 text-xs text-slate-300">Поточний рівень: {current.name} · дальність {current.range} м · глибина до {current.maxDepth} · точність {Math.round(current.precision * 100)}%</p>
+                              </div>
+                              {next ? (
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-slate-100">Наступний рівень: {next.name}</p>
+                                    <p className="text-xs text-slate-400">Дальність {next.range} м · глибина до {next.maxDepth} · точність {Math.round(next.precision * 100)}%</p>
+                                    <p className="mt-1 text-xs font-bold text-amber-300">Ціна: ₴ {next.price.toLocaleString('uk-UA')}</p>
+                                  </div>
+                                  <button type="button" onClick={onUpgradeDetector} disabled={gameState.credits < next.price}
+                                    className="min-h-[40px] rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 disabled:bg-slate-700 disabled:text-slate-400">
+                                    {gameState.credits < next.price ? 'Не вистачає коштів' : 'Покращити'}
+                                  </button>
+                                </div>
+                              ) : <p className="text-xs font-semibold text-emerald-300">Максимальний рівень металошукача.</p>}
+                            </>
+                          );
+                        })()}
                       </section>
 
                     </div>
