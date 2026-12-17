@@ -280,7 +280,7 @@ export const RODS_CATALOG: RodDef[] = [
     castBonusM: 25,
     sensitivity: 1.46,
     maxDurability: 100,
-    price: 56160,
+    price: 51480,
     description: 'Армований титановий важкий спінінг із карбід-кремнієвими кільцями для Блакитного розлому.',
   },
 ];
