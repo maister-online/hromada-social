@@ -195,7 +195,7 @@ export const RODS_CATALOG: RodDef[] = [
   },
   {
     id: 'rod_spin_medium',
-    name: 'Середній спінінг «Жерех-Медіум»',
+    name: 'Спінінг 12–36 г',
     type: 'spinning',
     typeLabel: 'Середній спінінг',
     lengthM: 2.7,
