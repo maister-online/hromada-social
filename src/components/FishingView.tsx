@@ -222,7 +222,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
     const isSpinningMode = rod.type === 'spinning';
     const isFloatMode = rod.type === 'float';
-    const isBottomMode = rod.type === 'feeder' && gameState.equippedFeederId === 'feeder_spring';
+    const isBottomMode = rod.type === 'feeder';
     const flavQty =
       flavoringDef.id !== 'flav_none'
         ? gameState.flavoringInventory[flavoringDef.id] ?? 0
@@ -906,7 +906,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
           // Give fish time to find the bait; even good tackle cannot cause an instant bite.
           waitTimerRef.current = (8 + Math.random() * 14) / biteRate;
           setStatusMsg(
-            `Поплавок на воді (${activeCastSpotRef.current.distM.toFixed(1)} м · спуск ${fishingDepthRef.current.toFixed(1)} м). Торкніться води щоб перекинути`
+            rod.type === 'spinning'
+              ? `Приманка у воді (${activeCastSpotRef.current.distM.toFixed(1)} м). Утримуйте підмотування для проводки.`
+              : `Поплавок на воді (${activeCastSpotRef.current.distM.toFixed(1)} м · спуск ${fishingDepthRef.current.toFixed(1)} м). Торкніться води щоб перекинути`
           );
         }
       } else if (curPhase === 'WAITING') {
@@ -1232,7 +1234,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           : `Закидання на ${dist} м (глиб. ${spot.depthM} м · ${spot.zoneLabel})...`
       );
     },
-    [bait.id, gameState.baitInventory, isRodBroken, location, maxCastM, onConsumeBait, rigStats.isBottomMode]
+    [bait.id, bait.category, gameState.baitInventory, isRodBroken, location, maxCastM, onConsumeBait, rigStats.isBottomMode, rod.type]
   );
 
   const startCharge = useCallback(() => {
@@ -1243,6 +1245,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
       return;
     }
     const qty = gameState.baitInventory[bait.id] ?? 0;
+    if (rod.type === 'spinning' && bait.category !== 'lure') {
+      setStatusMsg('Для спінінга потрібна штучна приманка. Відкрийте «Екіпіровка → Приманка».');
+      return;
+    }
     if (qty <= 0) {
       setStatusMsg('Закінчилась вибрана наживка! Оберіть іншу в меню або купіть у Бункері.');
       return;
@@ -1252,7 +1258,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     setChargeRatio(0.24);
     setPhase('CHARGING');
     setStatusMsg('Набір сили закидання... Відпустіть для кидка!');
-  }, [bait.id, gameState.baitInventory, isLineBroken, isReelBroken, isRodBroken, isTackleBroken]);
+  }, [bait.id, bait.category, gameState.baitInventory, isLineBroken, isReelBroken, isRodBroken, isTackleBroken, rod.type]);
 
   const releaseCast = useCallback(() => {
     if (phaseRef.current !== 'CHARGING') return;
@@ -2069,7 +2075,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   ...(rod.type === 'feeder' ? [{ id: 'rigs' as RigTab, label: 'Годівниця' }] : []),
                   { id: 'flavor_acc', label: 'Ароматизатор' },
                   { id: 'bait', label: rod.type === 'spinning' ? 'Приманка' : 'Наживка' },
-                  { id: 'groundbait', label: 'Прикормка' },
+                  ...(rod.type !== 'spinning' ? [{ id: 'groundbait' as RigTab, label: 'Прикормка' }] : []),
                 ] as { id: RigTab; label: string }[]
               ).map((tab) => (
                 <button
