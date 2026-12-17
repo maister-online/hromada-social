@@ -2392,13 +2392,22 @@ export default function App() {
   }, [showToast]);
 
   const handleUpgradeDetector = useCallback(() => {
+    const current = stateRef.current;
+    const level = Math.max(1, Math.min(5, Math.floor(current.detectorLevel ?? 1)));
+    const upgrade = DETECTOR_UPGRADES[level];
+    if (!upgrade || current.credits < upgrade.price) return;
+
+    audioEngine.playCoin();
+    showToast(`Металошукач покращено: ${upgrade.name}`);
     setGameState((prev) => {
-      const level = Math.max(1, Math.min(5, Math.floor(prev.detectorLevel ?? 1)));
-      const upgrade = DETECTOR_UPGRADES[level];
-      if (!upgrade || prev.credits < upgrade.price) return prev;
-      audioEngine.playCoin();
-      showToast(`Металошукач покращено: ${upgrade.name}`);
-      return { ...prev, credits: prev.credits - upgrade.price, detectorLevel: level + 1 };
+      const currentLevel = Math.max(1, Math.min(5, Math.floor(prev.detectorLevel ?? 1)));
+      const nextUpgrade = DETECTOR_UPGRADES[currentLevel];
+      if (!nextUpgrade || prev.credits < nextUpgrade.price) return prev;
+      return {
+        ...prev,
+        credits: prev.credits - nextUpgrade.price,
+        detectorLevel: currentLevel + 1,
+      };
     });
   }, [showToast]);
 
