@@ -265,16 +265,6 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
         price: Math.max(1, Math.round(entry.value)), category, quantity: 1,
       };
     });
-    const stock = (
-      kind: string, category: string,
-      entries: { id: string; name: string; pricePerPack: number; packSize: number }[],
-      counts: Record<string, number>,
-    ) => entries.filter(item => (counts[item.id] ?? 0) > 0 && !isBlockedMarketLoot(item.id)).map(item => ({
-      kind: 'inventory' as const, uid: item.id, itemKind: kind, name: item.name,
-      detail: `У наявності: ${counts[item.id]} шт.`,
-      price: Math.max(1, Math.round((item.pricePerPack / Math.max(1, item.packSize)) * 0.5)),
-      category, quantity: counts[item.id],
-    }));
     const owned = (
       kind: string, entries: { id: string; name: string; price: number }[],
       ids: string[], equipped: string[],
@@ -286,17 +276,6 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
         : kind === 'gear' ? 'Інше спорядження' : 'Рибальське спорядження',
       quantity: 1,
     }));
-    const consumables = Object.entries(gameState.consumableInventory)
-      .filter(([id, qty]) => qty > 0 && !isBlockedMarketLoot(id))
-      .flatMap(([id, qty]) => {
-        const def = LOOT_MAP[id];
-        if (!def || def.category !== 'consumable') return [];
-        return [{
-          kind: 'inventory' as const, uid: id, itemKind: 'consumable', name: def.name,
-          detail: `У наявності: ${qty} шт.`, price: Math.max(1, Math.round(def.sellValue)),
-          category: 'Витратні предмети', quantity: qty,
-        }];
-      });
     const amberProducts = (gameState.amberProducts ?? []).map(product => ({
       kind: 'amberProduct' as const,
       uid: product.uid,
@@ -307,21 +286,7 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
       category: 'Бурштинові вироби',
       quantity: 1,
     }));
-    const stockItems = [
-      ...stock('bait', 'Наживки', BAITS, gameState.baitInventory),
-      ...stock('flavoring', 'Ароматизатори', FLAVORINGS, gameState.flavoringInventory),
-      ...stock('groundbait', 'Прикормки', GROUNDBAITS, gameState.groundbaitInventory),
-      ...consumables,
-    ];
-    const gear = [
-      ...owned('rod', RODS.filter((item) => ['rod_bamboo', 'rod_spin'].includes(item.id)), gameState.ownedRodIds, [gameState.equippedRodId]),
-      ...owned('reel', REELS.filter((item) => ['reel_simple', 'reel_spinning', 'reel_heavy'].includes(item.id)), gameState.ownedReelIds, [gameState.equippedReelId]),
-      ...owned('line', LINES.filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id)), gameState.ownedLineIds, [gameState.equippedLineId]),
-      ...owned('float', FLOATS.filter((item) => ['float_wood', 'float_night_glow'].includes(item.id)), gameState.ownedFloatIds, [gameState.equippedFloatId]),
-      ...owned('feeder', FEEDERS.filter((item) => item.id === 'feeder_spring'), gameState.ownedFeederIds, [gameState.equippedFeederId]),
-      ...owned('gear', GEAR_ITEMS, gameState.ownedGearIds, gameState.equippedGearIds),
-    ];
-    return [...fish, ...loot, ...amberProducts, ...stockItems, ...gear];
+    return [...fish, ...loot, ...amberProducts, ...gear];
   }, [gameState]);
   const goodsCount = goods.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
 
@@ -446,10 +411,6 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                   { id: 'Предмети', label: 'Предмети та знахідки металошукачем', matches: (item: typeof goods[number]) => item.kind === 'loot' },
                   { id: 'Раки та живність', label: 'Раки та живність', matches: (item: typeof goods[number]) => item.category === 'Раки та живність' },
                   { id: 'Знахідки', label: 'Інші знахідки', matches: (item: typeof goods[number]) => item.category === 'Знахідки' || item.category === 'Артефакти' },
-                  { id: 'Наживки', label: 'Наживки', matches: (item: typeof goods[number]) => item.category === 'Наживки' },
-                  { id: 'Ароматизатори', label: 'Ароматизатори', matches: (item: typeof goods[number]) => item.category === 'Ароматизатори' },
-                  { id: 'Прикормки', label: 'Прикормки', matches: (item: typeof goods[number]) => item.category === 'Прикормки' },
-                  { id: 'Витратні предмети', label: 'Витратні предмети', matches: (item: typeof goods[number]) => item.category === 'Витратні предмети' },
                   { id: 'Рибальське спорядження', label: 'Рибальське спорядження', matches: (item: typeof goods[number]) => item.category === 'Рибальське спорядження' },
                   { id: 'Металошукач і магніт', label: 'Металошукач і магніт', matches: (item: typeof goods[number]) => item.category === 'Металошукач і магніт' },
                   { id: 'Інше спорядження', label: 'Інше спорядження', matches: (item: typeof goods[number]) => item.category === 'Інше спорядження' },
