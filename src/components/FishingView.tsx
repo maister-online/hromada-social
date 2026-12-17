@@ -1764,7 +1764,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <div><div className="text-slate-400">Гривні</div><div className="font-mono-num font-semibold text-emerald-300">₴ {gameState.credits}</div></div>
               <div><div className="text-slate-400">Золото</div><div className="font-mono-num font-semibold text-yellow-300">◈ {gameState.goldCoins ?? 0}</div></div>
               <div><div className="text-slate-400">Бурштин</div><div className="font-mono-num font-semibold text-orange-300">◆ {gameState.amberShards ?? 0}</div></div>
-              <div><div className="text-slate-400">Садок</div><div className="font-mono-num font-semibold text-slate-100">{keepnetWeight.toFixed(1)} / {keepnetCap} кг</div></div>
+              <div><div className="text-slate-400">Садок · {gameState.keepnet.length} шт.</div><div className="font-mono-num font-semibold text-slate-100">{keepnetWeight.toFixed(1)} / {keepnetCap} кг</div></div>
               <div><div className="text-slate-400">Вудка</div><div className="truncate text-slate-100">{Math.round(rodDurability)}%</div></div>
             </div>
 
