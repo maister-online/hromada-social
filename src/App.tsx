@@ -1629,6 +1629,28 @@ export default function App() {
   );
 
   // Bunker & Inventory Handlers
+  const handleSellWildlife = useCallback((uid: string, finalPrice: number): boolean => {
+    const current = stateRef.current;
+    const target = current.keepnet.find((entry) => entry.uid === uid);
+    const species = target ? FISH_MAP[target.speciesId] : undefined;
+    const faunaKind = target?.faunaKind ?? species?.faunaKind ?? 'fish';
+    if (!target || target.isMutant || species?.isMutant ||
+      !['crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind) ||
+      !Number.isFinite(finalPrice) || finalPrice <= 0) return false;
+    const payout = Math.max(1, Math.round(finalPrice));
+    const nextState: SaveState = {
+      ...current,
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+      keepnet: current.keepnet.filter((entry) => entry.uid !== uid),
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast(`Водну живність продано за ₴ ${payout}`);
+    return true;
+  }, [showToast]);
+
   const handleSellFish = useCallback(
     (uid: string, finalPrice?: number) => {
       const target = stateRef.current.keepnet.find((f) => f.uid === uid);
@@ -2660,6 +2682,7 @@ export default function App() {
           amberShards={gameState.amberShards ?? 0}
           gameState={gameState}
           onSellMarketFish={handleSellFish}
+          onSellMarketWildlife={handleSellWildlife}
           onSellMarketLoot={handleSellLoot}
           onSellMarketInventory={handleSellMarketInventory}
           onSellAmberProduct={handleSellAmberProduct}
