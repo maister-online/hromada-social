@@ -1849,7 +1849,7 @@ export default function App() {
     (uid: string, finalPrice?: number) => {
       const target = stateRef.current.foundLoot.find((l) => l.uid === uid);
       if (!target || ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(target.itemId) ||
-        /(^|[_-])map($|[_-])/i.test(target.itemId) || !LOOT_MAP[target.itemId]) return;
+        /(^|[_-])map($|[_-])/i.test(target.itemId) || !LOOT_MAP[target.itemId] || LOOT_MAP[target.itemId]?.category === 'consumable') return;
       const payout = finalPrice ?? target.value;
       audioEngine.playCoin();
       showToast(`Знахідку продано Баризі за ₴ ${payout}`);
