@@ -88,6 +88,7 @@ export class ShoreFishingScene {
   private envRig!: ShoreEnvironmentRig;
   private rodRig!: FishingRodRig;
   private bobberRig!: BobberRig;
+  private spinningLure!: THREE.Mesh;
   private fishingLine!: THREE.Line;
   private linePositions = new Float32Array(12 * 3); // 12-point catenary line
 
@@ -736,6 +737,12 @@ export class ShoreFishingScene {
 
   private setupBobberAndLine(loc: LocationDef): void {
     this.rebuildBobber(loc, this.sync.floatDef);
+    const lureMaterial = new THREE.MeshStandardMaterial({ color: 0xd7e2e8, metalness: 0.82, roughness: 0.22, emissive: 0x172554, emissiveIntensity: 0.35 });
+    this.spinningLure = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), lureMaterial);
+    this.spinningLure.scale.set(1.7, 0.32, 0.62);
+    this.spinningLure.visible = false;
+    this.spinningLure.renderOrder = 3;
+    this.scene.add(this.spinningLure);
 
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute('position', new THREE.BufferAttribute(this.linePositions, 3));
@@ -1105,8 +1112,10 @@ export class ShoreFishingScene {
       phase === 'FIGHTING' ||
       phase === 'SNAGGED';
 
-    this.bobberRig.group.visible = showLine;
-    this.bobberRig.rippleRing.visible = showLine && phase !== 'CASTING';
+    const spinning = this.sync.rodType === 'spinning';
+    this.bobberRig.group.visible = showLine && !spinning;
+    this.bobberRig.rippleRing.visible = showLine && !spinning && phase !== 'CASTING';
+    this.spinningLure.visible = showLine && spinning && phase !== 'CASTING';
     this.fishingLine.visible = showLine;
 
     // Electronic & Night-glow float tip signaling
@@ -1146,7 +1155,9 @@ export class ShoreFishingScene {
           ? this.visualFightDistanceM
           : phase === 'SNAGGED'
             ? fishDistanceM
-            : this.sync.castTargetDistanceM;
+            : spinning && phase === 'WAITING'
+              ? fishDistanceM
+              : this.sync.castTargetDistanceM;
       const dist = this.toVisualWaterDist(rawDist, this.sync.maxCastDistanceM);
       const yaw = THREE.MathUtils.clamp(this.smoothYaw, -0.84, 0.84);
       let lat = phase === 'FIGHTING' ? this.smoothFishX * (this.isPhotoMode ? 2.4 : 4.2) : 0;
@@ -1194,6 +1205,9 @@ export class ShoreFishingScene {
 
       this.bobberWorldPos.set(bx, 0.06 + dipY, bz);
       this.bobberRig.group.position.copy(this.bobberWorldPos);
+      this.spinningLure.position.set(bx, 0.045 + Math.sin(elapsed * 9) * (spinning && isReeling ? 0.025 : 0), bz);
+      this.spinningLure.rotation.y = Math.sin(elapsed * 11) * (spinning && isReeling ? 0.35 : 0.08);
+      this.spinningLure.rotation.z = Math.sin(elapsed * 7) * 0.12;
       this.bobberRig.rippleRing.position.set(bx, 0.09, bz);
       const rPulse =
         1 +
