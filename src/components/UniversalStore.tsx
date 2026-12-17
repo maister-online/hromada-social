@@ -131,8 +131,19 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
       
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Котушка', owned: gameState.ownedReelIds.includes(item.id), buy: () => onBuyReel(item.id) }));
     if (subcategory === 'lines') return LINES
-      
-      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Волосінь', owned: gameState.ownedLineIds.includes(item.id), buy: () => onBuyLine(item.id) }));
+      .filter((item) => ['line_mono_4', 'line_medium', 'line_kevlar_40'].includes(item.id))
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        detail: item.id === 'line_mono_4'
+          ? 'Міцність до 5 кг'
+          : item.id === 'line_medium'
+            ? 'Міцність 5–50 кг'
+            : 'Міцність 50+ кг',
+        owned: gameState.ownedLineIds.includes(item.id),
+        buy: () => onBuyLine(item.id),
+      }));
     if (subcategory === 'floats') return FLOATS
       
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Поплавок', owned: gameState.ownedFloatIds.includes(item.id), buy: () => onBuyFloat(item.id) }));
