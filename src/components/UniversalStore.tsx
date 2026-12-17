@@ -45,7 +45,7 @@ const CATEGORIES: {
     subtitle: 'Вудки, котушки, волосінь та складові оснастки',
     image: asset('assets/fish/carp_mirror.jpg'),
     subcategories: [
-      { id: 'rods', title: 'Вудки', description: 'Поплавкова вудка та спінінг' },
+      { id: 'rods', title: 'Вудилища', description: 'Упорядковано за тестом у грамах — від легких до важких' },
       { id: 'reels', title: 'Котушки', description: 'Усі моделі з різною тягою, швидкістю та місткістю' },
       { id: 'lines', title: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', title: 'Поплавки', description: 'Звичайний і нічний' },
@@ -107,9 +107,26 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
 
   const rows: StoreItem[] = (() => {
     if (!subcategory) return [];
-    if (subcategory === 'rods') return RODS
-      
-      .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: `${item.typeLabel} · ${item.lengthM} м · тест ${item.testRangeLabel} · до ${item.maxLoadKg} кг · закид +${item.castBonusM} м`, owned: gameState.ownedRodIds.includes(item.id) || gameState.equippedRodId === item.id, buy: () => onBuyRod(item.id) }));
+    if (subcategory === 'rods') {
+      const testBounds = (label: string) => {
+        const [min, max] = label.split(/[–-]/).map((part) => Number.parseFloat(part.replace(',', '.')));
+        return { min: Number.isFinite(min) ? min : 0, max: Number.isFinite(max) ? max : 0 };
+      };
+      return [...RODS]
+        .sort((a, b) => {
+          const aTest = testBounds(a.testRangeLabel);
+          const bTest = testBounds(b.testRangeLabel);
+          return aTest.min - bTest.min || aTest.max - bTest.max;
+        })
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          detail: \`Тест \${item.testRangeLabel} · \${item.typeLabel} · \${item.lengthM} м · до \${item.maxLoadKg} кг · закид +\${item.castBonusM} м\`,
+          owned: gameState.ownedRodIds.includes(item.id) || gameState.equippedRodId === item.id,
+          buy: () => onBuyRod(item.id),
+        }));
+    }
     if (subcategory === 'reels') return REELS
       
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Котушка', owned: gameState.ownedReelIds.includes(item.id), buy: () => onBuyReel(item.id) }));
