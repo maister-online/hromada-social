@@ -3510,3 +3510,12 @@ html, body, #root {
 #root .bunker-scene .bunker-dialog :is(h1,h2,h3,h4,p,label,small,span,strong) {
   text-shadow: none !important;
 }
+
+#root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window .rounded-lg.border {
+  color: #e2e6e8 !important;
+  background: rgba(25,31,36,.86) !important;
+  border-color: rgba(190,198,201,.32) !important;
+}
+#root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window .rounded-lg.border :is(b,p,span) {
+  color: #e2e6e8 !important;
+}
