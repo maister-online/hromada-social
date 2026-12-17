@@ -125,6 +125,8 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
     fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
       .sort((a, b) => (b.realTimestamp ?? 0) - (a.realTimestamp ?? 0)).slice(0, 200),
+    // Preserve owned rods and the active rod from both save snapshots during recovery.
+    ownedRodIds: [...new Set([...(cloud.ownedRodIds ?? []), ...(local.ownedRodIds ?? []), cloud.equippedRodId, local.equippedRodId].filter((id) => RODS.some((rod) => rod.id === id)))],
     // Preserve feeder ownership from both save snapshots during recovery.
     ownedFeederIds: [...new Set([...(cloud.ownedFeederIds ?? []), ...(local.ownedFeederIds ?? [])])],
     // Amber inventory uses tombstones so a consumed stone, claimed job, or sold product
@@ -313,6 +315,8 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
     if (!parsed || !parsed.equippedRodId) return null;
     const { sanity: _legacySanity, hunger: _legacyHunger, radiation: _legacyRadiation, radSuitLevel: _legacyRadSuitLevel, ...saved } = parsed;
     const base = createFreshSave();
+    const savedRodIds = (parsed.ownedRodIds ?? []).filter((id) => RODS.some((rod) => rod.id === id));
+    const equippedRodIsOwned = RODS.some((rod) => rod.id === parsed.equippedRodId);
     const savedFeederIds = (parsed.ownedFeederIds ?? []).filter((id) =>
       id === 'feeder_none' || FEEDERS.some((feeder) => feeder.id === id)
     );
@@ -361,7 +365,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       ...base,
       ...saved,
       weather: parsed.weather === 'fog' || parsed.weather === 'rain' ? parsed.weather : 'clear',
-      ownedRodIds: parsed.ownedRodIds?.length ? parsed.ownedRodIds : base.ownedRodIds,
+      ownedRodIds: [...new Set([...(savedRodIds.length ? savedRodIds : base.ownedRodIds), ...(equippedRodIsOwned ? [parsed.equippedRodId as string] : [])])],
       ownedReelIds: parsed.ownedReelIds?.length ? parsed.ownedReelIds : base.ownedReelIds,
       ownedLineIds: parsed.ownedLineIds?.length ? parsed.ownedLineIds : base.ownedLineIds,
       ownedFloatIds: parsed.ownedFloatIds?.length ? parsed.ownedFloatIds : base.ownedFloatIds,
@@ -581,6 +585,7 @@ export default function App() {
       const cloudSaveRaw = await loadGame();
       const cloudSave = cloudSaveRaw ? {
         ...cloudSaveRaw,
+        ownedRodIds: [...new Set([...(cloudSaveRaw.ownedRodIds ?? []), ...(RODS.some((rod) => rod.id === cloudSaveRaw.equippedRodId) ? [cloudSaveRaw.equippedRodId] : [])])],
         ownedFeederIds: [...new Set([
           ...(cloudSaveRaw.ownedFeederIds ?? []),
           ...(FEEDERS.some((feeder) => feeder.id === cloudSaveRaw.equippedFeederId) ? [cloudSaveRaw.equippedFeederId] : []),
@@ -1991,6 +1996,21 @@ export default function App() {
     [showToast]
   );
 
+  const handleEquipOwnedRod = useCallback((rodId: string) => {
+    const rod = RODS.find((entry) => entry.id === rodId);
+    if (!rod) return;
+    setGameState((prev) => {
+      const isOwned = prev.ownedRodIds.includes(rodId) || prev.equippedRodId === rodId;
+      if (!isOwned) return prev;
+      return {
+        ...prev,
+        ownedRodIds: [...new Set([...prev.ownedRodIds, rodId])],
+        equippedRodId: rodId,
+      };
+    });
+    showToast(`Встановлено: ${rod.name}`);
+  }, [showToast]);
+
   const handleBuyOrEquipReel = useCallback(
     (reelId: string) => {
       const reel = REELS.find((r) => r.id === reelId);
@@ -2874,7 +2894,7 @@ export default function App() {
           gameState={gameState}
           initialTab={inventoryInitialTab}
           inFishing={screen === 'FISHING'}
-          onEquipRod={handleBuyOrEquipRod}
+          onEquipRod={handleEquipOwnedRod}
           onEquipReel={handleBuyOrEquipReel}
           onEquipLine={handleBuyOrEquipLine}
           onEquipFloat={handleBuyOrEquipFloat}
