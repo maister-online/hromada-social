@@ -124,6 +124,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const [findsFilter, setFindsFilter] = useState<'all' | 'scrap' | 'coins' | 'jewelry' | 'relics'>('all');
   const [gearFilter, setGearFilter] = useState<'all' | 'detector' | 'magnet'>('all');
   const [selectedRodType, setSelectedRodType] = useState<RodType | null>(null);
+  const [activeEquipmentComponent, setActiveEquipmentComponent] = useState<string | null>(null);
 
   const amberPieces = gameState.amberRawFinds ?? [];
   const amberWeightTotal = amberPieces.reduce((sum, piece) => sum + (Number(piece.weightG) || 0), 0);
@@ -201,16 +202,6 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     return 'text-emerald-300';
   };
 
-  const equipmentSlots: { label: string; name: string; tab: InventoryTabId; detail?: string }[] = [
-    { label: 'Вудка', name: RODS.find((x) => x.id === gameState.equippedRodId)?.name ?? 'Не встановлено', tab: 'rods' },
-    { label: 'Котушка', name: REELS.find((x) => x.id === gameState.equippedReelId)?.name ?? 'Не встановлено', tab: 'reels' },
-    { label: 'Волосінь', name: LINES.find((x) => x.id === gameState.equippedLineId)?.name ?? 'Не встановлено', tab: 'lines' },
-    { label: 'Поплавок', name: FLOATS.find((x) => x.id === gameState.equippedFloatId)?.name ?? 'Не встановлено', tab: 'floats' },
-    { label: 'Годівниця', name: gameState.equippedFeederId === 'feeder_spring' ? 'Пружина' : 'Не встановлено', tab: 'rigs' },
-    { label: 'Наживка', name: BAITS.find((x) => x.id === gameState.equippedBaitId)?.name ?? 'Не встановлено', tab: 'baits' },
-    { label: 'Ароматизатор', name: FLAVORINGS.find((x) => x.id === gameState.equippedFlavoringId)?.name ?? 'Без ароматизатора', tab: 'baits' },
-  ];
-
   const countBadge = (id: InventoryTabId) => {
     switch (id) {
       case 'equipment':
@@ -251,6 +242,35 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         return null;
     }
   };
+
+  const renderEquipmentOptions = (
+    key: string,
+    label: string,
+    items: { id: string; name: string }[],
+    equippedId: string,
+    onChoose: (id: string) => void,
+  ) => (
+    <div className="overflow-hidden rounded-lg border border-white/10">
+      <button type="button" onClick={() => setActiveEquipmentComponent(activeEquipmentComponent === key ? null : key)}
+        aria-expanded={activeEquipmentComponent === key}
+        className="flex min-h-11 w-full items-center justify-between gap-3 bg-black/20 px-3 py-2.5 text-left">
+        <span className="text-xs font-semibold text-slate-100">{label}</span>
+        <span className="text-[10px] font-bold text-emerald-300">{activeEquipmentComponent === key ? 'ЗАКРИТИ' : 'ВИБРАТИ'}</span>
+      </button>
+      {activeEquipmentComponent === key && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-white/10 p-2">
+          {items.length === 0 ? (
+            <p className="col-span-full p-2 text-xs text-slate-400">У рюкзаку немає придбаних предметів цього типу.</p>
+          ) : items.map((item) => (
+            <button key={item.id} type="button" onClick={() => onChoose(item.id)} aria-pressed={equippedId === item.id}
+              className={`rounded-lg border p-2.5 text-left text-xs ${equippedId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
+              {item.name} {equippedId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div
@@ -409,121 +429,31 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   {RODS.some((rod) => rod.id === gameState.equippedRodId && rod.type === selectedRodType) && (
                     <div className="space-y-3 rounded-xl border border-emerald-400/20 bg-[#07100c] p-4">
                       <h3 className="text-sm font-bold text-emerald-200">Складові встановленої вудки</h3>
-                      <div className="space-y-3">
-                        <div>
-                          <div className="mb-2 text-xs font-semibold text-slate-200">Котушка</div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {REELS.filter((item) => gameState.ownedReelIds.includes(item.id)).map((item) => (
-                              <button key={item.id} type="button" onClick={() => onEquipReel(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedReelId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                {item.name} {gameState.equippedReelId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="mb-2 text-xs font-semibold text-slate-200">Волосінь</div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {LINES.filter((item) => gameState.ownedLineIds.includes(item.id)).map((item) => (
-                              <button key={item.id} type="button" onClick={() => onEquipLine(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedLineId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                {item.name} {gameState.equippedLineId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {selectedRodType === 'float' && (
-                          <>
-                            <div>
-                              <div className="mb-2 text-xs font-semibold text-slate-200">Поплавок</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {FLOATS.filter((item) => gameState.ownedFloatIds.includes(item.id)).map((item) => (
-                                  <button key={item.id} type="button" onClick={() => onEquipFloat(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedFloatId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                    {item.name} {gameState.equippedFloatId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-2 text-xs font-semibold text-slate-200">Гачок</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)).map((item) => (
-                                  <button key={item.id} type="button" onClick={() => onEquipHook(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedHookId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                    {item.name} {gameState.equippedHookId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-2 text-xs font-semibold text-slate-200">Грузило</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)).map((item) => (
-                                  <button key={item.id} type="button" onClick={() => onEquipSinker(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedSinkerId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                    {item.name} {gameState.equippedSinkerId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          </>
-                        )}
-
-                        {selectedRodType === 'feeder' && (
-                          <>
-                            <div>
-                              <div className="mb-2 text-xs font-semibold text-slate-200">Годівниця</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {FEEDERS.filter((item) => gameState.ownedFeederIds.includes(item.id)).map((item) => (
-                                  <button key={item.id} type="button" onClick={() => onEquipFeeder(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedFeederId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                    {item.name} {gameState.equippedFeederId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-2 text-xs font-semibold text-slate-200">Гачок</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)).map((item) => (
-                                  <button key={item.id} type="button" onClick={() => onEquipHook(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedHookId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                    {item.name} {gameState.equippedHookId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-2 text-xs font-semibold text-slate-200">Грузило</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)).map((item) => (
-                                  <button key={item.id} type="button" onClick={() => onEquipSinker(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedSinkerId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                    {item.name} {gameState.equippedSinkerId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-2 text-xs font-semibold text-slate-200">Донний монтаж</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {BOTTOM_RIGS.filter((item) => gameState.ownedBottomRigIds.includes(item.id)).map((item) => (
-                                  <button key={item.id} type="button" onClick={() => onEquipBottomRig(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedBottomRigId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                    {item.name} {gameState.equippedBottomRigId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          </>
-                        )}
-
-                        {selectedRodType === 'spinning' && (
-                          <div>
-                            <div className="mb-2 text-xs font-semibold text-slate-200">Штучні приманки</div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {BAITS.filter((item) => item.category === 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0).map((item) => (
-                                <button key={item.id} type="button" onClick={() => onEquipBait(item.id)} className={`rounded-lg border p-2.5 text-left text-xs ${gameState.equippedBaitId === item.id ? 'border-emerald-400/50 bg-emerald-950/40 text-emerald-200' : 'border-white/10 bg-black/20 text-slate-200'}`}>
-                                  {item.name} · {gameState.baitInventory[item.id]} шт. {gameState.equippedBaitId === item.id ? '· ВСТАНОВЛЕНО' : '· ЕКІПІРУВАТИ'}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                      {renderEquipmentOptions('reel', 'Котушка', REELS.filter((item) => gameState.ownedReelIds.includes(item.id)), gameState.equippedReelId, onEquipReel)}
+                      {renderEquipmentOptions('line', 'Волосінь', LINES.filter((item) => gameState.ownedLineIds.includes(item.id)), gameState.equippedLineId, onEquipLine)}
+                      {selectedRodType === 'float' && (
+                        <>
+                          {renderEquipmentOptions('float', 'Поплавок', FLOATS.filter((item) => gameState.ownedFloatIds.includes(item.id)), gameState.equippedFloatId, onEquipFloat)}
+                          {renderEquipmentOptions('hook', 'Гачок', HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)), gameState.equippedHookId, onEquipHook)}
+                          {renderEquipmentOptions('sinker', 'Грузило', SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)), gameState.equippedSinkerId, onEquipSinker)}
+                        </>
+                      )}
+                      {selectedRodType === 'feeder' && (
+                        <>
+                          {renderEquipmentOptions('feeder', 'Годівниця', FEEDERS.filter((item) => gameState.ownedFeederIds.includes(item.id)), gameState.equippedFeederId, onEquipFeeder)}
+                          {renderEquipmentOptions('hook', 'Гачок', HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)), gameState.equippedHookId, onEquipHook)}
+                          {renderEquipmentOptions('sinker', 'Грузило', SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)), gameState.equippedSinkerId, onEquipSinker)}
+                          {renderEquipmentOptions('bottomRig', 'Донний монтаж', BOTTOM_RIGS.filter((item) => gameState.ownedBottomRigIds.includes(item.id)), gameState.equippedBottomRigId, onEquipBottomRig)}
+                        </>
+                      )}
+                      {selectedRodType === 'spinning' && renderEquipmentOptions(
+                        'lure',
+                        'Штучні приманки',
+                        BAITS.filter((item) => item.category === 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0)
+                          .map((item) => ({ id: item.id, name: `${item.name} · ${gameState.baitInventory[item.id]} шт.` })),
+                        gameState.equippedBaitId,
+                        onEquipBait,
+                      )}
                     </div>
                   )}
                 </>
