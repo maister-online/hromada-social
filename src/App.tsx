@@ -125,6 +125,8 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
     fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
       .sort((a, b) => (b.realTimestamp ?? 0) - (a.realTimestamp ?? 0)).slice(0, 200),
+    // Preserve feeder ownership from both save snapshots during recovery.
+    ownedFeederIds: [...new Set([...(cloud.ownedFeederIds ?? []), ...(local.ownedFeederIds ?? [])])],
     // Amber inventory uses tombstones so a consumed stone, claimed job, or sold product
     // cannot be resurrected by merging an older device snapshot.
     amberConsumedRawUids: [...new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])])],
@@ -311,6 +313,10 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
     if (!parsed || !parsed.equippedRodId) return null;
     const { sanity: _legacySanity, hunger: _legacyHunger, radiation: _legacyRadiation, radSuitLevel: _legacyRadSuitLevel, ...saved } = parsed;
     const base = createFreshSave();
+    const savedFeederIds = (parsed.ownedFeederIds ?? []).filter((id) =>
+      id === 'feeder_none' || FEEDERS.some((feeder) => feeder.id === id)
+    );
+    const equippedFeederIsOwned = FEEDERS.some((feeder) => feeder.id === parsed.equippedFeederId);
 
     // Drop progress for quests that no longer exist in the current game version.
     const questById = new Map(QUESTS.map((quest) => [quest.id, quest]));
@@ -361,7 +367,10 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       ownedFloatIds: parsed.ownedFloatIds?.length ? parsed.ownedFloatIds : base.ownedFloatIds,
       ownedHookIds: parsed.ownedHookIds?.length ? parsed.ownedHookIds : base.ownedHookIds,
       ownedSinkerIds: parsed.ownedSinkerIds?.length ? parsed.ownedSinkerIds : base.ownedSinkerIds,
-      ownedFeederIds: parsed.ownedFeederIds?.length ? parsed.ownedFeederIds : base.ownedFeederIds,
+      ownedFeederIds: [...new Set([
+        ...(savedFeederIds.length ? savedFeederIds : base.ownedFeederIds),
+        ...(equippedFeederIsOwned ? [parsed.equippedFeederId as string] : []),
+      ])],
       ownedAccessoryIds: (parsed.ownedAccessoryIds ?? []).filter((id) =>
         ACCESSORIES.some((item) => item.id === id)
       ),
@@ -569,7 +578,14 @@ export default function App() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const cloudSave = await loadGame();
+      const cloudSaveRaw = await loadGame();
+      const cloudSave = cloudSaveRaw ? {
+        ...cloudSaveRaw,
+        ownedFeederIds: [...new Set([
+          ...(cloudSaveRaw.ownedFeederIds ?? []),
+          ...(FEEDERS.some((feeder) => feeder.id === cloudSaveRaw.equippedFeederId) ? [cloudSaveRaw.equippedFeederId] : []),
+        ])],
+      } : null;
       if (!active) return;
 
       // Restore rejected local progress automatically. Never ask the player to
@@ -2055,8 +2071,18 @@ export default function App() {
 
   const handleEquipOwnedFeeder = useCallback((feederId: string) => {
     const item = FEEDERS.find((entry) => entry.id === feederId);
-    if (!item || !stateRef.current.ownedFeederIds.includes(feederId)) return;
-    setGameState((prev) => prev.ownedFeederIds.includes(feederId) ? { ...prev, equippedFeederId: feederId } : prev);
+    const current = stateRef.current;
+    const isOwned = current.ownedFeederIds.includes(feederId) || current.equippedFeederId === feederId;
+    if (!item || !isOwned) return;
+    setGameState((prev) => {
+      const stillOwned = prev.ownedFeederIds.includes(feederId) || prev.equippedFeederId === feederId;
+      if (!stillOwned) return prev;
+      return {
+        ...prev,
+        ownedFeederIds: [...new Set([...prev.ownedFeederIds, feederId])],
+        equippedFeederId: feederId,
+      };
+    });
     showToast(`Встановлено: ${item.name}`);
   }, [showToast]);
 
