@@ -292,7 +292,7 @@ export const DetectorBunkerView: React.FC<DetectorBunkerViewProps> = ({
   const pointerActive = useRef(false);
   const detectorLevel = Math.max(1, Math.min(5, Math.floor(gameState.detectorLevel ?? 1)));
   const detectorStats = DETECTOR_UPGRADES[detectorLevel - 1] ?? DETECTOR_UPGRADES[0];
-  const signalThreshold = Math.max(0.05, 1 - detectorStats.precision);
+  const signalThreshold = detectorStats.precision;
   const depthLabels = ['мілко', 'середньо', 'глибоко', 'дуже глибоко'];
   const detectorTargets = useMemo(() => createDetectorTargets(cycleNow, locationId), [cycleNow, locationId]);
 
