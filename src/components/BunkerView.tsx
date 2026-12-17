@@ -65,7 +65,6 @@ interface BunkerViewProps {
   onSellAllLoot: (totalPrice?: number) => void;
   onHaggleBaryga: () => void;
   onBuyMarketBundle: (bundleId: string) => void;
-  onBuyOrEquipRod: (rodId: string) => void;
   onBuyOrEquipReel: (reelId: string) => void;
   onBuyOrEquipLine: (lineId: string) => void;
   onBuyOrEquipFloat: (floatId: string) => void;
@@ -86,7 +85,6 @@ interface BunkerViewProps {
 }
 
 type ShopCategory =
-  | 'rods'
   | 'reels'
   | 'lines'
   | 'floats'
@@ -108,7 +106,6 @@ const SHOP_CATEGORY_GROUPS: {
   {
     title: 'Рибальські снасті',
     items: [
-      { id: 'rods', label: 'Вудки', description: 'Поплавкова вудка та спінінг' },
       { id: 'reels', label: 'Котушки', description: 'Усі моделі: тяга, швидкість і місткість' },
       { id: 'lines', label: 'Волосінь', description: 'Три класи міцності' },
       { id: 'floats', label: 'Поплавки', description: 'Звичайний і нічний' },
@@ -142,7 +139,6 @@ const SHOP_CATEGORY_GROUPS: {
 ];
 
 const SHOP_CATEGORY_LABELS: Record<ShopCategory, string> = {
-  rods: 'Вудки',
   reels: 'Котушки',
   lines: 'Волосінь',
   floats: 'Поплавки',
@@ -231,7 +227,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
   onSellAllLoot,
   onHaggleBaryga,
   onBuyMarketBundle,
-  onBuyOrEquipRod,
   onBuyOrEquipReel,
   onBuyOrEquipLine,
   onBuyOrEquipFloat,
@@ -1036,72 +1031,6 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         ← Назад до категорій
                       </button>
                       <h3 className="text-base font-bold text-sky-100">{SHOP_CATEGORY_LABELS[shopCat]}</h3>
-                    </div>
-                  )}
-
-                  {shopCat === 'rods' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {RODS.map((r) => {
-                        const owned = gameState.ownedRodIds.includes(r.id);
-                        const equipped = gameState.equippedRodId === r.id;
-                        const canBuy = gameState.credits >= r.price;
-                        const dur = Math.round(gameState.itemDurability[r.id] ?? 100);
-                        return (
-                          <div
-                            key={r.id}
-                            className="bg-[#0b130f] border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                          >
-                            <CatalogPhoto query={`fishing rod ${r.name}`} fallbackQueries={['fishing rod']} alt={r.name} className="w-full h-28 rounded-lg mb-3" />
-                            <div>
-                              <div className="flex justify-between gap-2 text-xs">
-                                <span className="text-sky-300 font-medium">
-                                  {r.typeLabel} · {r.lengthM} м · Тест {r.testRangeLabel}
-                                </span>
-                                <span className="font-mono-num text-amber-300">
-                                  До {r.maxLoadKg} кг · +{r.castBonusM} м
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between gap-2 mt-1">
-                                <h4 className="text-base font-semibold text-slate-100">{r.name}</h4>
-                                {owned && (
-                                  <span
-                                    className={`font-mono-num text-xs font-bold ${
-                                      dur <= 25
-                                        ? 'text-rose-400'
-                                        : dur <= 60
-                                          ? 'text-amber-300'
-                                          : 'text-emerald-300'
-                                    }`}
-                                  >
-                                    {dur}%
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xs text-slate-400 mt-1">{r.description}</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => onBuyOrEquipRod(r.id)}
-                              disabled={!owned && !canBuy}
-                              className={`w-full min-h-[40px] py-2 rounded-lg text-xs font-semibold ${
-                                equipped
-                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                                  : owned
-                                    ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                    : canBuy
-                                      ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-                                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                              }`}
-                            >
-                              {equipped
-                                ? 'Екіпіровано'
-                                : owned
-                                  ? 'Взяти в руки'
-                                  : `Купити (₴ ${r.price})`}
-                            </button>
-                          </div>
-                        );
-                      })}
                     </div>
                   )}
 
