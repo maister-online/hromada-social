@@ -2091,12 +2091,12 @@ export const FishingView: React.FC<FishingViewProps> = ({
                   { id: 'rod', label: 'Вудка' },
                   { id: 'reel', label: 'Котушка' },
                   { id: 'line', label: 'Волосінь' },
-                  ...(rod.type === 'float' ? [{ id: 'float' as RigTab, label: 'Поплавок' }] : []),
-                  ...(rod.type === 'feeder' ? [{ id: 'rigs' as RigTab, label: 'Годівниця' }] : []),
-                  ...(rod.type !== 'spinning' ? [{ id: 'hook' as RigTab, label: 'Гачок' }, { id: 'sinker' as RigTab, label: 'Грузило' }] : []),
+                  ...(rod.type === 'float' && !rigStats.isSpinningMode ? [{ id: 'float' as RigTab, label: 'Поплавок' }] : []),
+                  ...(rod.type === 'feeder' && !rigStats.isSpinningMode ? [{ id: 'rigs' as RigTab, label: 'Годівниця' }] : []),
+                  ...(rod.type === 'float' && !rigStats.isSpinningMode ? [{ id: 'hook' as RigTab, label: 'Гачок' }, { id: 'sinker' as RigTab, label: 'Грузило' }] : []),
                   { id: 'flavor_acc', label: 'Ароматизатор' },
                   { id: 'bait', label: 'Наживка / приманка' },
-                  ...(rod.type !== 'spinning' ? [{ id: 'groundbait' as RigTab, label: 'Прикормка' }] : []),
+                  ...(rod.type !== 'spinning' && !rigStats.isSpinningMode ? [{ id: 'groundbait' as RigTab, label: 'Прикормка' }] : []),
                 ] as { id: RigTab; label: string }[]
               ).map((tab) => (
                 <button
@@ -2156,7 +2156,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'groundbait' && (
+              {rigTab === 'groundbait' && rod.type !== 'spinning' && !rigStats.isSpinningMode && (
                 <div className="space-y-3">
                   <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/20 p-3">
                     <div className="text-xs font-bold text-emerald-300">Закормлена точка</div>
@@ -2279,7 +2279,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'hook' && rod.type !== 'spinning' && (
+              {rigTab === 'hook' && rod.type === 'float' && !rigStats.isSpinningMode && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {HOOKS.filter((item) => gameState.ownedHookIds.includes(item.id)).map((item) => {
                     const active = gameState.equippedHookId === item.id;
@@ -2290,7 +2290,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 </div>
               )}
 
-              {rigTab === 'sinker' && rod.type !== 'spinning' && (
+              {rigTab === 'sinker' && rod.type === 'float' && !rigStats.isSpinningMode && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {SINKERS.filter((item) => gameState.ownedSinkerIds.includes(item.id)).map((item) => {
                     const active = gameState.equippedSinkerId === item.id;
@@ -2346,8 +2346,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
                     return (
                       <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectFeeder(item.id)}
                         className={`w-full text-left p-3 rounded-xl border cursor-pointer disabled:opacity-60 ${active ? 'bg-amber-950/50 border-amber-400/70' : 'bg-[#09120e] border-white/10 hover:border-white/25'}`}>
-                        <div className="text-xs font-bold text-slate-100">Пружина</div>
-                        <div className="text-[11px] text-slate-400 mt-1">Єдина годівниця для донної риболовлі.</div>
+                        <div className="text-xs font-bold text-slate-100">{item.name}</div>
+                        <div className="text-[11px] text-slate-400 mt-1">{item.description}</div>
+                        <div className="mt-2 text-[10px] font-semibold text-emerald-300">Готова оснастка: гачок і грузило вже входять у комплект.</div>
                       </button>
                     );
                   })}
