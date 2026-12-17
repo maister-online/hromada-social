@@ -40,6 +40,7 @@ export type FishingVisualPhase =
 export interface ShoreSceneSync {
   location: LocationDef;
   rodType: RodType;
+  isLureMode: boolean;
   rodLevelIndex: number;
   floatDef?: FloatDef;
   hookedSpecies?: FishSpeciesDef | null;
@@ -206,7 +207,7 @@ export class ShoreFishingScene {
       this.phaseEnteredAt = this.clock.getElapsedTime();
       if (next.phase === 'FIGHTING') {
         // Start the visual retrieve at the real cast point; never teleport the float to the fish.
-        this.visualFightDistanceM = next.rodType === 'spinning'
+        this.visualFightDistanceM = next.isLureMode
           ? next.fishDistanceM
           : Math.max(next.castTargetDistanceM, next.fishDistanceM);
       }
@@ -763,7 +764,7 @@ export class ShoreFishingScene {
     // Interactive 3D water casting reticle
     this.aimReticleGroup = new THREE.Group();
     this.aimReticleOuter = new THREE.Mesh(
-      new THREE.RingGeometry(0.42, 0.54, 32),
+      new THREE.RingGeometry(0.035, 0.05, 20),
       new THREE.MeshBasicMaterial({
         color: 0xfbbf24,
         transparent: true,
@@ -775,7 +776,7 @@ export class ShoreFishingScene {
     this.aimReticleOuter.rotation.x = -Math.PI / 2;
 
     this.aimReticleInner = new THREE.Mesh(
-      new THREE.CircleGeometry(0.14, 20),
+      new THREE.CircleGeometry(0.022, 16),
       new THREE.MeshBasicMaterial({
         color: 0x34d399,
         transparent: true,
@@ -1114,7 +1115,7 @@ export class ShoreFishingScene {
       phase === 'FIGHTING' ||
       phase === 'SNAGGED';
 
-    const spinning = this.sync.rodType === 'spinning';
+    const spinning = this.sync.isLureMode;
     this.bobberRig.group.visible = showLine && !spinning;
     this.bobberRig.rippleRing.visible = showLine && !spinning && phase !== 'CASTING';
     this.spinningLure.visible = showLine && spinning && phase !== 'CASTING';
@@ -1235,13 +1236,14 @@ export class ShoreFishingScene {
     if (showLine) {
       this.rodRig.tipMarker.getWorldPosition(_v1);
       _v2.copy(this.bobberWorldPos);
-      const slack = phase === 'FIGHTING' || isReeling ? 0.04 : 0.38;
+      const slack = this.sync.isLureMode ? 0.012 : phase === 'FIGHTING' || isReeling ? 0.04 : 0.38;
+      const lineEndY = this.sync.isLureMode ? 0.05 : this.bobberWorldPos.y + 0.18;
       for (let i = 0; i < 12; i++) {
         const t = i / 11;
         const x = THREE.MathUtils.lerp(_v1.x, _v2.x, t);
         const z = THREE.MathUtils.lerp(_v1.z, _v2.z, t);
         const sag = Math.sin(t * Math.PI) * slack;
-        const y = Math.max(0.03, THREE.MathUtils.lerp(_v1.y, _v2.y + 0.18, t) - sag);
+        const y = Math.max(0.03, THREE.MathUtils.lerp(_v1.y, lineEndY, t) - sag);
         this.linePositions[i * 3] = x;
         this.linePositions[i * 3 + 1] = y;
         this.linePositions[i * 3 + 2] = z;
