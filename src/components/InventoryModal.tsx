@@ -126,7 +126,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const [menuLevel, setMenuLevel] = useState<'categories' | 'subcategories' | 'items'>(() => initialTab === 'equipment' ? 'categories' : 'items');
   const [findsFilter, setFindsFilter] = useState<'all' | 'scrap' | 'coins' | 'jewelry' | 'relics'>('all');
   const [gearFilter, setGearFilter] = useState<'all' | 'detector' | 'magnet'>('all');
-  const [selectedRodType, setSelectedRodType] = useState<RodType | null>(null);
+  const [selectedRodType, setSelectedRodType] = useState<RodType | null>(() => RODS.find((rod) => rod.id === gameState.equippedRodId)?.type ?? null);
   const [activeEquipmentComponent, setActiveEquipmentComponent] = useState<string | null>(null);
   // A saved equipped feeder is authoritative if an older save omitted it from ownedFeederIds.
   const feederCatalogIds: string[] = ['feeder_spring', 'feeder_mesh'];
