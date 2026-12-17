@@ -126,6 +126,7 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
     fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
       .sort((a, b) => (b.realTimestamp ?? 0) - (a.realTimestamp ?? 0)).slice(0, 200),
+    completedQuestIds: [...new Set([...(cloud.completedQuestIds ?? []), ...(local.completedQuestIds ?? [])])],
     // Preserve owned rods and the active rod from both save snapshots during recovery.
     ownedRodIds: [...new Set([...(cloud.ownedRodIds ?? []), ...(local.ownedRodIds ?? []), cloud.equippedRodId, local.equippedRodId].filter((id) => RODS.some((rod) => rod.id === id)))],
     // Preserve feeder ownership from both save snapshots during recovery.
