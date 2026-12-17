@@ -658,9 +658,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <button key={f.id} type="button" onClick={() => onEquipFeeder(f.id)}
                       className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${active ? 'bg-emerald-950/60 border-emerald-400/60' : 'bg-[#070d0a] border-white/10 hover:border-white/25'}`}>
                       <CatalogPhoto query={f.id === 'feeder_spring' ? 'fishing spring feeder' : 'fishing cage feeder'} fallbackQueries={['fishing feeder']} alt={f.name} className="w-full h-24 rounded-lg mb-2" />
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-slate-100">{f.name}</span>
-                        {active && <Check className="w-4 h-4 text-emerald-400" />}
+                        <span className={`text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-slate-400'}`}>{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-1">{f.description}</div>
                     </button>
