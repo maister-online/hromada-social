@@ -382,9 +382,9 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const { clock, phaseLabel } = formatClock(timeOfDay);
 
   return (
-    <div className={compact ? 'polissia-map-interface dp-world-map-screen fixed inset-0 z-[80] w-screen h-[100dvh] bg-[#060a09] overflow-hidden' : 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-[#060a09] select-none'}>
+    <div className={compact ? 'polissia-map-interface dp-world-map-screen fixed inset-0 z-[80] w-screen h-[100dvh] bg-transparent overflow-hidden' : 'polissia-map-interface fixed inset-0 z-[80] w-screen h-[100dvh] overflow-hidden bg-transparent select-none'}>
       {compact && onClose && <button type="button" onClick={onClose} aria-label="Повернутися до бункера" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-[100] inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-200/35 bg-[#07130e]/95 px-3 text-xs font-bold text-emerald-50 shadow-xl backdrop-blur"><ArrowLeft className="h-4 w-4" /> До бункера</button>}
-      <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-[#060a09]">
+      <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-transparent">
       {/* Main Interactive Zoomable Map + Tactical Inspector */}
       <div className="absolute inset-0" style={{ backgroundColor: "transparent" }}>
         {/* Zoomable & Pannable Map Viewport (2-finger pinch + drag) */}
