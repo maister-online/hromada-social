@@ -3778,17 +3778,17 @@ html, body, #root {
 
 
 
-/* SINGLE SOURCE OF TRUTH — supplied photo texture for every game UI surface.
-   Legacy palette declarations above this point are superseded here; do not add
-   another competing skin below this block. Scene photographs remain untouched. */
+/* CANONICAL PHOTO-TEXTURE UI — final source of truth.
+   The supplied 2582b2... photo is used only on interface surfaces.
+   Location photography and full-screen scene wrappers remain transparent.
+   The top information strip is intentionally grey. */
 :root {
   --dp-ui-ink: #33291c;
   --dp-ui-edge: rgba(91, 66, 39, .62);
   --dp-ui-photo: var(--dp-window-photo);
-  --dp-ui-photo-size: cover;
 }
 
-/* Real windows only. Never target full-screen location-photo scene wrappers. */
+/* Main application windows only — never the full-screen location containers. */
 #root :is(
   .rpg-window, .panel-window, .panel-field, .bunker-dialog,
   .city-detail-window, .egypt-profile-window, .home-egypt-panel,
@@ -3796,161 +3796,33 @@ html, body, #root {
   .inventory-modal-window, .journal-modal-window, .quest-modal-window,
   .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
   .dp-admin-modal > div, .dp-magnet-editor > div,
-  .market-trading-screen [data-market-bubble],
-  .market-trading-screen > div[class*="rounded"],
-  .amber-banyky-screen header > div,
-  .amber-banyky-screen [class*="min-w-"][class*="rounded-xl"][class*="border"],
-  .city-universal-store-photo-scene [class*="rounded-2xl"][class*="border"]
+  .dp-chapel-discovery .rpg-window, .dp-fishing-screen .panel-window
 ) {
   color: var(--dp-ui-ink) !important;
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
-  background-size: var(--dp-ui-photo-size) !important;
+  background-size: cover !important;
   background-repeat: no-repeat !important;
-  border: 1px solid var(--dp-ui-edge) !important;
+  border-color: var(--dp-ui-edge) !important;
   border-image: none !important;
-  box-shadow: 0 3px 12px rgba(35, 25, 14, .16) !important;
+  box-shadow: 0 3px 12px rgba(35,25,14,.16) !important;
   text-shadow: none !important;
 }
 
-/* Every nested card, tab and information insert inside an actual window uses
-   the same photograph. The scene image itself is outside these selectors. */
+/* Nested UI cards use the same material. Scope to known interface components;
+   do not style arbitrary section/div elements that may contain scene artwork. */
 #root :is(
   .rpg-window, .panel-window, .panel-field, .bunker-dialog,
   .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
   .inventory-modal-window, .journal-modal-window, .quest-modal-window,
-  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
-  .market-trading-screen, .city-market-photo-scene,
-  .city-universal-store-photo-scene, .city-cafe-photo-scene,
-  .city-restaurant-photo-scene, .city-location-screen,
-  .home-egypt-screen, .polissia-map-interface, .amber-banyky-screen
-) [class*="bg-"]:not([class*="bg-transparent"]) {
-  color: var(--dp-ui-ink) !important;
-  background-color: transparent !important;
-  background-image: var(--dp-ui-photo) !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  border-color: var(--dp-ui-edge) !important;
-  text-shadow: none !important;
-}
-
-/* Buttons and interactive controls: one material, including sound, back,
-   arrows, location names, backpack navigation and market/store actions. */
-#root button:not([class*="bg-transparent"]):not(.absolute.inset-0),
-#root [role="button"]:not([class*="bg-transparent"]),
-#root .btn-primary-forged, #root .btn-field, #root .btn-tactile,
-#root .map-toolbar-button, #root .map-toolbar-icon,
-#root .map-dialog-primary, #root .map-dialog-secondary {
-  color: var(--dp-ui-ink) !important;
-  background-color: transparent !important;
-  background-image: var(--dp-ui-photo) !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  border: 1px solid var(--dp-ui-edge) !important;
-  border-image: none !important;
-  box-shadow: 0 2px 8px rgba(35, 25, 14, .14) !important;
-  text-shadow: none !important;
-}
-
-/* Inputs are also part of the same photo-material system. */
-#root input:not([type="checkbox"]):not([type="radio"]),
-#root select, #root textarea {
-  color: var(--dp-ui-ink) !important;
-  background-color: transparent !important;
-  background-image: var(--dp-ui-photo) !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  border-color: var(--dp-ui-edge) !important;
-}
-
-/* Remove former iron-frame artwork and bronze divider strips where the
-   unified photo skin replaces them. Preserve dimensions and window layout. */
-#root :is(.rpg-window, .panel-window, .panel-field, .bunker-dialog,
-  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
-  .inventory-modal-window) {
-  border-image: none !important;
-  border-width: 1px !important;
-  border-style: solid !important;
-  border-radius: 12px !important;
-}
-#root :is(.panel-window, .rpg-window, .bunker-dialog, .egypt-profile-window)
-  > :first-child::after,
-#root .bunker-dialog-topbar::after,
-#root .rpg-window-header::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* Replace the neutral-grey top strip too: no grey UI remains. */
-#root .dp-game-statusbar,
-#root .dp-game-statusbar button,
-#root .dp-game-statusbar [role="button"] {
-  color: var(--dp-ui-ink) !important;
-  background-color: transparent !important;
-  background-image: var(--dp-ui-photo) !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  border-color: var(--dp-ui-edge) !important;
-  border-image: none !important;
-  text-shadow: none !important;
-}
-
-/* Storybook typography, consistently applied after legacy font declarations. */
-#root *:not(svg):not(svg *) {
-  font-family: "Alegreya", Georgia, serif !important;
-}
-#root h1, #root h2, #root h3, #root h4,
-#root .font-display, #root .game-title, #root .dialog-title,
-#root .dp-game-statusbar strong,
-#root .polissia-map-interface button > span {
-  font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
-  letter-spacing: .025em !important;
-}
-
-/* Map canvas stays transparent while the map photograph loads. */
-#root .polissia-map-interface,
-#root .polissia-map-interface > div:first-child {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-
-/* Keep location photography at full brightness and above transparent scene
-   wrappers; no shared UI texture is ever painted over a location photograph. */
-#root .city-market-photo-scene,
-#root .city-universal-store-photo-scene,
-#root .city-cafe-photo-scene,
-#root .city-restaurant-photo-scene {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-}
-#root .city-market-photo-scene > img,
-#root .city-universal-store-photo-scene > img,
-#root .city-cafe-photo-scene > img,
-#root .city-restaurant-photo-scene > img {
-  filter: none !important;
-}
-#root .city-market-photo-scene .market-trading-screen {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-}
-#root .city-market-photo-scene .market-trading-screen::before,
-#root .city-market-photo-scene .market-trading-screen::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* Backpack categories and subcategories: photo material, no green/grey plates. */
-#root .inventory-modal-window :is(
-  .inventory-category-tile, .inventory-subcategory-chip,
-  .inventory-section-heading, .inventory-item-card,
-  .inventory-filter-chip, .inventory-content [class*="rounded"]
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card
+) :is(
+  header, [role="dialog"], .panel-field, .inventory-navigation,
+  .inventory-content, .inventory-category-tile, .inventory-subcategory-chip,
+  .inventory-section-heading, .inventory-item-card, .inventory-filter-chip,
+  [data-market-bubble]
 ) {
   color: var(--dp-ui-ink) !important;
   background-color: transparent !important;
@@ -3960,18 +3832,22 @@ html, body, #root {
   background-repeat: no-repeat !important;
   border-color: var(--dp-ui-edge) !important;
   border-image: none !important;
-  box-shadow: 0 2px 8px rgba(35,25,14,.12) !important;
+  text-shadow: none !important;
 }
 
-/* The Amber Banyky canvas itself uses the supplied texture only as a fallback
-   beneath its real location photograph; its image, UV beam and play layer stay intact. */
-#root .amber-banyky-screen {
-  background-color: transparent !important;
-  background-image: var(--dp-ui-photo) !important;
-  background-position: center !important;
-  background-size: cover !important;
-}
-#root .amber-banyky-screen [class*="rounded-xl"][class*="border"] {
+/* Buttons within windows, plus explicitly identified map/location controls.
+   Transparent scene controls keep their existing transparent treatment. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .market-trading-screen, .universal-store-screen, .amber-banyky-screen,
+  .polissia-map-interface
+) button:not([class*="bg-transparent"]):not(.absolute.inset-0),
+#root :is(.map-toolbar-button, .map-toolbar-icon, .map-dialog-primary,
+  .map-dialog-secondary, .city-location-marker > span, .region-place-label) {
   color: var(--dp-ui-ink) !important;
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
@@ -3980,15 +3856,31 @@ html, body, #root {
   background-repeat: no-repeat !important;
   border-color: var(--dp-ui-edge) !important;
   border-image: none !important;
+  box-shadow: 0 2px 8px rgba(35,25,14,.14) !important;
   text-shadow: none !important;
 }
 
-/* Amber Banyky: only interface panels and controls are re-skinned. Keep the
-   actual location photograph, UV light and gameplay overlays unchanged. */
+/* Backpack category and subcategory tiles. Item artwork itself is untouched. */
+#root .inventory-modal-window :is(
+  .inventory-category-tile, .inventory-subcategory-chip,
+  .inventory-section-heading, .inventory-item-card,
+  .inventory-filter-chip
+) {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+}
+
+/* Market and universal-store panels only; do not skin their photo-scene roots. */
+#root .market-trading-screen [data-market-bubble],
+#root .market-trading-screen > div[class*="rounded"],
+#root .universal-store-screen [class*="rounded-2xl"][class*="border"],
 #root .amber-banyky-screen header > div,
-#root .amber-banyky-screen > div:nth-of-type(3) > div:first-child,
-#root .amber-banyky-screen [class*="min-w-"][class*="rounded-xl"][class*="border"],
-#root .amber-banyky-screen button:not([class*="bg-transparent"]) {
+#root .amber-banyky-screen [class*="min-w-"][class*="rounded-xl"][class*="border"] {
   color: var(--dp-ui-ink) !important;
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
@@ -3996,27 +3888,88 @@ html, body, #root {
   background-size: cover !important;
   background-repeat: no-repeat !important;
   border-color: var(--dp-ui-edge) !important;
-  border-image: none !important;
-  text-shadow: none !important;
-}
-#root .amber-banyky-screen header h1,
-#root .amber-banyky-screen header > div > div {
-  font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
 }
 
-/* Photo-backed map labels, not old grey or brown plaques. */
-#root .polissia-map-interface button[aria-label="Відкрити дім"] > span:last-child,
-#root .polissia-map-interface button[aria-label^="Відкрити локацію"] > span.absolute,
-#root .city-location-marker > span,
-#root .region-place-label {
+/* Inputs inside the actual game windows use the same supplied photo. */
+#root :is(
+  .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .amber-workshop-panel, .city-chat-window
+) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   color: var(--dp-ui-ink) !important;
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
   background-size: cover !important;
-  background-repeat: no-repeat !important;
-  border: 1px solid var(--dp-ui-edge) !important;
-  border-image: none !important;
-  font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
-  text-shadow: none !important;
+  border-color: var(--dp-ui-edge) !important;
+}
+
+/* The top status strip remains neutral grey. Its controls use the shared photo. */
+#root .dp-game-statusbar {
+  color: #edf0f2 !important;
+  border-color: rgba(190,199,205,.62) !important;
+  background: linear-gradient(180deg,rgba(103,112,119,.98),rgba(43,50,56,.98)) !important;
+  background-image: linear-gradient(180deg,rgba(103,112,119,.98),rgba(43,50,56,.98)) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.18) !important;
+}
+#root .dp-game-statusbar :is(button,[role="button"]) {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+}
+
+/* Preserve scene-first photo layers at full brightness; never paint a texture
+   or a dimming layer over the market, store, cafe, restaurant or amber scene. */
+#root :is(
+  .city-market-photo-scene, .city-universal-store-photo-scene,
+  .city-cafe-photo-scene, .city-restaurant-photo-scene
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+}
+#root :is(
+  .city-market-photo-scene, .city-universal-store-photo-scene,
+  .city-cafe-photo-scene, .city-restaurant-photo-scene
+) > img {
+  filter: none !important;
+  opacity: 1 !important;
+}
+#root .city-market-photo-scene .market-trading-screen,
+#root .city-universal-store-photo-scene .universal-store-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .bunker-scene .bunker-dialog-backdrop,
+#root .dp-inventory-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Storybook typography only on game UI; do not rewrite fonts in location art. */
+#root :is(
+  .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
+  .title-menu-panel, .dp-game-statusbar
+) {
+  font-family: "Alegreya", Georgia, serif;
+}
+#root :is(
+  .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
+  .title-menu-panel
+) :is(h1,h2,h3,h4) {
+  font-family: "Alegreya SC", "Alegreya", Georgia, serif;
 }
