@@ -3821,7 +3821,10 @@ html, body, #root {
   .city-detail-window, .egypt-profile-window, .home-egypt-panel,
   .inventory-modal-window, .journal-modal-window, .quest-modal-window,
   .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
-  .market-trading-screen
+  .market-trading-screen, .city-market-photo-scene,
+  .city-universal-store-photo-scene, .city-cafe-photo-scene,
+  .city-restaurant-photo-scene, .city-location-screen,
+  .home-egypt-screen, .polissia-map-interface, .amber-banyky-screen
 ) [class*="bg-"]:not([class*="bg-transparent"]) {
   color: var(--dp-ui-ink) !important;
   background-color: transparent !important;
@@ -3958,6 +3961,26 @@ html, body, #root {
   border-color: var(--dp-ui-edge) !important;
   border-image: none !important;
   box-shadow: 0 2px 8px rgba(35,25,14,.12) !important;
+}
+
+/* The Amber Banyky canvas itself uses the supplied texture only as a fallback
+   beneath its real location photograph; its image, UV beam and play layer stay intact. */
+#root .amber-banyky-screen {
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+}
+#root .amber-banyky-screen [class*="rounded-xl"][class*="border"] {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+  border-image: none !important;
+  text-shadow: none !important;
 }
 
 /* Amber Banyky: only interface panels and controls are re-skinned. Keep the
