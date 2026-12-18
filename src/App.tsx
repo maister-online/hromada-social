@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Coins, Gem, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Coins, Gem, MessageCircle, UserRound, Volume2, VolumeX } from 'lucide-react';
 const BunkerView = lazy(() => import('./components/BunkerView').then((m) => ({ default: m.BunkerView })));
 const DetectorBunkerView = lazy(() => import('./components/DetectorBunkerView').then((m) => ({ default: m.DetectorBunkerView })));
 const FishingView = lazy(() => import('./components/FishingView').then((m) => ({ default: m.FishingView })));
@@ -484,6 +484,7 @@ export default function App() {
   }, [screen, gameState.currentLocationId]);
   // Фонова музика за замовчуванням увімкнена, але звучить тільки в бункері.
   const [showInventory, setShowInventory] = useState(false);
+  const [isPrimaryDockCollapsed, setIsPrimaryDockCollapsed] = useState(false);
   const [inventoryInitialTab, setInventoryInitialTab] = useState<'equipment' | 'finds'>('equipment');
   const [showQuests, setShowQuests] = useState(false);
   const [showJournal, setShowJournal] = useState(false);
@@ -2879,27 +2880,34 @@ export default function App() {
         />
       )}
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && (
-        <nav aria-label="Навігація гри" className="game-primary-dock fixed z-[140]" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
-            className="game-dock-button" aria-label="Відкрити чат" title="Чат">
-            <MessageCircle className="h-7 w-7" />
+        <nav aria-label="Навігація гри" className={`game-primary-dock fixed z-[140]${isPrimaryDockCollapsed ? ' game-primary-dock-collapsed' : ''}`} onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="game-dock-toggle" aria-label={isPrimaryDockCollapsed ? 'Показати панель іконок' : 'Сховати панель іконок'} title={isPrimaryDockCollapsed ? 'Показати іконки' : 'Сховати іконки'}
+            onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); setIsPrimaryDockCollapsed((collapsed) => !collapsed); }}>
+            {isPrimaryDockCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
           </button>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); openInventory(); }}
-            className="game-dock-button" aria-label="Відкрити рюкзак" title="Рюкзак">
-            <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-9 w-9 rounded-full object-contain" />
-          </button>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); openProfile(); }}
-            className="game-dock-button" aria-label="Мій акаунт" title="Мій акаунт">
-            {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <UserRound className="h-7 w-7" />}
-          </button>
-          <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
-            className="game-dock-button" aria-label="Відкрити карту" title="Карта">
-            <img src={MAP_IMAGE_URL} alt="" className="h-9 w-9 rounded-full object-cover" />
-          </button>
+          {!isPrimaryDockCollapsed && <>
+            <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+              onClick={(event) => { event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('polissia:open-chat')); }}
+              className="game-dock-button" aria-label="Відкрити чат" title="Чат">
+              <MessageCircle className="h-7 w-7" />
+            </button>
+            <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+              onClick={(event) => { event.preventDefault(); event.stopPropagation(); openInventory(); }}
+              className="game-dock-button" aria-label="Відкрити рюкзак" title="Рюкзак">
+              <img src={`${import.meta.env.BASE_URL}assets/рюкзак.webp`} alt="" className="h-9 w-9 rounded-full object-contain" />
+            </button>
+            <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+              onClick={(event) => { event.preventDefault(); event.stopPropagation(); openProfile(); }}
+              className="game-dock-button" aria-label="Мій акаунт" title="Мій акаунт">
+              {user.photoURL ? <img src={user.photoURL} alt="" className="h-9 w-9 rounded-full object-cover" /> : <UserRound className="h-7 w-7" />}
+            </button>
+            <button type="button" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
+              onClick={(event) => { event.preventDefault(); event.stopPropagation(); closeGamePanels(); if (screen === 'BUNKER') setShowBunkerMap(true); else setScreen('MAP'); }}
+              className="game-dock-button" aria-label="Відкрити карту" title="Карта">
+              <img src={MAP_IMAGE_URL} alt="" className="h-9 w-9 rounded-full object-cover" />
+            </button>
+          </>}
         </nav>
       )}
 
