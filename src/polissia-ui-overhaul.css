@@ -3585,256 +3585,173 @@ html, body, #root {
 }
 
 
-/* ==========================================================================
-   GLOBAL WORN-STEEL UI PASS
-   Presentation only. Location photography, scene lighting, world art, game
-   state and interaction logic are intentionally outside these selectors.
-   ========================================================================== */
+/* -------------------------------------------------------------------------
+   FINAL CANONICAL PHOTO-TEXTURE UI
+   All interface surfaces use the supplied photo material. The location scene
+   photographs and gameplay canvases are deliberately not targeted.
+   The compact top information strip remains neutral grey as previously agreed.
+   ------------------------------------------------------------------------- */
 :root {
-  --dp-ink: #0b0e11;
-  --dp-iron: #343a40;
-  --dp-iron-hi: #69727a;
-  --dp-paper: #d0d6da;
-  --dp-paper-ink: #151a1e;
-  --dp-brass: #89939b;
-  --dp-brass-hi: #dce2e6;
-  --dp-muted: #a5afb6;
-  --dp-line: rgba(190, 200, 207, .38);
-  --dp-window-ink: #e5e9ec;
-  --dp-window-edge: rgba(190, 200, 207, .48);
-  --dp-shadow: 0 18px 54px rgba(0,0,0,.76);
+  --dp-ui-surface-photo: var(--dp-window-photo);
+  --dp-ui-ink: #eee6d7;
+  --dp-ui-edge: rgba(193, 174, 139, .62);
+  --dp-ui-shadow: 0 8px 24px rgba(0,0,0,.42);
+  --dp-ui-photo-overlay: linear-gradient(0deg, rgba(10, 11, 11, .58), rgba(10, 11, 11, .46));
 }
 
-/* Screen frame: oxidized steel, not brass. */
-#root::after {
-  border-color: rgba(166, 177, 185, .48) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(5, 8, 11, .9),
-    inset 0 0 0 3px rgba(190, 200, 207, .09),
-    0 0 0 1px rgba(0,0,0,.48) !important;
-  background:
-    linear-gradient(#aab4bb,#aab4bb) left 8px top 0 / 34px 2px no-repeat,
-    linear-gradient(#aab4bb,#aab4bb) right 8px top 0 / 34px 2px no-repeat,
-    linear-gradient(#aab4bb,#aab4bb) left 8px bottom 0 / 34px 2px no-repeat,
-    linear-gradient(#aab4bb,#aab4bb) right 8px bottom 0 / 34px 2px no-repeat !important;
+/* Real UI windows only — never the location-photo scene wrappers. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal > div, .dp-magnet-editor > div,
+  .detector-game-screen .rpg-window, .dp-chapel-discovery .rpg-window,
+  .dp-fishing-screen .panel-window,
+  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10,
+  .market-trading-screen [data-market-bubble],
+  .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div
+) {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: #171615 !important;
+  background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.08), var(--dp-ui-shadow) !important;
 }
 
-/* Shared modal/window surfaces use brushed, worn steel with cold highlights. */
-#root :is(.rpg-window,.panel-window,.panel-field,.bunker-dialog,.city-detail-window,
-  .egypt-profile-window,.home-egypt-panel,.home-gallery-window,.city-chat-window,
-  .title-menu-panel,.inventory-modal-window,.journal-modal-window,.quest-modal-window) {
-  color: #dce2e6 !important;
-  border-color: rgba(166,177,185,.55) !important;
-  background:
-    repeating-linear-gradient(92deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
-    repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 5px),
-    linear-gradient(145deg,#555e65 0%,#30373d 24%,#1b2025 62%,#101418 100%) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.13),
-    inset 0 0 0 1px rgba(0,0,0,.58), 0 18px 54px rgba(0,0,0,.76) !important;
-}
-#root :is(.rpg-window,.panel-window,.bunker-dialog,.city-detail-window,
-  .home-gallery-window,.title-menu-panel,.inventory-modal-window,
-  .journal-modal-window,.quest-modal-window) :is(h1,h2,h3,h4) {
-  color: #e2e7ea !important;
-  text-shadow: 0 1px 2px #000, 0 0 10px rgba(190,200,207,.12) !important;
-}
-#root :is(.rpg-window,.panel-window,.bunker-dialog,.city-detail-window,
-  .home-gallery-window,.inventory-modal-window,.journal-modal-window,
-  .quest-modal-window) :is(p,label,small) {
-  color: #c3cbd0;
-}
-
-/* One reusable steel control treatment across locations and menus. */
-#root :is(.btn-primary-forged,.btn-field,.btn-tactile,.map-toolbar-button,
-  .map-toolbar-icon,.map-dialog-primary,.map-dialog-secondary,
-  .game-primary-dock .game-dock-button,.universal-store-screen button,
-  .market-trading-screen button,.bunker-scene button,.detector-game-screen button,
-  .dp-inventory-screen button,.dp-fishing-screen button,
-  .journal-modal-window button,.quest-modal-window button,.title-menu-panel button) {
-  color: #e0e5e8 !important;
-  border-color: rgba(166,177,185,.62) !important;
-  background:
-    repeating-linear-gradient(100deg,rgba(255,255,255,.035) 0 1px,transparent 1px 5px),
-    linear-gradient(180deg,rgba(255,255,255,.12),transparent 42%),
-    linear-gradient(145deg,#59636b 0%,#343c43 42%,#171d22 100%) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.16),
-    inset 0 -2px rgba(0,0,0,.48), 0 4px 12px rgba(0,0,0,.48) !important;
-}
-#root :is(.btn-primary-forged,.btn-field,.btn-tactile,.map-toolbar-button,
-  .map-toolbar-icon,.map-dialog-primary,.map-dialog-secondary,
-  .game-primary-dock .game-dock-button,.universal-store-screen button,
-  .market-trading-screen button,.bunker-scene button,.detector-game-screen button,
-  .dp-inventory-screen button,.dp-fishing-screen button,
-  .journal-modal-window button,.quest-modal-window button,.title-menu-panel button):hover:not(:disabled) {
-  color: #f0f3f5 !important;
-  border-color: rgba(218,226,231,.9) !important;
-  background:
-    repeating-linear-gradient(100deg,rgba(255,255,255,.045) 0 1px,transparent 1px 5px),
-    linear-gradient(180deg,rgba(255,255,255,.18),transparent 44%),
-    linear-gradient(145deg,#6b767e,#414b53 48%,#20272d) !important;
-}
-#root :is(.btn-primary-forged,.btn-field,.btn-tactile,.map-toolbar-button,
-  .map-toolbar-icon,.map-dialog-primary,.map-dialog-secondary,
-  .game-primary-dock .game-dock-button,.universal-store-screen button,
-  .market-trading-screen button,.bunker-scene button,.detector-game-screen button,
-  .dp-inventory-screen button,.dp-fishing-screen button,
-  .journal-modal-window button,.quest-modal-window button,.title-menu-panel button):focus-visible {
-  outline: 2px solid #dce3e7 !important;
-  outline-offset: 2px;
+/* Nested information cards, tabs and category tiles share the same material.
+   Restrict this to known UI containers; never blanket-style arbitrary scene divs. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10,
+  .market-trading-screen
+) :is(
+  header, [role="dialog"], .panel-field, .inventory-navigation,
+  .inventory-content, .inventory-category-tile, .inventory-subcategory-chip,
+  [data-market-bubble], article,
+  [class*="rounded-lg"][class*="border"],
+  [class*="rounded-xl"][class*="border"],
+  [class*="rounded-2xl"][class*="border"]
+) {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: #171615 !important;
+  background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
 }
 
-/* Remove green utility colors from interface elements without touching scene art. */
-#root [class*="bg-emerald-"],
-#root [class*="bg-green-"],
-#root [class*="bg-lime-"] {
-  background-color: #343c43 !important;
-  background-image: linear-gradient(145deg,#59636b,#252c32) !important;
-}
-#root [class*="text-emerald-"],
-#root [class*="text-green-"],
-#root [class*="text-lime-"] {
-  color: #cbd3d8 !important;
-}
-#root [class*="border-emerald-"],
-#root [class*="border-green-"],
-#root [class*="border-lime-"] {
-  border-color: rgba(166,177,185,.58) !important;
-}
-
-/* Replace forest-green and brown utility surfaces used by menus and panels. */
-#root [class*="bg-[#070d0a]"],
-#root [class*="bg-[#07100c]"],
-#root [class*="bg-[#040706]"],
-#root [class*="bg-[#0b130f]"],
-#root [class*="bg-[#080d0b]"],
-#root [class*="bg-[#09120d]"],
-#root [class*="bg-[#07110d]"],
-#root [class*="bg-[#0b1510]"],
-#root [class*="bg-[#091815]"],
-#root [class*="bg-[#0e1c17]"],
-#root [class*="bg-[#0b1711]"],
-#root [class*="bg-[#17110c]"],
-#root [class*="bg-[#211a10]"],
-#root [class*="bg-[#17140f]"],
-#root [class*="bg-[#17150f]"] {
-  background-color: #20272d !important;
-  background-image:
-    repeating-linear-gradient(92deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
-    linear-gradient(145deg,#3b444b,#171d22 72%) !important;
-}
-#root [class*="border-amber-"] {
-  border-color: rgba(166,177,185,.52) !important;
-}
-
-/* Map labels, city markers, category tiles and backpack navigation. */
-#root .city-location-marker {
-  color: #e0e5e8 !important;
-}
+/* All visible game controls use the supplied photo texture, including market,
+   store, backpack, map, fishing and minigame controls. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen,
+  .market-trading-screen, .bunker-scene, .detector-game-screen,
+  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen,
+  .game-primary-dock
+) :is(button, [role="button"], [role="tab"]),
+#root :is(.btn-primary-forged, .btn-field, .btn-tactile,
+  .map-toolbar-button, .map-toolbar-icon, .map-dialog-primary, .map-dialog-secondary),
 #root .city-location-marker > span,
-#root .region-place-label,
-#root .map-toolbar-button,
-#root .map-toolbar-icon,
-#root .map-dialog-primary,
-#root .map-dialog-secondary {
-  color: #e0e5e8 !important;
-  border-color: rgba(166,177,185,.62) !important;
-  background:
-    repeating-linear-gradient(100deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),
-    linear-gradient(145deg,rgba(75,85,93,.97),rgba(19,25,30,.97)) !important;
-}
-#root .dp-inventory-screen .inventory-navigation,
-#root .dp-inventory-screen .inventory-content,
-#root .dp-inventory-screen .inventory-item-navigation,
-#root .dp-inventory-screen .inventory-category-tile,
-#root .dp-inventory-screen .inventory-subcategory-chip,
-#root .dp-inventory-screen .inventory-content :is(section,article),
-#root .dp-inventory-screen .inventory-content :is(button,[role="button"],[class*="rounded-xl"][class*="border"],[class*="rounded-lg"][class*="border"]) {
-  color: #dce2e6 !important;
-  border-color: rgba(166,177,185,.48) !important;
-  background:
-    repeating-linear-gradient(92deg,rgba(255,255,255,.022) 0 1px,transparent 1px 5px),
-    linear-gradient(145deg,rgba(67,76,83,.96),rgba(18,23,27,.98)) !important;
-}
-#root .dp-inventory-screen :is(h1,h2,h3,h4,p,label,span,strong,small) {
-  color: #d4dbe0;
-}
-#root .dp-inventory-screen :is(input,select,textarea) {
-  color: #e5e9ec !important;
-  background: linear-gradient(180deg,#20272d,#0d1216) !important;
-  border-color: rgba(166,177,185,.58) !important;
+#root .region-place-label {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: #171615 !important;
+  background-image: linear-gradient(rgba(12,13,13,.48),rgba(12,13,13,.58)), var(--dp-ui-surface-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 3px 10px rgba(0,0,0,.24) !important;
 }
 
-/* Central Market: only dialogue/catalogue panels change; the location photo is untouched. */
-#root .market-trading-screen [data-market-bubble],
-#root .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div {
-  color: #e1e6e9 !important;
-  border-color: rgba(166,177,185,.66) !important;
-  background:
-    repeating-linear-gradient(92deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
-    linear-gradient(145deg,rgba(74,84,92,.96),rgba(16,21,26,.97)) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.13),0 12px 32px rgba(0,0,0,.58) !important;
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen,
+  .market-trading-screen, .bunker-scene, .detector-game-screen,
+  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen,
+  .game-primary-dock
+) :is(button, [role="button"], [role="tab"]):is(:hover, [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) {
+  border-color: rgba(226, 205, 164, .92) !important;
+  background-image: linear-gradient(rgba(28,26,22,.30),rgba(12,12,11,.42)), var(--dp-ui-surface-photo) !important;
 }
-#root .market-trading-screen [data-market-bubble] :is(span,p,b),
-#root .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div :is(h1,h2,h3,b,label) {
-  color: #e0e5e8 !important;
-  text-shadow: 0 1px 3px rgba(0,0,0,.85) !important;
-}
-#root .market-trading-screen [data-market-bubble] > div:first-child {
-  color: #e0e5e8 !important;
-  border-color: rgba(166,177,185,.48) !important;
-  background: linear-gradient(145deg,#48525a,#20272d) !important;
-}
-#root .market-trading-screen [data-market-bubble] img {
-  border-color: rgba(166,177,185,.62) !important;
-}
-
-/* Universal Store: metallic category cards and catalogue panels, not scene photography. */
-#root .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10,
-#root .city-universal-store-photo-scene .universal-store-screen > button.relative.z-10 {
-  color: #e0e5e8 !important;
-  border-color: rgba(166,177,185,.62) !important;
-  background:
-    repeating-linear-gradient(92deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
-    linear-gradient(145deg,rgba(70,80,88,.97),rgba(16,21,26,.98)) !important;
-}
-#root .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10 > header {
-  color: #e0e5e8 !important;
-  border-color: rgba(166,177,185,.48) !important;
-  background: linear-gradient(180deg,#343d44,#171d22) !important;
-}
-#root .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10 :is(h2,h3,p,span) {
-  color: #dce2e6 !important;
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal, .dp-magnet-editor,
+  .city-universal-store-photo-scene .universal-store-screen,
+  .market-trading-screen, .bunker-scene, .detector-game-screen,
+  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen,
+  .game-primary-dock
+) :is(button, [role="button"], [role="tab"]):disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
 
-/* Other location-specific controls and category surfaces. */
-#root .bunker-scene :is(.bunker-dialog,.bunker-dialog-topbar,.bunker-dialog-content) {
-  color: #dce2e6 !important;
-  border-color: rgba(166,177,185,.5) !important;
-  background: linear-gradient(145deg,#414b53,#151b20) !important;
+/* City location names: photo-backed labels, not the old brown plaques. */
+#root .city-location-marker,
+#root .city-location-marker > span {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.9) !important;
 }
-#root .bunker-scene :is(h1,h2,h3,h4,p,label,small,span) {
-  text-shadow: none;
-}
-#root .detector-game-screen :is(.detector-topbar,.detector-action-button,[class*="rounded-lg"][class*="border"],[class*="rounded-xl"][class*="border"]) {
-  border-color: rgba(166,177,185,.52) !important;
-}
-#root .dp-fishing-screen :is(.panel-window,.panel-field,.btn-field,.btn-tactile) {
-  border-color: rgba(166,177,185,.56) !important;
-}
-#root .journal-modal-window .flex-1.overflow-y-auto,
-#root .quest-modal-window .flex-1.overflow-y-auto {
-  background:
-    repeating-linear-gradient(92deg,rgba(255,255,255,.02) 0 1px,transparent 1px 5px),
-    linear-gradient(145deg,#343d44,#151b20) !important;
-  background-blend-mode: normal !important;
-}
-#root .journal-modal-window .flex-1.overflow-y-auto > .grid > *,
-#root .quest-modal-window .flex-1.overflow-y-auto > div {
-  border-color: rgba(166,177,185,.42) !important;
-  background: linear-gradient(145deg,rgba(67,77,85,.55),rgba(17,22,27,.9)) !important;
+#root .city-location-marker > span {
+  background-image: linear-gradient(rgba(12,13,13,.48),rgba(12,13,13,.58)), var(--dp-ui-surface-photo) !important;
 }
 
-/* Preserve location photos exactly: no filters, opacity, overlays or scene backgrounds. */
+/* The initial loading state uses the same photo material, not the obsolete
+   brown/grey metallic gradients. It is a UI surface, not location artwork. */
+#root .dp-loading-screen {
+  color: var(--dp-ui-ink) !important;
+  background-color: #171615 !important;
+  background-image: linear-gradient(rgba(10,11,11,.54),rgba(10,11,11,.62)), var(--dp-ui-surface-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,.85);
+}
+
+/* The top information strip alone keeps its neutral-grey surface.
+   Its controls still use the shared photo texture like all other buttons. */
+#root .dp-game-statusbar {
+  color: #edf0f2 !important;
+  border-color: rgba(190, 199, 205, .62) !important;
+  background: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
+  background-image: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.18) !important;
+}
+#root .dp-game-statusbar :is(button, [role="button"]) {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: #171615 !important;
+  background-image: linear-gradient(rgba(12,13,13,.48),rgba(12,13,13,.58)), var(--dp-ui-surface-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+}
+
+/* Never paint over or dim the location photographs behind scene-first UI. */
 #root .city-market-photo-scene,
 #root .city-universal-store-photo-scene,
 #root .city-market-photo-scene > img,
@@ -3850,131 +3767,6 @@ html, body, #root {
   filter: none !important;
   opacity: 1 !important;
 }
-
-
-/* -------------------------------------------------------------------------
-   FINAL CANONICAL UI SKIN
-   One material for every window, button, panel and information insert.
-   World/location photography, map art, gameplay canvases and 3D scenes are
-   intentionally excluded. The top information HUD is the sole grey surface.
-   ------------------------------------------------------------------------- */
-:root {
-  --dp-ui-surface-photo: var(--dp-window-photo);
-  --dp-ui-ink: #eee6d7;
-  --dp-ui-edge: rgba(193, 174, 139, .62);
-  --dp-ui-shadow: 0 8px 24px rgba(0,0,0,.42);
-  --dp-ui-photo-overlay: linear-gradient(0deg, rgba(10, 11, 11, .58), rgba(10, 11, 11, .46));
-}
-
-/* Every actual application window shares the supplied texture. */
-#root :is(
-  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
-  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
-  .home-gallery-window, .city-chat-window, .title-menu-panel,
-  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
-  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
-  .dp-admin-modal > div, .dp-magnet-editor > div,
-  .detector-game-screen .rpg-window, .dp-chapel-discovery .rpg-window,
-  .dp-fishing-screen .panel-window,
-  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
-) {
-  color: var(--dp-ui-ink) !important;
-  border-color: var(--dp-ui-edge) !important;
-  background-color: #171615 !important;
-  background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
-  background-position: center, center !important;
-  background-size: cover, cover !important;
-  background-repeat: no-repeat, no-repeat !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.08), var(--dp-ui-shadow) !important;
-}
-
-/* Headers and all nested information cards use that same material too. */
-#root :is(
-  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
-  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
-  .home-gallery-window, .city-chat-window, .title-menu-panel,
-  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
-  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
-  .dp-admin-modal, .dp-magnet-editor,
-  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
-) :is(header, [role="dialog"], .panel-field, .inventory-navigation,
-  .inventory-content, .inventory-category-tile, .inventory-subcategory-chip,
-  [data-market-bubble], article, section > div,
-  [class*="rounded-lg"][class*="border"],
-  [class*="rounded-xl"][class*="border"],
-  [class*="rounded-2xl"][class*="border"]) {
-  color: var(--dp-ui-ink) !important;
-  border-color: var(--dp-ui-edge) !important;
-  background-color: #171615 !important;
-  background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
-  background-position: center, center !important;
-  background-size: cover, cover !important;
-  background-repeat: no-repeat, no-repeat !important;
-}
-
-/* One button skin and one selected/disabled treatment in every UI window. */
-#root :is(
-  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
-  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
-  .home-gallery-window, .city-chat-window, .title-menu-panel,
-  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
-  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
-  .dp-admin-modal, .dp-magnet-editor,
-  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
-) :is(button, [role="button"], [role="tab"]) {
-  color: var(--dp-ui-ink) !important;
-  border: 1px solid var(--dp-ui-edge) !important;
-  border-radius: 7px !important;
-  background-color: #171615 !important;
-  background-image: linear-gradient(rgba(12,13,13,.48),rgba(12,13,13,.58)), var(--dp-ui-surface-photo) !important;
-  background-position: center, center !important;
-  background-size: cover, cover !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 3px 10px rgba(0,0,0,.24) !important;
-}
-#root :is(
-  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
-  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
-  .home-gallery-window, .city-chat-window, .title-menu-panel,
-  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
-  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
-  .dp-admin-modal, .dp-magnet-editor,
-  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
-) :is(button, [role="button"], [role="tab"]):is(:hover, [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) {
-  border-color: rgba(226, 205, 164, .92) !important;
-  background-image: linear-gradient(rgba(28,26,22,.30),rgba(12,12,11,.42)), var(--dp-ui-surface-photo) !important;
-}
-#root :is(
-  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
-  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
-  .home-gallery-window, .city-chat-window, .title-menu-panel,
-  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
-  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
-  .dp-admin-modal, .dp-magnet-editor,
-  .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10
-) :is(button, [role="button"], [role="tab"]):disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-/* Top information strip: intentionally neutral grey, never brown/green. */
-#root .dp-game-statusbar {
-  color: #edf0f2 !important;
-  border-color: rgba(190, 199, 205, .62) !important;
-  background: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
-  background-image: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
-  box-shadow: 0 5px 18px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.18) !important;
-}
-#root .dp-game-statusbar :is(button, [role="button"]) {
-  color: #f1f3f4 !important;
-  border-color: rgba(205, 213, 218, .68) !important;
-  background: linear-gradient(180deg, #626d75, #343d44) !important;
-  background-image: linear-gradient(180deg, #626d75, #343d44) !important;
-}
-
-
-/* Preserve the scene-first interaction layers: no full-screen scrim behind
-   bunker dialogue or backpack, so their original location photographs remain
-   fully visible. Only the actual dialog window above receives the UI skin. */
 #root .bunker-scene .bunker-dialog-backdrop,
 #root .dp-inventory-screen {
   background: transparent !important;
@@ -3982,4 +3774,202 @@ html, body, #root {
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+
+
+/* CANONICAL PHOTO-TEXTURE UI — final source of truth.
+   The supplied 2582b2... photo is used only on interface surfaces.
+   Location photography and full-screen scene wrappers remain transparent.
+   The top information strip is intentionally grey. */
+:root {
+  --dp-ui-ink: #33291c;
+  --dp-ui-edge: rgba(91, 66, 39, .62);
+  --dp-ui-photo: var(--dp-window-photo);
+}
+
+/* Main application windows only — never the full-screen location containers. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal > div, .dp-magnet-editor > div,
+  .dp-chapel-discovery .rpg-window, .dp-fishing-screen .panel-window
+) {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+  border-image: none !important;
+  box-shadow: 0 3px 12px rgba(35,25,14,.16) !important;
+  text-shadow: none !important;
+}
+
+/* Nested UI cards use the same material. Scope to known interface components;
+   do not style arbitrary section/div elements that may contain scene artwork. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card
+) :is(
+  header, [role="dialog"], .panel-field, .inventory-navigation,
+  .inventory-content, .inventory-category-tile, .inventory-subcategory-chip,
+  .inventory-section-heading, .inventory-item-card, .inventory-filter-chip,
+  [data-market-bubble]
+) {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+  border-image: none !important;
+  text-shadow: none !important;
+}
+
+/* Buttons within windows, plus explicitly identified map/location controls.
+   Transparent scene controls keep their existing transparent treatment. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .market-trading-screen, .universal-store-screen, .amber-banyky-screen,
+  .polissia-map-interface
+) button:not([class*="bg-transparent"]):not(.absolute.inset-0),
+#root :is(.map-toolbar-button, .map-toolbar-icon, .map-dialog-primary,
+  .map-dialog-secondary, .city-location-marker > span, .region-place-label) {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+  border-image: none !important;
+  box-shadow: 0 2px 8px rgba(35,25,14,.14) !important;
+  text-shadow: none !important;
+}
+
+/* Backpack category and subcategory tiles. Item artwork itself is untouched. */
+#root .inventory-modal-window :is(
+  .inventory-category-tile, .inventory-subcategory-chip,
+  .inventory-section-heading, .inventory-item-card,
+  .inventory-filter-chip
+) {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+}
+
+/* Market and universal-store panels only; do not skin their photo-scene roots. */
+#root .market-trading-screen [data-market-bubble],
+#root .market-trading-screen > div[class*="rounded"],
+#root .universal-store-screen [class*="rounded-2xl"][class*="border"],
+#root .amber-banyky-screen header > div,
+#root .amber-banyky-screen [class*="min-w-"][class*="rounded-xl"][class*="border"] {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+}
+
+/* Inputs inside the actual game windows use the same supplied photo. */
+#root :is(
+  .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .amber-workshop-panel, .city-chat-window
+) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  border-color: var(--dp-ui-edge) !important;
+}
+
+/* The top status strip remains neutral grey. Its controls use the shared photo. */
+#root .dp-game-statusbar {
+  color: #edf0f2 !important;
+  border-color: rgba(190,199,205,.62) !important;
+  background: linear-gradient(180deg,rgba(103,112,119,.98),rgba(43,50,56,.98)) !important;
+  background-image: linear-gradient(180deg,rgba(103,112,119,.98),rgba(43,50,56,.98)) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.18) !important;
+}
+#root .dp-game-statusbar :is(button,[role="button"]) {
+  color: var(--dp-ui-ink) !important;
+  border-color: var(--dp-ui-edge) !important;
+  background-color: transparent !important;
+  background-image: var(--dp-ui-photo) !important;
+  background-position: center !important;
+  background-size: cover !important;
+}
+
+/* Preserve scene-first photo layers at full brightness; never paint a texture
+   or a dimming layer over the market, store, cafe, restaurant or amber scene. */
+#root :is(
+  .city-market-photo-scene, .city-universal-store-photo-scene,
+  .city-cafe-photo-scene, .city-restaurant-photo-scene
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+}
+#root :is(
+  .city-market-photo-scene, .city-universal-store-photo-scene,
+  .city-cafe-photo-scene, .city-restaurant-photo-scene
+) > img {
+  filter: none !important;
+  opacity: 1 !important;
+}
+#root .city-market-photo-scene .market-trading-screen,
+#root .city-universal-store-photo-scene .universal-store-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#root .bunker-scene .bunker-dialog-backdrop,
+#root .dp-inventory-screen {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Storybook typography only on game UI; do not rewrite fonts in location art. */
+#root :is(
+  .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
+  .title-menu-panel, .dp-game-statusbar
+) {
+  font-family: "Alegreya", Georgia, serif;
+}
+#root :is(
+  .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
+  .title-menu-panel
+) :is(h1,h2,h3,h4) {
+  font-family: "Alegreya SC", "Alegreya", Georgia, serif;
 }
