@@ -395,8 +395,8 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onWheel={handleWheel}
-          style={{ touchAction: 'none' }}
-          className="absolute inset-0 flex items-center justify-center overflow-hidden touch-none cursor-grab active:cursor-grabbing" style={{ backgroundColor: "transparent", backgroundImage: mapImgErr ? "none" : `url("${MAP_IMAGE_URL}")`, backgroundPosition: "center", backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" }}
+          style={{ touchAction: 'none', backgroundColor: "transparent", backgroundImage: mapImgErr ? "none" : `url("${MAP_IMAGE_URL}")`, backgroundPosition: "center", backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" }}
+          className="absolute inset-0 flex items-center justify-center overflow-hidden touch-none cursor-grab active:cursor-grabbing"
         >
           <div
             style={{
