@@ -2723,7 +2723,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           style={{ touchAction: "none", userSelect: "none" }}
         >
           <span className="absolute left-[14px] h-full w-[3px] rounded-full bg-white/45 shadow-[0_0_4px_rgba(0,0,0,.8)]" />
-          <span className="pointer-events-none absolute left-[27px] z-10 whitespace-nowrap rounded bg-[#071925]/95 px-1 py-0.5 text-[10px] font-bold leading-none text-white shadow-[0_1px_4px_rgba(0,0,0,.9)]">
+          <span className="dp-readable-portal-label pointer-events-none absolute left-[27px] z-10 whitespace-nowrap rounded bg-[#071925]/95 px-1 py-0.5 text-[10px] font-bold leading-none text-white shadow-[0_1px_4px_rgba(0,0,0,.9)]">
             {sonarDepthControlValue.toFixed(2)} м
           </span>
           <span
