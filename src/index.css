@@ -1,9 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;600;700;800;900&family=Alegreya+SC:wght@500;600;700;800&family=MedievalSharp&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Alegreya SC", "Alegreya", Georgia, serif;
-  --font-sans: "Alegreya", Georgia, serif;
+  --font-display: "Caveat", cursive;
+  --font-sans: "Caveat", cursive;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
