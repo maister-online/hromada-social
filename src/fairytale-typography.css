@@ -34,3 +34,8 @@ input::placeholder, textarea::placeholder {
   color: rgba(255,240,214,.76) !important;
   font-weight: 600 !important;
 }
+
+/* Readability floor: make genuinely small UI copy comfortable on phones. */
+:is(span, p, a, li, label, small, strong, em, b, i, button, input, select, textarea, td, th, dt, dd, summary, [role="button"], [class*="text-"]):not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(.club-playing-card):not(.club-playing-card *) {
+  font-size: max(19px, 1em) !important;
+}
