@@ -482,7 +482,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                               )}
                             </div>
                           </div>
-                          <p className="rounded-lg border border-emerald-400/20 bg-emerald-950/20 p-3 text-[11px] text-emerald-200">Готова оснастка: гачок і грузило вже входять до комплекту годівниці. Окремо встановлювати їх не потрібно.</p>
+                          <p className="dp-explanatory-copy rounded-lg border border-emerald-400/20 bg-emerald-950/20 p-3 text-[11px] text-emerald-200">Готова оснастка: гачок і грузило вже входять до комплекту годівниці. Окремо встановлювати їх не потрібно.</p>
                           {renderEquipmentOptions('bait', 'Наживка', BAITS.filter((item) => item.category !== 'lure' && (gameState.baitInventory[item.id] ?? 0) > 0).map((item) => ({ id: item.id, name: item.name + ' · ' + gameState.baitInventory[item.id] + ' шт.' })), gameState.equippedBaitId, onEquipBait)}
                           <div className="overflow-hidden rounded-lg border border-white/10">
                             <div className="bg-black/20 px-3 py-2.5 text-xs font-semibold text-slate-100">Прикормка</div>
@@ -780,7 +780,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'groundbaits' && (
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-300">Прикормка для закорму поточної водойми</h3>
-              {!inFishing && <p className="text-[11px] text-slate-400">Закормити точку можна безпосередньо на локації риболовлі.</p>}
+              {!inFishing && <p className="dp-explanatory-copy text-[11px] text-slate-400">Закормити точку можна безпосередньо на локації риболовлі.</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {GROUNDBAITS.map((item) => {
                   const qty = gameState.groundbaitInventory[item.id] ?? 0;
@@ -789,7 +789,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <button key={item.id} type="button" disabled={!inFishing || qty <= 0} onClick={() => onThrowGroundbait(item.id)}
                       className={`rounded-xl border p-3 text-left disabled:opacity-40 ${active ? 'border-emerald-400/60 bg-emerald-950/40' : 'border-white/10 bg-black/20'}`}>
                       <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-slate-100">{item.name}</span><span className="text-xs font-mono-num text-amber-300">{qty} пач.</span></div>
-                      <p className="mt-1 text-[11px] text-slate-400">{item.targetNote}</p>
+                      <p className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{item.targetNote}</p>
                       <span className="mt-2 block text-[10px] font-bold text-emerald-300">{active ? 'АКТИВНА НА ЦІЙ ТОЧЦІ' : 'ЗАКОРМИТИ ТОЧКУ'}</span>
                     </button>
                   );
@@ -923,7 +923,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
           {tab === 'gear' && (
             <section className="space-y-4">
-              <div className="inventory-section-heading flex items-center justify-between gap-3"><div><div className="text-[9px] font-black uppercase tracking-[0.2em]">ПОШУКОВЕ СПОРЯДЖЕННЯ</div><h3 className="mt-1 text-base font-black">Металопошук</h3><p className="mt-1 text-[10px] text-slate-400">Металошукач і магніт — різні інструменти. Одночасно можна оснастити тільки один.</p></div><ScanSearch className="h-7 w-7 text-amber-200" /></div>
+              <div className="inventory-section-heading flex items-center justify-between gap-3"><div><div className="text-[9px] font-black uppercase tracking-[0.2em]">ПОШУКОВЕ СПОРЯДЖЕННЯ</div><h3 className="mt-1 text-base font-black">Металопошук</h3><p className="dp-explanatory-copy mt-1 text-[10px] text-slate-400">Металошукач і магніт — різні інструменти. Одночасно можна оснастити тільки один.</p></div><ScanSearch className="h-7 w-7 text-amber-200" /></div>
               <div className="inventory-find-filters flex flex-wrap gap-2">{([{id:'all',label:'Усе спорядження',count:detectorTools.length},{id:'detector',label:'Металошукач',count:detectorTools.filter(g=>g.id==='gear_metal_detector').length},{id:'magnet',label:'Магніт',count:detectorTools.filter(g=>g.id==='gear_magnet_fishing').length}] as const).map(filter => <button key={filter.id} type="button" onClick={() => setGearFilter(filter.id)} className={`inventory-filter-chip rounded-lg border px-3 py-2 text-[10px] font-black ${gearFilter === filter.id ? 'is-active' : ''}`}>{filter.label} ({filter.count})</button>)}</div>
               {detectorTools.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-400 bg-[#070d0a] border border-white/10 rounded-xl">
@@ -941,8 +941,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           <span className="text-sm font-semibold text-slate-100">{g.name}</span>
                           <span className="text-[10px] text-slate-400">{durText(g.id)}</span>
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-400">{g.description}</p>
-                        <p className="mt-1 text-[11px] text-amber-200">{g.effectLabel}</p>
+                        <p className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{g.description}</p>
+                        <p className="dp-explanatory-copy mt-1 text-[11px] text-amber-200">{g.effectLabel}</p>
                         <button type="button" onClick={() => onToggleGearItem(g.id)} className={`mt-3 min-h-10 w-full rounded-lg border px-3 py-2 text-xs font-bold ${active ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-200'}`}>
                           {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
                         </button>
@@ -985,7 +985,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     })}
                   </div>
                 )}
-                {inFishing && <p className="text-[11px] text-slate-400">Провізію та Антирад можна поповнити у Тараса й Олега в Бункері «Щит-04».</p>}
+                {inFishing && <p className="dp-explanatory-copy text-[11px] text-slate-400">Провізію та Антирад можна поповнити у Тараса й Олега в Бункері «Щит-04».</p>}
               </section>
 
 
@@ -1010,7 +1010,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-amber-100">{item.name} ({qty} шт.)</div>
                             <div className="mt-1 text-[11px] text-amber-200/80">{item.effectLabel}</div>
-                            <div className="mt-1 text-[10px] text-slate-400">{item.description}</div>
+                            <div className="dp-explanatory-copy mt-1 text-[10px] text-slate-400">{item.description}</div>
                           </div>
                         </div>
                         <button type="button" disabled={qty <= 0} onClick={() => onUseConsumable(item.id)} className={`min-h-10 shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold ${qty > 0 ? 'bg-amber-400 text-slate-950 hover:bg-amber-300' : 'cursor-not-allowed bg-slate-800 text-slate-500'}`}>
@@ -1030,7 +1030,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-black text-amber-100">СИРИЙ БУРШТИН</h3>
-                    <p className="mt-1 text-[11px] text-amber-100/65">Сирець обліковується партіями за фракціями. Кількість показана у штуках, загальна маса — у грамах. Обмін валюти доступний тільки для сирцю.</p>
+                    <p className="dp-explanatory-copy mt-1 text-[11px] text-amber-100/65">Сирець обліковується партіями за фракціями. Кількість показана у штуках, загальна маса — у грамах. Обмін валюти доступний тільки для сирцю.</p>
                     <p className="mt-1 text-[10px] font-bold text-amber-300">Баланс валюти: {(gameState.amberShards ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 6 })} Бурштину</p>
                   </div>
                   <div className="text-right">
@@ -1067,7 +1067,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           {tab === 'amber-products' && (
             <section className="space-y-4">
               <div className="inventory-section-heading flex items-center justify-between gap-3"><div><div className="text-[9px] font-black uppercase tracking-[0.2em]">МАЙСТЕРНЯ · ГОТОВА ПРОДУКЦІЯ</div><h3 className="mt-1 text-base font-black">Бурштинові прикраси та вироби</h3></div><Gem className="h-7 w-7 text-amber-300" /></div>
-              <p className="text-[11px] text-slate-400">Готові вироби — окремі предмети інвентарю. Їх можна продати на центральному базарі за гривні; це не валюта «Бурштин».</p>
+              <p className="dp-explanatory-copy text-[11px] text-slate-400">Готові вироби — окремі предмети інвентарю. Їх можна продати на центральному базарі за гривні; це не валюта «Бурштин».</p>
               {amberProducts.length === 0 ? <div className="inventory-empty-state"><Gem className="mx-auto mb-2 h-9 w-9" /><b>Готових виробів поки немає</b><p>Забери їх у майстерні після завершення роботи.</p></div> : <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{amberProducts.map(product => <article key={product.uid} className="inventory-item-card flex items-center justify-between gap-3 rounded-xl border px-3 py-3"><div className="flex min-w-0 items-center gap-3"><div className="inventory-item-art flex h-14 w-14 shrink-0 items-center justify-center rounded-lg"><Gem className="h-8 w-8 text-amber-300" /></div><div className="min-w-0"><b className="block truncate text-xs">{product.name}</b><span className="mt-1 block text-[10px] text-slate-400">{product.category} · {AMBER_FRACTION_LABELS[product.fraction]} · {product.weightG.toFixed(2)} г</span></div></div><b className="shrink-0 text-xs text-amber-200">₴ {Math.round(product.marketValueUah).toLocaleString('uk-UA')}</b></article>)}</div>}
             </section>
           )}
@@ -1126,13 +1126,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                               <div className="text-xs font-semibold text-slate-100 truncate">
                                 {def.name}
                               </div>
-                              <div className="text-[11px] text-slate-400">
+                              <div className="dp-explanatory-copy text-[11px] text-slate-400">
                                 День {entry.foundDay} · Стан {entry.conditionPct ?? 100}% · {def.weightKg < 1 ? `${Math.round(def.weightKg * 1000)} г` : `${def.weightKg.toFixed(2)} кг`}
                               </div>
                               <div className="mt-0.5 text-[10px] text-amber-200/80">
                                 {({ common: 'Звичайна', uncommon: 'Незвичайна', rare: 'Рідкісна', epic: 'Епічна', legendary: 'Легендарна' } as Record<string, string>)[def.rarity]} · {def.marketGroup === 'scrap' ? 'Брухт' : def.marketGroup === 'coins' ? 'Монети' : def.marketGroup === 'jewelry' ? 'Прикраси' : def.marketGroup === 'relics' ? 'Реліквія' : 'Артефакт'}
                               </div>
-                              <div className="mt-0.5 text-[10px] leading-snug text-slate-500 line-clamp-2">{def.description}</div>
+                              <div className="dp-explanatory-copy mt-0.5 text-[10px] leading-snug text-slate-500 line-clamp-2">{def.description}</div>
                               {(def.rarity === 'epic' || def.rarity === 'legendary') && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('polissia:showcase-loot', { detail: { itemId: def.id, itemName: def.name, rarity: def.rarity, value: entry.value, weightKg: def.weightKg, conditionPct: entry.conditionPct ?? 100, foundDay: entry.foundDay, category: def.marketGroup ?? 'знахідка' } }))} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/10 px-2.5 text-[10px] font-bold text-amber-100 active:scale-95"><Share2 className="h-3.5 w-3.5" /> Похвалитися в чаті</button>}
                               {entry.contents && entry.contents.length > 0 && (
                                 <div className="mt-2 rounded-lg border border-amber-300/20 bg-amber-300/5 p-2">
