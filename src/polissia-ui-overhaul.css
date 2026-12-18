@@ -3973,3 +3973,43 @@ html, body, #root {
 ) :is(h1,h2,h3,h4) {
   font-family: "Caveat", cursive;
 }
+
+
+/* FINAL OVERRIDE — navigation rail must never inherit photo/iron button tiles.
+   The broad UI surface selector above also matches buttons inside the dock. */
+#root .game-primary-dock > button.game-dock-button,
+#root .game-primary-dock > button.game-dock-button:hover,
+#root .game-primary-dock > button.game-dock-button:active,
+#root .game-primary-dock > button.game-dock-button:focus,
+#root .game-primary-dock > button.game-dock-button:focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+}
+#root .game-primary-dock > button.game-dock-button img {
+  display: block !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#root .game-primary-dock > button.game-dock-toggle,
+#root .game-primary-dock > button.game-dock-toggle:hover,
+#root .game-primary-dock > button.game-dock-toggle:active,
+#root .game-primary-dock > button.game-dock-toggle:focus,
+#root .game-primary-dock > button.game-dock-toggle:focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
