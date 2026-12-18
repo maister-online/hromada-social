@@ -23,18 +23,20 @@ body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-ca
   font-weight: 700 !important;
   -webkit-text-stroke: 0.28px currentColor;
   text-shadow: 0 2px 3px rgba(0, 0, 0, .9);
+  font-size: max(22px, 1.12em) !important;
 }
 
-/* Workshop and market: arbitrary tiny Tailwind sizes bypass the global small-text rule. */
-:where(.amber-workshop-panel, .market-trading-screen) :is([class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
+/* Workshop, market and home: arbitrary tiny Tailwind sizes bypass the global small-text rule. */
+:where(.amber-workshop-panel, .market-trading-screen, .home-egypt-screen) :is([class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
   font-size: 17px !important;
   line-height: 1.3 !important;
 }
 
-/* Section/category names stand apart from explanatory copy without changing sizing. */
+/* Section/category names stand apart from explanatory copy and are comfortably readable. */
 body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-card):not(.club-playing-card *) .dp-section-heading {
   color: #ffd166 !important;
   font-weight: 700 !important;
+  font-size: max(20px, 1.12em) !important;
   -webkit-text-stroke: 0.28px currentColor;
   text-shadow: 0 2px 3px rgba(0, 0, 0, .95);
 }
