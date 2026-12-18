@@ -3775,3 +3775,104 @@ html, body, #root {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+
+/* FINAL OVERRIDE — remove every remaining steel/brown UI paint.
+   Keep the agreed neutral-grey information strip and all world photography. */
+:root {
+  --dp-ui-photo-overlay: linear-gradient(0deg, rgba(18, 15, 11, .14), rgba(18, 15, 11, .10));
+  --dp-ui-ink: #f5efdf;
+  --dp-ui-edge: rgba(236, 222, 194, .72);
+}
+
+/* The supplied linen/photo texture is the single material for real windows. */
+#root :is(
+  .rpg-window, .panel-window, .panel-field, .bunker-dialog,
+  .city-detail-window, .egypt-profile-window, .home-egypt-panel,
+  .home-gallery-window, .city-chat-window, .title-menu-panel,
+  .inventory-modal-window, .journal-modal-window, .quest-modal-window,
+  .bestiary-modal-window, .amber-workshop-panel, .dp-hospital-card,
+  .dp-admin-modal > div, .dp-magnet-editor > div
+) {
+  color: var(--dp-ui-ink) !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(rgba(18,15,11,.10),rgba(18,15,11,.14)), var(--dp-window-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+}
+
+/* One photo material for every visible control, including sound, arrows,
+   back buttons, market actions, backpack navigation and home controls.
+   Transparent world-map pins and full-screen backdrop buttons are excluded. */
+#root button:not([class*="bg-transparent"]):not(.absolute.inset-0),
+#root [role="button"]:not([class*="bg-transparent"]),
+#root .btn-primary-forged,
+#root .btn-field,
+#root .btn-tactile,
+#root .map-toolbar-button,
+#root .map-toolbar-icon,
+#root .map-dialog-primary,
+#root .map-dialog-secondary {
+  color: #f5efdf !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(rgba(18,15,11,.12),rgba(18,15,11,.16)), var(--dp-window-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.78) !important;
+}
+
+/* Do not turn the map's invisible hit areas into photo buttons. Style only
+   the visible home and selected-location name plaques. */
+#root .polissia-map-interface button[aria-label="Відкрити дім"] > span:last-child,
+#root .polissia-map-interface button[aria-label^="Відкрити локацію"] > span.absolute {
+  display: inline-block;
+  padding: 5px 9px !important;
+  border: 1px solid var(--dp-ui-edge) !important;
+  border-radius: 5px !important;
+  color: #f5efdf !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(rgba(18,15,11,.12),rgba(18,15,11,.16)), var(--dp-window-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: .035em !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.82) !important;
+}
+#root .city-location-marker > span,
+#root .region-place-label {
+  background-image: linear-gradient(rgba(18,15,11,.12),rgba(18,15,11,.16)), var(--dp-window-photo) !important;
+  color: #f5efdf !important;
+  font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
+}
+
+/* Preserve the deliberately neutral-grey top information strip. */
+#root .dp-game-statusbar {
+  color: #edf0f2 !important;
+  background: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
+  background-image: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
+}
+#root .dp-game-statusbar button,
+#root .dp-game-statusbar [role="button"] {
+  color: #f5efdf !important;
+  background-image: linear-gradient(rgba(18,15,11,.12),rgba(18,15,11,.16)), var(--dp-window-photo) !important;
+}
+
+/* A readable storybook type system across the whole game, including legacy
+   components that previously forced Inter, Orbitron, Barlow or Cinzel. */
+#root *:not(svg):not(svg *) {
+  font-family: "Alegreya", Georgia, serif !important;
+}
+#root h1, #root h2, #root h3, #root h4,
+#root .font-display, #root .game-title, #root .dialog-title,
+#root .dp-game-statusbar strong,
+#root .polissia-map-interface button > span {
+  font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
+  letter-spacing: .025em !important;
+}
