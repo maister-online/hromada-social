@@ -19,9 +19,18 @@ body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-ca
 }
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
+  color: #ffd166 !important;
   font-weight: 700 !important;
   -webkit-text-stroke: 0.28px currentColor;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .9);
+}
+
+/* Section/category names stand apart from explanatory copy without changing sizing. */
+body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-card):not(.club-playing-card *) .dp-section-heading {
+  color: #ffd166 !important;
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0.28px currentColor;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .95);
 }
 button, input, select, textarea {
   font-family: var(--dp-fairytale-font) !important;
