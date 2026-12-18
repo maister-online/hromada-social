@@ -117,3 +117,13 @@ input::placeholder, textarea::placeholder {
   color: rgba(255,240,214,.9) !important;
   -webkit-text-stroke: .2px currentColor;
 }
+
+
+/* The sonar depth slider is portaled to document.body, outside the game viewport. */
+.dp-readable-portal-label {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  -webkit-text-stroke: .32px currentColor;
+  text-shadow: 0 1px 3px rgba(0,0,0,.96), 0 0 1px rgba(0,0,0,.9) !important;
+}
