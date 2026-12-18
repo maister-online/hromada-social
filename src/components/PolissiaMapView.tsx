@@ -386,7 +386,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
       {compact && onClose && <button type="button" onClick={onClose} aria-label="Повернутися до бункера" className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-[100] inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-200/35 bg-[#07130e]/95 px-3 text-xs font-bold text-emerald-50 shadow-xl backdrop-blur"><ArrowLeft className="h-4 w-4" /> До бункера</button>}
       <div className="absolute inset-0 w-screen h-[100dvh] overflow-hidden bg-[#060a09]">
       {/* Main Interactive Zoomable Map + Tactical Inspector */}
-      <div className="absolute inset-0 bg-[#060a09]">
+      <div className="absolute inset-0" style={{ backgroundColor: "transparent" }}>
         {/* Zoomable & Pannable Map Viewport (2-finger pinch + drag) */}
         <div
           ref={stageRef}
@@ -396,7 +396,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
           onPointerCancel={handlePointerUp}
           onWheel={handleWheel}
           style={{ touchAction: 'none' }}
-          className="absolute inset-0 flex items-center justify-center overflow-hidden bg-[#040706] touch-none cursor-grab active:cursor-grabbing"
+          className="absolute inset-0 flex items-center justify-center overflow-hidden touch-none cursor-grab active:cursor-grabbing" style={{ backgroundColor: "transparent", backgroundImage: mapImgErr ? "none" : `url("${MAP_IMAGE_URL}")`, backgroundPosition: "center", backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" }}
         >
           <div
             style={{
@@ -405,7 +405,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
               perspective: 'none',
               transformStyle: 'flat',
             }}
-            className={`relative h-full w-full rounded-none overflow-hidden border-0 shadow-none bg-[#050806] [perspective:none] [transform-style:flat] ${
+            className={`relative h-full w-full rounded-none overflow-hidden border-0 shadow-none [perspective:none] [transform-style:flat] ${
               isInteracting ? '' : 'transition-transform duration-200 ease-out'
             }`}
           >
