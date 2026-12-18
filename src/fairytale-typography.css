@@ -71,3 +71,7 @@ input::placeholder, textarea::placeholder {
 #root [class*="text-[10px]"] { font-size: 12px !important; }
 #root [class*="text-[11px]"] { font-size: 13px !important; }
 #root :is([class~="text-xs"], [class*="text-[12px]"]) { font-size: 14px !important; }
+
+
+/* Readable explanatory paragraphs only; headings, controls and meters keep their own sizes. */
+#root .dp-explanatory-copy { font-size: clamp(14px, 3.6vw, 16px) !important; line-height: 1.35 !important; }

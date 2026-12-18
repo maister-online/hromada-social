@@ -79,7 +79,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
         <section className="rounded-xl border border-amber-300/20 bg-amber-300/[.06] p-3">
           <div className="flex items-center justify-between gap-2"><b className="dp-section-heading flex items-center gap-2 text-xs"><Gem className="h-4 w-4 text-amber-300" /> Обмін сирцю на валюту</b><span className="text-[10px] text-amber-200">Баланс: {formatAmberCurrency(gameState.amberShards ?? 0)} Бурштину</span></div>
-          <p className="mt-1 text-[10px] leading-relaxed text-white/60">Сирець можна продати за гривні за ринковою ціною фракції або обміняти на валюту «Бурштин». Для більшої вартості можна виготовити виріб.</p>
+          <p className="dp-explanatory-copy mt-1 leading-relaxed text-white/60">Сирець можна продати за гривні за ринковою ціною фракції або обміняти на валюту «Бурштин». Для більшої вартості можна виготовити виріб.</p>
         </section>
 
         <section className="rounded-xl border border-amber-100/15 bg-black/25 p-3">
@@ -126,7 +126,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
 
         <section className="space-y-2">
           <div className="flex items-center justify-between"><b className="dp-section-heading flex items-center gap-2 text-xs"><Hammer className="h-4 w-4 text-amber-300" /> Виробництво майстра</b><span className="text-[10px] text-white/50">{number(queuedWeight)}/{AMBER_WORKSHOP_CAPACITY_G} г зайнято</span></div>
-          <p className="text-[10px] text-white/55">Майстер приймає не більше {AMBER_WORKSHOP_CAPACITY_G} г одночасно з урахуванням черги. Кожні {AMBER_WORKSHOP_GRAMS_PER_HOUR} г обробляються одну годину. Час і черга зберігаються, навіть коли гра закрита.</p>
+          <p className="dp-explanatory-copy text-white/55">Майстер приймає не більше {AMBER_WORKSHOP_CAPACITY_G} г одночасно з урахуванням черги. Кожні {AMBER_WORKSHOP_GRAMS_PER_HOUR} г обробляються одну годину. Час і черга зберігаються, навіть коли гра закрита.</p>
           {jobs.length === 0 ? <p className="rounded-lg border border-white/10 p-3 text-center text-[10px] text-white/45">Замовлень немає.</p> : jobs.slice().sort((a,b)=>a.startedAt-b.startedAt).map(job => {
             const waiting = now < job.startedAt;
             const done = now >= job.completesAt;
@@ -140,7 +140,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
 
         <section className="rounded-xl border border-white/10 bg-white/[.03] p-3">
           <b className="dp-section-heading flex items-center gap-2 text-xs"><RefreshCw className="h-3.5 w-3.5" /> Готові вироби</b>
-          <p className="mt-1 text-[10px] text-white/55">У рюкзаку: {products.length} шт. Їх продають за гривні на центральному базарі. В обмін на валюту «Бурштин» готові вироби не приймаються.</p>
+          <p className="dp-explanatory-copy mt-1 text-white/55">У рюкзаку: {products.length} шт. Їх продають за гривні на центральному базарі. В обмін на валюту «Бурштин» готові вироби не приймаються.</p>
         </section>
       </div>
     </div>
