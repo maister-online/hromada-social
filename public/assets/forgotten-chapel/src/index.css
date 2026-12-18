@@ -9,18 +9,18 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Caveat", cursive;
     background-color: #0e1410;
     color: #f0efe8;
   }
 }
 
 .font-display {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Caveat", cursive;
 }
 
 .font-mono-num {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Caveat", cursive;
   font-variant-numeric: tabular-nums;
 }
 

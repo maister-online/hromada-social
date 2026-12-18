@@ -1,0 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
+
+/* One global handwritten fairytale lettering system. Text only: no scene, photo or layout changes. */
+:root {
+  --dp-fairytale-font: "Caveat", cursive;
+  --dp-fairytale-text: #fff0d6;
+}
+html, body, #root {
+  font-family: var(--dp-fairytale-font) !important;
+  color: var(--dp-fairytale-text) !important;
+}
+body :not(#root):not(#no-fairytale-type):not(svg):not(path) {
+  font-family: var(--dp-fairytale-font) !important;
+  color: var(--dp-fairytale-text) !important;
+  font-variant-ligatures: contextual;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--dp-fairytale-font) !important;
+  color: var(--dp-fairytale-text) !important;
+  font-weight: 700 !important;
+}
+button, input, select, textarea {
+  font-family: var(--dp-fairytale-font) !important;
+  color: var(--dp-fairytale-text) !important;
+}
+input::placeholder, textarea::placeholder {
+  font-family: var(--dp-fairytale-font) !important;
+  color: rgba(255,240,214,.76) !important;
+}
