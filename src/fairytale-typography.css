@@ -25,6 +25,12 @@ body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-ca
   text-shadow: 0 2px 3px rgba(0, 0, 0, .9);
 }
 
+/* Amber workshop: Tailwind arbitrary tiny sizes (text-[9px]/[10px]/[11px]) bypass the global small-text rule. Raise them for comfortable mobile reading. */
+.amber-workshop-panel :is([class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
+  font-size: 17px !important;
+  line-height: 1.3 !important;
+}
+
 /* Section/category names stand apart from explanatory copy without changing sizing. */
 body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-card):not(.club-playing-card *) .dp-section-heading {
   color: #ffd166 !important;
