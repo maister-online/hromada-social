@@ -429,7 +429,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                   {restaurantEditorOpen && <span onPointerDown={(event) => startRestaurantPanelInteraction(panel.id, "move", event)} className="shrink-0 cursor-move touch-none text-[9px] font-bold uppercase tracking-wider text-[#755432]">Перетягни</span>}
                 </div>
                 <div className="min-h-0 flex-1 p-2.5">
-                  {restaurantEditorOpen ? <textarea aria-label={"Опис вікна ресторану " + panel.id} value={panel.content} onChange={(event) => setRestaurantPanels((items) => items.map((item) => item.id === panel.id ? { ...item, content: event.target.value } : item))} className="h-full w-full resize-none bg-transparent text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed outline-none placeholder:text-[#735b3e]" placeholder="Короткий опис вікна" /> : <div className="flex h-full min-h-0 flex-col gap-2"><p className="shrink-0 whitespace-pre-wrap text-[10px] font-semibold leading-snug">{panel.content}</p><div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">{getRestaurantTasks(getRestaurantDayKey()).filter((task) => task.section === (panel.id === 1 ? 'orders' : 'catch')).map((task) => { const completed = (gameState.completedQuestIds ?? []).includes(task.id); const available = getRestaurantTaskMatches(gameState.keepnet ?? [], task).length; const ready = available >= task.targetCount; return <div key={task.id} className="rounded-lg border border-[#8a6339]/35 bg-white/45 p-2"><div className="flex items-start justify-between gap-2"><b className="text-[10px] leading-tight">{task.title}</b><span className="shrink-0 text-[9px] font-bold">{completed ? 'Здано' : available + '/' + task.targetCount}</span></div><p className="mt-1 text-[9px] leading-snug">{task.description}</p><div className="mt-1 flex items-center justify-between gap-2 text-[9px] font-bold"><span>₴ {task.rewardCredits} · {task.rewardXp} XP</span><button type="button" disabled={!ready || completed} onClick={() => onCompleteRestaurantTask(task.id)} className="rounded-md border border-[#75502e]/40 bg-[#79532f]/15 px-2 py-1 disabled:opacity-40">{completed ? 'Виконано' : ready ? 'Здати улов' : 'Ще ловити'}</button></div></div>; })}</div></div>}
+                  {restaurantEditorOpen ? <textarea aria-label={"Опис вікна ресторану " + panel.id} value={panel.content} onChange={(event) => setRestaurantPanels((items) => items.map((item) => item.id === panel.id ? { ...item, content: event.target.value } : item))} className="h-full w-full resize-none bg-transparent text-[clamp(10px,2.5vw,14px)] font-semibold leading-relaxed outline-none placeholder:text-[#735b3e]" placeholder="Короткий опис вікна" /> : <div className="flex h-full min-h-0 flex-col gap-2"><p className="dp-explanatory-copy shrink-0 whitespace-pre-wrap text-[10px] font-semibold leading-snug">{panel.content}</p><div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">{getRestaurantTasks(getRestaurantDayKey()).filter((task) => task.section === (panel.id === 1 ? 'orders' : 'catch')).map((task) => { const completed = (gameState.completedQuestIds ?? []).includes(task.id); const available = getRestaurantTaskMatches(gameState.keepnet ?? [], task).length; const ready = available >= task.targetCount; return <div key={task.id} className="rounded-lg border border-[#8a6339]/35 bg-white/45 p-2"><div className="flex items-start justify-between gap-2"><b className="text-[10px] leading-tight">{task.title}</b><span className="shrink-0 text-[9px] font-bold">{completed ? 'Здано' : available + '/' + task.targetCount}</span></div><p className="dp-explanatory-copy mt-1 text-[9px] leading-snug">{task.description}</p><div className="mt-1 flex items-center justify-between gap-2 text-[9px] font-bold"><span>₴ {task.rewardCredits} · {task.rewardXp} XP</span><button type="button" disabled={!ready || completed} onClick={() => onCompleteRestaurantTask(task.id)} className="rounded-md border border-[#75502e]/40 bg-[#79532f]/15 px-2 py-1 disabled:opacity-40">{completed ? 'Виконано' : ready ? 'Здати улов' : 'Ще ловити'}</button></div></div>; })}</div></div>}
                 </div>
                 {restaurantEditorOpen && <button type="button" aria-label="Змінити розмір вікна ресторану" onPointerDown={(event) => startRestaurantPanelInteraction(panel.id, "resize", event)} className="absolute bottom-0 right-0 flex h-7 w-7 touch-none cursor-nwse-resize items-end justify-end bg-[#79532f]/20 p-1 text-[#684827]"><span className="text-lg font-black leading-none">⌟</span></button>}
               </article>
@@ -458,7 +458,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/70 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
               <h2 className="text-base font-black">Ресторан</h2>
-              <p className="mt-1 text-[10px] text-amber-100/80">Господар закладу · Колекціонер</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/80">Господар закладу · Колекціонер</p>
             </div>
             <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
               <X className="h-5 w-5" />
@@ -489,7 +489,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/70 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
               <h2 className="text-base font-black">Залізничний вокзал</h2>
-              <p className="mt-1 text-[10px] text-amber-100/80">Каса · Розклад · Таємний код</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/80">Каса · Розклад · Таємний код</p>
             </div>
             <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
               <X className="h-5 w-5" />
@@ -520,7 +520,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/70 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
               <h2 className="text-base font-black">Обмінник і ломбард</h2>
-              <p className="mt-1 text-[10px] text-amber-100/80">Обмін валюти · Оцінка знахідок · Цінні речі</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/80">Обмін валюти · Оцінка знахідок · Цінні речі</p>
             </div>
             <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
               <X className="h-5 w-5" />
@@ -551,7 +551,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <div className="rounded-lg border border-amber-100/30 bg-[#21170e]/75 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">ДИКЕ ПОЛІССЯ · РОКИТНЕ</p>
               <h2 className="text-base font-black">Бурштинова майстерня</h2>
-              <p className="mt-1 text-[10px] text-amber-100/80">Обробка бурштину · Прикраси · Майстерня</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/80">Обробка бурштину · Прикраси · Майстерня</p>
             </div>
             <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
               <X className="h-5 w-5" />
@@ -590,7 +590,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/75 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">ДИКЕ ПОЛІССЯ · РОКИТНЕ</p>
               <h2 className="text-base font-black">Старий склад</h2>
-              <p className="mt-1 text-[10px] text-amber-100/80">Техніка · Обладнання · Спорядження</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/80">Техніка · Обладнання · Спорядження</p>
             </div>
             <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
               <X className="h-5 w-5" />
@@ -627,7 +627,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                       <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg border border-amber-100/15 bg-[#352719] text-3xl">{vehicle.icon}</div>
                       <div className="min-w-0 flex-1">
                         <h4 className="text-sm font-black">{vehicle.name}</h4>
-                        <p className="mt-1 text-[10px] leading-relaxed text-amber-50/70">{vehicle.description}</p>
+                        <p className="dp-explanatory-copy mt-1 text-[10px] leading-relaxed text-amber-50/70">{vehicle.description}</p>
                       </div>
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-2">
@@ -640,7 +640,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 );
               })}
             </div>
-            <p className="mt-3 text-center text-[9px] leading-relaxed text-amber-100/55">Придбаний транспорт зберігається у вашій власності. Валюта списується лише після успішної купівлі.</p>
+            <p className="dp-explanatory-copy mt-3 text-center text-[9px] leading-relaxed text-amber-100/55">Придбаний транспорт зберігається у вашій власності. Валюта списується лише після успішної купівлі.</p>
           </div>
         </section>
       ) : activePlace?.id === 'hospital' ? (
