@@ -44,83 +44,24 @@ input::placeholder, textarea::placeholder {
   font-weight: 600 !important;
 }
 
-:is([class*="text-xs"], [class*="text-sm"], small):not([class*="text-base"]):not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]):not([class*="text-4xl"]):not(.club-playing-card):not(.club-playing-card *) {
-  font-size: 19px !important;
-}
 
-
-/* GLOBAL READABILITY PASS — consistent typography for every game panel and inventory item. */
-:root {
-  --dp-readable-body: #fff4dc;
-  --dp-readable-heading: #ffe08a;
-  --dp-readable-shadow: 0 2px 3px rgba(0,0,0,.98), 0 0 7px rgba(0,0,0,.9);
-}
-
-/* Keep the established fairytale font, but make all actual UI copy larger and heavier. */
+/* Readability and contrast only: preserve each screen's original font sizes. */
 #root :is(p, span, label, li, dt, dd, small, button, a, input, select, textarea, strong, em, b, [class*="text-"]) {
-  font-family: var(--dp-fairytale-font), "Palatino Linotype", Georgia, serif !important;
   font-weight: 700 !important;
-  -webkit-text-stroke: .32px currentColor;
-  text-shadow: var(--dp-readable-shadow);
+  -webkit-text-stroke: .28px currentColor;
+  text-shadow: 0 2px 3px rgba(0,0,0,.92);
 }
 
-/* Default body copy, item names, fish names, inventory values and descriptions. */
-#root :is(p, span, label, li, dt, dd, small, strong, em, b, [class*="text-xs"], [class*="text-sm"], [class*="text-base"]) {
-  color: var(--dp-readable-body) !important;
-  font-size: 20px !important;
-  line-height: 1.28 !important;
-}
-
-/* Headings and category/subcategory names are clearly separated from descriptions. */
+/* Clear, warm headings without enlarging titles, city labels or map labels. */
 #root :is(h1, h2, h3, h4, h5, h6, [class*="heading"], [class*="title"], .dp-section-heading, .inventory-section-heading) {
-  color: var(--dp-readable-heading) !important;
+  color: #ffe08a !important;
   font-weight: 800 !important;
-  -webkit-text-stroke: .48px #3a210b;
-  text-shadow: 0 2px 3px #000, 0 0 9px rgba(0,0,0,.98) !important;
-  line-height: 1.18 !important;
+  -webkit-text-stroke: .38px #3a210b;
+  text-shadow: 0 2px 3px #000, 0 0 7px rgba(0,0,0,.95) !important;
 }
 
-#root :is(h1) { font-size: clamp(29px, 5vw, 38px) !important; }
-#root :is(h2) { font-size: clamp(26px, 4.5vw, 33px) !important; }
-#root :is(h3, h4, .inventory-section-heading) { font-size: clamp(23px, 4vw, 29px) !important; }
-
-/* Controls and inventory tiles must remain readable on textured/photo backgrounds. */
-#root :is(button, a, input, select, textarea) {
-  font-size: 19px !important;
+/* Category and subcategory labels keep their component-defined size. */
+#root :is(.dp-section-heading, .inventory-section-heading) {
+  color: #ffe08a !important;
   font-weight: 800 !important;
-  -webkit-text-stroke: .35px currentColor;
-  text-shadow: 0 2px 3px rgba(0,0,0,.98) !important;
-}
-#root :is(.inventory-category-tile, .inventory-subcategory-chip, .inventory-filter-chip, .inventory-item-card) {
-  font-size: 20px !important;
-  font-weight: 800 !important;
-}
-#root .inventory-item-card :is(p, span, small, strong, b) {
-  font-size: 20px !important;
-}
-#root .inventory-empty-state,
-#root .inventory-empty-state p,
-#root .inventory-empty-state b {
-  font-size: 19px !important;
-  color: var(--dp-readable-body) !important;
-}
-
-/* Numeric metadata stays legible without competing with item/fish names. */
-#root :is([class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"], [class*="text-[13px]"]) {
-  font-size: 18px !important;
-  line-height: 1.25 !important;
-}
-
-/* Mobile-first sizing: avoid tiny labels while keeping cards from overflowing. */
-@media (max-width: 640px) {
-  #root :is(p, span, label, li, dt, dd, small, strong, em, b, [class*="text-xs"], [class*="text-sm"], [class*="text-base"]) {
-    font-size: 19px !important;
-    line-height: 1.25 !important;
-  }
-  #root :is(button, a, input, select, textarea, .inventory-category-tile, .inventory-subcategory-chip, .inventory-filter-chip) {
-    font-size: 18px !important;
-  }
-  #root :is(h1) { font-size: 29px !important; }
-  #root :is(h2) { font-size: 26px !important; }
-  #root :is(h3, h4, .inventory-section-heading) { font-size: 23px !important; }
 }
