@@ -3495,3 +3495,11 @@ body { background: #10130f; color: var(--ui-text); }
   content: none !important;
   display: none !important;
 }
+
+
+/* Readable explanatory copy only: keep headings, controls, meters and counters at their component sizes. */
+#root .dp-explanatory-copy {
+  font-size: clamp(14px, 1rem, 16px) !important;
+  line-height: 1.4 !important;
+  font-weight: 600;
+}
