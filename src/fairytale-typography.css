@@ -9,7 +9,7 @@ html, body, #root {
   font-family: var(--dp-fairytale-font) !important;
   color: var(--dp-fairytale-text) !important;
 }
-body :not(#root):not(#no-fairytale-type):not(svg):not(path) {
+body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-card):not(.club-playing-card *) {
   font-family: var(--dp-fairytale-font) !important;
   color: var(--dp-fairytale-text) !important;
   font-variant-ligatures: contextual;
