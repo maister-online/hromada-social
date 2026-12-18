@@ -2880,10 +2880,9 @@ export default function App() {
         />
       )}
       {screen !== 'TITLE' && screen !== 'HOME' && !showProfile && !showInventory && !showJournal && !showQuests && (
-        <nav aria-label="Навігація гри" className={`game-primary-dock fixed z-[140]${isPrimaryDockCollapsed ? ' game-primary-dock-collapsed' : ''}`} onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
-          <button type="button" className="game-dock-toggle" aria-label={isPrimaryDockCollapsed ? 'Показати панель іконок' : 'Сховати панель іконок'} title={isPrimaryDockCollapsed ? 'Показати іконки' : 'Сховати іконки'}
-            onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
-            onClick={(event) => { event.preventDefault(); event.stopPropagation(); setIsPrimaryDockCollapsed((collapsed) => !collapsed); }}>
+        <nav aria-label="Навігація гри" data-collapsed={isPrimaryDockCollapsed ? 'true' : 'false'} className={`game-primary-dock fixed z-[260]${isPrimaryDockCollapsed ? ' game-primary-dock-collapsed' : ''}`} onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="game-dock-toggle" aria-expanded={!isPrimaryDockCollapsed} aria-label={isPrimaryDockCollapsed ? 'Показати панель іконок' : 'Сховати панель іконок'} title={isPrimaryDockCollapsed ? 'Показати іконки' : 'Сховати іконки'}
+            onClick={(event) => { event.stopPropagation(); setIsPrimaryDockCollapsed((collapsed) => !collapsed); }}>
             {isPrimaryDockCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
           </button>
           {!isPrimaryDockCollapsed && <>

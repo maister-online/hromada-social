@@ -3503,3 +3503,95 @@ body { background: #10130f; color: var(--ui-text); }
   line-height: 1.4 !important;
   font-weight: 600;
 }
+
+
+/* Final navigation dock fix: transparent icon hit areas and a reliable compact toggle. */
+#root .game-primary-dock {
+  z-index: 260 !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  gap: 10px !important;
+}
+#root .game-primary-dock .game-dock-button {
+  display: flex !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#root .game-primary-dock .game-dock-button img {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#root .game-primary-dock .game-dock-toggle {
+  display: flex !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #fff1c8 !important;
+  box-shadow: 0 1px 5px rgba(0,0,0,.75) !important;
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+}
+#root .game-primary-dock.game-primary-dock-collapsed,
+#root .game-primary-dock[data-collapsed="true"] {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#root .game-primary-dock.game-primary-dock-collapsed .game-dock-button,
+#root .game-primary-dock[data-collapsed="true"] .game-dock-button {
+  display: none !important;
+}
+#root .game-primary-dock.game-primary-dock-collapsed .game-dock-toggle,
+#root .game-primary-dock[data-collapsed="true"] .game-dock-toggle {
+  display: flex !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+}
+@media (max-width: 640px) {
+  #root .game-primary-dock { left: max(5px, env(safe-area-inset-left)) !important; }
+  #root .game-primary-dock .game-dock-button,
+  #root .game-primary-dock .game-dock-toggle {
+    flex-basis: 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+  #root .game-primary-dock.game-primary-dock-collapsed,
+  #root .game-primary-dock[data-collapsed="true"] {
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+  }
+}
