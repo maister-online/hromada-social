@@ -65,3 +65,9 @@ input::placeholder, textarea::placeholder {
   color: #ffe08a !important;
   font-weight: 800 !important;
 }
+
+/* Only the tiniest utility labels get a modest bump. All other sizes stay component-defined. */
+#root [class*="text-[9px]"] { font-size: 12px !important; }
+#root [class*="text-[10px]"] { font-size: 12px !important; }
+#root [class*="text-[11px]"] { font-size: 13px !important; }
+#root :is([class~="text-xs"], [class*="text-[12px]"]) { font-size: 14px !important; }
