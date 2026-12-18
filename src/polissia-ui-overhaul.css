@@ -3876,3 +3876,42 @@ html, body, #root {
   font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
   letter-spacing: .025em !important;
 }
+
+
+/* Amber Banyky scene — explicit local skin; legacy inline utility classes
+   must never restore the old brown/black panel and button material. */
+#root .amber-banyky-screen header > div,
+#root .amber-banyky-screen > div:nth-of-type(3) > div:first-child,
+#root .amber-banyky-screen [class*="min-w-"][class*="rounded-xl"][class*="border"] {
+  color: #f5efdf !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(rgba(18,15,11,.12),rgba(18,15,11,.16)), var(--dp-window-photo) !important;
+  background-position: center, center !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+}
+#root .amber-banyky-screen button:not([class*="bg-transparent"]) {
+  color: #f5efdf !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(rgba(18,15,11,.12),rgba(18,15,11,.16)), var(--dp-window-photo) !important;
+  background-position: center, center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-color: var(--dp-ui-edge) !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.82) !important;
+}
+#root .amber-banyky-screen header,
+#root .amber-banyky-screen header > div,
+#root .amber-banyky-screen header h1,
+#root .amber-banyky-screen header button,
+#root .amber-banyky-screen > div:nth-of-type(3) > div:first-child,
+#root .amber-banyky-screen > div:nth-of-type(3) > div:first-child > div,
+#root .amber-banyky-screen button {
+  font-family: "Alegreya", Georgia, serif !important;
+}
+#root .amber-banyky-screen header h1,
+#root .amber-banyky-screen header > div > div,
+#root .amber-banyky-screen > div:nth-of-type(3) > div:first-child > div:first-child {
+  font-family: "Alegreya SC", "Alegreya", Georgia, serif !important;
+}
