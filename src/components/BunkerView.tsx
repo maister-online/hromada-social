@@ -436,7 +436,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                     {BUNKER_HOTSPOTS.find((spot) => spot.id === npc.id)?.displayName ?? npc.callsign}
                   </h2>
                   <div className="bunker-dialogue-bubble"><span className="block text-[9px] uppercase tracking-[0.18em] text-emerald-300/70 mb-1">Каже</span><p className="text-xs sm:text-sm text-slate-100 italic leading-relaxed">«{npc.greeting}»</p></div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">{npc.bio}</p>
+                  <p className="dp-explanatory-copy text-[11px] text-slate-400 leading-relaxed">{npc.bio}</p>
                 </div>
               </div>
 
@@ -707,8 +707,8 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-slate-300">{q.description}</p>
-                            <p className="text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-300">{q.description}</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
                             <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
                               <span className="font-mono-num text-amber-300">
                                 ₴ {q.rewardCredits} · +{q.rewardXp} XP
@@ -947,8 +947,8 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 {done ? 'Здано' : `${prog}/${q.targetCount}`}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-300">{q.description}</p>
-                            <p className="text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-300">{q.description}</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
                             <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
                               <span className="font-mono-num text-amber-300">
                                 Нагорода: ₴ {q.rewardCredits}{q.rewardGoldCoins ? ` · ◈ ${q.rewardGoldCoins}` : ''}{q.rewardAmberShards ? ` · ◆ ${q.rewardAmberShards}` : ''} · +{q.rewardXp} XP
@@ -1045,7 +1045,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-slate-400 mt-1">{r.description}</p>
+                              <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{r.description}</p>
                             </div>
                             <button
                               type="button"
@@ -1095,7 +1095,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 </span>
                               </div>
                               <h4 className="text-base font-semibold text-slate-100 mt-1">{l.name}</h4>
-                              <p className="text-xs text-slate-400 mt-1">{l.description}</p>
+                              <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{l.description}</p>
                             </div>
                             <button
                               type="button"
@@ -1151,7 +1151,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 </span>
                               </div>
                               <h4 className="text-base font-semibold text-slate-100 mt-1">{f.name}</h4>
-                              <p className="text-xs text-slate-400 mt-1">{f.description}</p>
+                              <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{f.description}</p>
                             </div>
                             <button
                               type="button"
@@ -1192,7 +1192,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                               <CatalogPhoto query="fishing spring feeder" fallbackQueries={['fishing feeder spring']} alt="Годівниця-пружина" className="w-full h-28 rounded-lg mb-3" />
                               <div>
                                 <h4 className="text-sm font-semibold text-slate-100">Пружина</h4>
-                                <p className="text-xs text-slate-400 mt-1">Одна універсальна годівниця для донної риболовлі.</p>
+                                <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">Одна універсальна годівниця для донної риболовлі.</p>
                               </div>
                               <button type="button" onClick={() => onBuyOrEquipFeeder(f.id)} disabled={!owned && !canBuy}
                                 className={`w-full min-h-[38px] py-1.5 rounded-lg text-xs font-semibold ${equipped ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : owned ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer' : canBuy ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}>
@@ -1231,7 +1231,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                     </span>
                                   </div>
                                   <h4 className="text-sm font-semibold text-slate-100 mt-1">{b.name}</h4>
-                                  <p className="text-xs text-slate-400 mt-1">{b.description}</p>
+                                  <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{b.description}</p>
                                 </div>
                                 <button
                                   type="button"
@@ -1284,7 +1284,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                   </div>
                                   <h4 className="text-sm font-semibold text-slate-100 mt-1">{fl.name}</h4>
                                   <p className="text-[11px] text-amber-200 mt-0.5">{fl.targetNote}</p>
-                                  <p className="text-xs text-slate-400 mt-1">{fl.description}</p>
+                                  <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{fl.description}</p>
                                 </div>
                                 <button
                                   type="button"
@@ -1325,7 +1325,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 </span>
                               </div>
                               <h4 className="text-base font-semibold text-slate-100 mt-1">{b.name}</h4>
-                              <p className="text-xs text-slate-400 mt-1">{b.description}</p>
+                              <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{b.description}</p>
                             </div>
                             <button
                               type="button"
@@ -1369,7 +1369,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                               </div>
                               <h4 className="text-base font-semibold text-slate-100 mt-1">{g.name}</h4>
                               <p className="text-xs text-slate-300 mt-1">{g.targetNote}</p>
-                              <p className="text-xs text-slate-400 mt-1">{g.description}</p>
+                              <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{g.description}</p>
                             </div>
                             <button
                               type="button"
@@ -1399,7 +1399,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         <h4 className="text-base font-semibold text-slate-100 mt-1">
                           {KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.name ?? 'Базовий садок'}
                         </h4>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">
                           {KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.description ?? 'Базова місткість для улову.'}
                         </p>
                       </div>
@@ -1446,7 +1446,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                   <h4 className="text-sm font-semibold text-slate-100 mt-1">
                                     {g.name}
                                   </h4>
-                                  <p className="text-xs text-slate-400 mt-1">{g.description}</p>
+                                  <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{g.description}</p>
                                 </div>
                                 <button
                                   type="button"
@@ -1537,7 +1537,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                   <h4 className="text-base font-semibold text-slate-100 mt-0.5">
                                     {item.name}
                                   </h4>
-                                  <p className="text-xs text-slate-400 mt-1">{item.description}</p>
+                                  <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{item.description}</p>
                                 </div>
                               </div>
                               <button
@@ -1669,8 +1669,8 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 {done ? 'Здано' : `${prog}/${q.targetCount}`}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-300">{q.description}</p>
-                            <p className="text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-300">{q.description}</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
                             <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
                               <span className="font-mono-num text-amber-300">
                                 Нагорода: ₴ {q.rewardCredits}{q.rewardGoldCoins ? ` · ◈ ${q.rewardGoldCoins}` : ''}{q.rewardAmberShards ? ` · ◆ ${q.rewardAmberShards}` : ''} · +{q.rewardXp} XP
@@ -1779,8 +1779,8 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 {done ? 'Здано' : `${prog}/${q.targetCount}`}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-300">{q.description}</p>
-                            <p className="text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-300">{q.description}</p>
+                            <p className="dp-explanatory-copy text-xs text-slate-400 italic">«{q.dialoguePrompt}»</p>
                             <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
                               <span className="font-mono-num text-amber-300">
                                 Нагорода: ₴ {q.rewardCredits}{q.rewardGoldCoins ? ` · ◈ ${q.rewardGoldCoins}` : ''}{q.rewardAmberShards ? ` · ◆ ${q.rewardAmberShards}` : ''} · +{q.rewardXp} XP
@@ -1915,7 +1915,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                 <h3 className="font-display text-lg font-bold text-slate-100">
                   {inspectSpecies.name}
                 </h3>
-                <p className="text-xs text-slate-400 italic">{inspectSpecies.latinName}</p>
+                <p className="dp-explanatory-copy text-xs text-slate-400 italic">{inspectSpecies.latinName}</p>
               </div>
               <button
                 type="button"
