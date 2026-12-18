@@ -194,7 +194,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
         <div className="min-w-0">
           <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/75">РОКИТНЕ · ПОЛІССЯ</p>
           <h2 className="text-base font-black text-amber-50">Універсальний магазин</h2>
-          <p className="text-[10px] text-white/55">Тільки купівля товарів</p>
+          <p className="dp-explanatory-copy text-[10px] text-white/55">Тільки купівля товарів</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className="flex items-center gap-1 rounded-lg border border-amber-200/20 bg-black/35 px-2.5 py-2 text-xs font-black text-amber-100"><Coins className="h-3.5 w-3.5" />₴ {gameState.credits.toLocaleString('uk-UA')}</span>
@@ -210,7 +210,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" />
               <div className="absolute inset-x-0 bottom-0 p-3">
                 <h3 className="text-sm font-black leading-tight text-amber-50">{item.title}</h3>
-                <p className="mt-1 text-[10px] leading-snug text-white/75">{item.subtitle}</p>
+                <p className="dp-explanatory-copy mt-1 text-[10px] leading-snug text-white/75">{item.subtitle}</p>
                 <span className="mt-2 inline-block rounded-md border border-amber-100/30 bg-black/40 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-amber-100">Відкрити категорії →</span>
               </div>
             </button>
@@ -224,7 +224,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
             {activeCategory?.subcategories.map((item) => (
               <button key={item.id} type="button" onClick={() => setSubcategory(item.id)} className="rounded-xl border border-amber-100/20 bg-white/[.055] p-4 text-left shadow-lg">
                 <span className="block text-sm font-black text-white">{item.title}</span>
-                <span className="mt-1 block text-[11px] text-white/55">{item.description}</span>
+                <span className="dp-explanatory-copy mt-1 block text-[11px] text-white/55">{item.description}</span>
                 <span className="mt-3 inline-block text-[10px] font-black uppercase tracking-wider text-amber-200">Відкрити каталог →</span>
               </button>
             ))}
@@ -245,7 +245,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
                 <article key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.055] p-3">
                   <div className="min-w-0">
                     <h4 className="truncate text-xs font-black text-white">{item.name}</h4>
-                    <p className="mt-1 text-[10px] text-white/55">{item.detail}</p>
+                    <p className="dp-explanatory-copy mt-1 text-[10px] text-white/55">{item.detail}</p>
                     <p className="mt-1 text-xs font-black text-amber-200">{item.currency === 'gold' ? 'Золото' : item.currency === 'amber' ? 'Бурштин' : '₴'} {item.price.toLocaleString('uk-UA')}</p>
                   </div>
                   <button type="button" disabled={item.owned || insufficient} onClick={item.buy} className="shrink-0 rounded-lg bg-amber-400 px-3 py-2 text-[10px] font-black text-[#171108] disabled:bg-white/10 disabled:text-white/40">

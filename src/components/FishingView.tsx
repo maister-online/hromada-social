@@ -2197,7 +2197,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                             <span className="text-sm font-semibold text-slate-100">{item.name}</span>
                             <span className="text-xs font-mono-num text-amber-300">{item.category === 'lure' ? (qty > 0 ? `${qty} · багаторазова` : '0') : `${qty} шт.`}</span>
                           </div>
-                          <div className="mt-1 text-[11px] text-slate-400">{item.description}</div>
+                          <div className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{item.description}</div>
                           <div className="mt-1 text-[11px] text-emerald-300">Кльов ×{item.biteSpeedBonus} · бонус мутантів +{Math.round(item.mutantBonus * 100)}%</div>
                           {active && <div className="mt-2 text-[10px] font-bold uppercase tracking-wide text-amber-300">Встановлено на снасть</div>}
                         </button>
@@ -2214,7 +2214,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                     {activeGbDef && activeGb
                       ? <div className="mt-1 text-sm text-slate-100">{activeGbDef.name} · залишилось {activeGb.castsLeft} закидів</div>
                       : <div className="mt-1 text-xs text-slate-400">На цій локації точка ще не закормлена.</div>}
-                    <p className="mt-1 text-[11px] text-slate-400">Прикормка діє на поточній водоймі протягом п’яти закидів. Повторний закорм замінює попередній.</p>
+                    <p className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">Прикормка діє на поточній водоймі протягом п’яти закидів. Повторний закорм замінює попередній.</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {GROUNDBAITS.map((item) => {
@@ -2228,7 +2228,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                             <span className="text-sm font-semibold text-slate-100">{item.name}</span>
                             <span className="text-xs font-mono-num text-amber-300">{qty} пач.</span>
                           </div>
-                          <div className="mt-1 text-[11px] text-slate-400">{item.description}</div>
+                          <div className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{item.description}</div>
                           <div className="mt-1 text-[11px] text-emerald-300">{item.targetNote} · ефект ×{item.biteRateBoost.toFixed(2)}</div>
                           {active && <div className="mt-2 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Активна на цій точці</div>}
                         </button>
@@ -2568,14 +2568,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
               </div>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">{caughtSpecies.description}</p>
+            <p className="dp-explanatory-copy text-xs text-slate-300 leading-relaxed">{caughtSpecies.description}</p>
             {caughtSpecies.uniqueTrait && (
               <p className="text-[11px] text-amber-300/90">
                 Особливість: {caughtSpecies.uniqueTrait}
               </p>
             )}
             {caughtSpecies.anomalyNote && (
-              <p className="text-xs text-cyan-300 leading-relaxed">{caughtSpecies.anomalyNote}</p>
+              <p className="dp-explanatory-copy text-xs text-cyan-300 leading-relaxed">{caughtSpecies.anomalyNote}</p>
             )}
 
             {!canFitInKeepnet && (
@@ -2658,7 +2658,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               </div>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">{caughtLoot.def.description}</p>
+            <p className="dp-explanatory-copy text-xs text-slate-300 leading-relaxed">{caughtLoot.def.description}</p>
 
             <button
               type="button"

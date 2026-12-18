@@ -85,7 +85,7 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
                   )}
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed">{q.description}</p>
+                <p className="dp-explanatory-copy text-xs text-slate-300 leading-relaxed">{q.description}</p>
 
                 {!done && (
                   <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">

@@ -25,7 +25,7 @@ export const HomeView: React.FC<Props> = (p) => {
   const lootName=(l:FoundLootEntry)=>LOOT_MAP[l.itemId]?.name ?? 'Знахідка';
   const panel='absolute left-1/2 top-1/2 z-40 flex max-h-[calc(100dvh-150px)] w-[min(420px,calc(100vw-24px))] home-egypt-panel rpg-window -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-amber-200/50 bg-[#101a15]/[.98] text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,.85)] backdrop-blur-xl';
   const header=(key:'storage'|'trophies'|'gear'|'progress',title:string,icon:React.ReactNode)=><div className="rpg-window-header flex shrink-0 items-center justify-between border-b border-amber-200/25 bg-gradient-to-r from-[#594323] via-[#2a2116] to-[#17120c] px-3 py-3"><div className="flex items-center gap-2 text-sm font-bold text-amber-100">{icon}{title}</div><button onClick={()=>toggle(key)} aria-label="Закрити вікно" className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-200/35 bg-black/35 text-amber-100 hover:bg-amber-900/50"><X size={18}/></button></div>;
-  const row=(name:string,detail:string,action:string,fn:()=>void)=><div className="flex items-center justify-between gap-2 border-b border-white/5 px-3 py-2 text-xs"><div className="min-w-0"><b className="block truncate">{name}</b><span className="text-slate-400">{detail}</span></div><button onClick={fn} className="shrink-0 rounded-md border border-emerald-300/30 px-2 py-1 text-emerald-200 hover:bg-emerald-900/40">{action}</button></div>;
+  const row=(name:string,detail:string,action:string,fn:()=>void)=><div className="flex items-center justify-between gap-2 border-b border-white/5 px-3 py-2 text-xs"><div className="min-w-0"><b className="block truncate">{name}</b><span className="dp-explanatory-copy text-slate-400">{detail}</span></div><button onClick={fn} className="shrink-0 rounded-md border border-emerald-300/30 px-2 py-1 text-emerald-200 hover:bg-emerald-900/40">{action}</button></div>;
   const loc=(id:string)=>LOCATIONS[id as keyof typeof LOCATIONS]?.name ?? id;
   return <main className="home-egypt-screen dp-home-screen fixed inset-0 z-[95] overflow-hidden bg-[#070d0b] text-white">
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{backgroundImage:`linear-gradient(rgba(4,10,7,.32), rgba(4,10,7,.48)), url('${import.meta.env.BASE_URL}assets/home/1111_напиши_чіткіше_у_книзі_a9b756a9_2K.jpg')`}}/>
@@ -44,7 +44,7 @@ export const HomeView: React.FC<Props> = (p) => {
       <div className="max-h-[48vh] overflow-y-auto">
         {tab==='fish'&&<>{p.gameState.keepnet.map(f=>row(fishName(f),`${f.weightKg.toFixed(2)} кг · ${loc(f.locationId)}`,'До дому',()=>p.onStoreFish(f.uid)))}{p.gameState.homeStoredFish.map(f=>row(fishName(f),`${f.weightKg.toFixed(2)} кг · День ${f.caughtDay}`,'У садок',()=>p.onTakeFish(f.uid)))}{!p.gameState.keepnet.length&&!p.gameState.homeStoredFish.length&&<p className="p-3 text-xs text-slate-400">Поки немає риби для зберігання.</p>}</>}
         {tab==='loot'&&<>{p.gameState.foundLoot.map(l=>row(lootName(l),`${loc(l.locationId)} · День ${l.foundDay}`,'У скриню',()=>p.onStoreLoot(l.uid)))}{p.gameState.homeStoredLoot.map(l=>row(lootName(l),`Знахідка · День ${l.foundDay}`,'Забрати',()=>p.onTakeLoot(l.uid)))}{!p.gameState.foundLoot.length&&!p.gameState.homeStoredLoot.length&&<p className="p-3 text-xs text-slate-400">Скриня поки порожня.</p>}</>}
-        {tab==='currencies'&&<div className="space-y-2 p-3 text-xs"><p>Гривні: <b>₴ {p.gameState.credits.toLocaleString('uk-UA')}</b></p><p>Золоті монети: <b>{p.gameState.goldCoins}</b></p><p>Бурштин: <b>{p.gameState.amberShards}</b></p><p className="text-slate-400">Грошові ресурси зберігаються на рахунку персонажа.</p></div>}
+        {tab==='currencies'&&<div className="space-y-2 p-3 text-xs"><p>Гривні: <b>₴ {p.gameState.credits.toLocaleString('uk-UA')}</b></p><p>Золоті монети: <b>{p.gameState.goldCoins}</b></p><p>Бурштин: <b>{p.gameState.amberShards}</b></p><p className="dp-explanatory-copy text-slate-400">Грошові ресурси зберігаються на рахунку персонажа.</p></div>}
       </div>
     </section>}
     {opened === 'trophies'&&<section className={panel} >
@@ -56,7 +56,7 @@ export const HomeView: React.FC<Props> = (p) => {
         <div className="border-y border-white/10 px-3 py-2 text-[11px] font-bold text-amber-200">Монети та артефакти у вітрині</div>
         {p.gameState.homeStoredLoot.map(l=>row(lootName(l),`Знахідка · ${loc(l.locationId)}`,'У вітрину',()=>p.onMountLoot(l.uid)))}
         {p.gameState.homeTrophyLoot.map(l=>row(lootName(l),`День ${l.foundDay} · ${loc(l.locationId)}`,'Зняти',()=>p.onUnmountLoot(l.uid)))}
-        <p className="px-3 py-2 text-[10px] text-slate-400">Після виставлення предмет зникає зі сховища. Знятий трофей повертається назад.</p>
+        <p className="dp-explanatory-copy px-3 py-2 text-[10px] text-slate-400">Після виставлення предмет зникає зі сховища. Знятий трофей повертається назад.</p>
       </div>
     </section>}
     {opened === 'gear'&&<section className={panel} >
@@ -75,16 +75,16 @@ export const HomeView: React.FC<Props> = (p) => {
     {opened === 'progress'&&<section className={panel} >
       {header('progress','Особистий прогрес',<BarChart3 size={16}/>)}
       <div className="space-y-2 p-3 text-xs">
-        <div className="flex items-center justify-between"><span className="text-slate-400">Рівень персонажа</span><b className="text-amber-200">{p.gameState.level}</b></div>
+        <div className="flex items-center justify-between"><span className="dp-explanatory-copy text-slate-400">Рівень персонажа</span><b className="text-amber-200">{p.gameState.level}</b></div>
         <div className="h-2 overflow-hidden rounded-full bg-black/50"><div className="h-full rounded-full bg-emerald-500" style={{width: Math.max(0,Math.min(100,(p.gameState.xp%250)/250*100))+'%'}}/></div>
         <div className="flex justify-between text-[10px] text-slate-400"><span>{p.gameState.xp} XP</span><span>До наступного рівня: {250-(p.gameState.xp%250)} XP</span></div>
         <div className="grid grid-cols-2 gap-2 pt-1">
-          <div className="rounded-lg bg-white/5 p-2"><span className="text-slate-400">Спіймано риби</span><b className="mt-1 block text-base">{p.gameState.totalCaughtCount}</b></div>
-          <div className="rounded-lg bg-white/5 p-2"><span className="text-slate-400">Зароблено</span><b className="mt-1 block text-base">₴ {p.gameState.totalEarnedCredits.toLocaleString('uk-UA')}</b></div>
-          <div className="rounded-lg bg-white/5 p-2"><span className="text-slate-400">Риб у трофеях</span><b className="mt-1 block text-base">{p.gameState.homeTrophyFish.length}</b></div>
-          <div className="rounded-lg bg-white/5 p-2"><span className="text-slate-400">Знахідок у вітрині</span><b className="mt-1 block text-base">{p.gameState.homeTrophyLoot.length}</b></div>
+          <div className="rounded-lg bg-white/5 p-2"><span className="dp-explanatory-copy text-slate-400">Спіймано риби</span><b className="mt-1 block text-base">{p.gameState.totalCaughtCount}</b></div>
+          <div className="rounded-lg bg-white/5 p-2"><span className="dp-explanatory-copy text-slate-400">Зароблено</span><b className="mt-1 block text-base">₴ {p.gameState.totalEarnedCredits.toLocaleString('uk-UA')}</b></div>
+          <div className="rounded-lg bg-white/5 p-2"><span className="dp-explanatory-copy text-slate-400">Риб у трофеях</span><b className="mt-1 block text-base">{p.gameState.homeTrophyFish.length}</b></div>
+          <div className="rounded-lg bg-white/5 p-2"><span className="dp-explanatory-copy text-slate-400">Знахідок у вітрині</span><b className="mt-1 block text-base">{p.gameState.homeTrophyLoot.length}</b></div>
         </div>
-        <p className="text-[10px] text-slate-500">Статистика оновлюється разом із збереженням гри.</p>
+        <p className="dp-explanatory-copy text-[10px] text-slate-500">Статистика оновлюється разом із збереженням гри.</p>
       </div>
     </section>}
     {showBestiary && <BestiaryModal discovered={p.discovered} onClose={()=>setShowBestiary(false)} />}
