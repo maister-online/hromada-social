@@ -117,9 +117,9 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
                 <button type="button" disabled={!canExchange} onClick={() => exchange(fraction, amount)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(currency)}</button>
                 <button type="button" disabled={!validAmount || amount > freeCapacity} onClick={() => start(fraction, amount)} className="rounded-lg border border-amber-200/30 bg-amber-100/10 px-2 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40"><Hammer className="mr-1 inline h-3 w-3" /> Виготовити</button>
               </div>
-              <p className="mt-1 text-[9px] text-white/45">Виріб: {spec.name} · орієнтовно {money(productValue)} · робота {remaining(now + duration, now)} (20 г/год)</p>
-              {validAmount && quote < AMBER_CURRENCY_UAH && <p className="mt-1 text-[9px] text-amber-200/80">Для обміну потрібно не менше {money(AMBER_CURRENCY_UAH)} (1 Бурштин). Ця партія: {money(quote)}.</p>}
-              {amount > freeCapacity && <p className="mt-1 text-[9px] text-rose-300">Перевищено вільну місткість майстерні: залишилось {number(freeCapacity)} г.</p>}
+              <p className="dp-explanatory-copy mt-1 text-[9px] text-white/45">Виріб: {spec.name} · орієнтовно {money(productValue)} · робота {remaining(now + duration, now)} (20 г/год)</p>
+              {validAmount && quote < AMBER_CURRENCY_UAH && <p className="dp-explanatory-copy mt-1 text-[9px] text-amber-200/80">Для обміну потрібно не менше {money(AMBER_CURRENCY_UAH)} (1 Бурштин). Ця партія: {money(quote)}.</p>}
+              {amount > freeCapacity && <p className="dp-explanatory-copy mt-1 text-[9px] text-rose-300">Перевищено вільну місткість майстерні: залишилось {number(freeCapacity)} г.</p>}
             </article>;
           })}
         </section>
