@@ -203,7 +203,7 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
 
                 {rec ? (
                   <div className="space-y-1.5 border-t border-white/10 pt-2.5 text-xs">
-                    <p className="text-slate-300 leading-relaxed line-clamp-2">{sp.description}</p>
+                    <p className="dp-explanatory-copy text-slate-300 leading-relaxed line-clamp-2">{sp.description}</p>
                     <div className="flex justify-between text-[11px] font-mono-num text-emerald-300 pt-1">
                       <span>Зловлено: {rec.caughtCount}</span>
                       <span>Рекорд: {rec.maxWeightKg} кг</span>
