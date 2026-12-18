@@ -215,7 +215,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
     gap: 8px !important;
     transform: none !important;
   }
-  #root .game-primary-dock > .game-dock-toggle { display: none !important; }
+  #root .game-primary-dock > .game-dock-toggle { display: flex !important; }
   #root .game-dock-button {
     display: flex !important;
     flex: 1 1 50% !important;
@@ -878,4 +878,48 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
     width: 32px !important;
     height: 32px !important;
   }
+}
+
+
+/* MOBILE DOCK FIX: the collapse control must remain visible on touch screens.
+   The four navigation icons are conditionally removed by React when collapsed;
+   this button is the persistent handle used to restore them. */
+#root .game-primary-dock > .game-dock-toggle {
+  display: flex !important;
+  flex: 0 0 40px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  position: relative !important;
+  z-index: 5 !important;
+  color: #dfbd78 !important;
+  background: rgba(15, 12, 10, .28) !important;
+  background-image: none !important;
+  border: 1px solid rgba(223, 189, 120, .72) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, .82) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+}
+#root .game-primary-dock > .game-dock-toggle svg {
+  display: block !important;
+  width: 23px !important;
+  height: 23px !important;
+  color: #dfbd78 !important;
+  stroke: #dfbd78 !important;
+  pointer-events: none !important;
+}
+#root .game-primary-dock > .game-dock-toggle:focus-visible {
+  outline: 2px solid #f1d59b !important;
+  outline-offset: 2px !important;
 }
