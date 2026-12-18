@@ -3662,8 +3662,7 @@ html, body, #root {
   .dp-admin-modal, .dp-magnet-editor,
   .city-universal-store-photo-scene .universal-store-screen,
   .market-trading-screen, .bunker-scene, .detector-game-screen,
-  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen,
-  .game-primary-dock
+  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen
 ) :is(button, [role="button"], [role="tab"]),
 #root :is(.btn-primary-forged, .btn-field, .btn-tactile,
   .map-toolbar-button, .map-toolbar-icon, .map-dialog-primary, .map-dialog-secondary),
@@ -3688,8 +3687,7 @@ html, body, #root {
   .dp-admin-modal, .dp-magnet-editor,
   .city-universal-store-photo-scene .universal-store-screen,
   .market-trading-screen, .bunker-scene, .detector-game-screen,
-  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen,
-  .game-primary-dock
+  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen
 ) :is(button, [role="button"], [role="tab"]):is(:hover, [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) {
   border-color: rgba(226, 205, 164, .92) !important;
   background-image: linear-gradient(rgba(28,26,22,.30),rgba(12,12,11,.42)), var(--dp-ui-surface-photo) !important;
@@ -3974,42 +3972,3 @@ html, body, #root {
   font-family: "Caveat", cursive;
 }
 
-
-/* FINAL OVERRIDE — navigation rail must never inherit photo/iron button tiles.
-   The broad UI surface selector above also matches buttons inside the dock. */
-#root .game-primary-dock > button.game-dock-button,
-#root .game-primary-dock > button.game-dock-button:hover,
-#root .game-primary-dock > button.game-dock-button:active,
-#root .game-primary-dock > button.game-dock-button:focus,
-#root .game-primary-dock > button.game-dock-button:focus-visible {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  backdrop-filter: none !important;
-}
-#root .game-primary-dock > button.game-dock-button img {
-  display: block !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  filter: none !important;
-}
-#root .game-primary-dock > button.game-dock-toggle,
-#root .game-primary-dock > button.game-dock-toggle:hover,
-#root .game-primary-dock > button.game-dock-toggle:active,
-#root .game-primary-dock > button.game-dock-toggle:focus,
-#root .game-primary-dock > button.game-dock-toggle:focus-visible {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
