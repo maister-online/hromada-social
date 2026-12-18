@@ -342,7 +342,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       aria-label={group.label}>
                       <span className="inventory-category-icon flex h-11 w-11 shrink-0 items-center justify-center"><Icon className="h-6 w-6" /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-xs sm:text-sm font-bold leading-tight">{group.label}</span>
+                        <span className="dp-section-heading block text-xs sm:text-sm font-bold leading-tight">{group.label}</span>
                         <span className="mt-1 block text-[10px] font-mono-num opacity-65">{total} предметів</span>
                       </span>
                       <span className="inventory-category-arrow text-lg opacity-55">›</span>
@@ -358,7 +358,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     <ArrowLeft className="h-4 w-4" /> Усі розділи
                   </button>
                   <span className="text-[10px] uppercase tracking-[.18em] text-amber-200/70">Розділ рюкзака</span>
-                  <span className="text-xs font-bold text-[#f0dfbd]">{INVENTORY_GROUPS.find((group) => group.id === activeGroup)?.label}</span>
+                  <span className="dp-section-heading text-xs font-bold">{INVENTORY_GROUPS.find((group) => group.id === activeGroup)?.label}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {TABS.filter((item) => (INVENTORY_GROUPS.find((group) => group.id === activeGroup)?.tabs as readonly string[] | undefined)?.includes(item.id)).map((item) => {
@@ -369,7 +369,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         onClick={() => { setTab(item.id); setMenuLevel('items'); }}
                         className="inventory-subcategory-chip flex min-h-[58px] items-center gap-3 px-3 py-3 text-left transition-colors">
                         <Icon className="h-5 w-5 shrink-0" />
-                        <span className="min-w-0 flex-1 text-xs font-bold">{item.id === 'amber-products' ? 'Готові вироби' : item.label}</span>
+                        <span className="dp-section-heading min-w-0 flex-1 text-xs font-bold">{item.id === 'amber-products' ? 'Готові вироби' : item.label}</span>
                         {cnt !== null && <span className="font-mono-num text-xs opacity-65">{cnt}</span>}
                         <span className="text-lg opacity-50">›</span>
                       </button>
