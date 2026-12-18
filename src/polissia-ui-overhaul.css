@@ -3662,8 +3662,7 @@ html, body, #root {
   .dp-admin-modal, .dp-magnet-editor,
   .city-universal-store-photo-scene .universal-store-screen,
   .market-trading-screen, .bunker-scene, .detector-game-screen,
-  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen,
-  .game-primary-dock
+  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen
 ) :is(button, [role="button"], [role="tab"]),
 #root :is(.btn-primary-forged, .btn-field, .btn-tactile,
   .map-toolbar-button, .map-toolbar-icon, .map-dialog-primary, .map-dialog-secondary),
@@ -3688,8 +3687,7 @@ html, body, #root {
   .dp-admin-modal, .dp-magnet-editor,
   .city-universal-store-photo-scene .universal-store-screen,
   .market-trading-screen, .bunker-scene, .detector-game-screen,
-  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen,
-  .game-primary-dock
+  .dp-inventory-screen, .dp-fishing-screen, .dp-title-screen
 ) :is(button, [role="button"], [role="tab"]):is(:hover, [aria-pressed="true"], [aria-selected="true"], [data-state="active"]) {
   border-color: rgba(226, 205, 164, .92) !important;
   background-image: linear-gradient(rgba(28,26,22,.30),rgba(12,12,11,.42)), var(--dp-ui-surface-photo) !important;
@@ -3973,3 +3971,4 @@ html, body, #root {
 ) :is(h1,h2,h3,h4) {
   font-family: "Caveat", cursive;
 }
+
