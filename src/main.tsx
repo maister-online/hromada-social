@@ -5,6 +5,7 @@ import './index.css';
 import './classic-rpg-redesign.css';
 import './polissia-ui-overhaul.css';
 import './fairytale-typography.css';
+import './fairytale-typography.css';
 
 // Service workers are production-only: registering one in Vite dev mode can
 // interfere with HMR and make local code changes appear stale.
