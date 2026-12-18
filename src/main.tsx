@@ -5,7 +5,6 @@ import './index.css';
 import './classic-rpg-redesign.css';
 import './polissia-ui-overhaul.css';
 import './fairytale-typography.css';
-import './fairytale-typography.css';
 
 // Service workers are production-only: registering one in Vite dev mode can
 // interfere with HMR and make local code changes appear stale.
@@ -44,7 +43,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Оновити';
-    button.style.cssText = 'flex:none;border:0;border:1px solid rgba(230,199,127,.8);border-radius:6px;padding:10px 14px;background:linear-gradient(180deg,#e6c77f,#98713c);color:#21180c;font-family:'Caveat',cursive;font-weight:700;font-size:18px;';
+    button.style.cssText = "flex:none;border:1px solid rgba(230,199,127,.8);border-radius:6px;padding:10px 14px;background:linear-gradient(180deg,#e6c77f,#98713c);color:#21180c;font-family:'Caveat',cursive;font-weight:700;font-size:18px;";
 
     button.addEventListener('click', () => {
       updateAccepted = true;
