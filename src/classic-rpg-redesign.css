@@ -839,9 +839,11 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   width: 34px !important;
   height: 34px !important;
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: 0 !important;
   background: transparent !important;
-  box-shadow: 0 2px 5px rgba(0,0,0,.8) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
 }
 #root .game-primary-dock > .game-dock-button svg {
   width: 27px !important;
