@@ -261,7 +261,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             style={{ left: x + '%', top: y + '%', transform: 'translate(-50%, -50%) scale(' + size + ')' }}
             className={`city-location-marker group absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-xl text-emerald-50 drop-shadow-[0_4px_10px_rgba(0,0,0,.95)] transition-transform duration-150 hover:z-20 hover:brightness-125 active:brightness-125 ${editorOpen && id !== 'trade' ? 'cursor-grab ring-2 ring-amber-300/80' : ''} ${draggingId === id ? 'z-30 cursor-grabbing' : ''}`}
           >
-            <span className="max-w-32 whitespace-nowrap rounded-md border border-amber-100/25 bg-gradient-to-b from-[#29372d]/95 to-[#080e0a]/95 px-2.5 py-1 text-center text-[9px] font-black leading-tight tracking-wide text-[#fff5d8] shadow-[0_3px_10px_rgba(0,0,0,.8),inset_0_1px_0_rgba(255,255,255,.14)] backdrop-blur-sm group-hover:border-amber-200/70 group-hover:text-amber-100">{title}</span>
+            <span className="max-w-28 whitespace-normal break-words rounded-md border border-amber-100/25 bg-gradient-to-b from-[#29372d]/95 to-[#080e0a]/95 px-1.5 py-0.5 text-center text-[8px] font-black leading-tight tracking-wide text-[#fff5d8] shadow-[0_3px_10px_rgba(0,0,0,.8),inset_0_1px_0_rgba(255,255,255,.14)] backdrop-blur-sm sm:text-[9px] group-hover:border-amber-200/70 group-hover:text-amber-100">{title}</span>
           </button>
         ))}
       </section>
