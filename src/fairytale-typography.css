@@ -26,7 +26,7 @@
    and tiny action labels. City and cinematic screens remain excluded. */
 #root .game-viewport.dp-readable-game-type :is(p, .dp-explanatory-copy) {
   font-family: Arial, Helvetica, sans-serif !important;
-  font-size: clamp(18px, 4.7vw, 21px) !important;
+  font-size: clamp(17px, 4.4vw, 20px) !important;
   font-weight: 700 !important;
   line-height: 1.42 !important;
   letter-spacing: 0 !important;
@@ -47,8 +47,11 @@
   [class~="text-[12px]"],
   [class~="text-[13px]"],
   [class~="text-[14px]"],
+  [class~="text-[15px]"],
+  [class~="text-[16px]"],
   [class~="text-xs"],
-  [class~="text-sm"]
+  [class~="text-sm"],
+  [class~="text-base"]
 ) {
   font-family: Arial, Helvetica, sans-serif !important;
   font-size: clamp(16px, 4.2vw, 18px) !important;
@@ -65,6 +68,19 @@
   font-weight: 800 !important;
   color: #ffffff !important;
   text-shadow: 0 1px 3px rgba(0,0,0,.95) !important;
+}
+/* All game actions and compact controls use the same readable treatment. */
+#root .game-viewport.dp-readable-game-type :is(button, [role="button"]) {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(16px, 4.2vw, 18px) !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  color: #ffffff !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.98), 0 0 1px rgba(0,0,0,.95) !important;
+}
+#root .game-viewport.dp-readable-game-type :is(button, [role="button"]):disabled {
+  opacity: .82 !important;
 }
 /* Sonar depth slider is portaled outside the game viewport. */
 .dp-readable-portal-label {
