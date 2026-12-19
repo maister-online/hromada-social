@@ -46,3 +46,7 @@
   color: #ffffff !important;
   opacity: .72 !important;
 }
+/* The Google sign-in button has a white surface; keep its brand label dark. */
+#root .text-\\[\\#202124\\] {
+  color: #202124 !important;
+}
