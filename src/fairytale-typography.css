@@ -127,3 +127,24 @@ input::placeholder, textarea::placeholder {
   -webkit-text-stroke: .32px currentColor;
   text-shadow: 0 1px 3px rgba(0,0,0,.96), 0 0 1px rgba(0,0,0,.9) !important;
 }
+
+
+/* Explanatory/category copy: use a clearer companion font and a genuinely
+   readable size across all non-city game screens. Headings and controls stay unchanged. */
+#root .game-viewport.dp-readable-game-type :is(
+  .dp-explanatory-copy,
+  p[class*="text-[9px]"],
+  p[class*="text-[10px]"],
+  p[class*="text-[11px]"],
+  p[class*="text-[12px]"],
+  p[class~="text-xs"]
+) {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(16px, 4vw, 18px) !important;
+  font-weight: 600 !important;
+  line-height: 1.42 !important;
+  letter-spacing: 0 !important;
+  color: #fff0d6 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.98), 0 0 1px rgba(0,0,0,.95) !important;
+}
