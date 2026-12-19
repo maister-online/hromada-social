@@ -33,3 +33,20 @@
   -webkit-text-stroke: 0 !important;
   text-shadow: 0 1px 3px rgba(0,0,0,.98), 0 0 1px rgba(0,0,0,.95) !important;
 }
+
+/* Final contrast rule: every piece of game UI text is white, including
+   modal/portal windows rendered outside .game-viewport. This changes color
+   only; component font sizes, weights, spacing and map scales stay intact. */
+#root,
+#root * {
+  color: #ffffff !important;
+}
+#root input::placeholder,
+#root textarea::placeholder {
+  color: #ffffff !important;
+  opacity: .72 !important;
+}
+/* The Google sign-in button has a white surface; keep its brand label dark. */
+#root .text-\\[\\#202124\\] {
+  color: #202124 !important;
+}
