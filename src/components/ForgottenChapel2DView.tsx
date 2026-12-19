@@ -50,7 +50,7 @@ export const ForgottenChapel2DView: React.FC<ForgottenChapel2DViewProps> = ({ on
       <div className="chapel-info-panel absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-3xl px-4 pb-[max(22px,env(safe-area-inset-bottom))] pt-16">
         <p className="chapel-kicker text-[10px] font-black tracking-[.24em]">ПОЛІССЯ · ЗАБУТА МІСЦИНА</p>
         <h1 className="chapel-title mt-2 text-3xl font-black tracking-tight drop-shadow-lg">Забута каплиця</h1>
-        <p className="chapel-description mt-2 max-w-xl text-sm leading-relaxed">Стара каплиця серед лісу. Досліджуй руїни й цвинтар, шукай приховані реліквії та сліди минулого.</p>
+        <p className="dp-explanatory-copy chapel-description mt-2 max-w-xl text-sm leading-relaxed">Стара каплиця серед лісу. Досліджуй руїни й цвинтар, шукай приховані реліквії та сліди минулого.</p>
         <button type="button" onClick={onEnter3D} className="chapel-enter-button btn-tactile mt-5 flex min-h-14 w-full items-center justify-center gap-3 rounded-lg border px-5 text-base font-black shadow-[0_8px_30px_rgba(0,0,0,.45)] active:scale-[.99]">
           <Box className="h-6 w-6"/><span>Увійти в режим 3D</span><Compass className="h-5 w-5"/>
         </button>
