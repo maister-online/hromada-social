@@ -925,3 +925,38 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   outline: 2px solid #f1d59b !important;
   outline-offset: 2px !important;
 }
+
+
+/* Navigation dock: keep only the icons and collapse arrow visible.
+   Do not paint the dock container or its icon buttons with any texture. */
+#root .game-primary-dock {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#root .game-primary-dock > .game-dock-button,
+#root .game-primary-dock > .game-dock-toggle {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#root .game-primary-dock > .game-dock-button:hover,
+#root .game-primary-dock > .game-dock-button:focus-visible,
+#root .game-primary-dock > .game-dock-button:active,
+#root .game-primary-dock > .game-dock-toggle:hover,
+#root .game-primary-dock > .game-dock-toggle:focus-visible,
+#root .game-primary-dock > .game-dock-toggle:active {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
