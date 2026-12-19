@@ -111,7 +111,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                   <div className="p-2.5">
                     <div className="mb-1 text-[9px] uppercase tracking-wide text-amber-300/80">{ITEM_GROUPS.find((g) => g.id === group)?.label}</div>
                     <h3 className="text-xs font-semibold leading-snug text-slate-100">{item.name}</h3>
-                    <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500">{item.description}</p>
+                    <p className="dp-explanatory-copy mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500">{item.description}</p>
                   </div>
                 </article>;
               })}
