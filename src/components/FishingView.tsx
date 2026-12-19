@@ -2229,7 +2229,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                             <span className="text-xs font-mono-num text-amber-300">{qty} пач.</span>
                           </div>
                           <div className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{item.description}</div>
-                          <div className="mt-1 text-[11px] text-emerald-300">{item.targetNote} · ефект ×{item.biteRateBoost.toFixed(2)}</div>
+                          <div className="dp-explanatory-copy mt-1 text-[11px] text-emerald-300">{item.targetNote} · ефект ×{item.biteRateBoost.toFixed(2)}</div>
                           {active && <div className="mt-2 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Активна на цій точці</div>}
                         </button>
                       );
@@ -2639,7 +2639,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 {caughtLoot.def.name}
               </h3>
               {caughtLoot.def.effectLabel && (
-                <p className="text-xs text-emerald-300 mt-1">{caughtLoot.def.effectLabel}</p>
+                <p className="dp-explanatory-copy text-xs text-emerald-300 mt-1">{caughtLoot.def.effectLabel}</p>
               )}
             </div>
 
