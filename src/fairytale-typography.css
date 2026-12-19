@@ -34,13 +34,21 @@
   -webkit-text-stroke: 0 !important;
   text-shadow: 0 1px 3px rgba(0,0,0,.98), 0 0 1px rgba(0,0,0,.95) !important;
 }
-/* Small text tokens are used for explanatory/action wording across location
-   windows. Raise them and force high-contrast white instead of faded accent
-   colors. Keep 12px+ headings, HUD meters and counters untouched. */
+/* Small text tokens are used for explanatory copy, item details, category
+   captions and compact controls throughout the game. Normalize all compact
+   sizes to a readable 16–18px sans-serif treatment. City/cinematic screens
+   stay excluded by the viewport class in App.tsx. */
 #root .game-viewport.dp-readable-game-type :is(
+  small,
+  label,
   [class~="text-[9px]"],
   [class~="text-[10px]"],
-  [class~="text-[11px]"]
+  [class~="text-[11px]"],
+  [class~="text-[12px]"],
+  [class~="text-[13px]"],
+  [class~="text-[14px]"],
+  [class~="text-xs"],
+  [class~="text-sm"]
 ) {
   font-family: Arial, Helvetica, sans-serif !important;
   font-size: clamp(16px, 4.2vw, 18px) !important;
