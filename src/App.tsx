@@ -2609,7 +2609,7 @@ export default function App() {
 
   return (
     <div
-      className={`game-viewport relative w-screen h-screen overflow-hidden bg-[#060a08] ${screen !== 'CITY' && !showRiverIntro && !showBunkerIntro && !showGamePresentation ? 'dp-readable-game-type' : ''}`}
+      className={`game-viewport relative w-screen h-screen overflow-hidden bg-[#060a08] ${!showRiverIntro && !showBunkerIntro && !showGamePresentation ? 'dp-readable-game-type' : ''}`}
     >
       <Suspense fallback={<div className="dp-loading-screen fixed inset-0 z-[145] flex items-center justify-center bg-[#060a08] text-xs font-semibold text-emerald-100">Завантаження локації…</div>}>
       {!cloudSaveReady && screen === 'TITLE' && (
