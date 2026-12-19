@@ -1,144 +1,28 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
-
-/* Stronger handwritten lettering: heavier weight and a subtle stroke. Text only. */
+/* One typography source of truth for the main game UI.
+   The handwritten font is for the game's visual identity; explanatory copy
+   uses a readable sans-serif companion. City and cinematic screens are not
+   included in the readability scope (see App.tsx). */
 :root {
   --dp-fairytale-font: "Caveat", cursive;
   --dp-fairytale-text: #fff0d6;
 }
-html, body, #root {
+#root .game-viewport {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
+  color: var(--dp-fairytale-text);
 }
-body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-card):not(.club-playing-card *) {
+/* Keep display lettering, but let component classes own color, weight and size. */
+#root .game-viewport * {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
-  -webkit-text-stroke: 0.22px currentColor;
-  font-variant-ligatures: contextual;
 }
-body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-card):not(.club-playing-card *):is(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--dp-fairytale-font) !important;
-  color: #ffd166 !important;
-  font-weight: 700 !important;
-  -webkit-text-stroke: 0.28px currentColor;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, .9);
-}
-
-/* Section/category names stand apart from explanatory copy without changing sizing. */
-body :not(#root):not(#no-fairytale-type):not(svg):not(path):not(.club-playing-card):not(.club-playing-card *) .dp-section-heading {
-  color: #ffd166 !important;
-  font-weight: 700 !important;
-  -webkit-text-stroke: 0.28px currentColor;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, .95);
-}
-button, input, select, textarea {
-  font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
-  -webkit-text-stroke: 0.18px currentColor;
-}
-input::placeholder, textarea::placeholder {
-  font-family: var(--dp-fairytale-font) !important;
-  color: rgba(255,240,214,.76) !important;
-  font-weight: 600 !important;
-}
-
-
-/* Readability and contrast only: preserve each screen's original font sizes. */
-#root :is(p, span, label, li, dt, dd, small, button, a, input, select, textarea, strong, em, b, [class*="text-"]) {
-  font-weight: 700 !important;
-  -webkit-text-stroke: .28px currentColor;
-  text-shadow: 0 2px 3px rgba(0,0,0,.92);
-}
-
-/* Clear, warm headings without enlarging titles, city labels or map labels. */
-#root :is(h1, h2, h3, h4, h5, h6, [class*="heading"], [class*="title"], .dp-section-heading, .inventory-section-heading) {
+/* Section/category headings retain their component-defined sizes. */
+#root .game-viewport :is(h1,h2,h3,h4,h5,h6,.dp-section-heading,.inventory-section-heading) {
   color: #ffe08a !important;
   font-weight: 800 !important;
-  -webkit-text-stroke: .38px #3a210b;
-  text-shadow: 0 2px 3px #000, 0 0 7px rgba(0,0,0,.95) !important;
-}
-
-/* Category and subcategory labels keep their component-defined size. */
-#root :is(.dp-section-heading, .inventory-section-heading) {
-  color: #ffe08a !important;
-  font-weight: 800 !important;
-}
-
-/* Only the tiniest utility labels get a modest bump. All other sizes stay component-defined. */
-#root [class*="text-[9px]"] { font-size: 12px !important; }
-#root [class*="text-[10px]"] { font-size: 12px !important; }
-#root [class*="text-[11px]"] { font-size: 13px !important; }
-#root :is([class~="text-xs"], [class*="text-[12px]"]) { font-size: 14px !important; }
-
-
-/* Readable explanatory paragraphs only; headings, controls and meters keep their own sizes. */
-#root .dp-explanatory-copy { font-size: clamp(14px, 3.6vw, 16px) !important; line-height: 1.35 !important; }
-
-
-/* Game-wide readability pass.
-   Enabled on every game screen except the city and cinematic transitions.
-   Keep Caveat as the visual identity; increase the smallest labels and strengthen
-   contrast without changing component layout, artwork, or gameplay controls. */
-#root .game-viewport.dp-readable-game-type :is(
-  [class*="text-[9px]"],
-  [class*="text-[10px]"]
-) {
-  font-size: 14px !important;
-  line-height: 1.2 !important;
-}
-#root .game-viewport.dp-readable-game-type :is(
-  [class*="text-[11px]"],
-  [class*="text-[12px]"],
-  [class~="text-xs"]
-) {
-  font-size: 15px !important;
-  line-height: 1.22 !important;
-}
-#root .game-viewport.dp-readable-game-type :is(
-  p, label, li, dt, dd, small, button, a, input, select, textarea
-) {
-  font-weight: 700 !important;
-  -webkit-text-stroke: .32px currentColor;
-  text-shadow: 0 1px 3px rgba(0,0,0,.96), 0 0 1px rgba(0,0,0,.9);
-}
-#root .game-viewport.dp-readable-game-type :is(
-  h1, h2, h3, h4, h5, h6,
-  [class*="heading"], [class*="title"],
-  .dp-section-heading, .inventory-section-heading
-) {
-  color: #ffe08a !important;
-  font-weight: 800 !important;
-  -webkit-text-stroke: .42px #291909;
+  -webkit-text-stroke: .38px #291909;
   text-shadow: 0 2px 4px rgba(0,0,0,.98), 0 0 7px rgba(0,0,0,.92) !important;
 }
-#root .game-viewport.dp-readable-game-type :is(input, textarea)::placeholder {
-  color: rgba(255,240,214,.9) !important;
-  -webkit-text-stroke: .2px currentColor;
-}
-
-
-/* The sonar depth slider is portaled to document.body, outside the game viewport. */
-.dp-readable-portal-label {
-  font-size: 14px !important;
-  line-height: 1.2 !important;
-  font-weight: 800 !important;
-  -webkit-text-stroke: .32px currentColor;
-  text-shadow: 0 1px 3px rgba(0,0,0,.96), 0 0 1px rgba(0,0,0,.9) !important;
-}
-
-
-/* Explanatory/category copy: use a clearer companion font and a genuinely
-   readable size across all non-city game screens. Headings and controls stay unchanged. */
-#root .game-viewport.dp-readable-game-type :is(
-  .dp-explanatory-copy,
-  p[class*="text-[9px]"],
-  p[class*="text-[10px]"],
-  p[class*="text-[11px]"],
-  p[class*="text-[12px]"],
-  p[class~="text-xs"]
-) {
+/* Single authoritative explanatory-copy rule; only active on non-city game screens. */
+#root .game-viewport.dp-readable-game-type .dp-explanatory-copy {
   font-family: Arial, Helvetica, sans-serif !important;
   font-size: clamp(16px, 4vw, 18px) !important;
   font-weight: 600 !important;
@@ -148,16 +32,12 @@ input::placeholder, textarea::placeholder {
   -webkit-text-stroke: 0 !important;
   text-shadow: 0 1px 3px rgba(0,0,0,.98), 0 0 1px rgba(0,0,0,.95) !important;
 }
-
-/* Explicit high-specificity override: explanatory copy must not inherit the
-   earlier 14–16px base rule. This affects only marked explanatory copy. */
-#root .game-viewport.dp-readable-game-type .dp-explanatory-copy {
+/* Sonar depth slider is portaled outside the game viewport. */
+.dp-readable-portal-label {
   font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 18px !important;
-  font-weight: 700 !important;
-  line-height: 1.42 !important;
-  letter-spacing: 0 !important;
-  color: #fff0d6 !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
   -webkit-text-stroke: 0 !important;
-  text-shadow: 0 1px 3px rgba(0,0,0,.98), 0 0 1px rgba(0,0,0,.95) !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.96), 0 0 1px rgba(0,0,0,.9) !important;
 }
