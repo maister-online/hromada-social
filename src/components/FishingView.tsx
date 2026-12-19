@@ -2398,7 +2398,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                       <button key={item.id} type="button" disabled={phase !== 'IDLE'} onClick={() => onSelectFeeder(item.id)}
                         className={`w-full text-left p-3 rounded-xl border cursor-pointer disabled:opacity-60 ${active ? 'bg-amber-950/50 border-amber-400/70' : 'bg-[#09120e] border-white/10 hover:border-white/25'}`}>
                         <div className="text-xs font-bold text-slate-100">{item.name}</div>
-                        <div className="text-[11px] text-slate-400 mt-1">{item.description}</div>
+                        <div className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{item.description}</div>
                         <div className="mt-2 text-[10px] font-semibold text-emerald-300">Готова оснастка: гачок і грузило вже входять у комплект.</div>
                       </button>
                     );
@@ -2438,7 +2438,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                                 <span className="text-amber-300">{qty} доз</span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-400">{fl.targetNote}</div>
+                            <div className="dp-explanatory-copy text-[11px] text-slate-400">{fl.targetNote}</div>
                           </button>
                         );
                       })}
