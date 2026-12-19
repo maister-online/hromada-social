@@ -8,17 +8,18 @@
 }
 #root .game-viewport {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text);
+  color: #ffffff !important;
 }
 /* Keep display lettering, but let component classes own color, weight and size. */
 #root .game-viewport * {
   font-family: var(--dp-fairytale-font) !important;
+  color: #ffffff !important;
 }
 /* Section/category headings retain their component-defined sizes. */
 #root .game-viewport :is(h1,h2,h3,h4,h5,h6,.dp-section-heading,.inventory-section-heading) {
-  color: #ffe08a !important;
+  color: #ffffff !important;
   font-weight: 800 !important;
-  -webkit-text-stroke: .38px #291909;
+  -webkit-text-stroke: .38px rgba(0,0,0,.9);
   text-shadow: 0 2px 4px rgba(0,0,0,.98), 0 0 7px rgba(0,0,0,.92) !important;
 }
 /* Readable copy and compact labels inside game windows.
@@ -88,6 +89,7 @@
   font-size: 14px !important;
   line-height: 1.2 !important;
   font-weight: 800 !important;
+  color: #ffffff !important;
   -webkit-text-stroke: 0 !important;
   text-shadow: 0 1px 3px rgba(0,0,0,.96), 0 0 1px rgba(0,0,0,.9) !important;
 }
