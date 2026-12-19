@@ -21,10 +21,12 @@
   -webkit-text-stroke: .38px #291909;
   text-shadow: 0 2px 4px rgba(0,0,0,.98), 0 0 7px rgba(0,0,0,.92) !important;
 }
-/* Single authoritative explanatory-copy rule; only active on non-city game screens. */
-#root .game-viewport.dp-readable-game-type .dp-explanatory-copy {
+/* One rule for all explanatory paragraphs and explicitly tagged descriptions.
+   Paragraphs are descriptive copy; controls, counters, labels and headings keep
+   their component-defined sizes. City and cinematic screens remain excluded. */
+#root .game-viewport.dp-readable-game-type :is(p, .dp-explanatory-copy) {
   font-family: Arial, Helvetica, sans-serif !important;
-  font-size: clamp(16px, 4vw, 18px) !important;
+  font-size: clamp(18px, 4.5vw, 20px) !important;
   font-weight: 600 !important;
   line-height: 1.42 !important;
   letter-spacing: 0 !important;
