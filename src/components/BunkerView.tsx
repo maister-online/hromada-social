@@ -900,7 +900,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 <h4 className="text-base font-semibold text-slate-100 mt-1">
                                   {bundle.name}
                                 </h4>
-                                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                                <p className="dp-explanatory-copy text-xs text-slate-300 mt-1 leading-relaxed">
                                   {bundle.description}
                                 </p>
                               </div>
@@ -995,7 +995,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 className="min-h-[68px] rounded-lg border border-sky-300/20 bg-[#0b1711] hover:bg-[#10251a] hover:border-sky-300/50 px-4 py-3 text-left transition-colors"
                               >
                                 <span className="block text-sm font-bold text-slate-100">{item.label}</span>
-                                <span className="block mt-1 text-[11px] text-slate-400">{item.description}</span>
+                                <span className="dp-explanatory-copy block mt-1 text-[11px] text-slate-400">{item.description}</span>
                               </button>
                             ))}
                           </div>
@@ -1283,7 +1283,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                     </span>
                                   </div>
                                   <h4 className="text-sm font-semibold text-slate-100 mt-1">{fl.name}</h4>
-                                  <p className="text-[11px] text-amber-200 mt-0.5">{fl.targetNote}</p>
+                                  <p className="dp-explanatory-copy text-[11px] text-amber-200 mt-0.5">{fl.targetNote}</p>
                                   <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{fl.description}</p>
                                 </div>
                                 <button
@@ -1368,7 +1368,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 </span>
                               </div>
                               <h4 className="text-base font-semibold text-slate-100 mt-1">{g.name}</h4>
-                              <p className="text-xs text-slate-300 mt-1">{g.targetNote}</p>
+                              <p className="dp-explanatory-copy text-xs text-slate-300 mt-1">{g.targetNote}</p>
                               <p className="dp-explanatory-copy text-xs text-slate-400 mt-1">{g.description}</p>
                             </div>
                             <button
@@ -1885,7 +1885,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2">
+                            <p className="dp-explanatory-copy text-[11px] text-slate-400 leading-relaxed line-clamp-2">
                               {rec ? sp.description : 'Виловте цей вид на водоймах Полісся.'}
                             </p>
                           </div>
@@ -1927,7 +1927,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
               </button>
             </div>
             <div className="w-full h-56 rounded-xl overflow-hidden bg-[#050907]"><FishIllustration species={inspectSpecies} className="w-full h-full" /></div>
-            <p className="text-xs text-slate-300 leading-relaxed">{inspectSpecies.description}</p>
+            <p className="dp-explanatory-copy text-xs text-slate-300 leading-relaxed">{inspectSpecies.description}</p>
           </div>
         </div>
       )}

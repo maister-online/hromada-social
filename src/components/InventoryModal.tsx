@@ -686,7 +686,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         <span className="text-sm font-semibold text-slate-100">{f.name}</span>
                         <span className={`text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-slate-400'}`}>{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-1">{f.description}</div>
+                      <div className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{f.description}</div>
                     </button>
                   );
                 })}
@@ -765,7 +765,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                             <span className="font-mono-num text-teal-300 shrink-0">{qty}</span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                        <div className="dp-explanatory-copy text-[11px] text-slate-400 mt-0.5 truncate">
                           {fl.targetNote}
                         </div>
                       </button>

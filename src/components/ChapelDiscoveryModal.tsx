@@ -55,7 +55,7 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
           <CatalogPhoto query={photo.query} fallbackQueries={photo.fallback} src={photo.src} strict alt={item.name} className="h-full w-full rounded-md" />
         </div>
         <h2 id="chapel-discovery-title" className="text-xl font-black text-emerald-200">{item.name}</h2>
-        <p className="mt-1 text-xs text-slate-300">{item.description}</p>
+        <p className="dp-explanatory-copy mt-1 text-xs text-slate-300">{item.description}</p>
         <div className="mt-3 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300">
           <div className="rounded-lg bg-white/5 p-2">Рідкість: <b className="text-amber-200">{rarityLabel[item.rarity] ?? item.rarity}</b></div>
           <div className="rounded-lg bg-white/5 p-2">Стан: <b className="text-emerald-200">100%</b></div>

@@ -1,40 +1,30 @@
 @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
 
-/* Stronger handwritten lettering: heavier weight and a subtle stroke. Text only. */
+/* Typography for the standalone Forgotten Chapel 3D scene.
+   Keep HUD meters and controls at their component-defined sizes. */
 :root {
   --dp-fairytale-font: "Caveat", cursive;
-  --dp-fairytale-text: #fff0d6;
 }
 html, body, #root {
-  font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
+  font-family: var(--dp-fairytale-font);
+  color: #fff0d6;
+  font-weight: 600;
 }
-body :not(#root):not(#no-fairytale-type):not(svg):not(path) {
+#root .chapel-3d-shell * {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
-  -webkit-text-stroke: 0.22px currentColor;
-  font-variant-ligatures: contextual;
 }
-h1, h2, h3, h4, h5, h6 {
+#root :is(h1,h2,h3,h4,h5,h6) {
+  color: #ffe08a;
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 700 !important;
-  -webkit-text-stroke: 0.28px currentColor;
+  font-weight: 700;
+  -webkit-text-stroke: .25px currentColor;
 }
-button, input, select, textarea {
+#root :is(button,input,select,textarea) {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
-  -webkit-text-stroke: 0.18px currentColor;
+  font-weight: 600;
+  -webkit-text-stroke: .12px currentColor;
 }
-input::placeholder, textarea::placeholder {
-  font-family: var(--dp-fairytale-font) !important;
-  color: rgba(255,240,214,.76) !important;
-  font-weight: 600 !important;
-}
-
-:is([class*="text-xs"], [class*="text-sm"], small):not([class*="text-base"]):not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]):not([class*="text-4xl"]):not(.club-playing-card):not(.club-playing-card *) {
-  font-size: 19px !important;
+#root :is(input,textarea)::placeholder {
+  color: rgba(255,240,214,.76);
+  font-weight: 600;
 }

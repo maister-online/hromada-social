@@ -191,7 +191,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
                 const percent = Math.min(100, Math.round(progress / quest.targetCount * 100));
                 return <article key={quest.id} className="rounded-xl border border-white/10 bg-white/[.04] p-3">
                   <div className="flex items-start justify-between gap-3"><div className="font-bold text-sm">{quest.title}</div><ChevronRight className="h-4 w-4 shrink-0 text-white/30" /></div>
-                  <p className="mt-1 text-xs leading-relaxed text-white/55">{quest.description}</p>
+                  <p className="dp-explanatory-copy mt-1 text-xs leading-relaxed text-white/55">{quest.description}</p>
                   <div className="mt-3 flex items-center justify-between text-[10px] text-white/50"><span>Прогрес</span><span>{progress} / {quest.targetCount}</span></div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/50"><div className="h-full bg-emerald-400" style={{ width: percent + '%' }} /></div>
                 </article>;
