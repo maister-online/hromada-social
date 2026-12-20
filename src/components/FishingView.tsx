@@ -43,7 +43,7 @@ import {
   formatClock,
 } from '../game/data';
 import { getLocationCatchPool, getWaterSpotInfo, scanSectorFish } from '../game/bathymetry';
-import { WILDLIFE_BAIT_RECIPES } from '../game/wildlifeBaitProcessing';
+import { isBaitCompatibleWithSpecies } from '../game/fishingRules';
 import {
   clampCastToWaterBounds,
   getWaterDistBoundsForYaw,
@@ -70,37 +70,6 @@ import { GarminSonarModel } from './GarminSonarModel';
 const BASE_CATCH_BITE_BONUS = 1.15;
 const BASE_CATCH_RETENTION_BONUS = 0.96;
 const BASE_CATCH_SNAG_RISK = 0.85;
-
-// Explicit targets for artificial lures: only fish with a defined lure-catching profile.
-// Wildlife, insects and crayfish are never spinning targets.
-const SPINNING_TARGET_SPECIES = new Set([
-  'perch_river',
-  'pike_river',
-  'asp',
-  'zander',
-  'pike_ghost',
-  'zander_crystal',
-  'catfish_glow',
-  'leviathan_polissia',
-  'chub',
-  'ide',
-  'sabrefish',
-  'monkey_goby',
-  'volga_zander',
-  'brown_trout',
-  'dace_river',
-  'chub_dwarf',
-  'round_goby',
-  'rainbow_trout',
-  'grayling',
-  'huchen',
-  'sun_bass',
-  'mutant_three_eyed_pike',
-  'mutant_black_catfish',
-  'mutant_electric_zander',
-  'mutant_ghost_fish',
-  'mutant_water_predator',
-]);
 
 const WEATHER_INFO: Record<
   WeatherType,
@@ -674,25 +643,11 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const isDusk = (h >= 17 && h < 20.5) || (h > 5.0 && h <= 8.0);
 
     const pool = getLocationCatchPool(location);
-    // A species may only take a bait explicitly listed in its biological bait profile.
-    // No fallback to an unrelated species: an incompatible bait must not create an impossible catch.
-    const candidates = pool.filter((species) => {
-      const faunaKind = species.faunaKind ?? (species.isMutant ? 'mutant' : 'fish');
-      const isNonFishFauna =
-        Boolean(WILDLIFE_BAIT_RECIPES[species.id]) ||
-        ['crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
-      const baitMatchesSpecies =
-        species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id]);
-      // Spinning is limited to species with an explicit artificial-lure profile.
-      // Other catalogued fauna use natural/plant/anomaly bait on float or bottom tackle.
-      const methodAllowsSpecies = rigStats.isSpinningMode
-        ? bait.category === 'lure' && !isNonFishFauna && SPINNING_TARGET_SPECIES.has(species.id)
-        : bait.category !== 'lure' &&
-          (!rigStats.isBottomMode || (species.preferredDepth ?? 'bottom') !== 'surface');
-      return methodAllowsSpecies &&
-        baitMatchesSpecies &&
-        (!bait.mutantsOnly || species.isMutant);
-    });
+    // Keep catch eligibility identical to the rules shown in the home gallery.
+    const fishingMethod = rigStats.isSpinningMode ? 'spinning' : rigStats.isBottomMode ? 'bottom' : 'float';
+    const candidates = pool.filter((species) =>
+      isBaitCompatibleWithSpecies(species, bait, fishingMethod)
+    );
     const weighted: FishSpeciesDef[] = [];
 
     const isGroundbaitTarget = (sp: FishSpeciesDef) => {
