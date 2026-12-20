@@ -17,6 +17,7 @@ const PlayerProfileModal = lazy(() => import('./online/PlayerProfileModal').then
 const CityChat = lazy(() => import('./online/CityChat').then((m) => ({ default: m.CityChat })));
 import { WindowSystem } from './online/WindowSystem';
 import { audioEngine } from './game/audio';
+import { getPawnshopOfferPrice } from './game/pawnshopPricing';
 import { useOnlineGame } from './online/OnlineGame';
 import {
   ACCESSORIES,
@@ -1918,7 +1919,7 @@ export default function App() {
       /(^|[_-])map($|[_-])/i.test(target.itemId) ||
       soldUids.includes(uid) || !Number.isFinite(target.value) || target.value <= 0) return false;
 
-    const payout = Math.max(1, Math.round(target.value));
+    const payout = getPawnshopOfferPrice(target.value, item.rarity === 'legendary' ? 'legendary' : 'epic');
     const nextState: SaveState = {
       ...current,
       foundLoot: current.foundLoot.filter((entry) => entry.uid !== uid),
