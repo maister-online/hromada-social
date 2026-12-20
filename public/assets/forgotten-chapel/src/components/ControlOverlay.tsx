@@ -44,7 +44,7 @@ export function ControlOverlay({ detector, emptyDigNotice, onDig }: ControlOverl
           aria-label="Копати">КОПАТИ</button>
       </div>
 
-      {emptyDigNotice && <div className="absolute bottom-[max(104px,calc(env(safe-area-inset-bottom)+104px))] left-1/2 -translate-x-1/2 rounded-md bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/90">Тут нічого не знайдено</div>}
+      {emptyDigNotice && <div className="absolute bottom-[max(104px,calc(env(safe-area-inset-bottom)+104px))] left-1/2 -translate-x-1/2 dp-explanatory-copy rounded-md bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/90">Тут нічого не знайдено</div>}
     </div>
   );
 }

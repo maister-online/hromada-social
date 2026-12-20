@@ -1,30 +1,28 @@
 @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
 
-/* Typography for the standalone Forgotten Chapel 3D scene.
-   Keep HUD meters and controls at their component-defined sizes. */
-:root {
-  --dp-fairytale-font: "Caveat", cursive;
-}
+/* Forgotten Chapel: preserve Caveat and existing HUD/control geometry. */
+:root { --dp-fairytale-font: "Caveat", cursive; }
 html, body, #root {
-  font-family: var(--dp-fairytale-font);
-  color: #fff0d6;
-  font-weight: 600;
-}
-#root .chapel-3d-shell * {
   font-family: var(--dp-fairytale-font) !important;
+  color: #ffffff !important;
 }
-#root :is(h1,h2,h3,h4,h5,h6) {
-  color: #ffe08a;
+#root :not(svg):not(svg *) {
   font-family: var(--dp-fairytale-font) !important;
-  font-weight: 700;
-  -webkit-text-stroke: .25px currentColor;
+  color: #ffffff !important;
 }
-#root :is(button,input,select,textarea) {
-  font-family: var(--dp-fairytale-font) !important;
-  font-weight: 600;
-  -webkit-text-stroke: .12px currentColor;
+#root :is(h1,h2,h3,h4,h5,h6,p,span,b,strong,em,label,small,li,button,a) {
+  text-shadow: 0 1px 2px rgba(0,0,0,.96), 0 0 5px rgba(0,0,0,.88) !important;
+}
+#root :is(input,textarea,select,option) {
+  color: #ffffff !important;
+  caret-color: #ffffff;
 }
 #root :is(input,textarea)::placeholder {
-  color: rgba(255,240,214,.76);
-  font-weight: 600;
+  color: rgba(255,255,255,.9) !important;
+  opacity: 1 !important;
+}
+#root .dp-explanatory-copy {
+  font-size: clamp(17px, 4.4vw, 20px) !important;
+  line-height: 1.38 !important;
+  color: #ffffff !important;
 }

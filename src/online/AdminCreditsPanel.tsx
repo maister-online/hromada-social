@@ -142,7 +142,7 @@ export const AdminCreditsPanel: React.FC<AdminCreditsPanelProps> = ({ adminUid, 
           <button type="button" onClick={onClose} aria-label="Закрити" className="rounded-lg bg-white/10 p-2"><X className="h-4 w-4" /></button>
         </header>
         <div className="space-y-4 overflow-y-auto p-4">
-          <p className="text-xs leading-relaxed text-white/55">Пошук за точним ігровим ніком або UID. Зміна балансу виконується в хмарному збереженні та захищена правилами Firebase.</p>
+          <p className="dp-explanatory-copy text-xs leading-relaxed text-white/55">Пошук за точним ігровим ніком або UID. Зміна балансу виконується в хмарному збереженні та захищена правилами Firebase.</p>
           <button type="button" onClick={selectMyAccount} disabled={busy}
             className="w-full rounded-xl border border-amber-300/40 bg-amber-950/35 px-3 py-3 text-xs font-black text-amber-100 disabled:opacity-50">
             {busy ? 'ЗАВАНТАЖЕННЯ…' : 'ОБРАТИ МІЙ АКАУНТ'}

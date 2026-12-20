@@ -1,40 +1,32 @@
 @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
 
-/* Stronger handwritten lettering: heavier weight and a subtle stroke. Text only. */
+/* Затверджений рукописний шрифт і білий колір для окремої гри.
+   Не змінюємо розміри карт, лічильників, HUD, кнопок та ігрових показників. */
 :root {
   --dp-fairytale-font: "Caveat", cursive;
-  --dp-fairytale-text: #fff0d6;
 }
 html, body, #root {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
+  color: #ffffff !important;
 }
-body :not(#root):not(#no-fairytale-type):not(svg):not(path) {
+#root :not(svg):not(svg *) {
   font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
-  -webkit-text-stroke: 0.22px currentColor;
-  font-variant-ligatures: contextual;
+  color: #ffffff !important;
 }
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 700 !important;
-  -webkit-text-stroke: 0.28px currentColor;
+#root :is(h1,h2,h3,h4,h5,h6,p,span,b,strong,em,label,small,li,button,a,td,th) {
+  text-shadow: 0 1px 2px rgba(0,0,0,.96), 0 0 5px rgba(0,0,0,.88) !important;
 }
-button, input, select, textarea {
-  font-family: var(--dp-fairytale-font) !important;
-  color: var(--dp-fairytale-text) !important;
-  font-weight: 600 !important;
-  -webkit-text-stroke: 0.18px currentColor;
+#root :is(input,textarea,select,option) {
+  color: #ffffff !important;
+  caret-color: #ffffff;
 }
-input::placeholder, textarea::placeholder {
-  font-family: var(--dp-fairytale-font) !important;
-  color: rgba(255,240,214,.76) !important;
-  font-weight: 600 !important;
+#root :is(input,textarea)::placeholder {
+  color: rgba(255,255,255,.9) !important;
+  opacity: 1 !important;
 }
-
-:is([class*="text-xs"], [class*="text-sm"], small):not([class*="text-base"]):not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]):not([class*="text-4xl"]):not(.club-playing-card):not(.club-playing-card *) {
-  font-size: 19px !important;
+/* Тільки явно позначені довідкові пояснення можна збільшувати. */
+#root .dp-explanatory-copy {
+  font-size: clamp(17px, 4.4vw, 20px) !important;
+  line-height: 1.38 !important;
+  color: #ffffff !important;
 }

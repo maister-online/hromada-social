@@ -37,7 +37,7 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
         <div className="custom-scrollbar space-y-5 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-stone-300">
           <section className="space-y-1.5">
             <h3 className="text-base font-semibold text-amber-300">1. Колода та роздача</h3>
-            <p>
+            <p className="dp-explanatory-copy">
               Використовується класична колода з 36 карт (від шістки до туза у чотирьох мастях).
               Кожен гравець отримує по 6 карт. Нижня карта колоди перевертається горілиць і
               визначає козирну масть на всю партію. Першим ходить гравець із наймолодшим козирем
@@ -47,12 +47,12 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
 
           <section className="space-y-1.5">
             <h3 className="text-base font-semibold text-amber-300">2. Атака та підкидання</h3>
-            <p>
+            <p className="dp-explanatory-copy">
               Гравець, чия черга атакувати, викладає будь-яку карту під захисника (наступного за
               годинниковою стрілкою). Після початку ходу всі інші гравці можуть підкидати карти
               того ж номіналу, що вже є на столі (з атакуючих або захисних карт).
             </p>
-            <p className="text-stone-400">
+            <p className="dp-explanatory-copy text-stone-400">
               Обмеження: в одному розіграші не може бути більше 6 атакуючих карт і не більше, ніж
               було карт у захисника на початку його захисту.
             </p>
@@ -60,7 +60,7 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
 
           <section className="space-y-1.5">
             <h3 className="text-base font-semibold text-amber-300">3. Захист</h3>
-            <p>
+            <p className="dp-explanatory-copy">
               Кожну атакуючу карту потрібно побити старшою картою тієї ж масті або будь-яким
               козирем. Козир можна побити лише старшим козирем. Якщо захисник не може або не
               бажає відбиватися, він натискає «Взяти карти» та забирає всі карти зі столу собі в
@@ -72,12 +72,12 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
             <h3 className="text-base font-semibold text-amber-300">
               4. Особливість режиму «Перевідний дурень»
             </h3>
-            <p>
+            <p className="dp-explanatory-copy">
               Якщо обрано режим «Перевідний», гравець, який захищається, може не бити атаку, а
               перевести її на наступного активного гравця за годинниковою стрілкою. Для цього
               потрібно покласти на стіл карту такого самого номіналу, як атакуюча карта.
             </p>
-            <p className="text-stone-400">
+            <p className="dp-explanatory-copy text-stone-400">
               Умови переводу: жодна карта на столі ще не повинна бути побита в поточному розіграші,
               а в наступного гравця має бути достатньо карт на руках, щоб прийняти всю переведену
               атаку (разом із новою картою, не більше 6 карт).
@@ -86,7 +86,7 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
 
           <section className="space-y-1.5">
             <h3 className="text-base font-semibold text-amber-300">5. Завершення ходу та добір</h3>
-            <p>
+            <p className="dp-explanatory-copy">
               Якщо захисник відбив усі карти й атакуючі натиснули «Бито», карти йдуть у відбій, а
               захисник отримує право першого ходу. Після кожного ходу гравці добирають карти з
               колоди до шести: спочатку атакуючий, далі інші за годинниковою стрілкою, і останнім
@@ -96,7 +96,7 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
 
           <section className="space-y-1.5">
             <h3 className="text-base font-semibold text-amber-300">6. Переможець та дурень</h3>
-            <p>
+            <p className="dp-explanatory-copy">
               Коли колода закінчується, гра триває без добору. Гравець, який першим позбувся всіх
               карт, стає переможцем і виходить з гри. Останній гравець, у якого залишилися карти на
               руках, оголошується дурнем.

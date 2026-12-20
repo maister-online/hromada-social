@@ -74,7 +74,7 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
             <h2 id="dp-bestiary-title" className="font-display text-xl sm:text-2xl font-bold text-slate-100">
               Поліський бестіарій фауни та мутантів
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="dp-explanatory-copy text-xs text-slate-400 mt-0.5">
               Досліджено видів:{' '}
               <span className="font-mono-num text-emerald-300 font-semibold">
                 {Object.keys(discovered).length}/{FISH_SPECIES.length}
@@ -213,7 +213,7 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 border-t border-white/10 pt-2.5">
+                  <p className="dp-explanatory-copy text-xs text-slate-500 border-t border-white/10 pt-2.5">
                     Активність: {sp.preferredTime === 'night' ? 'Ніч' : sp.preferredTime === 'dusk' ? 'Світанок / Вечір' : sp.preferredTime === 'day' ? 'День' : 'Будь-який час'}
                   </p>
                 )}
