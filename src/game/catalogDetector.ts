@@ -880,7 +880,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золота каблучка з маленьким гранатом",
     "group": "Золоті та срібні прикраси",
     "rarity": "epic",
-    "base": 850,
+    "base": 4200,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -890,7 +890,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золотий ланцюжок із тонкими ланками",
     "group": "Золоті та срібні прикраси",
     "rarity": "epic",
-    "base": 1050,
+    "base": 5500,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -900,7 +900,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золота сережка з перламутром",
     "group": "Золоті та срібні прикраси",
     "rarity": "epic",
-    "base": 780,
+    "base": 3800,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -910,7 +910,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золотий кулон із синім склом",
     "group": "Золоті та срібні прикраси",
     "rarity": "epic",
-    "base": 900,
+    "base": 4000,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -920,7 +920,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золотий хрестик із потертою поверхнею",
     "group": "Золоті та срібні прикраси",
     "rarity": "epic",
-    "base": 820,
+    "base": 3800,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -940,7 +940,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Медаль за вислугу років",
     "group": "Нагороди та фалеристика",
     "rarity": "epic",
-    "base": 260,
+    "base": 1800,
     "weight": 0.035,
     "color": "#fbbf24",
     "icon": "coin"
@@ -950,7 +950,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Пам’ятна медаль міського товариства",
     "group": "Нагороди та фалеристика",
     "rarity": "epic",
-    "base": 260,
+    "base": 2200,
     "weight": 0.035,
     "color": "#fbbf24",
     "icon": "coin"
@@ -960,7 +960,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Нагрудний знак залізничника",
     "group": "Нагороди та фалеристика",
     "rarity": "epic",
-    "base": 260,
+    "base": 2000,
     "weight": 0.035,
     "color": "#fbbf24",
     "icon": "coin"
@@ -970,7 +970,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Спортивний значок довоєнного часу",
     "group": "Нагороди та фалеристика",
     "rarity": "epic",
-    "base": 260,
+    "base": 1500,
     "weight": 0.035,
     "color": "#fbbf24",
     "icon": "coin"
@@ -980,7 +980,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Ювілейний знак на стрічці",
     "group": "Нагороди та фалеристика",
     "rarity": "epic",
-    "base": 260,
+    "base": 2000,
     "weight": 0.035,
     "color": "#fbbf24",
     "icon": "coin"
@@ -990,7 +990,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Фрагмент орденної колодки",
     "group": "Нагороди та фалеристика",
     "rarity": "epic",
-    "base": 260,
+    "base": 1200,
     "weight": 0.035,
     "color": "#fbbf24",
     "icon": "coin"
@@ -1000,7 +1000,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Стара відзнака пожежника",
     "group": "Нагороди та фалеристика",
     "rarity": "epic",
-    "base": 260,
+    "base": 2200,
     "weight": 0.035,
     "color": "#fbbf24",
     "icon": "coin"
@@ -1010,7 +1010,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Стара гвинтівка — деактивований музейний предмет",
     "group": "Історичні предмети озброєння",
     "rarity": "epic",
-    "base": 320,
+    "base": 4500,
     "weight": 1.1,
     "color": "#94a3b8",
     "icon": "weapon"
@@ -1020,7 +1020,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Іржавий штик-ніж у піхвах",
     "group": "Історичні предмети озброєння",
     "rarity": "epic",
-    "base": 320,
+    "base": 3000,
     "weight": 1.1,
     "color": "#94a3b8",
     "icon": "weapon"
@@ -1030,7 +1030,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Піхви від багнета",
     "group": "Історичні предмети озброєння",
     "rarity": "epic",
-    "base": 320,
+    "base": 1200,
     "weight": 1.1,
     "color": "#94a3b8",
     "icon": "weapon"
@@ -1040,7 +1040,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Дерев’яний приклад старої гвинтівки",
     "group": "Історичні предмети озброєння",
     "rarity": "epic",
-    "base": 320,
+    "base": 900,
     "weight": 1.1,
     "color": "#94a3b8",
     "icon": "weapon"
@@ -1050,7 +1050,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Металевий затильник приклада",
     "group": "Історичні предмети озброєння",
     "rarity": "epic",
-    "base": 320,
+    "base": 800,
     "weight": 1.1,
     "color": "#94a3b8",
     "icon": "weapon"
@@ -1060,7 +1060,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Срібна табакерка з родинним гербом",
     "group": "Історичні та колекційні реліквії",
     "rarity": "epic",
-    "base": 420,
+    "base": 3500,
     "weight": 0.006,
     "color": "#c084fc",
     "icon": "scrap"
@@ -1070,7 +1070,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Бронзова печатка земського урядника",
     "group": "Історичні та колекційні реліквії",
     "rarity": "epic",
-    "base": 420,
+    "base": 2600,
     "weight": 0.006,
     "color": "#c084fc",
     "icon": "scrap"
@@ -1080,7 +1080,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Медальйон із портретом історичної постаті",
     "group": "Історичні та колекційні реліквії",
     "rarity": "epic",
-    "base": 420,
+    "base": 5000,
     "weight": 0.006,
     "color": "#c084fc",
     "icon": "scrap"
@@ -1090,7 +1090,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золота гривна з давнім орнаментом",
     "group": "Легендарні коштовності",
     "rarity": "legendary",
-    "base": 1100,
+    "base": 28000,
     "weight": 0.004,
     "color": "#fbbf24",
     "icon": "scrap"
@@ -1100,7 +1100,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золотий дукат із рідкісним штемпелем",
     "group": "Легендарні коштовності",
     "rarity": "legendary",
-    "base": 1100,
+    "base": 32000,
     "weight": 0.004,
     "color": "#fbbf24",
     "icon": "scrap"
@@ -1110,7 +1110,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золотий перстень із великим бурштином",
     "group": "Легендарні коштовності",
     "rarity": "legendary",
-    "base": 1100,
+    "base": 35000,
     "weight": 0.004,
     "color": "#fbbf24",
     "icon": "scrap"
@@ -1120,7 +1120,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Срібний скарб із трьох старовинних монет",
     "group": "Легендарні коштовності",
     "rarity": "legendary",
-    "base": 1100,
+    "base": 22000,
     "weight": 0.004,
     "color": "#fbbf24",
     "icon": "scrap"
@@ -1130,7 +1130,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Золотий медальйон із прихованим портретом",
     "group": "Легендарні коштовності",
     "rarity": "legendary",
-    "base": 1100,
+    "base": 28000,
     "weight": 0.004,
     "color": "#fbbf24",
     "icon": "scrap"
@@ -1140,7 +1140,7 @@ const DETECTOR_EXTRA_ROWS = [
     "name": "Священна реліквія Забутої каплиці",
     "group": "Легендарні коштовності",
     "rarity": "legendary",
-    "base": 1250,
+    "base": 30000,
     "weight": 0.012,
     "color": "#fbbf24",
     "icon": "scrap"
