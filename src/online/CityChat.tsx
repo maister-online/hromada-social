@@ -168,7 +168,7 @@ export const CityChat: React.FC<{ embedded?: boolean; hidden?: boolean; external
   const renderMessages = () => (
     <div ref={listRef} className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
       {loadingMessages && <p className="py-8 text-center text-xs text-amber-100/70">Завантаження повідомлень…</p>}
-      {!loadingMessages && !error && messages.length === 0 && <p className="py-8 text-center text-xs text-white/70">Поки що повідомлень немає. Напиши першим!</p>}
+      {!loadingMessages && !error && messages.length === 0 && <p className="dp-explanatory-copy py-8 text-center text-xs text-white/70">Поки що повідомлень немає. Напиши першим!</p>}
       {messages.filter((message) => {
         const expiresAt = message.expiresAt?.toMillis() ?? (message.createdAt?.toMillis() ? message.createdAt.toMillis() + CHAT_LIFETIME_MS : Number.POSITIVE_INFINITY);
         return expiresAt > clockNow;
