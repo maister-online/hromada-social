@@ -646,7 +646,10 @@ export const FishingView: React.FC<FishingViewProps> = ({
     // A species may only take a bait explicitly listed in its biological bait profile.
     // No fallback to an unrelated species: an incompatible bait must not create an impossible catch.
     const candidates = pool.filter((species) => {
-      const isCatchableWildlife = Boolean(WILDLIFE_BAIT_RECIPES[species.id]);
+      const faunaKind = species.faunaKind ?? (species.isMutant ? 'mutant' : 'fish');
+      const isCatchableWildlife =
+        Boolean(WILDLIFE_BAIT_RECIPES[species.id]) ||
+        ['crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
       const baitMatchesSpecies =
         species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id]);
       // Spinning targets predatory fish only; insects, crayfish and other wildlife
