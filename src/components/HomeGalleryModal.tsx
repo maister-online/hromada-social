@@ -77,7 +77,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#3b3020] to-[#101a14] px-4 py-3 sm:px-5">
           <div>
             <h2 className="text-lg font-bold text-amber-100">Галерея знахідок і риб</h2>
-            <p className="text-[11px] text-slate-400">Повний довідник предметів металошукача та риб Полісся</p>
+            <p className="dp-explanatory-copy text-[11px] text-slate-400">Повний довідник предметів металошукача та риб Полісся</p>
           </div>
           <button onClick={onClose} aria-label="Закрити галерею" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-black/30"><X size={19}/></button>
         </header>
@@ -115,7 +115,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                   </div>
                 </article>;
               })}
-            </div> : <p className="p-8 text-center text-sm text-slate-400">Предметів за таким запитом не знайдено.</p>
+            </div> : <p className="dp-explanatory-copy p-8 text-center text-sm text-slate-400">Предметів за таким запитом не знайдено.</p>
           ) : (
             fish.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {fish.map((species) => {
@@ -134,7 +134,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                   </div>
                 </article>;
               })}
-            </div> : <p className="p-8 text-center text-sm text-slate-400">Риб за таким запитом не знайдено.</p>
+            </div> : <p className="dp-explanatory-copy p-8 text-center text-sm text-slate-400">Риб за таким запитом не знайдено.</p>
           )}
         </div>
       </section>
