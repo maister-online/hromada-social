@@ -19,8 +19,8 @@ html, body, #root {
   background: var(--field-bg);
 }
 body {
-  
-  
+  color: var(--field-text);
+  font-family: "Caveat", cursive !important;
   -webkit-font-smoothing: antialiased;
 }
 #root * { box-sizing: border-box; }
@@ -30,7 +30,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   outline-offset: 3px;
 }
 h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
-  
+  font-family: "Caveat", cursive !important;
   letter-spacing: .045em;
   text-transform: uppercase;
 }
@@ -38,7 +38,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 /* Reusable surfaces: layered graphite, forest-green tint and a restrained brass edge. */
 #root .panel-window, #root .panel-field, #root .bunker-dialog,
 #root .city-detail-window, #root .egypt-profile-window, #root .home-egypt-panel {
-  
+  color: var(--field-text) !important;
   background:
     radial-gradient(ellipse at 8% 0%, rgba(116,145,91,.15), transparent 42%),
     linear-gradient(155deg, #1a241d 0%, #101813 48%, #090e0b 100%) !important;
@@ -52,16 +52,16 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .bunker-dialog h1, #root .bunker-dialog h2,
 #root .city-detail-window h1, #root .city-detail-window h2,
 #root .egypt-profile-window h1, #root .egypt-profile-window h2 {
-  
+  color: var(--field-brass-light) !important;
   text-shadow: 0 2px 12px rgba(0,0,0,.65);
 }
 #root .panel-window p, #root .panel-window label,
-#root .bunker-dialog p, #root .city-detail-window p {  }
+#root .bunker-dialog p, #root .city-detail-window p { color: #d2d9ca; }
 #root .panel-window [class*="border-white/"],
 #root .bunker-dialog [class*="border-white/"],
 #root .city-detail-window [class*="border-white/"] { border-color: var(--field-line) !important; }
 #root .panel-window input, #root .panel-window select, #root .panel-window textarea {
-  
+  color: #f2f0e6 !important;
   background: #080f0b !important;
   border: 1px solid rgba(190,157,99,.45) !important;
   border-radius: 9px !important;
@@ -76,13 +76,13 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .panel-window button:disabled { opacity: .45; cursor: not-allowed; }
 #root .panel-window button[class*="bg-emerald"],
 #root .bunker-dialog button[class*="bg-emerald"] {
-  
+  color: #f0f2e8 !important;
   background: linear-gradient(180deg,#536b43,#293c2a) !important;
   border: 1px solid rgba(192,211,154,.5) !important;
 }
 #root .panel-window button[class*="bg-amber"],
 #root .bunker-dialog button[class*="bg-amber"] {
-  
+  color: #20170a !important;
   background: linear-gradient(180deg,#f0cb82,#ad7835) !important;
   border: 1px solid #f1d49a !important;
 }
@@ -162,7 +162,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   border: 1px solid rgba(213,168,93,.7) !important;
   border-radius: 10px !important;
   background: linear-gradient(180deg,#783d31,#3a211b) !important;
-  
+  color: #fff0d2 !important;
   font: 700 25px/1 Inter,sans-serif !important;
   cursor: pointer;
 }
@@ -282,30 +282,30 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   backdrop-filter: blur(14px) saturate(.8);
 }
 #root .game-dock-button {
-  
+  color: #e9d4aa !important;
   background: linear-gradient(180deg,rgba(87,67,42,.92),rgba(31,24,22,.98)) !important;
   border: 1px solid rgba(211,170,96,.58) !important;
   border-radius: 9px !important;
   box-shadow: inset 0 1px rgba(255,238,194,.12), 0 3px 8px rgba(0,0,0,.48) !important;
-  
+  font-family: "Caveat", cursive !important;
   font-weight: 700 !important;
   letter-spacing: .055em;
   text-shadow: 0 1px 3px #000;
   transition: background .16s ease, border-color .16s ease, transform .16s ease, filter .16s ease;
 }
-#root .game-dock-button svg {  }
+#root .game-dock-button svg { color: #e5bd70 !important; }
 #root .game-dock-button:hover,
 #root .game-dock-button:focus-visible {
   background: linear-gradient(180deg,#765a32,#38291e) !important;
   border-color: #f0cd83 !important;
-  
+  color: #fff0cf !important;
   filter: brightness(1.12);
 }
 #root .game-dock-button:active { transform: translateY(1px) scale(.985); }
 #root .game-dock-avatar {
   border: 2px solid #c99b4d !important;
   box-shadow: 0 0 0 2px rgba(0,0,0,.75),0 0 12px rgba(201,155,68,.3) !important;
-  
+  color: #f4dfb5 !important;
   background: #282027 !important;
 }
 
@@ -315,7 +315,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root main > header.absolute.inset-x-0.top-0,
 #root main > header.absolute.top-0,
 #root .bunker-scene header.absolute.top-0 {
-  
+  color: var(--location-hud-text);
 }
 #root .bunker-scene > header > div > div,
 #root .bunker-scene > header .pointer-events-auto,
@@ -329,13 +329,13 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .bunker-scene > header h1,
 #root main > header.absolute.inset-x-0.top-0 h1,
 #root main > header.absolute.top-0 h1 {
-  
+  color: #f0d69e !important;
   text-shadow: 0 2px 4px rgba(0,0,0,.9);
 }
 #root .bunker-scene > header [class*="text-emerald-"],
 #root main > header.absolute.inset-x-0.top-0 [class*="text-emerald-"],
 #root main > header.absolute.top-0 [class*="text-emerald-"] {
-  
+  color: #d9b66d !important;
 }
 #root .bunker-scene > header [class*="border-emerald-"],
 #root main > header.absolute.inset-x-0.top-0 [class*="border-emerald-"],
@@ -349,7 +349,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 /* Detector location header: back, upgrade level and backpack controls. */
 #root .detector-location-header,
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 {
-  
+  color: var(--location-hud-text);
 }
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 {
   background: linear-gradient(180deg,rgba(50,39,29,.96),rgba(16,13,17,.96)) !important;
@@ -360,7 +360,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 button,
 #root .bunker-scene header button,
 #root main > header.absolute.inset-x-0.top-0 button {
-  
+  color: #f0dfbd !important;
   background: linear-gradient(180deg,rgba(91,68,39,.95),rgba(34,25,21,.98)) !important;
   border: 1px solid rgba(218,177,103,.65) !important;
   border-radius: 8px !important;
@@ -369,26 +369,26 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 button svg,
 #root .bunker-scene header button svg,
 #root main > header.absolute.inset-x-0.top-0 button svg {
-  
+  color: #e5bd70 !important;
 }
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 button[class*="border-emerald-"],
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 button[class*="bg-emerald-"] {
-  
+  color: #f0dfbd !important;
   border-color: rgba(218,177,103,.65) !important;
   background: linear-gradient(180deg,rgba(91,68,39,.95),rgba(34,25,21,.98)) !important;
 }
 
 /* Fishing screen compact MENU button and its top-right location control. */
 #root button[aria-label="Відкрити меню локації"] {
-  
+  color: #f0dfbd !important;
   background: linear-gradient(180deg,rgba(88,66,39,.97),rgba(28,22,20,.98)) !important;
   border: 1px solid rgba(218,177,103,.72) !important;
   border-radius: 9px !important;
   box-shadow: inset 0 1px rgba(255,235,190,.12),0 6px 18px rgba(0,0,0,.58) !important;
-  
+  font-family: "Caveat", cursive !important;
   letter-spacing: .07em;
 }
-#root button[aria-label="Відкрити меню локації"] svg {  }
+#root button[aria-label="Відкрити меню локації"] svg { color: #e7bf72 !important; }
 
 /* Status chips in the bunker/location HUD become muted brass instead of green/teal. */
 #root .bunker-scene header [class*="border-emerald-"],
@@ -400,7 +400,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .bunker-scene header [class*="text-emerald-"],
 #root .bunker-scene header [class*="text-sky-"],
 #root .bunker-scene header [class*="text-violet-"] {
-  
+  color: #d8bd88 !important;
 }
 
 /* Mobile: keep the control dock compact, readable and thumb-friendly. */
@@ -438,7 +438,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 }
 #root .game-dock-button,
 #root .game-primary-dock button {
-  
+  color: var(--rpg-window-parchment) !important;
   background: linear-gradient(180deg, #343137 0%, #1b181e 55%, #100e13 100%) !important;
   border: 1px solid rgba(201,155,68,.42) !important;
   border-radius: 7px !important;
@@ -447,19 +447,19 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 }
 #root .game-dock-button svg,
 #root .game-primary-dock button svg {
-  
+  color: var(--rpg-window-gold) !important;
   stroke: var(--rpg-window-gold) !important;
 }
 #root .game-dock-button:hover,
 #root .game-primary-dock button:hover,
 #root .game-dock-button:focus-visible,
 #root .game-primary-dock button:focus-visible {
-  
+  color: #f5dfb2 !important;
   background: linear-gradient(180deg, #51412d 0%, #30251d 52%, #19141a 100%) !important;
   border-color: rgba(201,155,68,.72) !important;
 }
 #root .game-dock-avatar {
-  
+  color: #f5dfb2 !important;
   background: linear-gradient(160deg,#343137,#100e13) !important;
   border: 1px solid var(--rpg-window-brass) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.08), 0 0 0 2px rgba(0,0,0,.72) !important;
@@ -472,7 +472,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root main > header.absolute.inset-x-0.top-0,
 #root .detector-location-header,
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 {
-  
+  color: var(--rpg-window-parchment) !important;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(201,155,68,.11), transparent 48%),
     linear-gradient(160deg, var(--rpg-window-iron-top) 0%, var(--rpg-window-iron-mid) 48%, var(--rpg-window-iron-deep) 100%) !important;
@@ -486,7 +486,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .bunker-scene > header .pointer-events-auto,
 #root main > header.absolute.top-0 > div,
 #root main > header.absolute.inset-x-0.top-0 > div {
-  
+  color: #f5dfb2 !important;
   background: linear-gradient(180deg, #51412d 0%, #30251d 48%, #19141a 100%) !important;
   border-color: rgba(201,155,68,.34) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.07), 0 5px 16px rgba(0,0,0,.48) !important;
@@ -499,7 +499,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .detector-location-header button,
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 button,
 #root button[aria-label="Відкрити меню локації"] {
-  
+  color: var(--rpg-window-parchment) !important;
   background: linear-gradient(180deg, #343137 0%, #1b181e 55%, #100e13 100%) !important;
   border: 1px solid rgba(201,155,68,.42) !important;
   border-radius: 7px !important;
@@ -510,7 +510,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .detector-location-header button svg,
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 button svg,
 #root button[aria-label="Відкрити меню локації"] svg {
-  
+  color: var(--rpg-window-gold) !important;
   stroke: var(--rpg-window-gold) !important;
 }
 #root .bunker-scene header [class*="bg-emerald-"],
@@ -527,7 +527,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root main > header [class*="text-green-"],
 #root .detector-location-header [class*="text-emerald-"],
 #root .fixed > header.absolute.inset-x-0.top-0.z-20 [class*="text-emerald-"] {
-  
+  color: var(--rpg-window-gold) !important;
 }
 #root .bunker-scene header [class*="border-emerald-"],
 #root .bunker-scene header [class*="border-green-"],
@@ -539,37 +539,37 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 }
 
 /* FIELD TOOLS — unified forged-iron / brass interface. Scene imagery and sonar data remain intact. */
-#root .detector-game-screen {  }
+#root .detector-game-screen { color:#e8dcc5 !important; }
 #root .detector-game-screen .detector-topbar { background:linear-gradient(160deg,#26212a,#17131a 55%,#0b090d) !important; border-bottom:1px solid rgba(201,155,68,.55) !important; box-shadow:0 8px 26px rgba(0,0,0,.62),inset 0 1px rgba(255,239,203,.07) !important; backdrop-filter:blur(14px) !important; }
-#root .detector-game-screen .detector-topbar button,#root .detector-game-screen .rpg-window button {  background:linear-gradient(180deg,#343137,#1b181e 58%,#100e13) !important; border:1px solid rgba(201,155,68,.46) !important; border-radius:7px !important; box-shadow:inset 0 1px rgba(255,239,203,.07),0 3px 9px rgba(0,0,0,.48) !important; }
-#root .detector-game-screen .detector-topbar button svg,#root .detector-game-screen .rpg-window button svg {  }
-#root .detector-game-screen .detector-action-button { min-height:48px !important;  border:1px solid rgba(201,155,68,.62) !important; border-radius:8px !important; background:linear-gradient(180deg,#393137,#211a1e 55%,#100d12) !important; box-shadow:inset 0 1px rgba(255,239,203,.09),inset 0 -2px rgba(0,0,0,.5),0 5px 16px rgba(0,0,0,.58) !important; letter-spacing:.08em; }
-#root .detector-game-screen .detector-action-button svg {  }
+#root .detector-game-screen .detector-topbar button,#root .detector-game-screen .rpg-window button { color:#eadcc2 !important; background:linear-gradient(180deg,#343137,#1b181e 58%,#100e13) !important; border:1px solid rgba(201,155,68,.46) !important; border-radius:7px !important; box-shadow:inset 0 1px rgba(255,239,203,.07),0 3px 9px rgba(0,0,0,.48) !important; }
+#root .detector-game-screen .detector-topbar button svg,#root .detector-game-screen .rpg-window button svg { color:#dfbd78 !important; }
+#root .detector-game-screen .detector-action-button { min-height:48px !important; color:#f0e2c6 !important; border:1px solid rgba(201,155,68,.62) !important; border-radius:8px !important; background:linear-gradient(180deg,#393137,#211a1e 55%,#100d12) !important; box-shadow:inset 0 1px rgba(255,239,203,.09),inset 0 -2px rgba(0,0,0,.5),0 5px 16px rgba(0,0,0,.58) !important; letter-spacing:.08em; }
+#root .detector-game-screen .detector-action-button svg { color:#dfbd78 !important; }
 #root .detector-game-screen .detector-action-button:active { transform:translateY(1px) scale(.98); }
 #root .detector-game-screen .detector-action-button:disabled { opacity:.38 !important; filter:grayscale(.45); }
-#root .detector-game-screen .detector-player-marker { background:linear-gradient(145deg,#f1d28e,#8e642b) !important;  border:2px solid #f3dfb4 !important; box-shadow:0 0 0 3px rgba(12,9,12,.72),0 0 18px rgba(223,189,120,.72) !important; }
+#root .detector-game-screen .detector-player-marker { background:linear-gradient(145deg,#f1d28e,#8e642b) !important; color:#171117 !important; border:2px solid #f3dfb4 !important; box-shadow:0 0 0 3px rgba(12,9,12,.72),0 0 18px rgba(223,189,120,.72) !important; }
 #root .detector-game-screen .detector-scan-pulse { border-color:rgba(223,189,120,.88) !important; background:rgba(223,189,120,.12) !important; box-shadow:0 0 24px rgba(223,189,120,.52) !important; }
 #root .detector-game-screen .detector-instrument { border:2px solid rgba(201,155,68,.82) !important; background:linear-gradient(155deg,#353039,#1b171e 50%,#09080c) !important; box-shadow:inset 0 1px rgba(255,239,203,.12),inset 0 0 0 1px rgba(0,0,0,.8),0 10px 30px rgba(0,0,0,.78) !important; }
 #root .detector-game-screen .detector-instrument-screen { border:1px solid rgba(201,155,68,.42) !important; background:linear-gradient(180deg,#19151b,#09080c) !important; box-shadow:inset 0 0 18px rgba(223,189,120,.09) !important; }
-#root .detector-game-screen .detector-instrument-screen [class*="text-emerald-"],#root .detector-game-screen .detector-instrument-screen [class*="text-green-"] {  }
+#root .detector-game-screen .detector-instrument-screen [class*="text-emerald-"],#root .detector-game-screen .detector-instrument-screen [class*="text-green-"] { color:#dfbd78 !important; }
 #root .detector-game-screen .detector-instrument-screen [class*="border-emerald-"] { border-color:rgba(201,155,68,.35) !important; }
-#root .detector-game-screen .detector-instrument-screen [class*="text-amber-"] {  }
-#root .detector-game-screen .rpg-window {  background:linear-gradient(160deg,#26212a,#17131a 54%,#0b090d) !important; border-color:rgba(201,155,68,.58) !important; }
+#root .detector-game-screen .detector-instrument-screen [class*="text-amber-"] { color:#f0d69e !important; }
+#root .detector-game-screen .rpg-window { color:#e8dcc5 !important; background:linear-gradient(160deg,#26212a,#17131a 54%,#0b090d) !important; border-color:rgba(201,155,68,.58) !important; }
 #root .detector-game-screen .rpg-window [class*="bg-emerald-"],#root .detector-game-screen .rpg-window [class*="bg-green-"] { background:linear-gradient(145deg,rgba(76,57,34,.48),rgba(21,17,17,.97)) !important; }
-#root .detector-game-screen .rpg-window [class*="text-emerald-"],#root .detector-game-screen .rpg-window [class*="text-green-"] {  }
+#root .detector-game-screen .rpg-window [class*="text-emerald-"],#root .detector-game-screen .rpg-window [class*="text-green-"] { color:#dfbd78 !important; }
 #root .detector-game-screen .rpg-window [class*="border-emerald-"],#root .detector-game-screen .rpg-window [class*="border-green-"] { border-color:rgba(201,155,68,.42) !important; }
 
 /* Sonar: forged-metal housing; retain the blue echo display and actual depth profile. */
 #root .sonar-device-shell .sonar-device-frame { border:2px solid rgba(201,155,68,.82) !important; border-radius:12px !important; background:linear-gradient(155deg,#39333a,#211b22 48%,#0b090e) !important; box-shadow:inset 0 1px rgba(255,239,203,.14),inset 0 0 0 1px rgba(0,0,0,.72),0 10px 30px rgba(0,0,0,.78) !important; }
 #root .sonar-device-shell .sonar-display { border:1px solid rgba(201,155,68,.62) !important; box-shadow:inset 0 0 12px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.85) !important; }
-#root .sonar-device-shell .sonar-controls button {  background:linear-gradient(180deg,#51402a,#21191a) !important; border:1px solid rgba(201,155,68,.72) !important; box-shadow:inset 0 1px rgba(255,239,203,.1),0 2px 6px rgba(0,0,0,.6) !important; }
+#root .sonar-device-shell .sonar-controls button { color:#f0e2c6 !important; background:linear-gradient(180deg,#51402a,#21191a) !important; border:1px solid rgba(201,155,68,.72) !important; box-shadow:inset 0 1px rgba(255,239,203,.1),0 2px 6px rgba(0,0,0,.6) !important; }
 #root .sonar-device-shell .sonar-controls input[type="range"] { accent-color:#dfbd78 !important; }
-#root .sonar-power-restore {  background:linear-gradient(160deg,#343137,#100e13) !important; border:1px solid rgba(201,155,68,.7) !important; box-shadow:inset 0 1px rgba(255,239,203,.1),0 4px 12px rgba(0,0,0,.62) !important; }
-#root .sonar-power-restore svg {  }
+#root .sonar-power-restore { color:#eadcc2 !important; background:linear-gradient(160deg,#343137,#100e13) !important; border:1px solid rgba(201,155,68,.7) !important; box-shadow:inset 0 1px rgba(255,239,203,.1),0 4px 12px rgba(0,0,0,.62) !important; }
+#root .sonar-power-restore svg { color:#dfbd78 !important; }
 
 /* Remaining green/blue accents inside inventory, journal, quests, bestiary and shop windows. */
 #root .panel-window [class*="bg-emerald-"],#root .panel-window [class*="bg-green-"],#root .rpg-window [class*="bg-emerald-"],#root .rpg-window [class*="bg-green-"] { background:linear-gradient(145deg,rgba(76,57,34,.42),rgba(21,17,17,.96)) !important; }
-#root .panel-window [class*="text-emerald-"],#root .panel-window [class*="text-green-"],#root .panel-window [class*="text-sky-"],#root .rpg-window [class*="text-emerald-"],#root .rpg-window [class*="text-green-"],#root .rpg-window [class*="text-sky-"] {  }
+#root .panel-window [class*="text-emerald-"],#root .panel-window [class*="text-green-"],#root .panel-window [class*="text-sky-"],#root .rpg-window [class*="text-emerald-"],#root .rpg-window [class*="text-green-"],#root .rpg-window [class*="text-sky-"] { color:#dfbd78 !important; }
 #root .panel-window [class*="border-emerald-"],#root .panel-window [class*="border-green-"],#root .panel-window [class*="border-sky-"],#root .rpg-window [class*="border-emerald-"],#root .rpg-window [class*="border-green-"],#root .rpg-window [class*="border-sky-"] { border-color:rgba(201,155,68,.38) !important; }
 #root .panel-window [class*="hover:border-emerald-"]:hover,#root .rpg-window [class*="hover:border-emerald-"]:hover { border-color:rgba(223,189,120,.72) !important; }
 #root .inventory-modal-window > div:first-child,#root .inventory-modal-window > div:nth-child(2) { border-color:rgba(201,155,68,.32) !important; }
@@ -577,33 +577,33 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 
 /* Consistent controls on the home screen, world map and city location HUD. */
 #root .home-egypt-screen .home-egypt-action {
-   background:linear-gradient(180deg,#343137,#1b181e 58%,#100e13) !important;
+  color:#eadcc2 !important; background:linear-gradient(180deg,#343137,#1b181e 58%,#100e13) !important;
   border:1px solid rgba(201,155,68,.52) !important; box-shadow:inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.55) !important;
 }
-#root .home-egypt-screen .home-egypt-action svg {  }
+#root .home-egypt-screen .home-egypt-action svg { color:#dfbd78 !important; }
 #root .home-egypt-screen .home-egypt-panel { background:linear-gradient(160deg,#26212a,#17131a 54%,#0b090d) !important; border-color:rgba(201,155,68,.58) !important; }
 #root .home-egypt-screen .home-egypt-panel [class*="bg-emerald-"],#root .home-egypt-screen .home-egypt-panel [class*="bg-cyan-"] { background:linear-gradient(145deg,rgba(76,57,34,.46),rgba(21,17,17,.96)) !important; }
-#root .home-egypt-screen .home-egypt-panel [class*="text-emerald-"],#root .home-egypt-screen .home-egypt-panel [class*="text-cyan-"] {  }
+#root .home-egypt-screen .home-egypt-panel [class*="text-emerald-"],#root .home-egypt-screen .home-egypt-panel [class*="text-cyan-"] { color:#dfbd78 !important; }
 #root .home-egypt-screen .home-egypt-panel [class*="border-emerald-"],#root .home-egypt-screen .home-egypt-panel [class*="border-cyan-"] { border-color:rgba(201,155,68,.42) !important; }
 
 #root .polissia-map-interface .map-hud-action,
 #root .polissia-map-interface .map-hud-panel {
-   background:linear-gradient(160deg,#26212a,#17131a 55%,#0b090d) !important;
+  color:#eadcc2 !important; background:linear-gradient(160deg,#26212a,#17131a 55%,#0b090d) !important;
   border:1px solid rgba(201,155,68,.58) !important; box-shadow:inset 0 1px rgba(255,239,203,.07),0 6px 18px rgba(0,0,0,.62) !important;
 }
-#root .polissia-map-interface .map-hud-action svg {  }
+#root .polissia-map-interface .map-hud-action svg { color:#dfbd78 !important; }
 #root .polissia-map-interface .map-hud-action[class*="text-sky-"],
-#root .polissia-map-interface .map-hud-action[class*="text-emerald-"] {  }
+#root .polissia-map-interface .map-hud-action[class*="text-emerald-"] { color:#eadcc2 !important; }
 
 #root .city-location-screen > header > div,
 #root .city-location-screen > header > div > div {
-   border-color:rgba(201,155,68,.5) !important;
+  color:#eadcc2 !important; border-color:rgba(201,155,68,.5) !important;
   background:linear-gradient(160deg,rgba(38,33,42,.96),rgba(23,19,26,.96) 55%,rgba(11,9,13,.96)) !important;
   box-shadow:inset 0 1px rgba(255,239,203,.07),0 6px 20px rgba(0,0,0,.58) !important;
 }
-#root .city-location-screen > header [class*="text-emerald-"] {  }
+#root .city-location-screen > header [class*="text-emerald-"] { color:#dfbd78 !important; }
 #root .city-location-screen .city-location-marker > span:first-child {
-   border-color:#c99b4d !important;
+  color:#f0dfbd !important; border-color:#c99b4d !important;
   background:linear-gradient(145deg,#3a3030,#171219) !important;
   box-shadow:0 0 0 4px rgba(0,0,0,.32),0 0 16px rgba(201,155,68,.38) !important;
 }
@@ -612,7 +612,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 /* Apply the same window chrome to bunker dialogs and other standalone panels too. */
 #root .bunker-dialog,#root .bunker-character-card,#root .city-detail-window,
 #root .egypt-profile-window,#root .home-egypt-panel {
-  
+  color:#e8dcc5 !important;
   border-color:rgba(201,155,68,.58) !important;
 }
 #root .bunker-dialog [class*="bg-emerald-"],#root .bunker-dialog-content [class*="bg-emerald-"],
@@ -620,7 +620,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   background:linear-gradient(145deg,rgba(76,57,34,.42),rgba(21,17,17,.96)) !important;
 }
 #root .bunker-dialog [class*="text-emerald-"],#root .bunker-dialog [class*="text-green-"],
-#root .bunker-dialog-content [class*="text-emerald-"],#root .bunker-dialog-content [class*="text-green-"] {  }
+#root .bunker-dialog-content [class*="text-emerald-"],#root .bunker-dialog-content [class*="text-green-"] { color:#dfbd78 !important; }
 #root .bunker-dialog [class*="border-emerald-"],#root .bunker-dialog [class*="border-green-"],
 #root .bunker-dialog-content [class*="border-emerald-"],#root .bunker-dialog-content [class*="border-green-"] { border-color:rgba(201,155,68,.4) !important; }
 
@@ -639,7 +639,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .rpg-window,#root .panel-window,#root .title-menu-panel,
 #root .home-gallery-window,#root .mystic-location-interface,
 #root .online-window,#root [role="dialog"] {
-  
+  color:var(--rpg-parchment);
   border-color:rgba(201,155,68,.56);
 }
 #root .rpg-window,#root .panel-window,#root .title-menu-panel,
@@ -680,7 +680,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .home-gallery-window [class*="text-emerald-"],#root .home-gallery-window [class*="text-green-"],
 #root .home-gallery-window [class*="text-teal-"],#root .home-gallery-window [class*="text-cyan-"],
 #root .home-gallery-window [class*="text-sky-"],#root .home-gallery-window [class*="text-blue-"] {
-  
+  color:var(--rpg-gold)!important;
 }
 #root .rpg-window [class*="border-emerald-"],#root .rpg-window [class*="border-green-"],
 #root .rpg-window [class*="border-teal-"],#root .rpg-window [class*="border-cyan-"],
@@ -706,7 +706,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .rpg-window input,#root .rpg-window select,#root .rpg-window textarea,
 #root .panel-window input,#root .panel-window select,#root .panel-window textarea,
 #root .home-gallery-window input {
-  background:linear-gradient(180deg,#100e13,#08070a)!important;
+  color:#eadcc2!important;background:linear-gradient(180deg,#100e13,#08070a)!important;
   border-color:rgba(201,155,68,.42)!important;
 }
 #root .rpg-window input:focus,#root .rpg-window select:focus,#root .rpg-window textarea:focus,
@@ -715,18 +715,18 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .rpg-window input[type="range"],#root .panel-window input[type="range"] {accent-color:#dfbd78!important;}
 /* Title screen: the menu is a forged plaque, not emerald buttons. */
 #root .title-menu-panel {border:1px solid rgba(201,155,68,.68)!important;border-radius:13px;background:linear-gradient(150deg,rgba(48,42,48,.96),rgba(15,12,17,.97))!important;padding:14px!important;}
-#root .title-menu-panel button {background:linear-gradient(180deg,#51402a,#292027 54%,#100d12)!important;border:1px solid rgba(223,189,120,.62)!important;border-radius:8px!important;box-shadow:inset 0 1px rgba(255,239,203,.12),0 5px 14px rgba(0,0,0,.58)!important;}
-#root .title-menu-panel button svg {}
+#root .title-menu-panel button {color:#f0e2c6!important;background:linear-gradient(180deg,#51402a,#292027 54%,#100d12)!important;border:1px solid rgba(223,189,120,.62)!important;border-radius:8px!important;box-shadow:inset 0 1px rgba(255,239,203,.12),0 5px 14px rgba(0,0,0,.58)!important;}
+#root .title-menu-panel button svg {color:#dfbd78!important;}
 /* Gallery modal tabs/cards: keep photographs untouched, restyle only their frames and controls. */
 #root .home-gallery-window article {background:linear-gradient(155deg,#211c22,#0c0a0e)!important;border-color:rgba(201,155,68,.34)!important;}
 #root .home-gallery-window article>div:first-child {background:#08070a!important;border-color:rgba(201,155,68,.24)!important;}
-#root .home-gallery-window .gallery-tab-active {background:linear-gradient(145deg,#59452b,#21191b)!important;border-color:#dfbd78!important;}
+#root .home-gallery-window .gallery-tab-active {color:#f0e2c6!important;background:linear-gradient(145deg,#59452b,#21191b)!important;border-color:#dfbd78!important;}
 /* Detector map: keep the original map painting and zone geometry unchanged. */
-#root .mystic-location-interface .mystic-map-back {background:linear-gradient(180deg,#343137,#100e13)!important;border:1px solid rgba(201,155,68,.65)!important;box-shadow:0 5px 16px rgba(0,0,0,.65)!important;}
+#root .mystic-location-interface .mystic-map-back {color:#eadcc2!important;background:linear-gradient(180deg,#343137,#100e13)!important;border:1px solid rgba(201,155,68,.65)!important;box-shadow:0 5px 16px rgba(0,0,0,.65)!important;}
 #root .mystic-location-interface button:focus-visible {outline-color:#dfbd78!important;}
-#root .city-location-screen .city-location-marker>span:first-child svg {stroke:#dfbd78!important;}
-#root .city-location-screen .city-detail-window button {background:linear-gradient(180deg,#343137,#100e13)!important;border-color:rgba(201,155,68,.52)!important;}
-#root .city-location-screen .city-detail-window button svg {}
+#root .city-location-screen .city-location-marker>span:first-child svg {color:#dfbd78!important;stroke:#dfbd78!important;}
+#root .city-location-screen .city-detail-window button {color:#eadcc2!important;background:linear-gradient(180deg,#343137,#100e13)!important;border-color:rgba(201,155,68,.52)!important;}
+#root .city-location-screen .city-detail-window button svg {color:#dfbd78!important;}
 /* Small-screen window sizing and scrolling remain usable on phones. */
 @media(max-width:520px){
  #root .title-menu-panel{max-width:min(310px,88vw)!important}
@@ -736,7 +736,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 
 /* CITY CHAT — match the same forged-iron / brass material as the rest of the interface. */
 #root .city-chat-window {
-  
+  color:#eadcc2!important;
   border:1px solid rgba(201,155,68,.58)!important;
   background:linear-gradient(155deg,#29252c 0%,#1a171e 48%,#0b090e 100%)!important;
   box-shadow:inset 0 1px rgba(255,239,203,.08),0 12px 34px rgba(0,0,0,.68)!important;
@@ -746,7 +746,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   background:linear-gradient(100deg,rgba(72,54,35,.62),rgba(20,17,22,.96))!important;
 }
 #root .city-chat-window header [class*="text-emerald-"],
-#root .city-chat-window header svg {stroke:#dfbd78!important}
+#root .city-chat-window header svg {color:#dfbd78!important;stroke:#dfbd78!important}
 #root .city-chat-window [class*="border-emerald-"],
 #root .city-chat-window [class*="border-fuchsia-"] {border-color:rgba(201,155,68,.4)!important}
 #root .city-chat-window [class*="bg-emerald-"],
@@ -754,20 +754,20 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .city-chat-window [class*="bg-purple-"] {background:linear-gradient(145deg,rgba(79,59,37,.52),rgba(23,18,19,.97))!important}
 #root .city-chat-window [class*="text-emerald-"],
 #root .city-chat-window [class*="text-fuchsia-"],
-#root .city-chat-window [class*="text-purple-"] {}
+#root .city-chat-window [class*="text-purple-"] {color:#dfbd78!important}
 #root .city-chat-window form {border-color:rgba(201,155,68,.3)!important;background:rgba(8,7,10,.72)!important}
 #root .city-chat-window form input {
-  background:linear-gradient(180deg,#100e13,#08070a)!important;
+  color:#eadcc2!important;background:linear-gradient(180deg,#100e13,#08070a)!important;
   border:1px solid rgba(201,155,68,.45)!important;
 }
-#root .city-chat-window form input::placeholder {}
+#root .city-chat-window form input::placeholder {color:rgba(234,220,194,.45)!important}
 #root .city-chat-window form input:focus {border-color:#dfbd78!important;outline:1px solid rgba(223,189,120,.45)!important}
 #root .city-chat-window form button {
-  background:linear-gradient(180deg,#51402a,#21191a)!important;
+  color:#f0e2c6!important;background:linear-gradient(180deg,#51402a,#21191a)!important;
   border:1px solid rgba(201,155,68,.72)!important;
   box-shadow:inset 0 1px rgba(255,239,203,.1),0 3px 8px rgba(0,0,0,.58)!important;
 }
-#root .city-chat-window form button svg {}
+#root .city-chat-window form button svg {color:#dfbd78!important}
 #root .city-chat-window .rounded-xl.border.px-3.py-2.shadow-md {
   background:linear-gradient(145deg,#29232a,#100e13)!important;
   border-color:rgba(201,155,68,.36)!important;
@@ -775,7 +775,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .city-chat-window .rounded-full.border {border-color:rgba(201,155,68,.62)!important}
 #root .city-chat-window .bg-\[\#344b2c\] {background:linear-gradient(145deg,#59452b,#21191b)!important}
 #root .city-chat-window .text-amber-200,
-#root .city-chat-window .text-amber-100 {}
+#root .city-chat-window .text-amber-100 {color:#ead3a4!important}
 #root .city-chat-window button:focus-visible {outline:2px solid #dfbd78!important;outline-offset:2px}
 
 
@@ -846,7 +846,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
 #root .game-primary-dock > .game-dock-button svg {
   width: 27px !important;
   height: 27px !important;
-  
+  color: #dfbd78 !important;
   stroke: #dfbd78 !important;
 }
 #root .game-primary-dock > .game-dock-button:hover,
@@ -899,7 +899,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   margin: 0 !important;
   position: relative !important;
   z-index: 5 !important;
-  
+  color: #dfbd78 !important;
   background: rgba(15, 12, 10, .28) !important;
   background-image: none !important;
   border: 1px solid rgba(223, 189, 120, .72) !important;
@@ -915,7 +915,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   display: block !important;
   width: 23px !important;
   height: 23px !important;
-  
+  color: #dfbd78 !important;
   stroke: #dfbd78 !important;
   pointer-events: none !important;
 }
