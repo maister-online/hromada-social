@@ -121,7 +121,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
                 className="mt-3 w-full rounded-xl border border-amber-300/40 bg-amber-950/30 px-3 py-3 text-xs font-black text-amber-100 disabled:opacity-50">
                 {signingOut ? 'ЗБЕРЕЖЕННЯ ТА ВИХІД…' : 'ЗМІНИТИ АКАУНТ / ВИЙТИ'}
               </button>
-              {accountMessage && <p className="dp-explanatory-copy" role="status" className="mt-2 text-[11px] leading-relaxed text-emerald-200">{accountMessage}</p>}
+              {accountMessage && <p className="dp-explanatory-copy mt-2 text-[11px] leading-relaxed text-emerald-200" role="status" >{accountMessage}</p>}
               {!googleLinked && !facebookLinked && user.isAnonymous && <p className="dp-explanatory-copy mt-2 text-[10px] leading-relaxed text-amber-100/70">Поки акаунт гостьовий, прогрес може загубитися після очищення даних браузера або зміни пристрою.</p>}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-emerald-200/80">
