@@ -178,7 +178,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
       gameState.keepnet.filter((f) => {
         const sp = FISH_MAP[f.speciesId];
         const kind = f.faunaKind ?? sp?.faunaKind ?? (f.isMutant ? 'mutant' : 'fish');
-        return kind === 'fish' || kind === 'mutant';
+        const isMutantWildlife = f.isMutant &&
+          ['crayfish', 'leech', 'frog', 'beetle'].some((part) => f.speciesId.includes(part));
+        return kind === 'fish' || (kind === 'mutant' && !isMutantWildlife);
       }),
     [gameState.keepnet]
   );
@@ -890,12 +892,12 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           const recipe = getWildlifeBaitRecipe(f.speciesId);
                           const output = recipe ? BAITS.find((bait) => bait.id === recipe.baitId) : undefined;
                           const amount = recipe ? getWildlifeBaitYield(f.speciesId, f) : 0;
+                          if (!recipe || amount <= 0) return null;
                           return (
                             <button
                               type="button"
-                              disabled={!recipe || amount <= 0}
                               onClick={() => onProcessWildlife(f.uid)}
-                              className="w-full min-h-10 rounded-lg border border-emerald-300/30 bg-emerald-900/30 px-3 py-2 text-left text-xs font-semibold text-white disabled:opacity-40"
+                              className="w-full min-h-10 rounded-lg border border-emerald-300/30 bg-emerald-900/30 px-3 py-2 text-left text-xs font-semibold text-white"
                             >
                               Переробити → {output?.name ?? 'наживка'} · +{amount} шт.
                             </button>
