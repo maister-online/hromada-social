@@ -404,6 +404,12 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         {/* Body */}
         {menuLevel === 'items' && (
         <div className="inventory-content flex-1 overflow-y-auto custom-scroll p-3 sm:p-5 space-y-5">
+          {INVENTORY_TAB_ICONS[tab] && (
+            <div className="inventory-active-category flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 px-3 py-2">
+              <img src={`${import.meta.env.BASE_URL}icons/game/${INVENTORY_TAB_ICONS[tab]}`} alt="" aria-hidden="true" className="h-10 w-10 shrink-0 rounded-md object-cover" />
+              <span className="text-sm font-bold text-white">{TABS.find((item) => item.id === tab)?.label}</span>
+            </div>
+          )}
           {tab === 'equipment' && (
             <section className="space-y-4">
               <div className="rounded-xl border border-white/10 bg-[#07100c] p-4">
@@ -948,12 +954,16 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       <div key={g.id} className="rounded-xl border border-white/12 bg-[#070d0a] p-3.5">
                         <CatalogPhoto query={g.id === 'gear_metal_detector' ? 'handheld metal detector search coil' : 'double sided neodymium fishing magnet with rope'} fallbackQueries={g.id === 'gear_metal_detector' ? ['metal detector equipment'] : ['magnet fishing rope magnet']} alt={g.name} className="w-full h-28 rounded-lg mb-3" />
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-slate-100">{g.name}</span>
+                          <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-100">
+                            <img src={`${import.meta.env.BASE_URL}icons/game/${g.id === 'gear_metal_detector' ? '22_metal_detector.webp' : '18_tackle.webp'}`} alt="" aria-hidden="true" className="h-9 w-9 shrink-0 rounded-md object-cover" />
+                            {g.name}
+                          </span>
                           <span className="text-[10px] text-slate-400">{durText(g.id)}</span>
                         </div>
                         <p className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{g.description}</p>
                         <p className="dp-explanatory-copy mt-1 text-[11px] text-amber-200">{g.effectLabel}</p>
-                        <button type="button" onClick={() => onToggleGearItem(g.id)} className={`mt-3 min-h-10 w-full rounded-lg border px-3 py-2 text-xs font-bold ${active ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-200'}`}>
+                        <button type="button" onClick={() => onToggleGearItem(g.id)} className={`mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${active ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-200'}`}>
+                          <img src={`${import.meta.env.BASE_URL}icons/game/${active ? '39_sell.webp' : '38_buy.webp'}`} alt="" aria-hidden="true" className="h-5 w-5 rounded object-cover" />
                           {active ? 'ЗНЯТИ' : 'ОДЯГНУТИ'}
                         </button>
                       </div>
