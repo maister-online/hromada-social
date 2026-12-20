@@ -216,22 +216,10 @@ export const BAITS_CATALOG: BaitDef[] = [
     description: 'Шматочок м’яса тритона або саламандри — вибіркова наживка на хижу рибу.',
   },
   {
-    id: 'snake_meat', name: 'М’ясо водяної змії', category: 'natural', pricePerPack: 0, packSize: 1,
-    biteSpeedBonus: 1.04, mutantBonus: 0.03, depthLayer: 'bottom',
-    speciesBonus: { catfish: 1.65, catfish_bullhead: 1.4, burbot: 1.45, pike_river: 1.35, zander: 1.3, mutant_black_catfish: 1.45, mutant_water_predator: 1.35 },
-    description: 'М’ясна наживка з водяного вужа для великого сома, миня та щуки.',
-  },
-  {
     id: 'water_spider_bait', name: 'Водяний павук', category: 'natural', pricePerPack: 0, packSize: 1,
     biteSpeedBonus: 1.12, mutantBonus: 0, depthLayer: 'mid',
     speciesBonus: { perch_river: 1.45, ruffe: 1.35, chub: 1.3, grayling: 1.3, brown_trout: 1.25, rainbow_trout: 1.25 },
     description: 'Невелика природна наживка для окуня, йоржа, головня та форелі.',
-  },
-  {
-    id: 'turtle_meat', name: 'М’ясо болотяної черепахи', category: 'natural', pricePerPack: 0, packSize: 1,
-    biteSpeedBonus: 1.02, mutantBonus: 0.04, depthLayer: 'bottom',
-    speciesBonus: { catfish: 1.55, burbot: 1.4, pike_river: 1.3, mutant_black_catfish: 1.5, mutant_water_predator: 1.4 },
-    description: 'Щільна м’ясна наживка для великого донного хижака.',
   },
   {
     id: 'mussel_meat', name: 'М’ясо перлівниці', category: 'natural', pricePerPack: 0, packSize: 1,
