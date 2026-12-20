@@ -38,3 +38,11 @@
   color: #ffffff !important;
   text-shadow: 0 1px 3px rgba(0,0,0,.99), 0 0 5px rgba(0,0,0,.92) !important;
 }
+
+/* Короткі написи основних дій у майстерні та спорядженні — читабельні, без зміни заголовків. */
+#root#root .game-viewport .dp-small-action-copy {
+  font-family: var(--dp-ui-font) !important;
+  font-size: clamp(13px, 3.5vw, 15px) !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+}
