@@ -2139,16 +2139,16 @@ export const FishingView: React.FC<FishingViewProps> = ({
             <div className="flex flex-nowrap gap-1.5 overflow-x-auto custom-scroll pb-1">
               {(
                 [
-                  { id: 'rod', label: 'Вудка' },
-                  { id: 'reel', label: 'Котушка' },
-                  { id: 'line', label: 'Волосінь' },
-                  ...(rod.type === 'float' && !rigStats.isSpinningMode ? [{ id: 'float' as RigTab, label: 'Поплавок' }] : []),
-                  ...(rod.type === 'feeder' && !rigStats.isSpinningMode ? [{ id: 'rigs' as RigTab, label: 'Годівниця' }] : []),
-                  ...(rod.type === 'float' && !rigStats.isSpinningMode ? [{ id: 'hook' as RigTab, label: 'Гачок' }, { id: 'sinker' as RigTab, label: 'Грузило' }] : []),
-                  { id: 'flavor_acc', label: 'Ароматизатор' },
-                  { id: 'bait', label: 'Наживка / приманка' },
-                  ...(rod.type !== 'spinning' && !rigStats.isSpinningMode ? [{ id: 'groundbait' as RigTab, label: 'Прикормка' }] : []),
-                ] as { id: RigTab; label: string }[]
+                  { id: 'rod', label: 'Вудка', icon: '11_spinning_rod.webp' },
+                  { id: 'reel', label: 'Котушка', icon: '18_tackle.webp' },
+                  { id: 'line', label: 'Волосінь', icon: '15_fishing_line.webp' },
+                  ...(rod.type === 'float' && !rigStats.isSpinningMode ? [{ id: 'float' as RigTab, label: 'Поплавок', icon: '12_float_rod.webp' }] : []),
+                  ...(rod.type === 'feeder' && !rigStats.isSpinningMode ? [{ id: 'rigs' as RigTab, label: 'Годівниця', icon: '13_feeder_rod.webp' }] : []),
+                  ...(rod.type === 'float' && !rigStats.isSpinningMode ? [{ id: 'hook' as RigTab, label: 'Гачок', icon: '18_tackle.webp' }, { id: 'sinker' as RigTab, label: 'Грузило', icon: '18_tackle.webp' }] : []),
+                  { id: 'flavor_acc', label: 'Ароматизатор', icon: '16_bait.webp' },
+                  { id: 'bait', label: 'Наживка / приманка', icon: '16_bait.webp' },
+                  ...(rod.type !== 'spinning' && !rigStats.isSpinningMode ? [{ id: 'groundbait' as RigTab, label: 'Прикормка', icon: '17_groundbait.webp' }] : []),
+                ] as { id: RigTab; label: string; icon: string }[]
               ).map((tab) => (
                 <button
                   key={tab.id}
@@ -2160,7 +2160,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                       : 'bg-[#08100c] border-white/10 text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {tab.label}
+                  <span className="inline-flex items-center gap-1.5"><img src={`${import.meta.env.BASE_URL}icons/game/${tab.icon}`} alt="" aria-hidden="true" className="h-5 w-5 rounded object-cover" loading="lazy" />{tab.label}</span>
                 </button>
               ))}
             </div>
