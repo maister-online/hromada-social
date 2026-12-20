@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { FISH_SPECIES } from '../game/data';
+import { ALL_FAUNA_CATALOG } from '../game/catalogFauna';
 import { DETECTOR_LOOT_CATALOG } from '../game/catalogDetector';
 import { LootItemDef, FishSpeciesDef } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
@@ -8,7 +8,7 @@ import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
 
 type MainTab = 'items' | 'fish';
 type ItemGroup = 'all' | 'scrap' | 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-type FishGroup = 'all' | 'normal' | 'mutants';
+type FishGroup = 'all' | 'normal' | 'mutants' | 'other';
 
 const ITEM_GROUPS: { id: ItemGroup; label: string }[] = [
   { id: 'all', label: 'Усі знахідки' },
@@ -24,6 +24,7 @@ const FISH_GROUPS: { id: FishGroup; label: string }[] = [
   { id: 'all', label: 'Усі риби' },
   { id: 'normal', label: 'Звичайні риби' },
   { id: 'mutants', label: 'Мутанти' },
+  { id: 'other', label: 'Інше' },
 ];
 
 function getItemGroup(item: LootItemDef): Exclude<ItemGroup, 'all'> {
@@ -39,9 +40,22 @@ function getItemTypeLabel(item: LootItemDef): string {
   return 'Реліквія та знахідка';
 }
 
+function getSpeciesKind(species: FishSpeciesDef) {
+  return species.faunaKind ?? (species.isMutant ? 'mutant' : 'fish');
+}
+
 function isFishSpecies(species: FishSpeciesDef) {
-  const kind = species.faunaKind ?? (species.isMutant ? 'mutant' : 'fish');
-  return kind === 'fish' || kind === 'mutant' || species.isMutant;
+  const kind = getSpeciesKind(species);
+  return kind === 'fish' || (kind === 'mutant' && species.silhouetteKey !== 'crayfish' && !species.id.includes('crayfish'));
+}
+
+function getOtherSpeciesLabel(species: FishSpeciesDef) {
+  const kind = getSpeciesKind(species);
+  if (kind === 'crayfish' || species.id.includes('crayfish')) return 'Рак';
+  if (kind === 'beetle') return 'Водяний жук';
+  if (kind === 'insect') return 'Водяна комаха';
+  if (kind === 'wildlife') return species.isMutant ? 'Мутант · живність' : 'Водяна та прибережна живність';
+  return 'Інша живність';
 }
 
 
@@ -65,9 +79,13 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
 
   const fish = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('uk-UA');
-    return FISH_SPECIES.filter(isFishSpecies).filter((species) => {
-      if (fishGroup === 'normal' && (species.isMutant || species.faunaKind === 'mutant')) return false;
-      if (fishGroup === 'mutants' && !species.isMutant && species.faunaKind !== 'mutant') return false;
+    return ALL_FAUNA_CATALOG.filter((species) => {
+      const kind = getSpeciesKind(species);
+      const fishLike = isFishSpecies(species);
+      const mutant = species.isMutant || kind === 'mutant';
+      if (fishGroup === 'normal' && (!fishLike || mutant)) return false;
+      if (fishGroup === 'mutants' && (!fishLike || !mutant)) return false;
+      if (fishGroup === 'other' && fishLike) return false;
       return !q || species.name.toLocaleLowerCase('uk-UA').includes(q) || species.latinName.toLowerCase().includes(q) || species.description.toLocaleLowerCase('uk-UA').includes(q);
     });
   }, [fishGroup, query]);
@@ -97,9 +115,9 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
           </div>
           <div className="relative mt-3">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={mainTab === 'items' ? 'Пошук предмета за назвою…' : 'Пошук риби за назвою або латинською назвою…'} className="w-full rounded-lg border border-white/10 bg-black/35 py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-emerald-400/50"/>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={mainTab === 'items' ? 'Пошук предмета за назвою…' : 'Пошук виду за назвою або латинською назвою…'} className="w-full rounded-lg border border-white/10 bg-black/35 py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-emerald-400/50"/>
           </div>
-          <div className="mt-2 text-[10px] text-slate-500">{mainTab === 'items' ? `Предметів у вибірці: ${items.length}` : `Видів риб у вибірці: ${fish.length}`} · Фото завантажуються з того самого вебджерела, що й у рюкзаку</div>
+          <div className="mt-2 text-[10px] text-slate-500">{mainTab === 'items' ? `Предметів у вибірці: ${items.length}` : `Видів у вибірці: ${fish.length}`} · Фото завантажуються з того самого вебджерела, що й у рюкзаку</div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
@@ -124,7 +142,9 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
           ) : (
             fish.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {fish.map((species) => {
-                const mutant = species.isMutant || species.faunaKind === 'mutant';
+                const kind = getSpeciesKind(species);
+                const mutant = species.isMutant || kind === 'mutant';
+                const fishLike = isFishSpecies(species);
                 const search = species.latinName.trim();
                 const mutantPhoto = mutant;
                 return <article key={species.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0d1912]">
@@ -132,7 +152,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                     {mutantPhoto ? <div className="flex h-full items-center justify-center p-3 text-center text-[11px] text-cyan-200/80">Аномальний вид — реальне фото не використовується</div> : <CatalogPhoto query={search} alt={species.name} strict emptyLabel="Точне фото цього виду ще не додано" className="h-full w-full rounded-lg"/>}
                   </div>
                   <div className="p-2.5">
-                    <div className={`mb-1 text-[9px] uppercase tracking-wide ${mutant ? 'text-cyan-300' : 'text-emerald-300'}`}>{mutant ? 'Мутант' : 'Прісноводна риба'}</div>
+                    <div className={`mb-1 text-[9px] uppercase tracking-wide ${mutant ? 'text-cyan-300' : 'text-emerald-300'}`}>{fishLike ? (mutant ? 'Мутант' : 'Прісноводна риба') : getOtherSpeciesLabel(species)}</div>
                     <h3 className="text-xs font-semibold leading-snug text-slate-100">{species.name}</h3>
                     <p className="mt-1 text-[10px] italic text-slate-500">{species.latinName}</p>
                     <p className="mt-1 text-[10px] text-slate-500">{species.minWeightKg}–{species.maxWeightKg} кг</p>
