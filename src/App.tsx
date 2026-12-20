@@ -1649,26 +1649,24 @@ export default function App() {
   }, [showToast]);
 
   const handleSellFish = useCallback(
-    (uid: string, finalPrice?: number) => {
-      const target = stateRef.current.keepnet.find((f) => f.uid === uid);
-      const targetSpecies = target ? FISH_MAP[target.speciesId] : undefined;
-      if (!target || target.isMutant || targetSpecies?.isMutant ||
-        (target.faunaKind ?? targetSpecies?.faunaKind ?? 'fish') !== 'fish') return;
+    (uid: string, finalPrice?: number): boolean => {
+      const current = stateRef.current;
+      const target = current.keepnet.find((fish) => fish.uid === uid);
+      const species = target ? FISH_MAP[target.speciesId] : undefined;
+      if (!target || target.isMutant || species?.isMutant ||
+        (target.faunaKind ?? species?.faunaKind ?? 'fish') !== 'fish') return false;
       const payout = Math.max(1, Math.round(finalPrice ?? target.value));
+      const nextState: SaveState = {
+        ...current,
+        credits: current.credits + payout,
+        totalEarnedCredits: current.totalEarnedCredits + payout,
+        keepnet: current.keepnet.filter((fish) => fish.uid !== uid),
+      };
+      stateRef.current = nextState;
+      setGameState(nextState);
       audioEngine.playCoin();
-      showToast(`Продано за ₴ ${payout}`);
-      setGameState((prev) => {
-        const item = prev.keepnet.find((f) => f.uid === uid);
-        const species = item ? FISH_MAP[item.speciesId] : undefined;
-        if (!item || item.isMutant || species?.isMutant ||
-          (item.faunaKind ?? species?.faunaKind ?? 'fish') !== 'fish') return prev;
-        return {
-          ...prev,
-          credits: prev.credits + payout,
-          totalEarnedCredits: prev.totalEarnedCredits + payout,
-          keepnet: prev.keepnet.filter((f) => f.uid !== uid),
-        };
-      });
+      showToast(`Продано за ₴ ${payout.toLocaleString('uk-UA')}`);
+      return true;
     },
     [showToast]
   );
@@ -1856,24 +1854,24 @@ export default function App() {
   }, [showToast]);
 
   const handleSellLoot = useCallback(
-    (uid: string, finalPrice?: number) => {
-      const target = stateRef.current.foundLoot.find((l) => l.uid === uid);
+    (uid: string, finalPrice?: number): boolean => {
+      const current = stateRef.current;
+      const target = current.foundLoot.find((loot) => loot.uid === uid);
       if (!target || ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(target.itemId) ||
-        /(^|[_-])map($|[_-])/i.test(target.itemId) || !LOOT_MAP[target.itemId] || LOOT_MAP[target.itemId]?.category === 'consumable') return;
-      const payout = finalPrice ?? target.value;
+        /(^|[_-])map($|[_-])/i.test(target.itemId) || !LOOT_MAP[target.itemId] ||
+        LOOT_MAP[target.itemId]?.category === 'consumable') return false;
+      const payout = Math.max(1, Math.round(finalPrice ?? target.value));
+      const nextState: SaveState = {
+        ...current,
+        credits: current.credits + payout,
+        totalEarnedCredits: current.totalEarnedCredits + payout,
+        foundLoot: current.foundLoot.filter((loot) => loot.uid !== uid),
+      };
+      stateRef.current = nextState;
+      setGameState(nextState);
       audioEngine.playCoin();
-      showToast(`Знахідку продано Баризі за ₴ ${payout}`);
-      setGameState((prev) => {
-        const item = prev.foundLoot.find((l) => l.uid === uid);
-        if (!item || ['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(item.itemId) ||
-          /(^|[_-])map($|[_-])/i.test(item.itemId) || !LOOT_MAP[item.itemId]) return prev;
-        return {
-          ...prev,
-          credits: prev.credits + payout,
-          totalEarnedCredits: prev.totalEarnedCredits + payout,
-          foundLoot: prev.foundLoot.filter((l) => l.uid !== uid),
-        };
-      });
+      showToast(`Знахідку продано Баризі за ₴ ${payout.toLocaleString('uk-UA')}`);
+      return true;
     },
     [showToast]
   );
