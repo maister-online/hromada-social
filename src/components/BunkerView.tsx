@@ -301,7 +301,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
             <h1 className="font-display text-sm sm:text-base font-bold tracking-wider text-emerald-100 uppercase">
               Бункер Рокитне
             </h1>
-            <p className="text-[10px] sm:text-xs text-emerald-200/65">
+            <p className="dp-explanatory-copy text-[10px] sm:text-xs text-emerald-200/65">
               ДЕНЬ {gameState.day} · {clock} · {phaseLabel} · РІВ. {gameState.level}
             </p>
           </div>
@@ -435,7 +435,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                   <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
                     {BUNKER_HOTSPOTS.find((spot) => spot.id === npc.id)?.displayName ?? npc.callsign}
                   </h2>
-                  <div className="bunker-dialogue-bubble"><span className="block text-[9px] uppercase tracking-[0.18em] text-emerald-300/70 mb-1">Каже</span><p className="text-xs sm:text-sm text-slate-100 italic leading-relaxed">«{npc.greeting}»</p></div>
+                  <div className="bunker-dialogue-bubble"><span className="block text-[9px] uppercase tracking-[0.18em] text-emerald-300/70 mb-1">Каже</span><p className="dp-explanatory-copy text-xs sm:text-sm text-slate-100 italic leading-relaxed">«{npc.greeting}»</p></div>
                   <p className="dp-explanatory-copy text-[11px] text-slate-400 leading-relaxed">{npc.bio}</p>
                 </div>
               </div>
@@ -483,7 +483,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           <h3 className="text-base font-semibold text-slate-100">
                             Приймання улову ({gameState.keepnet.length} шт. · {keepnetWeight.toFixed(1)} кг)
                           </h3>
-                          <p className="text-xs text-slate-400">
+                          <p className="dp-explanatory-copy text-xs text-slate-400">
                             Мутантів і водну живність залишайте для досліджень; Тарас приймає звичайну рибу.
                           </p>
                         </div>
@@ -568,7 +568,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           <h3 className="text-sm font-semibold text-slate-100">
                             Маєте знахідки з дна ({gameState.foundLoot.length} шт.)?
                           </h3>
-                          <p className="text-xs text-slate-400 mt-0.5">
+                          <p className="dp-explanatory-copy text-xs text-slate-400 mt-0.5">
                             Копійки, шматки металу, золоті ланцюжки, стару зброю та різне дорого скуповує Барига на Підпільному ринку!
                           </p>
                         </div>
@@ -593,7 +593,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                         </div>
                         
                       </div>
-                      <p className="text-xs text-slate-400">
+                      <p className="dp-explanatory-copy text-xs text-slate-400">
                         Сон на спальниках у бункері відновлює витривалість і змінює час виходу.
                       </p>
                       <div className="flex flex-wrap items-center gap-3">
@@ -781,7 +781,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                             Попит дня на ринку (+{dailyDemand.bonusPct}% до ціни):
                           </div>
                           <div className="text-sm font-bold text-slate-100">{dailyDemand.label}</div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="dp-explanatory-copy text-[11px] text-slate-400">
                             {bargainedToday
                               ? `Ви вже поторгувалися сьогодні: додатково +${gameState.haggleBonusPct}% до всієї скупки!`
                               : 'Можна один раз на день поторгуватися перед продажем.'}
@@ -879,7 +879,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
 
                   {barygaTab === 'market' && (
                     <div className="space-y-4">
-                      <p className="text-xs text-slate-400">
+                      <p className="dp-explanatory-copy text-xs text-slate-400">
                         Барига формує оптові та рідкісні набори зі знижкою для бувалих сталкерів:
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1485,17 +1485,17 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                               <div>
                                 <h3 className="text-sm font-semibold text-amber-200">Покращення металошукача</h3>
                                 {ownsDetector ? (
-                                  <p className="mt-1 text-xs text-slate-300">Поточний рівень: {current.name} · дальність {current.range} м · глибина до {current.maxDepth} · точність {Math.round(current.precision * 100)}%</p>
+                                  <p className="dp-explanatory-copy mt-1 text-xs text-slate-300">Поточний рівень: {current.name} · дальність {current.range} м · глибина до {current.maxDepth} · точність {Math.round(current.precision * 100)}%</p>
                                 ) : (
-                                  <p className="mt-1 text-xs text-amber-200/80">Спочатку придбай металошукач «Сталкер». Без приладу модернізація недоступна.</p>
+                                  <p className="dp-explanatory-copy mt-1 text-xs text-amber-200/80">Спочатку придбай металошукач «Сталкер». Без приладу модернізація недоступна.</p>
                                 )}
                               </div>
                               {ownsDetector && next ? (
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                   <div className="min-w-0">
-                                    <p className="text-sm font-bold text-slate-100">Наступний рівень: {next.name}</p>
-                                    <p className="text-xs text-slate-400">Дальність {next.range} м · глибина до {next.maxDepth} · точність {Math.round(next.precision * 100)}%</p>
-                                    <p className="mt-1 text-xs font-bold text-amber-300">Ціна: ₴ {next.price.toLocaleString('uk-UA')}</p>
+                                    <p className="dp-explanatory-copy text-sm font-bold text-slate-100">Наступний рівень: {next.name}</p>
+                                    <p className="dp-explanatory-copy text-xs text-slate-400">Дальність {next.range} м · глибина до {next.maxDepth} · точність {Math.round(next.precision * 100)}%</p>
+                                    <p className="dp-explanatory-copy mt-1 text-xs font-bold text-amber-300">Ціна: ₴ {next.price.toLocaleString('uk-UA')}</p>
                                   </div>
                                   <button type="button" onClick={onUpgradeDetector} disabled={gameState.credits < next.price}
                                     className="min-h-[40px] rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 disabled:bg-slate-700 disabled:text-slate-400">
@@ -1503,7 +1503,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                                   </button>
                                 </div>
                               ) : ownsDetector ? (
-                                <p className="text-xs font-semibold text-emerald-300">Максимальний рівень металошукача.</p>
+                                <p className="dp-explanatory-copy text-xs font-semibold text-emerald-300">Максимальний рівень металошукача.</p>
                               ) : null}
                             </>
                           );
