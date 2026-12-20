@@ -86,14 +86,23 @@ const TABS: { id: InventoryTabId; label: string }[] = [
   { id: 'amber-products', label: 'Готові бурштинові вироби' },
 ];
 
+const INVENTORY_TAB_ICONS: Partial<Record<InventoryTabId, string>> = {
+  equipment: '07_equipment.webp', rods: '11_spinning_rod.webp', reels: '18_tackle.webp',
+  lines: '15_fishing_line.webp', floats: '12_float_rod.webp', rigs: '13_feeder_rod.webp',
+  baits: '16_bait.webp', groundbaits: '17_groundbait.webp', lures: '18_tackle.webp',
+  fish: '21_catch.webp', wildlife: '01_bestiary.webp', gear: '22_metal_detector.webp',
+  amber: '26_raw_amber.webp', 'amber-products': '28_amber_jewelry.webp',
+  finds: '25_treasures.webp', artifacts: '01_bestiary.webp', misc: '06_storage.webp', valuable: '09_rewards.webp',
+};
+
 const INVENTORY_GROUPS = [
-  { id: 'equipment', label: 'Екіпірування', icon: 'equipment.webp', tabs: ['equipment'] },
-  { id: 'detector', label: 'Металопошук', icon: 'detecting.webp', tabs: ['gear'] },
-  { id: 'fishing', label: 'Рибалка', icon: 'fishing.webp', tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'groundbaits', 'lures'] },
-  { id: 'amber', label: 'Бурштин', icon: 'amber.webp', tabs: ['amber', 'amber-products'] },
-  { id: 'finds', label: 'Знахідки', icon: 'finds.webp', tabs: ['finds', 'artifacts'] },
-  { id: 'catch', label: 'Улов', icon: 'catch.webp', tabs: ['fish', 'wildlife'] },
-  { id: 'misc', label: 'Різне', icon: 'misc.webp', tabs: ['misc', 'valuable'] },
+  { id: 'equipment', label: 'Екіпірування', icon: '49_gear_tab.webp', tabs: ['equipment'] },
+  { id: 'detector', label: 'Металопошук', icon: '50_detecting_tab.webp', tabs: ['gear'] },
+  { id: 'fishing', label: 'Рибалка', icon: '51_fishing_tab.webp', tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'groundbaits', 'lures'] },
+  { id: 'amber', label: 'Бурштин', icon: '52_amber_tab.webp', tabs: ['amber', 'amber-products'] },
+  { id: 'finds', label: 'Знахідки', icon: '53_finds_tab.webp', tabs: ['finds', 'artifacts'] },
+  { id: 'catch', label: 'Улов', icon: '54_catch_tab.webp', tabs: ['fish', 'wildlife'] },
+  { id: 'misc', label: 'Різне', icon: '55_misc_tab.webp', tabs: ['misc', 'valuable'] },
 ] as const;
 
 type InventoryGroupId = typeof INVENTORY_GROUPS[number]['id'];
@@ -364,11 +373,12 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   {TABS.filter((item) => (INVENTORY_GROUPS.find((group) => group.id === activeGroup)?.tabs as readonly string[] | undefined)?.includes(item.id)).map((item) => {
                     const cnt = countBadge(item.id);
                     const Icon = item.id === 'equipment' ? ShieldCheck : item.id === 'gear' ? ScanSearch : item.id === 'amber' || item.id === 'amber-products' ? Gem : item.id === 'finds' ? Search : item.id === 'artifacts' ? Sparkles : item.id === 'fish' || item.id === 'wildlife' ? Fish : item.id === 'valuable' ? Map : item.id === 'misc' ? FlaskConical : item.id === 'baits' || item.id === 'lures' ? Utensils : item.id === 'rods' ? Anchor : Wrench;
+                    const tabIcon = INVENTORY_TAB_ICONS[item.id];
                     return (
                       <button key={item.id} type="button"
                         onClick={() => { setTab(item.id); setMenuLevel('items'); }}
                         className="inventory-subcategory-chip flex min-h-[58px] items-center gap-3 px-3 py-3 text-left transition-colors">
-                        <Icon className="h-5 w-5 shrink-0" />
+                        {tabIcon ? <img src={`${import.meta.env.BASE_URL}icons/game/${tabIcon}`} alt="" aria-hidden="true" className="h-8 w-8 shrink-0 rounded-md object-cover" loading="lazy" /> : <Icon className="h-5 w-5 shrink-0" />}
                         <span className="dp-section-heading min-w-0 flex-1 text-xs font-bold">{item.id === 'amber-products' ? 'Готові вироби' : item.label}</span>
                         {cnt !== null && <span className="font-mono-num text-xs opacity-65">{cnt}</span>}
                         <span className="text-lg opacity-50">›</span>
