@@ -918,7 +918,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               </h3>
               {wildlifeInKeepnet.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-400 bg-[#070d0a] border border-white/10 rounded-xl">
-                  Ви ще не зловили раків чи іншої водної живності. Ловіть біля дна й заростей — Тарас і Віктор дорого цінують такі екземпляри!
+                  У садку поки немає раків чи іншої живності. Шукайте її біля дна, серед заростей і на поверхні водойми.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
