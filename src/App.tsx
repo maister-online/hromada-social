@@ -141,8 +141,8 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     amberRawFinds: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).filter(piece => !new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])]).has(piece.uid)),
     amberWashedFinds: mergeFishByUid(local.amberWashedFinds ?? [], cloud.amberWashedFinds ?? []),
     amberRawPieces: mergeFishByUid(local.amberRawFinds ?? [], cloud.amberRawFinds ?? []).filter(piece => !new Set([...(cloud.amberConsumedRawUids ?? []), ...(local.amberConsumedRawUids ?? [])]).has(piece.uid)).length,
-    amberWorkshopJobs: mergeFishByUid(local.amberWorkshopJobs ?? [], cloud.amberWorkshopJobs ?? []).filter(job => !new Set([...(cloud.amberCompletedJobUids ?? []), ...(local.amberCompletedJobUids ?? [])]).has(job.uid)),
-    amberProducts: mergeFishByUid(local.amberProducts ?? [], cloud.amberProducts ?? []).filter(product => !new Set([...(cloud.amberSoldProductUids ?? []), ...(local.amberSoldProductUids ?? [])]).has(product.uid)),
+    amberWorkshopJobs: mergeFishByUid(local.amberWorkshopJobs ?? [], cloud.amberWorkshopJobs ?? []).filter(job => !new Set([...(cloud.amberCompletedJobUids ?? []), ...(local.amberCompletedJobUids ?? [])]).has(job.uid)).map(job => ({ ...job, productValueUah: getAmberFinishedBatchValueUah(job.fraction, job.weightG) })),
+    amberProducts: mergeFishByUid(local.amberProducts ?? [], cloud.amberProducts ?? []).filter(product => !new Set([...(cloud.amberSoldProductUids ?? []), ...(local.amberSoldProductUids ?? [])]).has(product.uid)).map(product => ({ ...product, marketValueUah: getAmberFinishedBatchValueUah(product.fraction, product.weightG) })),
     amberFindsByLocation: Object.fromEntries(
       [...new Set([...Object.keys(cloud.amberFindsByLocation ?? {}), ...Object.keys(local.amberFindsByLocation ?? {})])]
         .map((locationId) => [locationId, [...new Set([
@@ -368,6 +368,8 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
     return {
       ...base,
       ...saved,
+      amberWorkshopJobs: (saved.amberWorkshopJobs ?? []).map(job => ({ ...job, productValueUah: getAmberFinishedBatchValueUah(job.fraction, job.weightG) })),
+      amberProducts: (saved.amberProducts ?? []).map(product => ({ ...product, marketValueUah: getAmberFinishedBatchValueUah(product.fraction, product.weightG) })),
       weather: parsed.weather === 'fog' || parsed.weather === 'rain' ? parsed.weather : 'clear',
       ownedRodIds: [...new Set([...(savedRodIds.length ? savedRodIds : base.ownedRodIds), ...(equippedRodIsOwned ? [parsed.equippedRodId as string] : [])])],
       ownedReelIds: parsed.ownedReelIds?.length ? parsed.ownedReelIds : base.ownedReelIds,
