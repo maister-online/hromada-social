@@ -28,7 +28,7 @@ export const QuestsModal: React.FC<QuestsModalProps> = ({ gameState, onClose }) 
               <h2 id="dp-quests-title" className="font-display text-xl sm:text-2xl font-bold text-slate-100">
                 Журнал завдань і контрактів
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="dp-explanatory-copy text-xs text-slate-400">
                 Здати виконані завдання можна персонажам у Бункері «Щит-04» (Рокитне)
               </p>
             </div>
