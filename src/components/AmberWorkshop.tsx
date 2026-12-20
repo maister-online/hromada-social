@@ -126,7 +126,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
 
         <section className="space-y-2">
           <div className="flex items-center justify-between"><b className="dp-section-heading flex items-center gap-2 text-xs"><Hammer className="h-4 w-4 text-amber-300" /> Виробництво майстра</b><span className="text-[10px] text-white/50">{number(queuedWeight)}/{AMBER_WORKSHOP_CAPACITY_G} г зайнято</span></div>
-          <p className="dp-explanatory-copy text-white/55">Майстер приймає не більше {AMBER_WORKSHOP_CAPACITY_G} г одночасно з урахуванням черги. Кожні {AMBER_WORKSHOP_GRAMS_PER_HOUR} г обробляються одну годину. Час і черга зберігаються, навіть коли гра закрита.</p>
+          <p className="dp-explanatory-copy text-white/55">Майстер приймає до {AMBER_WORKSHOP_CAPACITY_G} г одночасно з урахуванням черги, тож можна замовити великий камінь понад 100 г. Кожні {AMBER_WORKSHOP_GRAMS_PER_HOUR} г обробляються одну годину: великі унікальні вироби потребують багато часу. Час і черга зберігаються, навіть коли гра закрита.</p>
           {jobs.length === 0 ? <p className="dp-explanatory-copy rounded-lg border border-white/10 p-3 text-center text-[10px] text-white/45">Замовлень немає.</p> : jobs.slice().sort((a,b)=>a.startedAt-b.startedAt).map(job => {
             const waiting = now < job.startedAt;
             const done = now >= job.completesAt;

@@ -43,7 +43,7 @@ export const AMBER_CRAFT_SPECS: Record<AmberFractionId, AmberCraftSpec> = {
   twenty: { recipeId: 'amber_figurine', name: 'Різьблена бурштинова фігурка', category: 'Авторські вироби', durationMs: 8 * 60 * 60_000, valueMultiplier: 3 },
   fifty: { recipeId: 'amber_exclusive', name: 'Ексклюзивна бурштинова прикраса', category: 'Ексклюзив', durationMs: 12 * 60 * 60_000, valueMultiplier: 3.2 },
   hundred: { recipeId: 'amber_vip', name: 'Колекційна бурштинова скульптура', category: 'Колекційні вироби', durationMs: 24 * 60 * 60_000, valueMultiplier: 3.5 },
-  large: { recipeId: 'amber_unique', name: 'Унікальна авторська скульптура', category: 'Колекційні вироби', durationMs: 48 * 60 * 60_000, valueMultiplier: 4 },
+  large: { recipeId: 'amber_unique', name: 'Монументальна авторська скульптура з поліського бурштину', category: 'Унікальні колекційні вироби', durationMs: 120 * 60 * 60_000, valueMultiplier: 8 },
 };
 
 export function getAmberRawValueUah(piece: Pick<AmberPiece, 'fraction' | 'weightG'>): number {
@@ -66,7 +66,7 @@ export function getAmberCraftSpec(piece: Pick<AmberPiece, 'fraction'>): AmberCra
   return AMBER_CRAFT_SPECS[piece.fraction] ?? AMBER_CRAFT_SPECS.minus;
 }
 
-export const AMBER_WORKSHOP_CAPACITY_G = 100;
+export const AMBER_WORKSHOP_CAPACITY_G = 1_000;
 export const AMBER_WORKSHOP_GRAMS_PER_HOUR = 20;
 
 export function getAmberCraftDurationMs(weightG: number): number {
