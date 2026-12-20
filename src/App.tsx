@@ -2849,9 +2849,7 @@ export default function App() {
           onSelectSinker={handleEquipSinker}
           onSelectFlavoring={handleSelectFlavoring}
           onDamageTackle={handleDamageTackle}
-          onOpenQuests={openQuests}
           onOpenMap={() => setScreen('MAP')}
-          onGoToBunker={() => handleSelectDestination('rokitne_bunker')}
         />
       )}
 
@@ -3038,7 +3036,7 @@ export default function App() {
 
       {screen !== 'TITLE' && screen !== 'MAP' && (
         <div aria-label="Поточна локація" className={`pointer-events-none fixed left-2 z-[189] max-w-[68vw] truncate rounded-md border border-white/15 bg-black/55 px-2 py-1 text-[11px] font-semibold leading-tight text-white shadow-md backdrop-blur-sm ${topPanelExpanded ? 'top-[calc(env(safe-area-inset-top)+3.25rem)]' : 'top-[calc(env(safe-area-inset-top)+0.5rem)]'}`}>
-          {screen === 'HOME' ? 'Мій дім' : currentLoc.name.toLocaleLowerCase('uk-UA')}
+          {screen === 'HOME' ? 'Мій дім' : currentLoc.name}
         </div>
       )}
 
