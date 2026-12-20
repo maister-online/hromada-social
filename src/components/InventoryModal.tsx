@@ -192,7 +192,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           kind === 'crayfish' ||
           kind === 'beetle' ||
           kind === 'insect' ||
-          kind === 'wildlife'
+          kind === 'wildlife' ||
+          (f.isMutant && ['crayfish', 'leech', 'frog', 'beetle'].some((part) => f.speciesId.includes(part)))
         );
       }),
     [gameState.keepnet]
