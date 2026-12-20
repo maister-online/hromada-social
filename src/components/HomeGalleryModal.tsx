@@ -24,7 +24,7 @@ const ITEM_GROUPS: { id: ItemGroup; label: string }[] = [
 const FISH_GROUPS: { id: FishGroup; label: string }[] = [
   { id: 'normal', label: 'Звичайні риби' },
   { id: 'mutants', label: 'Мутанти' },
-  { id: 'other', label: 'Інше' },
+  { id: 'other', label: 'Живність' },
 ];
 
 function getItemGroup(item: LootItemDef): Exclude<ItemGroup, 'all'> {
@@ -205,7 +205,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                   </div>
                 </button>;
               })}
-            </div> : <p className="dp-explanatory-copy p-8 text-center text-sm text-slate-400">Риб за таким запитом не знайдено.</p>
+            </div> : <p className="dp-explanatory-copy p-8 text-center text-sm text-slate-400">Видів за таким запитом не знайдено.</p>
           )}
         </div>
       </section>
@@ -295,7 +295,6 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                     <p className="mt-2 text-xs text-slate-300">Типи пошукових точок: старе подвір’я, стара оселя та поле. Для більшості предметів окрема прив’язка до конкретної водойми чи населеного пункту в каталозі не задана.</p>
                     {selectedItem.id === 'mdx_treasure_map' && <p className="mt-2 text-xs text-amber-100">Для карти скарбів старе подвір’я та стара оселя мають підвищену вагу випадіння порівняно з полем.</p>}
                   </div>
-                  {selectedItem.minAnomalyReq > 0 && <p className="text-xs text-cyan-100">Позначка каталогу: мінімальна аномальна активність {selectedItem.minAnomalyReq}. Фактичний фільтр випадіння залежить від логіки пошукової точки.</p>}
                   {selectedItem.containerContents?.length ? <p className="text-xs text-slate-300"><strong className="text-white">Що може бути всередині:</strong> {selectedItem.containerContents.map((id) => LOOT_ITEMS.find((item) => item.id === id)?.name ?? id).join(', ')}</p> : null}
                   {selectedItem.category === 'consumable' && selectedItem.effectLabel && <p className="rounded-lg border border-emerald-300/20 bg-emerald-950/20 p-3 text-xs text-emerald-100">{selectedItem.effectLabel}</p>}
                 </div>
