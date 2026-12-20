@@ -1,51 +1,41 @@
-/* Дике Полісся — єдина фінальна система кольору та читабельності тексту.
-   Старі правила цього файлу замінені повністю.
-   Шрифти, розміри, накреслення, інтервали та геометрія компонентів
-   залишаються такими, як задано самими компонентами гри. */
+/* Дике Полісся — колір тексту та вибіркове збільшення пояснень.
+   Не перевизначаємо font-family, font-weight, letter-spacing або розміри
+   звичайних написів. Поточні шрифти та компонування лишаються незмінними. */
 
 :root {
   --dp-text-primary: #ffffff;
-  --dp-text-shadow: 0 1px 2px rgba(0, 0, 0, .96), 0 0 5px rgba(0, 0, 0, .82);
 }
 
-/* Білий колір має найвищий пріоритет над застарілими локальними кольорами
-   в меню, вікнах, магазинах, рюкзаку, майстернях, локаціях і порталах.
-   :not(#root) підсилює пріоритет без зміни структури DOM. */
-#root,
-#root :not(#root) {
+/* Усі звичайні текстові вузли успадковують білий колір.
+   SVG-іконки та їхні контури зберігають власні кольори. */
+#root :not(svg):not(svg *) {
   color: var(--dp-text-primary) !important;
 }
 
-/* Контрастний контур тіні лише для елементів, які можуть містити текст.
-   Жодних глобальних змін font-family, font-size чи font-weight. */
-#root :not(#root):not(svg):not(path):not(canvas):not(img):not(video) {
-  text-shadow: var(--dp-text-shadow);
-  -webkit-text-stroke: .28px rgba(0, 0, 0, .82);
+/* Тінь підвищує контраст на фотографіях, не змінюючи форму літер. */
+#root :is(h1,h2,h3,h4,p,span,b,strong,em,label,small,li,dt,dd,summary,button,a,td,th,output,time) {
+  text-shadow: 0 1px 2px rgba(0,0,0,.92), 0 0 4px rgba(0,0,0,.62);
 }
 
-/* Поля введення та підказки. */
+/* Поля введення, числові значення та підказки. */
 #root input,
 #root textarea,
 #root select,
 #root option {
   color: var(--dp-text-primary) !important;
   caret-color: var(--dp-text-primary);
-  text-shadow: var(--dp-text-shadow);
 }
 
 #root input::placeholder,
 #root textarea::placeholder {
-  color: rgba(255, 255, 255, .88) !important;
+  color: rgba(255,255,255,.88) !important;
   opacity: 1 !important;
 }
 
-/* Збільшується тільки явно позначений пояснювальний текст.
-   Він зберігає власний шрифт гри, а всі інші розміри не змінюються. */
+/* Збільшуємо лише малі пояснення, позначені в компонентах.
+   Сімейство й накреслення шрифту успадковуються без підміни. */
 #root .game-viewport.dp-readable-game-type .dp-explanatory-copy {
   font-size: clamp(16px, 4.2vw, 19px) !important;
-  font-weight: 700 !important;
   line-height: 1.38 !important;
-  letter-spacing: 0 !important;
   color: #ffffff !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .98), 0 0 6px rgba(0, 0, 0, .9) !important;
 }
