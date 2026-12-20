@@ -66,7 +66,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             aria-labelledby="dp-new-game-confirm-title"
           >
             <h2 id="dp-new-game-confirm-title" className="mb-3 text-lg font-bold">Почати нову гру?</h2>
-            <p className="mb-5 text-sm leading-relaxed">
+            <p className="dp-explanatory-copy mb-5 text-sm leading-relaxed">
               Поточний прогрес буде замінено новою грою. Ви впевнені, що хочете почати спочатку?
             </p>
             <div className="flex gap-3">
