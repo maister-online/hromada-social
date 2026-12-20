@@ -337,6 +337,10 @@ export interface BaitDef {
   mutantBonus: number;
   predatorBonus?: number;
   depthLayer?: 'surface' | 'mid' | 'bottom' | 'any';
+  /** Species-specific attraction multiplier used by natural wildlife-derived baits. */
+  speciesBonus?: Record<string, number>;
+  /** Restricts the candidate pool to mutant fauna only. */
+  mutantsOnly?: boolean;
   description: string;
 }
 
