@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Award, BookMarked, Trophy, X } from 'lucide-react';
+import { ArrowLeft, Award, BookMarked, Trophy, X } from 'lucide-react';
 import { FISH_MAP, LOCATIONS } from '../game/data';
 import { FaunaKind, FishSpeciesDef, SaveState } from '../game/types';
 import { FishIllustration } from './FishIllustration';
@@ -286,20 +286,22 @@ export const JournalModal: React.FC<JournalModalProps> = ({ gameState, onClose, 
             className="w-full max-w-lg panel-window rounded-2xl p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" onClick={() => setInspectSpecies(null)}
+                className="btn-tactile btn-field flex h-11 w-11 shrink-0 items-center justify-center rounded-lg"
+                aria-label="Назад до журналу" title="Назад до журналу">
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <div className="min-w-0 flex-1">
                 <h3 className="font-display text-lg font-bold text-slate-100">
                   {inspectSpecies.name}
                 </h3>
                 <p className="text-xs text-slate-400 italic">{inspectSpecies.latinName}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setInspectSpecies(null)}
-                className="btn-tactile btn-field min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg cursor-pointer"
-                aria-label="Закрити огляд риби"
-              >
-                <X className="w-4 h-4" />
+              <button type="button" onClick={() => setInspectSpecies(null)}
+                className="btn-tactile btn-field flex h-11 w-11 shrink-0 items-center justify-center rounded-lg"
+                aria-label="Закрити огляд риби" title="Закрити">
+                <X className="h-5 w-5" />
               </button>
             </div>
 
