@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Clock3, Gem, Hammer, PackageCheck, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Clock3, Gem, Hammer, PackageCheck, RefreshCw, X } from 'lucide-react';
 import type { AmberFractionId, SaveState } from '../game/types';
 import { AMBER_CURRENCY_UAH, AMBER_FRACTION_LABELS, AMBER_MARKET_UAH_PER_KG, AMBER_WORKSHOP_CAPACITY_G, AMBER_WORKSHOP_GRAMS_PER_HOUR, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberFinishedBatchValueUah, getAmberCraftDurationMs, formatAmberCurrency } from '../game/amberEconomy';
 
@@ -73,7 +73,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
     <div className="absolute inset-x-2 bottom-3 top-[104px] z-40 mx-auto flex max-w-3xl flex-col overflow-hidden rounded-2xl border border-amber-200/30 amber-workshop-panel bg-[#100c08]/95 text-amber-50 shadow-2xl backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:top-24">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-amber-200/15 px-3 py-2.5">
         <div className="min-w-0"><div className="text-[9px] font-bold tracking-[.18em] text-amber-300/70">МАЙСТЕР · РОКИТНЕ</div><h3 className="text-sm font-black">Бурштинова майстерня</h3><p className="dp-explanatory-copy flex items-center gap-1 text-[10px] text-amber-100/60"><img src={`${import.meta.env.BASE_URL}icons/game/48_amber_currency.webp`} alt="" aria-hidden="true" className="h-4 w-4 rounded object-cover" />1 Бурштин = {money(AMBER_CURRENCY_UAH)}</p></div>
-        <button type="button" onClick={onClose} aria-label="Закрити майстерню" className="rounded-lg border border-white/15 p-2"><ArrowLeft className="h-4 w-4" /></button>
+        <button type="button" onClick={onClose} aria-label="Закрити майстерню" title="Закрити" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5"><X className="h-5 w-5" /></button>
       </div>
       {notice && <div className="dp-small-action-copy shrink-0 border-b border-amber-200/10 bg-amber-300/10 px-3 py-2 text-[10px] text-amber-100">{notice}</div>}
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
