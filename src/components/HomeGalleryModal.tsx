@@ -7,16 +7,17 @@ import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
 
 type MainTab = 'items' | 'fish';
-type ItemGroup = 'all' | 'scrap' | 'coins' | 'jewelry' | 'relics' | 'artifacts';
+type ItemGroup = 'all' | 'scrap' | 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 type FishGroup = 'all' | 'normal' | 'mutants';
 
 const ITEM_GROUPS: { id: ItemGroup; label: string }[] = [
-  { id: 'all', label: 'Усі предмети' },
-  { id: 'scrap', label: 'Брухт' },
-  { id: 'coins', label: 'Монети' },
-  { id: 'jewelry', label: 'Прикраси' },
-  { id: 'relics', label: 'Реліквії' },
-  { id: 'artifacts', label: 'Артефакти' },
+  { id: 'all', label: 'Усі знахідки' },
+  { id: 'scrap', label: 'Сміття та брухт' },
+  { id: 'common', label: 'Звичайні' },
+  { id: 'uncommon', label: 'Незвичайні' },
+  { id: 'rare', label: 'Рідкісні' },
+  { id: 'epic', label: 'Епічні' },
+  { id: 'legendary', label: 'Легендарні' },
 ];
 
 const FISH_GROUPS: { id: FishGroup; label: string }[] = [
@@ -26,11 +27,16 @@ const FISH_GROUPS: { id: FishGroup; label: string }[] = [
 ];
 
 function getItemGroup(item: LootItemDef): Exclude<ItemGroup, 'all'> {
-  if (item.category === 'artifact' || item.marketGroup === 'artifacts') return 'artifacts';
   if (item.marketGroup === 'scrap') return 'scrap';
-  if (item.marketGroup === 'coins') return 'coins';
-  if (item.marketGroup === 'jewelry') return 'jewelry';
-  return 'relics';
+  return item.rarity;
+}
+
+function getItemTypeLabel(item: LootItemDef): string {
+  if (item.marketGroup === 'scrap') return 'Сміття та брухт';
+  if (item.marketGroup === 'coins') return 'Монета';
+  if (item.marketGroup === 'jewelry') return 'Прикраса';
+  if (item.marketGroup === 'artifacts' || item.category === 'artifact') return 'Артефакт';
+  return 'Реліквія та знахідка';
 }
 
 function isFishSpecies(species: FishSpeciesDef) {
@@ -108,7 +114,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                     <CatalogPhoto query={preciseQuery} src={photo.src} alt={item.name} strict={group !== 'scrap'} emptyLabel="Точне фото ще не додано" className="h-full w-full rounded-lg"/>
                   </div>
                   <div className="p-2.5">
-                    <div className="mb-1 text-[9px] uppercase tracking-wide text-amber-300/80">{ITEM_GROUPS.find((g) => g.id === group)?.label}</div>
+                    <div className="mb-1 text-[9px] uppercase tracking-wide text-amber-300/80">{getItemTypeLabel(item)} · {ITEM_GROUPS.find((g) => g.id === group)?.label}</div>
                     <h3 className="text-xs font-semibold leading-snug text-slate-100">{item.name}</h3>
                     <p className="dp-explanatory-copy mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500">{item.description}</p>
                   </div>
