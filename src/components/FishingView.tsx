@@ -2139,7 +2139,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             <div className="flex flex-nowrap gap-1.5 overflow-x-auto custom-scroll pb-1">
               {(
                 [
-                  { id: 'rod', label: 'Вудка', icon: '11_spinning_rod.webp' },
+                  { id: 'rod', label: 'Вудка', icon: rod.type === 'spinning' ? '11_spinning_rod.webp' : rod.type === 'feeder' ? '13_feeder_rod.webp' : '12_float_rod.webp' },
                   { id: 'reel', label: 'Котушка', icon: '18_tackle.webp' },
                   { id: 'line', label: 'Волосінь', icon: '15_fishing_line.webp' },
                   ...(rod.type === 'float' && !rigStats.isSpinningMode ? [{ id: 'float' as RigTab, label: 'Поплавок', icon: '12_float_rod.webp' }] : []),
