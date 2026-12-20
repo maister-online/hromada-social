@@ -6,6 +6,7 @@ import { UniversalStore } from './UniversalStore';
 import { AmberWorkshop } from './AmberWorkshop';
 import type { SaveState } from '../game/types';
 import { AMBER_CURRENCY_UAH } from '../game/amberEconomy';
+import { LOOT_MAP } from '../game/data';
 import { getRestaurantDayKey, getRestaurantTasks, getRestaurantTaskMatches } from '../game/restaurantTasks';
 import { MapPin, X } from 'lucide-react';
 
@@ -75,6 +76,7 @@ interface CityViewProps {
   onSellMarketFish: (uid: string, finalPrice?: number) => boolean;
   onSellMarketWildlife: (uid: string, finalPrice: number) => boolean;
   onSellMarketLoot: (uid: string, finalPrice?: number) => boolean;
+  onSellPawnshopLoot: (uid: string) => boolean;
   onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
   onSellAmberRaw: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
@@ -101,7 +103,7 @@ interface CityViewProps {
   onBuyConsumable: (id: string) => void;
 }
 
-export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onCompleteRestaurantTask, onSellMarketFish, onSellMarketWildlife, onSellMarketLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onBuyVehicle, onBuyRod, onBuyReel, onBuyLine, onBuyFloat, onBuyFeeder, onBuyHook, onBuySinker, onBuyBottomRig, onBuyGear, onBuyPremiumGear, onBuyBait, onBuyFlavoring, onBuyGroundbait, onBuyConsumable }) => {
+export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onCompleteRestaurantTask, onSellMarketFish, onSellMarketWildlife, onSellMarketLoot, onSellPawnshopLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onBuyVehicle, onBuyRod, onBuyReel, onBuyLine, onBuyFloat, onBuyFeeder, onBuyHook, onBuySinker, onBuyBottomRig, onBuyGear, onBuyPremiumGear, onBuyBait, onBuyFlavoring, onBuyGroundbait, onBuyConsumable }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
@@ -517,14 +519,55 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </div>
           )}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 bg-gradient-to-b from-black/75 via-black/25 to-transparent px-3 pb-10 pt-[max(12px,env(safe-area-inset-top))] sm:px-5 sm:pt-5">
-            <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/70 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
+            <div className="rounded-lg border border-amber-100/30 bg-[#17130e]/75 px-3 py-2 text-amber-50 shadow-lg backdrop-blur-sm">
               <p className="text-[9px] font-bold tracking-[.2em] text-amber-200/80">РОКИТНЕ · ПОЛІССЯ</p>
               <h2 className="text-base font-black">Обмінник і ломбард</h2>
-              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/80">Обмін валюти · Оцінка знахідок · Цінні речі</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/80">Скупка епічних і легендарних знахідок</p>
             </div>
             <button type="button" onClick={() => setActiveId(null)} aria-label="Повернутися до міста" className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-100/30 bg-black/60 text-amber-50 shadow-lg backdrop-blur-sm">
               <X className="h-5 w-5" />
             </button>
+          </div>
+          <div className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 mx-auto flex max-h-[72dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-[#a77a43] bg-[linear-gradient(145deg,rgba(30,25,18,.96),rgba(9,10,9,.96))] text-[#fff8e8] shadow-[0_14px_48px_rgba(0,0,0,.78),inset_0_0_0_1px_rgba(255,226,166,.16)] backdrop-blur-md sm:bottom-5">
+            <div className="shrink-0 border-b border-amber-100/20 px-3 pb-2.5 pt-3 sm:px-4">
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-200/35 bg-amber-400/10 text-xl">⚖</div>
+                <div className="min-w-0">
+                  <p className="text-[9px] font-black tracking-[.18em] text-amber-200">СКУПНИК · ОБМІННИК І ЛОМБАРД</p>
+                  <h3 className="text-sm font-black">Оцінка цінних речей</h3>
+                </div>
+              </div>
+              <p className="mt-2 text-[12px] font-semibold leading-relaxed text-white">«Привіт! Є щось рідкісне? Принось, я куплю. Особливо цікавлять цінні знахідки та бурштинові прикраси»</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/75">Приймаю тільки епічні й легендарні знахідки та готові бурштинові вироби. Сирий бурштин і валюту не скуповую.</p>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2.5 sm:p-3">
+              {(() => {
+                const eligibleLoot = (gameState.foundLoot ?? [])
+                  .map((entry) => ({ entry, item: LOOT_MAP[entry.itemId] }))
+                  .filter((row) => row.item && (row.item.rarity === 'epic' || row.item.rarity === 'legendary') && row.item.category !== 'consumable' && row.entry.value > 0)
+                  .map((row) => ({ kind: 'loot' as const, uid: row.entry.uid, name: row.item!.name, rarity: row.item!.rarity, weight: row.item!.weightKg, price: row.entry.value }));
+                const eligibleAmber = (gameState.amberProducts ?? [])
+                  .filter((product) => product.marketValueUah > 0 && !(gameState.amberSoldProductUids ?? []).includes(product.uid))
+                  .map((product) => ({ kind: 'amber' as const, uid: product.uid, name: product.name, rarity: 'amber' as const, weight: product.weightG, price: product.marketValueUah }));
+                const items = [...eligibleLoot, ...eligibleAmber].sort((a, b) => b.price - a.price);
+                if (!items.length) return <div className="rounded-xl border border-amber-100/20 bg-black/25 px-3 py-5 text-center"><p className="text-sm font-bold text-white">«Поки що не маєш нічого з того, що мене цікавить»</p><p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/65">Знайди епічну або легендарну річ чи принеси готову бурштинову прикрасу.</p></div>;
+                return <div className="space-y-2">{items.map((item) => {
+                  const rarityLabel = item.rarity === 'legendary' ? 'Легендарна знахідка' : item.rarity === 'epic' ? 'Епічна знахідка' : 'Бурштиновий виріб';
+                  const weightLabel = item.kind === 'amber' ? (item.weight / 1000).toFixed(3) + ' кг' : item.weight < 1 ? (item.weight * 1000).toFixed(0) + ' г' : item.weight.toFixed(2) + ' кг';
+                  return <article key={item.kind + ':' + item.uid} className="flex items-center gap-2 rounded-xl border border-amber-100/20 bg-black/35 p-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12px] font-bold leading-snug text-white">{item.name}</p>
+                      <p className="dp-explanatory-copy mt-0.5 text-[9px] font-semibold text-amber-100/75">{rarityLabel} · {weightLabel}</p>
+                      <p className="mt-1 text-[12px] font-black text-amber-200">₴ {item.price.toLocaleString('uk-UA')}</p>
+                    </div>
+                    <button type="button" onClick={() => { if (item.kind === 'loot') onSellPawnshopLoot(item.uid); else onSellAmberProduct(item.uid, item.price); }} className="shrink-0 rounded-lg border border-amber-200/45 bg-amber-500/20 px-3 py-2 text-[10px] font-black text-white shadow-sm active:scale-[.98]">Продати</button>
+                  </article>;
+                })}</div>;
+              })()}
+            </div>
+            <div className="shrink-0 border-t border-amber-100/15 px-3 py-2 text-center">
+              <p className="dp-explanatory-copy text-[9px] text-amber-100/65">Кожна річ продається окремо. Після продажу вона зникає зі списку, а гривні надходять на рахунок.</p>
+            </div>
           </div>
         </section>
       ) : activePlace?.id === 'amber' ? (
