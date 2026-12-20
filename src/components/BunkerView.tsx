@@ -1212,7 +1212,7 @@ export const BunkerView: React.FC<BunkerViewProps> = ({
                           Живі, рослинні та аномальні наживки
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          {BAITS.filter((b) => b.category !== 'lure').map((b) => {
+                          {BAITS.filter((b) => b.category !== 'lure' && b.pricePerPack > 0).map((b) => {
                             const count = gameState.baitInventory[b.id] ?? 0;
                             const canBuy = gameState.credits >= b.pricePerPack;
                             return (
