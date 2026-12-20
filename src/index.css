@@ -1,9 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Caveat", cursive;
-  --font-sans: "Caveat", cursive;
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
