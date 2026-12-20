@@ -72,9 +72,9 @@ interface CityViewProps {
   onChangeCredits: (delta: number) => void;
   onCompleteRestaurantTask: (taskId: string) => void;
   gameState: SaveState;
-  onSellMarketFish: (uid: string, finalPrice?: number) => void;
+  onSellMarketFish: (uid: string, finalPrice?: number) => boolean;
   onSellMarketWildlife: (uid: string, finalPrice: number) => boolean;
-  onSellMarketLoot: (uid: string, finalPrice?: number) => void;
+  onSellMarketLoot: (uid: string, finalPrice?: number) => boolean;
   onSellMarketInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onSellAmberProduct: (uid: string, finalPrice: number) => boolean;
   onSellAmberRaw: (fraction: import('../game/types').AmberFractionId, weightG: number) => boolean;
