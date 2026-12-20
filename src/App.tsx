@@ -1782,7 +1782,7 @@ export default function App() {
     return false;
   }, []);
 
-  const handleSellAllMarketGoods = useCallback((): boolean => {
+  const handleSellAllMarketGoods = useCallback((category?: 'fish' | 'wildlife' | 'amber' | 'loot'): boolean => {
     const current = stateRef.current;
     const isSellableLoot = (entry: SaveState['foundLoot'][number]) => {
       const definition = LOOT_MAP[entry.itemId];
@@ -1791,14 +1791,16 @@ export default function App() {
         !['loot_amber', 'loot_coin', 'mdx_treasure_map', 'treasure_map'].includes(entry.itemId) &&
         !/(^|[_-])map($|[_-])/i.test(entry.itemId);
     };
-    const sellableFauna = current.keepnet.filter(entry => {
+    const isSellableFauna = (entry: SaveState['keepnet'][number]) => {
       const species = FISH_MAP[entry.speciesId];
       const faunaKind = entry.faunaKind ?? species?.faunaKind ?? 'fish';
       return !entry.isMutant && !species?.isMutant &&
         ['fish', 'crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
-    });
-    const sellableLoot = current.foundLoot.filter(isSellableLoot);
-    const rawAmber = current.amberRawFinds ?? [];
+    };
+    const sellableFauna = current.keepnet.filter(entry => isSellableFauna(entry) &&
+      (!category || (category === 'fish' ? (entry.faunaKind ?? FISH_MAP[entry.speciesId]?.faunaKind ?? 'fish') === 'fish' : category === 'wildlife' ? (entry.faunaKind ?? FISH_MAP[entry.speciesId]?.faunaKind ?? 'fish') !== 'fish' : false)));
+    const sellableLoot = category === 'loot' || !category ? current.foundLoot.filter(isSellableLoot) : [];
+    const rawAmber = category === 'amber' || !category ? (current.amberRawFinds ?? []) : [];
     const amberWeightByFraction = rawAmber.reduce((totals, piece) => { totals.set(piece.fraction, (totals.get(piece.fraction) ?? 0) + piece.weightG); return totals; }, new Map<import('./game/types').AmberFractionId, number>());
     const amberPayout = [...amberWeightByFraction.entries()].reduce((sum, [fraction, weightG]) => sum + Math.round(getAmberBatchRawValueUah(fraction, weightG)), 0);
     const payout = sellableFauna.reduce((sum, item) => sum + Math.max(1, Math.round(item.value)), 0) +
@@ -1808,21 +1810,22 @@ export default function App() {
 
     const soldFaunaIds = new Set(sellableFauna.map(item => item.uid));
     const soldLootIds = new Set(sellableLoot.map(item => item.uid));
+    const soldAmberIds = new Set(rawAmber.map(piece => piece.uid));
     const nextState: SaveState = {
       ...current,
       keepnet: current.keepnet.filter(item => !soldFaunaIds.has(item.uid)),
       foundLoot: current.foundLoot.filter(item => !soldLootIds.has(item.uid)),
-      amberRawFinds: [],
-      amberRawPieces: 0,
+      amberRawFinds: (current.amberRawFinds ?? []).filter(piece => !soldAmberIds.has(piece.uid)),
+      amberRawPieces: Math.max(0, (current.amberRawPieces ?? 0) - rawAmber.length),
       amberConsumedRawUids: [...new Set([...(current.amberConsumedRawUids ?? []), ...rawAmber.map(piece => piece.uid)])],
-      // Готові бурштинові вироби, валюта «Бурштин», спорядження та рибальські запаси не продаються гуртом.
+      // Оптовий продаж працює лише з обраною категорією; спорядження й готові вироби не зачіпає.
       credits: current.credits + payout,
       totalEarnedCredits: current.totalEarnedCredits + payout,
     };
     stateRef.current = nextState;
     setGameState(nextState);
     audioEngine.playCoin();
-    showToast(`Увесь дозволений товар продано: ${totalItems} од. · ₴ ${payout.toLocaleString('uk-UA')}!`);
+    showToast(`Категорію продано: ${totalItems} од. · ₴ ${payout.toLocaleString('uk-UA')}!`);
     return true;
   }, [showToast]);
 
