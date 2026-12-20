@@ -51,7 +51,7 @@
 #root .home-gallery-window,
 #root .city-chat-window,
 #root .title-menu-panel {
-  color: #eadfc9 !important;
+  
   background:
     radial-gradient(ellipse at 50% 0%, rgba(188,145,72,.12), transparent 52%),
     repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 1px, transparent 1px 5px),
@@ -75,8 +75,8 @@
 #root .home-gallery-window h2,
 #root .title-menu-panel h1,
 #root .title-menu-panel h2 {
-  color: var(--dp-brass-hi) !important;
-  font-family: "Caveat", cursive !important;
+  
+  
   letter-spacing: .045em;
   text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 18px rgba(189,145,72,.16);
 }
@@ -85,7 +85,7 @@
 #root .bunker-dialog p,
 #root .city-detail-window p,
 #root .home-gallery-window p {
-  color: #d8cdb7;
+  
 }
 
 /* Aged-brass controls, with distinct hover, pressed, disabled and focus states. */
@@ -139,7 +139,7 @@
 #root .bunker-dialog input,
 #root .bunker-dialog textarea,
 #root .city-chat-window input {
-  color: #f0e5d0 !important;
+  
   background: linear-gradient(180deg,#100e0c,#080706) !important;
   border: 1px solid rgba(190,148,75,.48) !important;
   border-radius: 5px !important;
@@ -147,7 +147,7 @@
 }
 #root .rpg-window input::placeholder,
 #root .panel-window input::placeholder,
-#root .city-chat-window input::placeholder { color: rgba(216,205,183,.48) !important; }
+#root .city-chat-window input::placeholder {  }
 
 /* Inventory slots: keep item art untouched; frame the cells, not the contents. */
 #root .inventory-modal-window button[class*="text-left"][class*="border"] {
@@ -165,20 +165,20 @@
 #root .map-dialog-primary,
 #root .map-dialog-secondary,
 #root .mystic-location-interface .mystic-map-back {
-  color: #eadfc9 !important;
+  
   background: linear-gradient(180deg,#39332d,#171411) !important;
   border: 1px solid rgba(190,148,75,.62) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.07), 0 4px 12px rgba(0,0,0,.48) !important;
 }
-#root .map-dialog-primary { color: #241a0c !important; background: linear-gradient(180deg,#e6c77f,#a97835) !important; }
+#root .map-dialog-primary {  background: linear-gradient(180deg,#e6c77f,#a97835) !important; }
 #root .region-place-label {
-  color: #f0e5d0 !important;
+  
   background: rgba(13,10,8,.9) !important;
   border-color: rgba(190,148,75,.58) !important;
 }
 
 /* Keep the left navigation rail visually light over the playable scene. */
-#root .game-primary-dock > .game-dock-button svg { color: var(--dp-brass-hi) !important; stroke: var(--dp-brass-hi) !important; }
+#root .game-primary-dock > .game-dock-button svg {  stroke: var(--dp-brass-hi) !important; }
 #root .game-primary-dock > .game-dock-button img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.9)); }
 #root .game-primary-dock > .game-dock-button:focus-visible { outline: 2px solid var(--dp-brass-hi) !important; outline-offset: 1px; }
 
@@ -239,7 +239,7 @@
 }
 #root .btn-primary-forged,
 #root .btn-field {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.62) !important;
   border-radius: 6px !important;
   background:
@@ -249,7 +249,7 @@
 }
 #root .btn-primary-forged:hover:not(:disabled),
 #root .btn-field:hover:not(:disabled) {
-  color: #ffe8b5 !important;
+  
   border-color: rgba(230,199,127,.95) !important;
   background: linear-gradient(180deg,rgba(255,239,203,.12),transparent 44%),linear-gradient(145deg,#51402a,#211a12 60%,#100e0b) !important;
 }
@@ -265,13 +265,13 @@
 }
 #root .game-viewport > div[class*="fixed"][class*="top-0"][class*="z-[190]"] button,
 #root .game-viewport > button[class*="fixed"][class*="right-2"] {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.5) !important;
   background: linear-gradient(180deg,#393027,#17130f) !important;
 }
 
 /* Shop and trading: consistent aged timber, brass edging and readable cards. */
-#root [class*="UniversalStore"] { color: #eadfc9; }
+#root [class*="UniversalStore"] {  }
 #root .absolute.inset-0.z-40.overflow-hidden.bg-\[\#080b08\] {
   background: radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.12),transparent 52%),#100e0b !important;
 }
@@ -291,13 +291,13 @@
 /* Outdoor trading scene controls are surfaced as brass-edged field equipment. */
 #root .map-hud-action,
 #root .map-hud-panel {
-  color: #e8ddc7 !important;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,rgba(53,43,30,.97),rgba(14,12,10,.97)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.07),0 6px 18px rgba(0,0,0,.48) !important;
 }
 #root .map-hud-panel h2,
-#root .map-hud-panel h3 { color: var(--dp-brass-hi) !important; }
+#root .map-hud-panel h3 {  }
 
 /* Consistent compact cards and separators in journal, quests, and inventory. */
 #root .journal-modal-window [class*="border-white/10"],
@@ -314,10 +314,10 @@
 #root .inventory-modal-window .inventory-subcategory-rail button {
   border-color: rgba(190,148,75,.38) !important;
   background: linear-gradient(145deg,rgba(67,51,30,.72),rgba(18,15,11,.94)) !important;
-  color: #eadfc9 !important;
+  
 }
 #root .inventory-modal-window .inventory-section-heading {
-  color: var(--dp-brass-hi) !important;
+  
   border-bottom: 1px solid rgba(190,148,75,.28);
   padding-bottom: 8px;
 }
@@ -341,14 +341,14 @@
   border-color: rgba(190,148,75,.32) !important;
 }
 #root .bestiary-modal-window input {
-  color: #f0e5d0 !important;
+  
   background: rgba(10,9,7,.88) !important;
   border: 1px solid rgba(190,148,75,.48) !important;
 }
 
 /* Amber workshop: a craftsman's bench, not a generic green dialog. */
 #root .amber-workshop-panel {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.68) !important;
   border-radius: 8px !important;
   background:
@@ -364,7 +364,7 @@
 #root .amber-workshop-panel input,
 #root .amber-workshop-panel select,
 #root .amber-workshop-panel textarea {
-  color: #f0e5d0 !important;
+  
   background: rgba(8,7,6,.84) !important;
   border-color: rgba(190,148,75,.46) !important;
 }
@@ -381,7 +381,7 @@
 }
 #root .city-location-screen [class*="text-emerald-200"],
 #root .city-location-screen [class*="text-emerald-100"] {
-  color: #d7bd85 !important;
+  
 }
 #root .city-location-screen [class*="border-emerald-200"] {
   border-color: rgba(190,148,75,.52) !important;
@@ -393,7 +393,7 @@
 /* Toasts and short-lived notices: legible against both daylight and night scenes. */
 #root .game-viewport [class*="fixed"][class*="top-20"][class*="pointer-events-none"],
 #root .game-viewport [class*="fixed"][class*="top-3"][class*="z-[260]"] {
-  color: #f1e5ce !important;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,rgba(53,43,30,.97),rgba(14,12,10,.97)) !important;
   box-shadow: 0 8px 24px rgba(0,0,0,.58),inset 0 1px rgba(255,239,203,.08) !important;
@@ -423,7 +423,7 @@
 #root input[type="button"],
 #root input[type="submit"],
 #root input[type="reset"] {
-  color: var(--dp-paper-soft);
+  
   border-color: var(--dp-brass-line);
   -webkit-tap-highlight-color: rgba(230,199,127,.14);
 }
@@ -460,7 +460,7 @@
 #root .journal-modal-window,
 #root .quest-modal-window,
 #root .inventory-modal-window {
-  color: var(--dp-paper-soft);
+  
   border-color: var(--dp-brass-line) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.07), inset 0 0 0 1px rgba(0,0,0,.34), 0 16px 44px rgba(0,0,0,.62);
 }
@@ -477,7 +477,7 @@
 #root [aria-modal="true"] h1,
 #root [aria-modal="true"] h2,
 #root [aria-modal="true"] h3 {
-  color: var(--dp-brass-hi);
+  
 }
 
 /* All remaining buttons converge on the same dark timber / aged brass style.
@@ -507,13 +507,13 @@
 #root button[class*="bg-purple"]:not(:disabled),
 #root button[class*="bg-rose"]:not(:disabled),
 #root button[class*="bg-red"]:not(:disabled) {
-  color: var(--dp-paper-soft) !important;
+  
   background: linear-gradient(155deg,#42372a,#1b1712 62%,#100e0b) !important;
 }
 #root button[class*="bg-amber"]:not(:disabled),
 #root button[class*="bg-yellow"]:not(:disabled),
 #root button[class*="bg-orange"]:not(:disabled) {
-  color: #f2dfb8 !important;
+  
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
 }
 
@@ -533,14 +533,14 @@
 #root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 #root select,
 #root textarea {
-  color: #f0e5d0;
+  
   background-color: #100d0a;
   border-color: var(--dp-brass-line);
   caret-color: var(--dp-brass-hi);
 }
 #root input::placeholder,
 #root textarea::placeholder {
-  color: rgba(216,205,183,.48);
+  
 }
 #root input[type="checkbox"],
 #root input[type="radio"],
@@ -561,7 +561,7 @@
 #root [role="tab"][data-state="active"],
 #root button[aria-pressed="true"],
 #root button[aria-selected="true"] {
-  color: #f3dfb8 !important;
+  
   border-color: var(--dp-brass-strong) !important;
   background: linear-gradient(180deg,rgba(190,148,75,.27),rgba(52,39,22,.92)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.1), 0 2px 8px rgba(0,0,0,.25);
@@ -598,7 +598,7 @@
   border-radius: 8px;
   background: linear-gradient(180deg,#c09a5b,#624724);
 }
-#root ::selection { color: #21180c; background: rgba(230,199,127,.78); }
+#root ::selection {  background: rgba(230,199,127,.78); }
 
 /* Online chat, player profiles, admin tools and club screens use the same
    materials without changing their live data or interactions. */
@@ -606,7 +606,7 @@
 #root .gameclub-screen .club-table-view,
 #root .gameclub-screen .club-header-tools,
 #root .gameclub-screen .club-table-heading {
-  color: var(--dp-paper-soft);
+  
 }
 #root .gameclub-screen .club-back,
 #root .gameclub-screen .club-sound,
@@ -614,11 +614,11 @@
 #root .gameclub-screen .club-secondary,
 #root .gameclub-screen .club-play,
 #root .gameclub-screen .club-bet-controls button {
-  color: var(--dp-paper-soft) !important;
+  
   border-color: var(--dp-brass-line) !important;
   background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
 }
-#root .gameclub-screen .club-tile-tag { color: var(--dp-brass-hi) !important; }
+#root .gameclub-screen .club-tile-tag {  }
 #root .gameclub-screen .club-wallet,
 #root .gameclub-screen .club-table-heading {
   border-color: var(--dp-brass-line) !important;
@@ -654,17 +654,17 @@
    persists even on loading, login, and screens outside the main game viewport. */
 html, body, #root {
   background-color: #0c0a08;
-  color: #e5d7bc;
+  
 }
 #root {
-  font-family: Georgia, "Times New Roman", serif;
+  
   text-rendering: optimizeLegibility;
 }
 #root button,
 #root input,
 #root select,
 #root textarea {
-  font-family: inherit;
+  
 }
 #root .game-viewport {
   background-color: #0c0a08;
@@ -678,7 +678,7 @@ html, body, #root {
 #root [class*="AdminCredits"],
 #root [class*="online-login"],
 #root [class*="OnlineLogin"] {
-  color: var(--dp-paper-soft, #e5d7bc) !important;
+  
   border-color: rgba(190,148,75,.52) !important;
   background:
     radial-gradient(ellipse at 50% 0%,rgba(190,148,75,.11),transparent 58%),
@@ -715,12 +715,12 @@ html, body, #root {
 }
 #root .game-viewport [class*="text-emerald-"],
 #root .game-viewport [class*="text-green-"] {
-  color: #d9c49a !important;
+  
 }
 #root .game-viewport [class*="text-slate-"],
 #root .game-viewport [class*="text-gray-"],
 #root .game-viewport [class*="text-zinc-"] {
-  color: #d8cdb7;
+  
 }
 #root .game-viewport [class*="border-emerald-"],
 #root .game-viewport [class*="border-green-"] {
@@ -743,7 +743,7 @@ html, body, #root {
 #root .game-viewport [class*="Sonar"] button,
 #root .game-viewport [class*="detector-panel"] button,
 #root .game-viewport [class*="DetectorPanel"] button {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,#403326,#17130f 65%,#0d0b09) !important;
 }
@@ -760,7 +760,7 @@ html, body, #root {
 #root .city-chat-window input,
 #root [class*="profile-modal"] input,
 #root [class*="online-login"] input {
-  color: #f0e5d0 !important;
+  
   background: #100d0a !important;
   border-color: rgba(190,148,75,.5) !important;
 }
@@ -794,9 +794,9 @@ html, body, #root {
 
 
 /* Forgotten Chapel 2D exploration — preserve the SVG landscape, unify only UI. */
-#root .chapel-exploration-screen { background: #0c0a08; color: #eadfc9; }
+#root .chapel-exploration-screen { background: #0c0a08;  }
 #root .chapel-exploration-screen .chapel-back-button {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.62) !important;
   background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.94)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.08), 0 5px 18px rgba(0,0,0,.42);
@@ -807,17 +807,17 @@ html, body, #root {
   text-shadow: 0 2px 5px rgba(0,0,0,.82);
 }
 #root .chapel-exploration-screen .chapel-kicker {
-  color: var(--dp-brass-hi);
-  font-family: Georgia,serif;
+  
+  
 }
 #root .chapel-exploration-screen .chapel-title {
-  color: #f0dfbd;
-  font-family: Georgia,serif;
+  
+  
   letter-spacing: .025em;
 }
-#root .chapel-exploration-screen .chapel-description { color: #ded2bc; }
+#root .chapel-exploration-screen .chapel-description {  }
 #root .chapel-exploration-screen .chapel-enter-button {
-  color: #f0dfbd !important;
+  
   border-color: rgba(230,199,127,.72) !important;
   background: linear-gradient(180deg,#594326 0%,#302315 48%,#17110b 100%) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.16), inset 0 0 0 1px rgba(0,0,0,.48), 0 8px 30px rgba(0,0,0,.5);
@@ -834,25 +834,25 @@ html, body, #root {
 /* Field locations: unify only their HUD and interaction chrome, never scenery. */
 #root .bunker-scene,
 #root .detector-game-screen {
-  color: #eadfc9;
+  
 }
 #root .bunker-scene .bunker-dialog-backdrop,
 #root .detector-game-screen [class*="fixed"][class*="bg-black/"] {
   backdrop-filter: blur(5px);
 }
 #root .bunker-scene .bunker-dialog-topbar {
-  color: #f0dfbd;
+  
   border-bottom: 1px solid rgba(190,148,75,.38);
   background: linear-gradient(90deg,rgba(91,65,32,.55),rgba(22,18,13,.94)) !important;
 }
 #root .bunker-scene .bunker-npc-tag {
-  color: #f0dfbd;
+  
   border: 1px solid rgba(190,148,75,.52);
   background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.94));
   box-shadow: 0 3px 12px rgba(0,0,0,.48);
 }
 #root .detector-game-screen .detector-topbar {
-  color: #eadfc9;
+  
   border-color: rgba(190,148,75,.4) !important;
   background: linear-gradient(90deg,rgba(35,28,20,.96),rgba(12,10,8,.9)) !important;
 }
@@ -864,19 +864,19 @@ html, body, #root {
 #root .detector-game-screen button[class*="bg-yellow"],
 #root .bunker-scene button[class*="bg-amber"],
 #root .bunker-scene button[class*="bg-yellow"] {
-  color: #f0dfbd !important;
+  
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
   border-color: rgba(190,148,75,.68) !important;
 }
 #root .bunker-scene .panel-field,
 #root .detector-game-screen .panel-field {
-  color: #e7dbc3;
+  
   border-color: rgba(190,148,75,.4) !important;
   background: linear-gradient(155deg,rgba(48,39,27,.94),rgba(15,12,9,.96)) !important;
 }
 #root .detector-game-screen .detector-topbar button,
 #root .bunker-scene .bunker-dialog-topbar button {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.52) !important;
 }
 
@@ -900,20 +900,20 @@ html, body, #root {
 }
 #root .dp-inventory-screen .inventory-category-tile,
 #root .dp-inventory-screen .inventory-subcategory-chip {
-  color: #e8dcc5 !important;
+  
   border-color: rgba(190,148,75,.38) !important;
   background: linear-gradient(155deg,rgba(55,43,28,.94),rgba(17,14,10,.98)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.055),0 3px 10px rgba(0,0,0,.2);
 }
 #root .dp-inventory-screen .inventory-category-tile.is-active,
 #root .dp-inventory-screen .inventory-subcategory-chip.is-active {
-  color: #f5e6c5 !important;
+  
   border-color: rgba(230,199,127,.86) !important;
   background: linear-gradient(155deg,#69502d,#342517 58%,#171009) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.16),0 0 0 1px rgba(230,199,127,.12),0 5px 16px rgba(0,0,0,.32);
 }
 #root .dp-inventory-screen .inventory-category-icon {
-  color: #e4c58c;
+  
   border: 1px solid rgba(190,148,75,.32);
   background: rgba(0,0,0,.3);
 }
@@ -923,7 +923,7 @@ html, body, #root {
 }
 #root .dp-inventory-screen input,
 #root .dp-inventory-screen select {
-  color: #f0e5d0 !important;
+  
   border-color: rgba(190,148,75,.45) !important;
   background-color: #100d0a !important;
 }
@@ -940,14 +940,14 @@ html, body, #root {
 }
 #root .dp-world-map-screen > button,
 #root .dp-world-map-screen [role="dialog"] button {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,rgba(53,42,28,.96),rgba(15,12,9,.97)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.07),0 4px 14px rgba(0,0,0,.36);
 }
 #root .dp-world-map-screen [role="dialog"],
 #root .dp-world-map-screen [aria-modal="true"] {
-  color: #eadfc9;
+  
   border-color: rgba(190,148,75,.56) !important;
   background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
 }
@@ -967,7 +967,7 @@ html, body, #root {
 #root .dp-city-screen [role="dialog"],
 #root .dp-home-screen [role="dialog"],
 #root .dp-home-screen .rpg-window {
-  color: #eadfc9;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 16px 48px rgba(0,0,0,.62);
@@ -978,7 +978,7 @@ html, body, #root {
 }
 #root .dp-home-screen .home-egypt-action,
 #root .dp-home-screen button[class*="border-amber"] {
-  color: #f0dfbd !important;
+  
   border-color: rgba(190,148,75,.64) !important;
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
 }
@@ -988,14 +988,14 @@ html, body, #root {
   border-color: rgba(190,148,75,.42);
 }
 #root .market-trading-screen [role="dialog"] {
-  color: #eadfc9;
+  
   background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 14px 42px rgba(0,0,0,.62);
 }
 #root .market-trading-screen input,
 #root .market-trading-screen select,
 #root .market-trading-screen textarea {
-  color: #f0e5d0 !important;
+  
   border-color: rgba(190,148,75,.48) !important;
   background-color: rgba(16,13,10,.94) !important;
 }
@@ -1015,7 +1015,7 @@ html, body, #root {
 }
 #root .universal-store-screen button[class*="bg-amber"],
 #root .universal-store-screen button[class*="bg-yellow"] {
-  color: #f0dfbd !important;
+  
   border-color: rgba(230,199,127,.7) !important;
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
 }
@@ -1029,13 +1029,13 @@ html, body, #root {
 }
 #root .dp-profile-screen input,
 #root .dp-profile-screen textarea {
-  color: #f0e5d0 !important;
+  
   border-color: rgba(190,148,75,.48) !important;
   background: #100d0a !important;
 }
 
 #root .city-chat-window {
-  color: #eadfc9;
+  
   border-color: rgba(190,148,75,.56) !important;
   background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 10px 36px rgba(0,0,0,.48);
@@ -1062,7 +1062,7 @@ html, body, #root {
 #root .dp-chapel-discovery .rpg-window,
 #root .dp-home-gallery .home-gallery-window,
 #root .dp-admin-modal [role="dialog"] {
-  color: #eadfc9;
+  
   border: 1px solid rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.08),inset 0 0 0 2px rgba(0,0,0,.28),0 16px 48px rgba(0,0,0,.64) !important;
@@ -1082,7 +1082,7 @@ html, body, #root {
 #root .dp-fishing-screen select,
 #root .dp-fishing-screen textarea,
 #root .dp-admin-modal input {
-  color: #f0e5d0 !important;
+  
   border-color: rgba(190,148,75,.46) !important;
   background: #100d0a !important;
 }
@@ -1095,7 +1095,7 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,239,203,.06),0 5px 18px rgba(0,0,0,.4);
 }
 #root .dp-amber-screen button {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,rgba(58,44,27,.97),rgba(16,12,8,.97)) !important;
 }
@@ -1103,13 +1103,13 @@ html, body, #root {
 
 #root .dp-mystic-screen button[aria-label],
 #root .dp-mystic-screen button[title] {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,rgba(53,42,28,.96),rgba(15,12,9,.97)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.06),0 4px 14px rgba(0,0,0,.36);
 }
 #root .dp-mystic-screen [role="dialog"] {
-  color: #eadfc9;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,#30271b,#17130e 58%,#0b0907) !important;
 }
@@ -1121,7 +1121,7 @@ html, body, #root {
 #root .dp-mystic-screen button.mystic-transition-window:focus-visible,
 #root .dp-mystic-screen button.mystic-transition-window:active {
   appearance: none !important;
-  color: transparent !important;
+  
   background: transparent !important;
   background-image: none !important;
   border: 0 !important;
@@ -1140,18 +1140,18 @@ html, body, #root {
 
 
 #root .gameclub-screen {
-  color: #eadfc9;
+  
 }
 #root .gameclub-screen .club-table-view,
 #root .gameclub-screen .club-table-heading {
-  color: #eadfc9;
+  
 }
 #root .gameclub-screen button {
   border-color: rgba(190,148,75,.48);
 }
 #root .gameclub-screen button.selected,
 #root .gameclub-screen button[class*="bg-amber"] {
-  color: #f0dfbd !important;
+  
   border-color: rgba(230,199,127,.76) !important;
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
 }
@@ -1231,7 +1231,7 @@ html, body, #root {
 }
 #root .dp-title-screen .title-menu-panel button {
   min-height: 42px;
-  color: #f0dfbd !important;
+  
   border: 1px solid rgba(190,148,75,.62) !important;
   border-radius: 7px !important;
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
@@ -1248,7 +1248,7 @@ html, body, #root {
 }
 #root .dp-magnet-editor > div {
   border-color: rgba(190,148,75,.64) !important;
-  color: #eadfc9 !important;
+  
   background:
     linear-gradient(155deg,rgba(45,35,22,.94),rgba(10,8,6,.96)),
     url("../tex-parchment-linen (1).webp") repeat !important;
@@ -1257,12 +1257,12 @@ html, body, #root {
 }
 #root .dp-magnet-editor input,
 #root .dp-magnet-editor select {
-  color: #f0e5d0 !important;
+  
   border-color: rgba(190,148,75,.5) !important;
   background: #100d0a !important;
 }
 #root .dp-magnet-editor button {
-  color: #f0dfbd !important;
+  
   border-color: rgba(190,148,75,.56) !important;
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
 }
@@ -1270,11 +1270,11 @@ html, body, #root {
 
 /* Consistent brass host frame for embedded club games; the game canvases remain untouched. */
 #root .gameclub-embedded-screen {
-  color: #eadfc9;
+  
   background: #080705 !important;
 }
 #root .gameclub-embedded-screen > div:first-child {
-  color: #f0dfbd;
+  
   border-bottom: 1px solid rgba(190,148,75,.58) !important;
   background:
     linear-gradient(90deg,rgba(66,48,27,.97),rgba(13,11,8,.98)) !important;
@@ -1283,7 +1283,7 @@ html, body, #root {
 #root .gameclub-embedded-screen > div:first-child button {
   min-width: 40px;
   min-height: 40px;
-  color: #f0dfbd !important;
+  
   border: 1px solid rgba(190,148,75,.58) !important;
   border-radius: 8px !important;
   background: linear-gradient(155deg,#594326,#251b10 62%,#110d08) !important;
@@ -1312,7 +1312,7 @@ html, body, #root {
 /* Authentication and first-run profile screens use the same antique Polissia finish. */
 #root .dp-auth-screen {
   isolation: isolate;
-  color: var(--dp-parchment, #e8ddc7) !important;
+  
   background:
     radial-gradient(ellipse at 50% 12%,rgba(116,83,39,.22),transparent 58%),
     linear-gradient(145deg,#17130d 0%,#090a07 58%,#17140d 100%) !important;
@@ -1331,21 +1331,21 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,232,188,.1),inset 0 0 0 4px rgba(9,8,5,.32),0 24px 70px rgba(0,0,0,.72) !important;
 }
 #root .dp-auth-card h1 {
-  color: #f0dfbd !important;
+  
   letter-spacing: .035em;
   text-shadow: 0 2px 12px rgba(0,0,0,.7);
 }
 #root .dp-auth-card p,
-#root .dp-auth-card label { color: rgba(231,219,195,.76); }
+#root .dp-auth-card label {  }
 #root .dp-auth-card input {
   min-height: 46px;
-  color: #f1e6d1 !important;
+  
   border: 1px solid rgba(177,143,88,.38) !important;
   border-radius: 9px !important;
   background: rgba(5,6,4,.72) !important;
   box-shadow: inset 0 2px 8px rgba(0,0,0,.36);
 }
-#root .dp-auth-card input::placeholder { color: rgba(213,198,169,.42) !important; }
+#root .dp-auth-card input::placeholder {  }
 #root .dp-auth-card input:focus {
   border-color: #c9a66b !important;
   box-shadow: 0 0 0 2px rgba(201,166,107,.16),inset 0 2px 8px rgba(0,0,0,.3) !important;
@@ -1355,7 +1355,7 @@ html, body, #root {
 }
 #root .dp-auth-card button[class*="bg-emerald"],
 #root .dp-auth-card button[class*="bg-amber"] {
-  color: #f7ead0 !important;
+  
   border: 1px solid rgba(206,169,105,.58) !important;
   border-radius: 9px !important;
   background: linear-gradient(155deg,#76572e 0%,#4b351b 52%,#2a2013 100%) !important;
@@ -1379,8 +1379,8 @@ html, body, #root {
   border-color: rgba(177,143,88,.28) !important;
 }
 #root .dp-auth-card [class*="bg-black/30"] { background: rgba(5,6,4,.55) !important; }
-#root .dp-auth-card [class*="text-emerald-300"] { color: #d2b47d !important; }
-#root .dp-auth-card [class*="text-white/"] { color: rgba(231,219,195,.62) !important; }
+#root .dp-auth-card [class*="text-emerald-300"] {  }
+#root .dp-auth-card [class*="text-white/"] {  }
 @media (max-width: 420px) {
   #root .dp-auth-card { padding: 20px !important; border-radius: 14px !important; }
   #root .dp-auth-card h1 { font-size: 1.65rem; }
@@ -1392,14 +1392,14 @@ html, body, #root {
 
 /* Final chrome pass: top status bar, hospital lock screen, feedback and loading states. */
 #root .dp-game-statusbar {
-  color: #eadfc9 !important;
+  
   border-bottom-color: rgba(190,148,75,.48) !important;
   background: linear-gradient(180deg,rgba(62,47,29,.98),rgba(18,15,11,.97)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.1),0 5px 18px rgba(0,0,0,.62) !important;
 }
 #root .dp-game-statusbar button,
 #root .dp-game-statusbar-toggle {
-  color: #f0dfbd !important;
+  
   border-color: rgba(190,148,75,.55) !important;
   background: linear-gradient(155deg,#51402a,#211a12 62%,#100e0a) !important;
 }
@@ -1410,11 +1410,11 @@ html, body, #root {
 }
 #root .dp-game-statusbar [aria-label="Баланс гравця"] > span,
 #root .dp-game-statusbar [aria-label="Ігровий час"] {
-  color: #f0dfbd !important;
+  
   border-color: rgba(190,148,75,.38) !important;
   background: rgba(8,7,5,.52) !important;
 }
-#root .dp-game-statusbar [aria-label="Баланс гравця"] svg { color: #d7b36f !important; }
+#root .dp-game-statusbar [aria-label="Баланс гравця"] svg {  }
 #root .dp-game-statusbar-toggle {
   border-top: 0 !important;
   border-radius: 0 0 9px 9px !important;
@@ -1428,7 +1428,7 @@ html, body, #root {
   background: linear-gradient(180deg,rgba(5,4,3,.2),rgba(5,4,3,.56)) !important;
 }
 #root .dp-hospital-card {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.72) !important;
   border-radius: 14px !important;
   background:
@@ -1436,11 +1436,11 @@ html, body, #root {
     url("../tex-parchment-linen (1).webp") center / 360px auto repeat !important;
   box-shadow: inset 0 1px rgba(255,239,203,.1),inset 0 0 0 3px rgba(9,8,5,.3),0 18px 58px rgba(0,0,0,.76) !important;
 }
-#root .dp-hospital-card h2 { color: #f0dfbd !important; font-family: Cinzel,Georgia,serif !important; }
-#root .dp-hospital-card p { color: rgba(231,219,195,.78) !important; }
-#root .dp-hospital-card p[class*="text-4xl"] { color: #f4dfb4 !important; text-shadow: 0 0 18px rgba(190,148,75,.22); }
+#root .dp-hospital-card h2 {   }
+#root .dp-hospital-card p {  }
+#root .dp-hospital-card p[class*="text-4xl"] {  text-shadow: 0 0 18px rgba(190,148,75,.22); }
 #root .dp-loading-screen {
-  color: #eadfc9 !important;
+  
   background:
     radial-gradient(ellipse at 50% 20%,rgba(130,94,45,.2),transparent 58%),
     linear-gradient(145deg,#17130d,#090a07 65%,#17140d) !important;
@@ -1448,7 +1448,7 @@ html, body, #root {
 }
 #root .dp-save-conflict-toast,
 #root .dp-game-toast {
-  color: #f0dfbd !important;
+  
   border: 1px solid rgba(190,148,75,.65) !important;
   border-radius: 8px !important;
   background: linear-gradient(155deg,rgba(48,38,24,.98),rgba(12,10,7,.98)) !important;
@@ -1477,7 +1477,7 @@ html, body, #root {
 }
 #root .dp-inventory-screen .inventory-category-tile,
 #root .dp-inventory-screen .inventory-subcategory-chip {
-  color: #e9dfcb !important;
+  
   border: 1px solid rgba(184,153,105,.34) !important;
   border-left: 3px solid rgba(184,153,105,.56) !important;
   border-radius: 5px !important;
@@ -1490,7 +1490,7 @@ html, body, #root {
   border-left-color: #d4b77e !important;
 }
 #root .dp-inventory-screen .inventory-category-icon {
-  color: #d8bd89 !important;
+  
   border: 0 !important;
   border-radius: 3px !important;
   background: rgba(8,9,7,.45) !important;
@@ -1530,7 +1530,7 @@ html, body, #root {
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) {
-  color: var(--dp-window-paper) !important;
+  
   border: 1px solid var(--dp-window-brass) !important;
   border-image: none !important;
   border-radius: 12px !important;
@@ -1545,15 +1545,15 @@ html, body, #root {
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) :is(h1,h2,h3,.dialog-title) {
-  color: #f0d9a7 !important;
-  font-family: "Caveat", cursive !important;
+  
+  
   letter-spacing: .035em;
   text-shadow: 0 2px 5px rgba(0,0,0,.82);
 }
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) :is(p,label,li,small) {
-  color: var(--dp-window-paper);
+  
 }
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
@@ -1567,7 +1567,7 @@ html, body, #root {
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) button {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.42);
   border-radius: 7px;
   -webkit-tap-highlight-color: rgba(230,199,127,.12);
@@ -1593,12 +1593,12 @@ html, body, #root {
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) button svg {
-  color: #dfbd78;
+  
 }
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) :is(input,select,textarea) {
-  color: #f0e5d0 !important;
+  
   border: 1px solid rgba(190,148,75,.48) !important;
   border-radius: 7px !important;
   background: rgba(10,8,6,.88) !important;
@@ -1606,7 +1606,7 @@ html, body, #root {
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) :is(input,select,textarea)::placeholder {
-  color: rgba(234,223,201,.52) !important;
+  
 }
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
@@ -1619,7 +1619,7 @@ html, body, #root {
 #root :is(.panel-window,.rpg-window,.home-gallery-window,.city-chat-window,
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) button[aria-current="page"] {
-  color: #fff0cf !important;
+  
   border-color: rgba(230,199,127,.86) !important;
   background: linear-gradient(155deg,#69502d,#342517 58%,#171009) !important;
 }
@@ -1650,7 +1650,7 @@ html, body, #root {
 /* Shop and market are full-screen gameplay views, so style their own chrome
    without applying popup rules to the photographed locations behind them. */
 #root .universal-store-screen {
-  color: var(--dp-window-paper) !important;
+  
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -1662,8 +1662,8 @@ html, body, #root {
 }
 #root .universal-store-screen > header h2,
 #root .universal-store-screen > div h3 {
-  color: #f0d9a7 !important;
-  font-family: Cinzel,Georgia,serif !important;
+  
+  
   letter-spacing: .025em;
 }
 #root .universal-store-screen > div.grid {
@@ -1677,7 +1677,7 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 8px 20px rgba(0,0,0,.42) !important;
 }
 #root .universal-store-screen > div.grid > button span {
-  color: #f0d9a7 !important;
+  
   border-color: rgba(230,199,127,.48) !important;
 }
 #root .universal-store-screen > div:not(.grid) button,
@@ -1732,7 +1732,7 @@ html, body, #root {
 
 /* Shared controls for field screens: HUD and interaction chrome only. */
 #root :is(.dp-home-screen,.amber-workshop-panel,.dp-city-screen,.dp-world-map-screen) {
-  color: #eadfc9;
+  
 }
 #root :is(.dp-home-screen,.amber-workshop-panel,.dp-city-screen,.dp-world-map-screen)
   :is(button,[role="button"]) {
@@ -1754,7 +1754,7 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.34);
 }
 #root .dp-home-screen .home-egypt-panel {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.58) !important;
   border-radius: 8px !important;
   background: linear-gradient(155deg,rgba(48,37,23,.97),rgba(15,13,9,.985)) !important;
@@ -1765,7 +1765,7 @@ html, body, #root {
   border-color: rgba(190,148,75,.38) !important;
 }
 #root .amber-workshop-panel {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.62) !important;
   border-radius: 9px !important;
   background: linear-gradient(155deg,rgba(48,37,23,.98),rgba(14,13,9,.99)) !important;
@@ -1786,7 +1786,7 @@ html, body, #root {
 #root .amber-workshop-panel input {
   border-color: rgba(190,148,75,.42) !important;
   background: rgba(7,8,6,.78) !important;
-  color: #f0e5d0 !important;
+  
 }
 #root .amber-workshop-panel button:focus-visible {
   outline: 2px solid #e6c77f !important;
@@ -1798,7 +1798,7 @@ html, body, #root {
 #root .dp-city-screen .city-location-marker > span {
   border-color: rgba(190,148,75,.5) !important;
   background: linear-gradient(180deg,rgba(55,43,27,.97),rgba(10,12,9,.98)) !important;
-  color: #f0dfbd !important;
+  
 }
 #root .dp-city-screen .city-chat-window {
   border-color: rgba(190,148,75,.58) !important;
@@ -1818,10 +1818,10 @@ html, body, #root {
   border-color: rgba(190,148,75,.58) !important;
   border-radius: 6px !important;
   background: linear-gradient(145deg,rgba(45,37,25,.97),rgba(10,13,10,.98)) !important;
-  color: #eadfc9 !important;
+  
   box-shadow: inset 0 1px rgba(255,239,203,.07),0 8px 22px rgba(0,0,0,.5) !important;
 }
-#root .dp-world-map-screen .map-hud-action svg { color: #dfbd78; }
+#root .dp-world-map-screen .map-hud-action svg {  }
 @media (max-width: 420px) {
   #root .dp-home-screen .home-egypt-panel { border-radius: 6px !important; }
   #root .dp-city-screen .city-chat-window { border-radius: 8px !important; }
@@ -1830,15 +1830,15 @@ html, body, #root {
 
 /* Account, club and detector UI — preserve all embedded game artwork. */
 #root .dp-auth-screen .dp-auth-card {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.62) !important;
   border-radius: 10px !important;
   background: linear-gradient(155deg,rgba(48,37,23,.98),rgba(14,13,9,.99)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.1),0 22px 70px rgba(0,0,0,.72) !important;
 }
 #root .dp-auth-screen .dp-auth-card h1 {
-  color: #f0d9a7 !important;
-  font-family: Cinzel,Georgia,serif !important;
+  
+  
 }
 #root .dp-auth-screen .dp-auth-card :is(input,button) {
   border-radius: 6px !important;
@@ -1846,7 +1846,7 @@ html, body, #root {
 #root .dp-auth-screen .dp-auth-card input {
   border-color: rgba(190,148,75,.42) !important;
   background: rgba(7,8,6,.78) !important;
-  color: #f0e5d0 !important;
+  
 }
 #root .dp-auth-screen .dp-auth-card button:focus-visible {
   outline: 2px solid #e6c77f !important;
@@ -1870,8 +1870,8 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 8px 22px rgba(0,0,0,.42);
 }
 #root .gameclub-screen :is(.club-section-title h2,.club-table-heading h1) {
-  color: #f0d9a7;
-  font-family: Cinzel,Georgia,serif;
+  
+  
 }
 #root .gameclub-screen :is(button,input):focus-visible {
   outline: 2px solid #e6c77f !important;
@@ -1881,7 +1881,7 @@ html, body, #root {
 #root .gameclub-screen .club-actions .club-play {
   border-color: rgba(230,199,127,.9) !important;
   background: linear-gradient(180deg,#d9b66f,#8c642f) !important;
-  color: #171009 !important;
+  
 }
 #root .detector-game-screen .detector-action-button {
   border-radius: 6px !important;
@@ -1904,7 +1904,7 @@ html, body, #root {
 /* Cafe character dialogue windows keep their draggable geometry but share the
    same dark field-journal material as every other in-game window. */
 #root .city-cafe-photo-scene article.pointer-events-auto {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.78) !important;
   border-radius: 7px !important;
   background: linear-gradient(155deg,rgba(48,37,23,.97),rgba(16,14,10,.985)) !important;
@@ -1915,17 +1915,17 @@ html, body, #root {
   background: linear-gradient(90deg,rgba(91,65,32,.62),rgba(24,18,12,.94)) !important;
 }
 #root .city-cafe-photo-scene article.pointer-events-auto :is(h3,p,span) {
-  color: #eadfc9 !important;
+  
 }
 #root .city-cafe-photo-scene article.pointer-events-auto :is(input,textarea) {
-  color: #f0e5d0 !important;
+  
   caret-color: #e6c77f;
 }
 #root .city-cafe-photo-scene article.pointer-events-auto :is(input,textarea)::placeholder {
-  color: rgba(234,223,201,.48) !important;
+  
 }
 #root .city-cafe-photo-scene article.pointer-events-auto button {
-  color: #dfbd78 !important;
+  
   background: rgba(8,7,5,.7) !important;
 }
 
@@ -1933,7 +1933,7 @@ html, body, #root {
 /* Amber workshop: the component is rendered inside the field scene and uses
    .amber-workshop-panel as its real root (not a standalone dp-amber-screen). */
 #root .amber-workshop-panel {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.68) !important;
   border-radius: 9px !important;
   background: linear-gradient(155deg,rgba(48,37,23,.97),rgba(14,13,9,.985)) !important;
@@ -1943,7 +1943,7 @@ html, body, #root {
   border-bottom-color: rgba(190,148,75,.48) !important;
   background: linear-gradient(90deg,rgba(83,61,32,.58),rgba(19,16,11,.92)) !important;
 }
-#root .amber-workshop-panel :is(h3,b) { color: #f0d9a7; }
+#root .amber-workshop-panel :is(h3,b) {  }
 #root .amber-workshop-panel section,
 #root .amber-workshop-panel article {
   border-color: rgba(190,148,75,.28) !important;
@@ -1956,7 +1956,7 @@ html, body, #root {
 #root .amber-workshop-panel input {
   border-color: rgba(190,148,75,.48) !important;
   background: rgba(7,8,6,.78) !important;
-  color: #f0e5d0 !important;
+  
 }
 #root .amber-workshop-panel button:not(:disabled) {
   box-shadow: inset 0 1px rgba(255,239,203,.07),0 3px 10px rgba(0,0,0,.28);
@@ -2001,7 +2001,7 @@ html, body, #root {
 #root .dp-home-screen > div.absolute.left-3 {
   border: 1px solid rgba(190,148,75,.42);
   background: linear-gradient(110deg,rgba(48,37,23,.92),rgba(10,12,9,.92)) !important;
-  color: #eadfc9;
+  
   box-shadow: 0 5px 18px rgba(0,0,0,.48);
 }
 #root .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] button {
@@ -2009,7 +2009,7 @@ html, body, #root {
   border: 1px solid rgba(190,148,75,.52) !important;
   border-radius: 6px !important;
   background: linear-gradient(145deg,rgba(54,43,28,.96),rgba(13,14,10,.97)) !important;
-  color: #eadfc9 !important;
+  
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.38);
 }
 #root .dp-home-screen .home-egypt-panel > .rpg-window-header {
@@ -2030,10 +2030,10 @@ html, body, #root {
   border-color: rgba(190,148,75,.58) !important;
   border-radius: 6px !important;
   background: linear-gradient(145deg,rgba(45,37,25,.97),rgba(10,13,10,.98)) !important;
-  color: #eadfc9 !important;
+  
   box-shadow: inset 0 1px rgba(255,239,203,.07),0 8px 22px rgba(0,0,0,.5) !important;
 }
-#root .polissia-map-interface .map-hud-action svg { color: #dfbd78; }
+#root .polissia-map-interface .map-hud-action svg {  }
 #root .polissia-map-interface :is(button,[role="button"]):focus-visible {
   outline: 2px solid #e6c77f !important;
   outline-offset: 2px;
@@ -2049,7 +2049,7 @@ html, body, #root {
   border-color: rgba(190,148,75,.58) !important;
   border-radius: 6px !important;
   background: linear-gradient(145deg,rgba(48,37,23,.96),rgba(10,10,8,.98)) !important;
-  color: #eadfc9 !important;
+  
   box-shadow: inset 0 1px rgba(255,239,203,.08),0 4px 12px rgba(0,0,0,.42);
 }
 #root .dp-amber-screen :is(button,[role="button"]):focus-visible {
@@ -2066,7 +2066,7 @@ html, body, #root {
   border-radius: 6px !important;
 }
 #root .detector-game-screen .rpg-window {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.68) !important;
   border-radius: 8px !important;
   background: linear-gradient(155deg,rgba(48,37,23,.98),rgba(14,13,9,.99)) !important;
@@ -2174,13 +2174,13 @@ html, body, #root {
 
 /* Remaining modal families and the dedicated chapel exploration HUD. */
 #root .dp-chapel-discovery .rpg-window {
-  color: #eadfc9 !important;
+  
   border: 1px solid rgba(190,148,75,.68) !important;
   border-radius: 8px !important;
   background: linear-gradient(155deg,rgba(48,37,23,.98),rgba(14,13,9,.99)) !important;
   box-shadow: inset 0 1px rgba(255,239,203,.1),0 18px 48px rgba(0,0,0,.75) !important;
 }
-#root .dp-chapel-discovery .rpg-window h2 { color: #f0d9a7 !important; }
+#root .dp-chapel-discovery .rpg-window h2 {  }
 #root .dp-chapel-discovery .rpg-window > div.rounded-lg {
   border: 1px solid rgba(190,148,75,.24);
   background: rgba(7,8,6,.42) !important;
@@ -2194,7 +2194,7 @@ html, body, #root {
   outline-offset: 2px;
 }
 #root .home-gallery-window {
-  color: #eadfc9 !important;
+  
   border-color: rgba(190,148,75,.58) !important;
   background: linear-gradient(155deg,rgba(35,29,20,.98),rgba(10,12,9,.99)) !important;
 }
@@ -2212,7 +2212,7 @@ html, body, #root {
 #root .chapel-exploration-screen .chapel-info-panel {
   border-top: 1px solid rgba(190,148,75,.52);
   background: linear-gradient(180deg,rgba(18,17,12,0),rgba(15,13,9,.92) 28%,rgba(10,10,8,.98)) !important;
-  color: #eadfc9;
+  
 }
 #root .chapel-exploration-screen .chapel-info-panel :is(button,[role="button"]) {
   border-color: rgba(190,148,75,.5) !important;
@@ -2386,7 +2386,7 @@ html, body, #root {
     var(--dp-window-photo) !important;
   background-position: center;
   background-size: cover;
-  color: #eadfc9 !important;
+  
 }
 #root .dp-city-screen .city-detail-window > :not(:first-child),
 #root .city-chat-window > :not(:first-child),
@@ -2455,7 +2455,7 @@ html, body, #root {
   .gameclub-screen .club-playing-card,
   .city-cafe-photo-scene .pointer-events-auto.absolute.flex.flex-col
 ) {
-  color: var(--dp-window-ink) !important;
+  
   background:
     linear-gradient(rgba(8, 10, 11, .70), rgba(8, 10, 11, .70)),
     var(--dp-window-photo) center / cover no-repeat !important;
@@ -2478,7 +2478,7 @@ html, body, #root {
   .rounded-lg.border, .rounded-xl.border, .rounded-2xl.border,
   [role="dialog"]
 ) {
-  color: var(--dp-window-ink) !important;
+  
   background:
     linear-gradient(rgba(15, 17, 18, .82), rgba(15, 17, 18, .82)),
     var(--dp-window-photo) center / cover no-repeat !important;
@@ -2501,7 +2501,7 @@ html, body, #root {
   [style*="background"]
 ) {
   background-color: rgba(17, 19, 20, .76) !important;
-  color: var(--dp-window-ink) !important;
+  
 }
 
 /* Neutralize legacy colored typography and button skins without changing layout. */
@@ -2525,34 +2525,34 @@ html, body, #root {
   .dp-magnet-editor,.detector-game-screen .rpg-window,
   .dp-chapel-discovery .rpg-window,.gameclub-screen
 ) :is(button,[role="button"]) {
-  color: #e6e7e5 !important;
+  
   border-color: rgba(190, 194, 194, .38) !important;
 }
 
 
 /* Backpack-specific correction: override its legacy hard-coded brown/green palette. */
 #root .dp-inventory-screen .inventory-modal-window {
-  color: #e5e7e8 !important;
+  
   border: 1px solid rgba(205,210,212,.48) !important;
   background:
     linear-gradient(rgba(8,10,11,.58),rgba(8,10,11,.72)),
     var(--dp-window-photo) center / cover no-repeat !important;
 }
 #root .dp-inventory-screen .inventory-modal-window > :first-child {
-  color: #f0f1f1 !important;
+  
   border-bottom: 1px solid rgba(205,210,212,.30) !important;
   background: rgba(12,15,17,.78) !important;
 }
 #root .dp-inventory-screen .inventory-navigation,
 #root .dp-inventory-screen .inventory-content {
-  color: #e5e7e8 !important;
+  
   background:
     linear-gradient(rgba(10,12,14,.60),rgba(10,12,14,.72)),
     var(--dp-window-photo) center / cover fixed !important;
 }
 #root .dp-inventory-screen .inventory-category-tile,
 #root .dp-inventory-screen .inventory-subcategory-chip {
-  color: #e8eaeb !important;
+  
   border: 1px solid rgba(190,198,201,.36) !important;
   border-left: 1px solid rgba(190,198,201,.36) !important;
   background: rgba(17,20,22,.78) !important;
@@ -2562,19 +2562,19 @@ html, body, #root {
 #root .dp-inventory-screen .inventory-subcategory-chip.is-active,
 #root .dp-inventory-screen .inventory-category-tile:active,
 #root .dp-inventory-screen .inventory-subcategory-chip:active {
-  color: #fff !important;
+  
   border-color: rgba(230,235,237,.78) !important;
   border-left-color: rgba(230,235,237,.78) !important;
   background: rgba(65,72,77,.88) !important;
 }
 #root .dp-inventory-screen .inventory-category-icon,
 #root .dp-inventory-screen .inventory-item-art {
-  color: #dce0e2 !important;
+  
   border-color: rgba(190,198,201,.30) !important;
   background: rgba(8,10,12,.58) !important;
 }
 #root .dp-inventory-screen .inventory-item-navigation {
-  color: #e5e7e8 !important;
+  
   border-bottom: 1px solid rgba(190,198,201,.26) !important;
   background: rgba(12,15,17,.78) !important;
 }
@@ -2583,7 +2583,7 @@ html, body, #root {
 #root .dp-inventory-screen .inventory-content .inventory-item-card,
 #root .dp-inventory-screen .inventory-content [class*="rounded-xl"][class*="border"],
 #root .dp-inventory-screen .inventory-content [class*="rounded-lg"][class*="border"] {
-  color: #e5e7e8 !important;
+  
   border-color: rgba(190,198,201,.30) !important;
   background-color: rgba(15,18,20,.78) !important;
 }
@@ -2593,10 +2593,10 @@ html, body, #root {
 #root .dp-inventory-screen :is(.text-emerald-300,.text-emerald-200,.text-emerald-100,
   .text-teal-300,.text-teal-200,.text-cyan-300,.text-cyan-100,
   .text-amber-300,.text-amber-200,.text-amber-100) {
-  color: #d5dadd !important;
+  
 }
 #root .dp-inventory-screen :is(input,select,textarea) {
-  color: #edf0f1 !important;
+  
   border-color: rgba(190,198,201,.38) !important;
   background: rgba(8,11,13,.90) !important;
 }
@@ -2605,7 +2605,7 @@ html, body, #root {
 /* Title screen menu and new-game confirmation use the monochrome photo material. */
 #root .dp-title-screen .title-menu-panel,
 #root .dp-title-screen .dp-new-game-confirm-window {
-  color: #e6e8e9 !important;
+  
   border: 1px solid rgba(205,210,212,.48) !important;
   background:
     linear-gradient(rgba(8,10,11,.62),rgba(8,10,11,.76)),
@@ -2615,7 +2615,7 @@ html, body, #root {
 }
 #root .dp-title-screen .title-menu-panel button,
 #root .dp-title-screen .dp-new-game-confirm-window button {
-  color: #edf0f1 !important;
+  
   border: 1px solid rgba(196,202,205,.48) !important;
   background: rgba(20,24,27,.88) !important;
   box-shadow: inset 0 1px rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.30) !important;
@@ -2626,7 +2626,7 @@ html, body, #root {
 }
 #root .dp-title-screen .dp-new-game-confirm-window h2,
 #root .dp-title-screen .dp-new-game-confirm-window p {
-  color: #e6e8e9 !important;
+  
 }
 #root .dp-title-screen .dp-new-game-confirm-window .dp-confirm-cancel {
   background: rgba(35,39,42,.94) !important;
@@ -2643,7 +2643,7 @@ html, body, #root {
   --dp-city-muted: #b9bec0;
   --dp-city-edge: rgba(202,208,211,.42);
   --dp-city-surface: rgba(13,16,18,.88);
-  color: var(--dp-city-ink) !important;
+  
 }
 
 /* All city window shells and subwindows use the same Polissia photograph. */
@@ -2655,7 +2655,7 @@ html, body, #root {
   .city-hospital-photo-scene .absolute.inset-x-3.bottom-\[max\(14px\,env\(safe-area-inset-bottom\)\)\],
   .city-warehouse-photo-scene .absolute.inset-x-3.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\]
 ) {
-  color: var(--dp-city-ink) !important;
+  
   background-image:
     linear-gradient(rgba(8,11,13,.76),rgba(8,11,13,.82)),
     var(--dp-window-photo) !important;
@@ -2671,7 +2671,7 @@ html, body, #root {
   .city-railway-photo-scene,.city-trade-photo-scene,.city-amber-workshop-photo-scene,
   .city-warehouse-photo-scene,.city-hospital-photo-scene,.city-police-photo-scene
 ) :is(header > div, header button, header [class*="rounded-lg"], header [class*="rounded-xl"]) {
-  color: var(--dp-city-ink) !important;
+  
   border-color: var(--dp-city-edge) !important;
   background-color: rgba(14,17,19,.82) !important;
 }
@@ -2708,7 +2708,7 @@ html, body, #root {
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="text-orange"] {
-  color: #d9dddf !important;
+  
 }
 
 /* The same neutral edge is used instead of brass, olive or green outlines. */
@@ -2764,7 +2764,7 @@ html, body, #root {
   .city-trade-photo-scene,.city-railway-photo-scene,.city-police-photo-scene,
   .city-restaurant-photo-scene,.gameclub-screen
 ) [class*="bg-orange"] {
-  color: #edf0f1 !important;
+  
   background-color: rgba(45,50,54,.88) !important;
   background-image: none !important;
   border-color: var(--dp-city-edge) !important;
@@ -2774,28 +2774,28 @@ html, body, #root {
    full article, title strip, resize handle and form fields—not just the title. */
 #root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto {
   border: 1px solid var(--dp-city-edge) !important;
-  color: #e5e8e9 !important;
+  
   background:
     linear-gradient(rgba(8,11,13,.70),rgba(8,11,13,.78)),
     var(--dp-window-photo) center / cover no-repeat !important;
 }
 #root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto > div:first-child {
-  color: #edf0f1 !important;
+  
   border-bottom: 1px solid rgba(202,208,211,.28) !important;
   background: rgba(17,20,23,.84) !important;
 }
 #root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto :is(h3,p,span,label) {
-  color: #e1e4e5 !important;
+  
 }
 #root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto :is(input,textarea) {
-  color: #f0f2f2 !important;
+  
   background: rgba(5,8,10,.72) !important;
 }
 #root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto :is(input,textarea)::placeholder {
-  color: #aeb4b7 !important;
+  
 }
 #root .dp-city-screen .city-cafe-photo-scene article.pointer-events-auto button {
-  color: #e1e4e5 !important;
+  
   background: rgba(43,48,52,.92) !important;
   border-color: var(--dp-city-edge) !important;
 }
@@ -2827,12 +2827,12 @@ html, body, #root {
 
 /* City marker/editor and the basic detail sheet also follow graphite/silver. */
 #root .dp-city-screen .city-location-marker > span {
-  color: #edf0f1 !important;
+  
   border-color: rgba(205,210,212,.48) !important;
   background: linear-gradient(160deg,rgba(49,55,59,.96),rgba(12,15,17,.96)) !important;
 }
 #root .dp-city-screen :is(.city-detail-window,.city-chat-window) :is(header,button,[role="dialog"]) {
-  color: #e7e9e9 !important;
+  
   border-color: var(--dp-city-edge) !important;
 }
 #root .dp-city-screen .city-detail-window {
@@ -2842,11 +2842,11 @@ html, body, #root {
 }
 #root .dp-city-screen :is(.city-detail-window,.city-chat-window) button {
   background-color: rgba(39,45,49,.86) !important;
-  color: #e7e9e9 !important;
+  
   border-color: var(--dp-city-edge) !important;
 }
 #root .dp-city-screen :is(.city-detail-window,.city-chat-window) :is(h1,h2,h3,p,span,label,small,strong) {
-  color: #e1e4e5 !important;
+  
 }
 
 
@@ -2854,14 +2854,14 @@ html, body, #root {
 #root .dp-city-screen > header > div,
 #root .dp-city-screen > header > button,
 #root .dp-city-screen > div[class*="bottom-"][class*="rounded-2xl"] {
-  color: #e7e9e9 !important;
+  
   border-color: var(--dp-city-edge) !important;
   background:
     linear-gradient(rgba(8,11,13,.72),rgba(8,11,13,.82)),
     var(--dp-window-photo) center / cover no-repeat !important;
 }
 #root .dp-city-screen [class*="bg-[#14231a]"] {
-  color: #e7e9e9 !important;
+  
   background-color: #171b1e !important;
 }
 #root .dp-city-screen .city-hospital-photo-scene [class*="border-[#"],
@@ -2870,7 +2870,7 @@ html, body, #root {
 #root .dp-city-screen .city-warehouse-photo-scene [class*="border-amber"],
 #root .dp-city-screen .city-warehouse-photo-scene [class*="bg-amber"],
 #root .dp-city-screen .city-warehouse-photo-scene [class*="text-amber"] {
-  color: #e3e6e7 !important;
+  
   border-color: var(--dp-city-edge) !important;
 }
 #root .dp-city-screen .city-hospital-photo-scene [class*="bg-[#"],
@@ -2911,7 +2911,7 @@ html, body, #root {
   .dp-magnet-editor,
   [role="dialog"]
 ) {
-  color: var(--dp-window-ink) !important;
+  
   background:
     linear-gradient(var(--dp-window-photo-overlay), var(--dp-window-photo-overlay)),
     var(--dp-window-photo) center / cover no-repeat !important;
@@ -2945,7 +2945,7 @@ html, body, #root {
   [class*="bg-emerald"], [class*="bg-green"], [class*="bg-lime"],
   [class*="bg-stone"], [class*="bg-yellow-"], [class*="bg-[#"]
 ) {
-  color: var(--dp-window-ink) !important;
+  
   background-color: rgba(20, 24, 28, .88) !important;
   background-image: none !important;
   border-color: var(--dp-window-edge) !important;
@@ -2978,7 +2978,7 @@ html, body, #root {
   [class*="text-emerald"], [class*="text-green"], [class*="text-lime"],
   [class*="text-stone"]
 ) {
-  color: #d9dfe2 !important;
+  
 }
 
 /* Replace brass/olive outlines and brown shadows with a consistent silver edge. */
@@ -3047,7 +3047,7 @@ html, body, #root {
   .dp-magnet-editor,
   [role="dialog"]
 ) {
-  color: var(--dp-window-ink) !important;
+  
   border-color: var(--dp-window-edge) !important;
   background:
     linear-gradient(rgba(8, 11, 14, .66), rgba(8, 11, 14, .72)),
@@ -3069,14 +3069,14 @@ html, body, #root {
 #root .dp-inventory-screen .inventory-content,
 #root .dp-inventory-screen .inventory-item-navigation {
   background: rgba(12, 16, 19, .54) !important;
-  color: var(--dp-window-ink) !important;
+  
   border-color: var(--dp-window-edge) !important;
 }
 #root .dp-inventory-screen .inventory-category-tile,
 #root .dp-inventory-screen .inventory-subcategory-chip,
 #root .dp-inventory-screen .inventory-content :is(section,article),
 #root .dp-inventory-screen .inventory-content :is(button,[class*="rounded-xl"][class*="border"],[class*="rounded-lg"][class*="border"]) {
-  color: var(--dp-window-ink) !important;
+  
   background: var(--dp-window-card) !important;
   border-color: var(--dp-window-edge) !important;
   box-shadow: inset 0 1px rgba(255,255,255,.035) !important;
@@ -3090,7 +3090,7 @@ html, body, #root {
   border-color: var(--dp-window-edge) !important;
 }
 #root .dp-inventory-screen :is(input,select,textarea) {
-  color: var(--dp-window-ink) !important;
+  
   background: rgba(7, 10, 13, .88) !important;
   border-color: var(--dp-window-edge) !important;
 }
@@ -3103,13 +3103,13 @@ html, body, #root {
   border: 1px solid var(--dp-window-edge) !important;
 }
 #root .dp-home-screen .home-egypt-panel :is(header,.rpg-window-header) {
-  color: var(--dp-window-ink) !important;
+  
   background: rgba(25, 30, 34, .88) !important;
   background-image: none !important;
   border-color: var(--dp-window-edge) !important;
 }
 #root .dp-home-screen :is(.home-egypt-panel,.home-gallery-window) :is(button,[role="button"]) {
-  color: var(--dp-window-ink) !important;
+  
   background: var(--dp-window-card-soft) !important;
   background-image: none !important;
   border-color: var(--dp-window-edge) !important;
@@ -3118,12 +3118,12 @@ html, body, #root {
   --dp-home-ui-edge: var(--dp-window-edge);
 }
 #root .dp-home-screen > div.absolute.bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] button {
-  color: var(--dp-window-ink) !important;
+  
   background: rgba(22, 27, 31, .90) !important;
   border-color: var(--dp-window-edge) !important;
 }
 #root .dp-home-screen .home-egypt-panel :is(h1,h2,h3,h4,p,span,strong,small,label) {
-  color: var(--dp-window-ink) !important;
+  
 }
 
 /* Normalize old palette classes inside every actual window, including dialogs nested
@@ -3142,7 +3142,7 @@ html, body, #root {
   [class*="bg-stone"],[class*="bg-cyan"],[class*="bg-teal"],
   [class*="bg-[#"],[class*="bg-[linear-gradient"]
 ) {
-  color: var(--dp-window-ink) !important;
+  
   background-color: var(--dp-window-card) !important;
   background-image: none !important;
   border-color: var(--dp-window-edge) !important;
@@ -3160,7 +3160,7 @@ html, body, #root {
   [class*="text-emerald"],[class*="text-green"],[class*="text-lime"],
   [class*="text-stone"],[class*="text-cyan"],[class*="text-teal"]
 ) {
-  color: #d9dfe2 !important;
+  
 }
 #root :is(
   .inventory-modal-window,.dp-inventory-screen [role="dialog"],
@@ -3187,7 +3187,7 @@ html, body, #root {
   .city-detail-window,.city-chat-window,.amber-workshop-panel,
   .bunker-dialog,.rpg-window,.panel-window,.dp-window-photo-surface
 ) :is(header,[class*="bg-gradient"],[class*="from-[#"],[class*="via-[#"],[class*="to-[#"]) {
-  color: var(--dp-window-ink) !important;
+  
   background-color: rgba(23, 28, 32, .90) !important;
   background-image: none !important;
   border-color: var(--dp-window-edge) !important;
@@ -3203,7 +3203,7 @@ html, body, #root {
 }
 #root .dp-loading-screen,
 #root .dp-cloud-loading {
-  color: var(--dp-window-ink) !important;
+  
   border: 0 !important;
   background:
     linear-gradient(rgba(8,11,14,.58),rgba(8,11,14,.70)),
@@ -3228,23 +3228,23 @@ html, body, #root {
     var(--dp-window-photo) center / cover no-repeat !important;
 }
 #root .detector-result-window {
-  color: var(--dp-window-ink) !important;
+  
   background:
     linear-gradient(rgba(8,11,14,.52),rgba(8,11,14,.66)),
     var(--dp-window-photo) center / cover no-repeat !important;
   border: 1px solid var(--dp-window-edge) !important;
 }
 #root .detector-result-window :is(button,[class*="rounded-lg"][class*="bg-white"]) {
-  color: var(--dp-window-ink) !important;
+  
   border-color: var(--dp-window-edge) !important;
 }
 #root .detector-result-window :is([class*="bg-amber"],[class*="bg-emerald"],[class*="bg-green"],[class*="bg-yellow"],[class*="bg-orange"]) {
-  color: var(--dp-window-ink) !important;
+  
   background: rgba(25,30,34,.88) !important;
   border-color: var(--dp-window-edge) !important;
 }
 #root .detector-result-window :is([class*="text-amber"],[class*="text-emerald"],[class*="text-green"],[class*="text-yellow"],[class*="text-orange"]) {
-  color: #dce1e4 !important;
+  
 }
 #root .detector-result-window :is([class*="border-amber"],[class*="border-emerald"],[class*="border-green"],[class*="border-yellow"],[class*="border-orange"]) {
   border-color: var(--dp-window-edge) !important;
@@ -3277,7 +3277,7 @@ html, body, #root {
 /* RESTAURANT TASK WINDOWS — use the same full-surface photo/graphite kit as
    the rest of the game. This replaces the old cream parchment/brown styling. */
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window {
-  color: var(--dp-window-ink, #e5e8e9) !important;
+  
   border: 1px solid var(--dp-window-edge, rgba(202,208,211,.42)) !important;
   background:
     linear-gradient(rgba(8,11,14,.70),rgba(8,11,14,.80)),
@@ -3285,25 +3285,25 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,255,255,.07), 0 16px 42px rgba(0,0,0,.55) !important;
 }
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window > div:first-child {
-  color: #edf0f1 !important;
+  
   background: rgba(19,24,28,.90) !important;
   border-bottom: 1px solid var(--dp-window-edge, rgba(202,208,211,.32)) !important;
 }
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window :is(h3,p,b,span,label) {
-  color: #e2e6e8 !important;
+  
   text-shadow: none !important;
 }
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window :is(input,textarea) {
-  color: #f0f2f3 !important;
+  
   background: rgba(7,11,14,.78) !important;
   border-color: rgba(190,198,201,.35) !important;
 }
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window textarea::placeholder,
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window input::placeholder {
-  color: #aeb7bc !important;
+  
 }
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window :is(article,button) {
-  color: #e7eaec !important;
+  
   border-color: rgba(190,198,201,.34) !important;
   background: rgba(27,33,38,.88) !important;
 }
@@ -3314,7 +3314,7 @@ html, body, #root {
 /* BUNKER — remove legacy brown/olive/green skins from every dialogue surface,
    card, tab and action while preserving the bunker photograph and layout. */
 #root .bunker-scene .bunker-dialog {
-  color: #e5e8ea !important;
+  
   border: 1px solid var(--dp-window-edge, rgba(202,208,211,.42)) !important;
   background:
     linear-gradient(rgba(8,11,14,.66),rgba(8,11,14,.78)),
@@ -3322,12 +3322,12 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,255,255,.07), 0 18px 48px rgba(0,0,0,.58) !important;
 }
 #root .bunker-scene .bunker-dialog-topbar {
-  color: #edf0f1 !important;
+  
   background: rgba(19,24,28,.94) !important;
   border-bottom: 1px solid var(--dp-window-edge, rgba(202,208,211,.32)) !important;
 }
 #root .bunker-scene .bunker-dialog-content {
-  color: #e2e6e8 !important;
+  
   background: rgba(8,12,15,.24) !important;
 }
 #root .bunker-scene .bunker-dialog :is(
@@ -3335,7 +3335,7 @@ html, body, #root {
   [class*="bg-amber"],[class*="bg-yellow"],[class*="bg-orange"],
   [class*="bg-stone"],[class*="bg-[#"],[class*="bg-[linear-gradient"]
 ) {
-  color: #e2e6e8 !important;
+  
   background: rgba(25,31,36,.88) !important;
   background-image: none !important;
   border-color: rgba(190,198,201,.34) !important;
@@ -3344,18 +3344,18 @@ html, body, #root {
   [class*="text-emerald"],[class*="text-green"],[class*="text-lime"],
   [class*="text-amber"],[class*="text-yellow"],[class*="text-orange"],
   [class*="text-teal"]
-) { color: #d6dde1 !important; }
+) {  }
 #root .bunker-scene .bunker-dialog :is(
   [class*="border-emerald"],[class*="border-green"],[class*="border-lime"],
   [class*="border-amber"],[class*="border-yellow"],[class*="border-orange"],
   [class*="border-teal"]
 ) { border-color: rgba(190,198,201,.34) !important; }
 #root .bunker-scene .bunker-dialog :is(button,[role="button"]) {
-  color: #e8ecee !important;
+  
   border-color: rgba(190,198,201,.38) !important;
 }
 #root .bunker-scene .bunker-dialog :is(input,select,textarea) {
-  color: #edf0f1 !important;
+  
   background: rgba(7,11,14,.88) !important;
   border-color: rgba(190,198,201,.38) !important;
 }
@@ -3364,12 +3364,12 @@ html, body, #root {
 }
 
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window .rounded-lg.border {
-  color: #e2e6e8 !important;
+  
   background: rgba(25,31,36,.86) !important;
   border-color: rgba(190,198,201,.32) !important;
 }
 #root .dp-city-screen .city-restaurant-photo-scene .restaurant-task-window .rounded-lg.border :is(b,p,span) {
-  color: #e2e6e8 !important;
+  
 }
 
 
@@ -3523,7 +3523,7 @@ html, body, #root {
   backdrop-filter: blur(3px);
 }
 #root .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10 {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
   border-color: var(--dp-window-edge, rgba(198,207,212,.42)) !important;
   background:
     linear-gradient(rgba(8,11,14,.58),rgba(8,11,14,.68)),
@@ -3531,19 +3531,19 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,255,255,.08), 0 18px 60px rgba(0,0,0,.72) !important;
 }
 #root .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10 > header {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
   background: rgba(19,24,28,.90) !important;
   border-color: var(--dp-window-edge, rgba(198,207,212,.32)) !important;
 }
 #root .city-universal-store-photo-scene .universal-store-screen > div.relative.z-10 :is(h2,h3,p,span) {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
 }
 
 
 /* Restore the shared photo-window kit on the Central Market dialogue panels.
    The full-screen market photograph remains a separate, untouched scene layer. */
 #root .market-trading-screen [data-market-bubble] {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
   border-color: var(--dp-window-edge, rgba(198,207,212,.42)) !important;
   background:
     linear-gradient(rgba(8,11,14,.56),rgba(8,11,14,.66)),
@@ -3551,19 +3551,19 @@ html, body, #root {
   box-shadow: inset 0 1px rgba(255,255,255,.08), 0 12px 32px rgba(0,0,0,.5) !important;
 }
 #root .market-trading-screen [data-market-bubble="buyer"] > div:first-child {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
   border-color: var(--dp-window-edge, rgba(198,207,212,.34)) !important;
   background: rgba(18,22,26,.78) !important;
 }
 #root .market-trading-screen [data-market-bubble="buyer"] :is(span,p) {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
   text-shadow: 0 1px 3px rgba(0,0,0,.8) !important;
 }
 #root .market-trading-screen [data-market-bubble="buyer"] img {
   border-color: var(--dp-window-edge, rgba(198,207,212,.42)) !important;
 }
 #root .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
   border-color: var(--dp-window-edge, rgba(198,207,212,.42)) !important;
   background:
     linear-gradient(rgba(8,11,14,.58),rgba(8,11,14,.70)),
@@ -3574,10 +3574,10 @@ html, body, #root {
   border-color: var(--dp-window-edge, rgba(198,207,212,.32)) !important;
 }
 #root .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div :is(h1,h2,h3,b,label) {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
 }
 #root .city-universal-store-photo-scene .universal-store-screen > button.relative.z-10 {
-  color: var(--dp-window-ink, #e5e9eb) !important;
+  
   border-color: var(--dp-window-edge, rgba(198,207,212,.42)) !important;
   background:
     linear-gradient(rgba(8,11,14,.58),rgba(8,11,14,.68)),
@@ -3613,7 +3613,7 @@ html, body, #root {
   .market-trading-screen [data-market-bubble],
   .market-trading-screen > div.absolute.inset-x-0.bottom-0 > div
 ) {
-  color: var(--dp-ui-ink) !important;
+  
   border-color: var(--dp-ui-edge) !important;
   background-color: #171615 !important;
   background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
@@ -3642,7 +3642,7 @@ html, body, #root {
   [class*="rounded-xl"][class*="border"],
   [class*="rounded-2xl"][class*="border"]
 ) {
-  color: var(--dp-ui-ink) !important;
+  
   border-color: var(--dp-ui-edge) !important;
   background-color: #171615 !important;
   background-image: var(--dp-ui-photo-overlay), var(--dp-ui-surface-photo) !important;
@@ -3668,7 +3668,7 @@ html, body, #root {
   .map-toolbar-button, .map-toolbar-icon, .map-dialog-primary, .map-dialog-secondary),
 #root .city-location-marker > span,
 #root .region-place-label {
-  color: var(--dp-ui-ink) !important;
+  
   border-color: var(--dp-ui-edge) !important;
   background-color: #171615 !important;
   background-image: linear-gradient(rgba(12,13,13,.48),rgba(12,13,13,.58)), var(--dp-ui-surface-photo) !important;
@@ -3711,7 +3711,7 @@ html, body, #root {
 /* City location names: photo-backed labels, not the old brown plaques. */
 #root .city-location-marker,
 #root .city-location-marker > span {
-  color: var(--dp-ui-ink) !important;
+  
   border-color: var(--dp-ui-edge) !important;
   text-shadow: 0 1px 3px rgba(0,0,0,.9) !important;
 }
@@ -3722,7 +3722,7 @@ html, body, #root {
 /* The initial loading state uses the same photo material, not the obsolete
    brown/grey metallic gradients. It is a UI surface, not location artwork. */
 #root .dp-loading-screen {
-  color: var(--dp-ui-ink) !important;
+  
   background-color: #171615 !important;
   background-image: linear-gradient(rgba(10,11,11,.54),rgba(10,11,11,.62)), var(--dp-ui-surface-photo) !important;
   background-position: center !important;
@@ -3734,14 +3734,14 @@ html, body, #root {
 /* The top information strip alone keeps its neutral-grey surface.
    Its controls still use the shared photo texture like all other buttons. */
 #root .dp-game-statusbar {
-  color: #edf0f2 !important;
+  
   border-color: rgba(190, 199, 205, .62) !important;
   background: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
   background-image: linear-gradient(180deg, rgba(103,112,119,.98), rgba(43,50,56,.98)) !important;
   box-shadow: 0 5px 18px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.18) !important;
 }
 #root .dp-game-statusbar :is(button, [role="button"]) {
-  color: var(--dp-ui-ink) !important;
+  
   border-color: var(--dp-ui-edge) !important;
   background-color: #171615 !important;
   background-image: linear-gradient(rgba(12,13,13,.48),rgba(12,13,13,.58)), var(--dp-ui-surface-photo) !important;
@@ -3796,7 +3796,7 @@ html, body, #root {
   .dp-admin-modal > div, .dp-magnet-editor > div,
   .dp-chapel-discovery .rpg-window, .dp-fishing-screen .panel-window
 ) {
-  color: var(--dp-ui-ink) !important;
+  
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
@@ -3822,7 +3822,7 @@ html, body, #root {
   .inventory-section-heading, .inventory-item-card, .inventory-filter-chip,
   [data-market-bubble]
 ) {
-  color: var(--dp-ui-ink) !important;
+  
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
@@ -3846,7 +3846,7 @@ html, body, #root {
 ) button:not([class*="bg-transparent"]):not(.absolute.inset-0),
 #root :is(.map-toolbar-button, .map-toolbar-icon, .map-dialog-primary,
   .map-dialog-secondary, .city-location-marker > span, .region-place-label) {
-  color: var(--dp-ui-ink) !important;
+  
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
@@ -3864,7 +3864,7 @@ html, body, #root {
   .inventory-section-heading, .inventory-item-card,
   .inventory-filter-chip
 ) {
-  color: var(--dp-ui-ink) !important;
+  
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
@@ -3879,7 +3879,7 @@ html, body, #root {
 #root .universal-store-screen [class*="rounded-2xl"][class*="border"],
 #root .amber-banyky-screen header > div,
 #root .amber-banyky-screen [class*="min-w-"][class*="rounded-xl"][class*="border"] {
-  color: var(--dp-ui-ink) !important;
+  
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
@@ -3894,7 +3894,7 @@ html, body, #root {
   .inventory-modal-window, .journal-modal-window, .quest-modal-window,
   .amber-workshop-panel, .city-chat-window
 ) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
-  color: var(--dp-ui-ink) !important;
+  
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
   background-position: center !important;
@@ -3904,14 +3904,14 @@ html, body, #root {
 
 /* The top status strip remains neutral grey. Its controls use the shared photo. */
 #root .dp-game-statusbar {
-  color: #edf0f2 !important;
+  
   border-color: rgba(190,199,205,.62) !important;
   background: linear-gradient(180deg,rgba(103,112,119,.98),rgba(43,50,56,.98)) !important;
   background-image: linear-gradient(180deg,rgba(103,112,119,.98),rgba(43,50,56,.98)) !important;
   box-shadow: 0 5px 18px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.18) !important;
 }
 #root .dp-game-statusbar :is(button,[role="button"]) {
-  color: var(--dp-ui-ink) !important;
+  
   border-color: var(--dp-ui-edge) !important;
   background-color: transparent !important;
   background-image: var(--dp-ui-photo) !important;
@@ -3961,7 +3961,7 @@ html, body, #root {
   .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
   .title-menu-panel, .dp-game-statusbar
 ) {
-  font-family: "Caveat", cursive;
+  
 }
 #root :is(
   .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
@@ -3969,6 +3969,6 @@ html, body, #root {
   .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
   .title-menu-panel
 ) :is(h1,h2,h3,h4) {
-  font-family: "Caveat", cursive;
+  
 }
 
