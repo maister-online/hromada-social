@@ -104,7 +104,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
                 {idCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {idCopied ? 'ID СКОПІЙОВАНО' : 'СКОПІЮВАТИ ID'}
               </button>
-              <p className="dp-explanatory-copy" className="mt-2 text-[10px] leading-relaxed text-emerald-100/65">Цей ID належить лише твоєму акаунту. Збережи його — він допоможе знайти саме твій профіль.</p>
+              <p className="dp-explanatory-copy mt-2 text-[10px] leading-relaxed text-emerald-100/65">Цей ID належить лише твоєму акаунту. Збережи його — він допоможе знайти саме твій профіль.</p>
             </div>
             <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
               <div className="mb-2 text-[10px] font-black tracking-wider text-white/55">СПОСОБИ ВХОДУ ТА ЗАХИСТ ПРОГРЕСУ</div>
@@ -122,7 +122,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
                 {signingOut ? 'ЗБЕРЕЖЕННЯ ТА ВИХІД…' : 'ЗМІНИТИ АКАУНТ / ВИЙТИ'}
               </button>
               {accountMessage && <p className="dp-explanatory-copy" role="status" className="mt-2 text-[11px] leading-relaxed text-emerald-200">{accountMessage}</p>}
-              {!googleLinked && !facebookLinked && user.isAnonymous && <p className="dp-explanatory-copy" className="mt-2 text-[10px] leading-relaxed text-amber-100/70">Поки акаунт гостьовий, прогрес може загубитися після очищення даних браузера або зміни пристрою.</p>}
+              {!googleLinked && !facebookLinked && user.isAnonymous && <p className="dp-explanatory-copy mt-2 text-[10px] leading-relaxed text-amber-100/70">Поки акаунт гостьовий, прогрес може загубитися після очищення даних браузера або зміни пристрою.</p>}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-emerald-200/80">
               <span className="rounded-full bg-emerald-400/10 px-2 py-1">Рівень {gameState.level}</span>
@@ -169,7 +169,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({ user, di
               <div className="rounded-xl border border-white/10 bg-white/[.04] p-4">
                 <div className="mb-3 flex items-center justify-between text-sm"><span className="font-bold">Дослідження Полісся</span><span className="text-emerald-300">{discoveredCount} видів</span></div>
                 <div className="h-2 overflow-hidden rounded-full bg-black/50"><div className="h-full bg-emerald-400" style={{ width: Math.min(100, discoveredCount / FISH_SPECIES.length * 100) + '%' }} /></div>
-                <p className="dp-explanatory-copy" className="mt-2 text-[11px] text-white/45">Відкриті види фауни та аномальних мутантів</p>
+                <p className="dp-explanatory-copy mt-2 text-[11px] text-white/45">Відкриті види фауни та аномальних мутантів</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[.04] p-4">
                 <div className="text-xs font-bold text-white/70">Ігровий результат</div>
