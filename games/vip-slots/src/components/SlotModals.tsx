@@ -65,7 +65,7 @@ export const PaytableModal: React.FC<{
       }
       onClose={onClose}
     >
-      <p className="text-sm text-stone-300 leading-relaxed">
+      <p className="dp-explanatory-copy text-sm text-stone-300 leading-relaxed">
         {isAztec
           ? `Виплати нараховуються зліва направо за ${linesCount} активними лініями (доступно 1–21). Символ Вайлд (Золотий Ідол) на барабанах 2, 3 і 4 замінює будь-який базовий символ та подвоює виграш лінії (×2). 2–5 Вогняних Птахів (Скатер) дарують 10/15/20/25 фріспінів відповідно. Виграш можна подвоїти лише один раз: після перемоги або нічиєї його треба забрати, після програшу спроба завершується.`
           : `Активно ${linesCount} ліній (вибір 1, 3, 5, 7 або 9) із двостороннім підрахунком (зліва направо та справа наліво). Вайлд (Маска Тотему) замінює символи, крім Логотипу та Мавпи. 3+ Мавпи відкривають бонус із 5 мотузками. При загальній ставці від ${MONKEY_HELMET_MIN_TOTAL_BET} грн мавпа отримує захисну каску!`}
@@ -88,11 +88,11 @@ export const PaytableModal: React.FC<{
               <div className="min-w-0 flex-1">
                 <div className="font-semibold text-sm text-amber-200 truncate">{sym.nameUk}</div>
                 {sym.isBonus ? (
-                  <p className="mt-1 text-xs text-emerald-300">
+                  <p className="dp-explanatory-copy mt-1 text-xs text-emerald-300">
                     3+ символи запускають інтерактивний бонусний раунд
                   </p>
                 ) : 'isВайлд' in sym && sym.isВайлд && payouts[3] === 0 ? (
-                  <p className="mt-1 text-xs text-amber-300/90">
+                  <p className="dp-explanatory-copy mt-1 text-xs text-amber-300/90">
                     Замінює символи на барабанах 2–4 та множить виграш лінії на ×2
                   </p>
                 ) : (
@@ -184,7 +184,7 @@ export const HelpAndMathModal: React.FC<{
         <div className="space-y-4 text-sm text-stone-300 leading-relaxed">
           <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
             <h3 className="font-display text-base font-bold text-amber-300">Піраміди (1–21 ліній)</h3>
-            <ul className="mt-2 list-disc pl-5 space-y-1">
+            <ul className="dp-explanatory-copy mt-2 list-disc pl-5 space-y-1">
               <li>Класична сітка 5×3 з налаштуванням ліній (1–21) і виплатами зліва направо.</li>
               <li>Вайлд (Золотий Ідол) випадає на барабанах 2, 3, 4 і подвоює виплату лінії (×2).</li>
               <li>2/3/4/5 Скатер (Вогняний Птах) дарують відповідно 10/15/20/25 фріспінів із Бонусним Барабаном множників (×2..×5).</li>
@@ -195,7 +195,7 @@ export const HelpAndMathModal: React.FC<{
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
             <h3 className="font-display text-base font-bold text-emerald-300">Шалена мавпа (1/3/5/7/9 ліній)</h3>
-            <ul className="mt-2 list-disc pl-5 space-y-1">
+            <ul className="dp-explanatory-copy mt-2 list-disc pl-5 space-y-1">
               <li>Двосторонній підрахунок комбінацій (від 1-го та від 5-го барабана).</li>
               <li>3+ Мавпи запускають бонус «5 мотузок» (вибір кліком або кнопками 1 / 3 / 5 / 7 / 9). Ставка від 45 грн дає захисну каску проти першого падіння кокоса, цеглини чи ковадла.</li>
               <li>Пройшовши всі 5 мотузок, гравець потрапляє у Супербонус з двома таємними кам’яними табличками «?» (вибір 3 або 7 ліній): за однією приховано великий скарб (×35..×100), за іншою — Череп (виграш із мотузок при цьому повністю зберігається).</li>
@@ -210,7 +210,7 @@ export const HelpAndMathModal: React.FC<{
             <h3 className="font-display text-base font-bold text-amber-300">
               Головний джекпот «Дикого Полісся»
             </h3>
-            <p className="mt-1 text-xs sm:text-sm text-stone-200">
+            <p className="dp-explanatory-copy mt-1 text-xs sm:text-sm text-stone-200">
               Для обох автоматів діє один спільний накопичувальний банк. Частина кожної платної ставки додається до джекпоту. Після виграшу банк повертається до початкового фонду.
             </p>
           </div>
@@ -236,7 +236,7 @@ export const HelpAndMathModal: React.FC<{
             </table>
           </div>
 
-          <p className="text-xs text-stone-400">
+          <p className="dp-explanatory-copy text-xs text-stone-400">
             Наразі активний один спільний банк. Точну ймовірність виграшу узгодимо окремо з математикою гри; показник у цій таблиці поки не є остаточним.
           </p>
         </div>
@@ -244,7 +244,7 @@ export const HelpAndMathModal: React.FC<{
 
       {tab === 'math' && (
         <div className="space-y-4">
-          <p className="text-xs text-stone-400">
+          <p className="dp-explanatory-copy text-xs text-stone-400">
             Документована математична реконструкція, перевірена реальною симуляцією по 1 000 000 незалежних спінів для кожного автомата.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -287,14 +287,14 @@ export const HelpAndMathModal: React.FC<{
           <p>
             Усі фінансові операції проходять через абстракцію <code className="text-amber-300">Підключення гаманця</code> (<code className="text-stone-400">src/wallet/Підключення гаманця.ts</code>).
           </p>
-          <ul className="list-disc pl-5 space-y-1">
+          <ul className="dp-explanatory-copy list-disc pl-5 space-y-1">
             <li><strong className="text-stone-100">getBalance()</strong> — отримання поточного балансу гравця;</li>
             <li><strong className="text-stone-100">debitStake()</strong> — атомарне списання ставки з idempotencyKey;</li>
             <li><strong className="text-stone-100">creditWin()</strong> — нарахування виграшу після спіну, бонусу, джекпоту або ризик-гри;</li>
             <li><strong className="text-stone-100">refundOnError()</strong> — повернення ставки при технічному збої;</li>
             <li><strong className="text-stone-100">getHistory()</strong> — журнал операцій.</li>
           </ul>
-          <p className="text-xs text-emerald-300/90">
+          <p className="dp-explanatory-copy text-xs text-emerald-300/90">
             Наразі працює автономний демонстраційний режим. Детальна інструкція серверної інтеграції описана в файлі docs/WALLET_INTEGRATION.md.
           </p>
         </div>
