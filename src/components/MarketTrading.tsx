@@ -12,7 +12,7 @@ type Props = {
   onSellLoot: (uid: string, finalPrice?: number) => void;
   onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onSellAmberRaw: (fraction: AmberFractionId, weightG: number, finalPrice?: number) => boolean;
-  onSellAllMarketGoods: () => boolean;
+  onSellAllMarketGoods: (category?: 'fish' | 'wildlife' | 'amber' | 'loot') => boolean;
   onBuyMarketLoot: (itemId: string, price: number) => boolean;
   onUpdateThiefDailyStock: (date: string, stock: { itemId: string; price: number }[]) => void;
   onClose: () => void;
@@ -415,11 +415,10 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
             showGoods ? <div className="space-y-2">
               {(() => {
                 const categoryDefs = [
-                  { id: 'Риба', label: 'Риба', icon: '51_fishing_tab.webp', matches: (item: typeof goods[number]) => item.kind === 'fish' && item.category === 'Риба' },
-                  { id: 'Сирий бурштин', label: 'Сирі бурштинові знахідки', icon: '53_finds_tab.webp', matches: (item: typeof goods[number]) => item.kind === 'amberRaw' },
-                  { id: 'Предмети', label: 'Предмети та знахідки металошукачем', icon: '53_finds_tab.webp', matches: (item: typeof goods[number]) => item.kind === 'loot' },
-                  { id: 'Раки та живність', label: 'Раки та живність', icon: '55_misc_tab.webp', matches: (item: typeof goods[number]) => item.category === 'Раки та живність' },
-                  { id: 'Знахідки', label: 'Інші знахідки', icon: '53_finds_tab.webp', matches: (item: typeof goods[number]) => item.category === 'Знахідки' || item.category === 'Артефакти' },
+                  { id: 'fish', label: 'Уся риба', icon: '51_fishing_tab.webp', matches: (item: typeof goods[number]) => item.kind === 'fish' },
+                  { id: 'wildlife', label: 'Раки та вся живність', icon: '55_misc_tab.webp', matches: (item: typeof goods[number]) => item.kind === 'wildlife' },
+                  { id: 'amber', label: 'Увесь сирий бурштин', icon: '53_finds_tab.webp', matches: (item: typeof goods[number]) => item.kind === 'amberRaw' },
+                  { id: 'loot', label: 'Усі предмети та знахідки', icon: '53_finds_tab.webp', matches: (item: typeof goods[number]) => item.kind === 'loot' },
                 ];
                 const countFor = (group: typeof categoryDefs[number]) => goods.filter(group.matches).reduce((sum, item) => sum + (item.quantity ?? 1), 0);
                 const selectedGroup = categoryDefs.find(group => group.id === goodsCategory);
@@ -452,6 +451,13 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
                     <b className="text-xs text-amber-100">{selectedGroup?.label ?? goodsCategory}</b>
                     <button type="button" onClick={() => { setGoodsCategory(''); setBulkConfirmCategory(null); }} className="rounded-lg border border-white/20 px-3 py-1.5 text-[10px] font-bold text-white">← Категорії</button>
                   </div>
+                  {selectedGroup && countFor(selectedGroup) > 0 && <div className="rounded-xl border border-emerald-300/30 bg-emerald-300/[.08] p-2.5">
+                    <div className="mb-2 flex items-center justify-between gap-2 text-[10px]"><span className="font-bold text-emerald-100">У категорії · {countFor(selectedGroup)} од.</span><b className="text-emerald-200">₴ {visibleGoods.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0).toLocaleString('uk-UA')}</b></div>
+                    {bulkConfirmCategory === selectedGroup.id ? <div className="grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => { const ok = onSellAllMarketGoods(selectedGroup.id as 'fish' | 'wildlife' | 'amber' | 'loot'); setBulkConfirmCategory(null); setStatus(ok ? 'Усю категорію продано.' : 'Не вдалося продати: товарів більше немає.'); setGoodsCategory(''); }} className="rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black">Підтвердити оптовий продаж</button>
+                      <button type="button" onClick={() => setBulkConfirmCategory(null)} className="rounded-lg border border-white/20 px-3 py-2 text-[10px] font-bold">Скасувати</button>
+                    </div> : <button type="button" onClick={() => setBulkConfirmCategory(selectedGroup.id)} className="w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black">Продати всю категорію · ₴ {visibleGoods.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0).toLocaleString('uk-UA')}</button>}
+                  </div>}
                   <div className="max-h-[22dvh] space-y-1.5 overflow-y-auto">
                     {visibleGoods.length ? visibleGoods.map(item => <button key={item.kind + ':' + item.uid} type="button" onClick={() => chooseItem(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-100/15 bg-white/[.06] px-3 py-2 text-left hover:bg-amber-200/10"><span className="min-w-0"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-white/55">{item.detail}</small></span><b className="shrink-0 text-xs text-amber-200">₴ {item.price}</b></button>) : <p className="dp-explanatory-copy p-3 text-center text-xs text-white/60">У цій категорії зараз немає товарів.</p>}
                   </div>
