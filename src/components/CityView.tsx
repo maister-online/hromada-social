@@ -8,6 +8,7 @@ import type { SaveState } from '../game/types';
 import { AMBER_CURRENCY_UAH } from '../game/amberEconomy';
 import { LOOT_MAP } from '../game/data';
 import { getAmberPawnshopStory, getPawnshopStory } from '../game/pawnshopStories';
+import { getPawnshopOfferPrice } from '../game/pawnshopPricing';
 import { getRestaurantDayKey, getRestaurantTasks, getRestaurantTaskMatches } from '../game/restaurantTasks';
 import { MapPin, X } from 'lucide-react';
 
@@ -547,10 +548,10 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 const eligibleLoot = (gameState.foundLoot ?? [])
                   .map((entry) => ({ entry, item: LOOT_MAP[entry.itemId] }))
                   .filter((row) => row.item && (row.item.rarity === 'epic' || row.item.rarity === 'legendary') && row.item.category !== 'consumable' && row.entry.value > 0)
-                  .map((row) => ({ kind: 'loot' as const, uid: row.entry.uid, name: row.item!.name, rarity: row.item!.rarity, weight: row.item!.weightKg, price: row.entry.value }));
+                  .map((row) => ({ kind: 'loot' as const, uid: row.entry.uid, name: row.item!.name, rarity: row.item!.rarity, weight: row.item!.weightKg, price: getPawnshopOfferPrice(row.entry.value, row.item!.rarity === 'legendary' ? 'legendary' : 'epic') }));
                 const eligibleAmber = (gameState.amberProducts ?? [])
                   .filter((product) => product.marketValueUah > 0 && !(gameState.amberSoldProductUids ?? []).includes(product.uid))
-                  .map((product) => ({ kind: 'amber' as const, uid: product.uid, name: product.name, rarity: 'amber' as const, weight: product.weightG, price: product.marketValueUah }));
+                  .map((product) => ({ kind: 'amber' as const, uid: product.uid, name: product.name, rarity: 'amber' as const, weight: product.weightG, price: getPawnshopOfferPrice(product.marketValueUah, 'amber') }));
                 const items = [...eligibleLoot, ...eligibleAmber].sort((a, b) => b.price - a.price);
                 if (!items.length) return <div className="rounded-xl border border-amber-100/20 bg-black/25 px-3 py-5 text-center"><p className="text-sm font-bold text-white">«Поки що не маєш нічого з того, що мене цікавить»</p><p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/65">Знайди епічну або легендарну річ чи принеси готову бурштинову прикрасу.</p></div>;
                 return <div className="space-y-2">{items.map((item) => {
