@@ -103,7 +103,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     mutantBonus: 0.02,
     depthLayer: 'surface',
     speciesBonus: { chub: 1.45, chub_dwarf: 1.35, ide: 1.35, asp: 1.3, rudd: 1.25, grayling: 1.25, brown_trout: 1.2 },
-    description: 'Поверхнева жива приманка на головня, жереха, краснопірку та харіуса.',
+    description: 'Поверхнева наживка на головня, жереха, краснопірку та харіуса.',
   },
   {
     id: 'cricket',
@@ -118,7 +118,7 @@ export const BAITS_CATALOG: BaitDef[] = [
   },
   {
     id: 'fly',
-    name: 'Муха жива',
+    name: 'Муха',
     category: 'natural',
     pricePerPack: 45,
     packSize: 16,
@@ -162,11 +162,11 @@ export const BAITS_CATALOG: BaitDef[] = [
     mutantBonus: 0.07,
     depthLayer: 'bottom',
     speciesBonus: { catfish: 1.55, catfish_bullhead: 1.4, burbot: 1.45, european_eel: 1.4, swamp_eel: 1.4, perch_river: 1.25, zander: 1.2 },
-    description: 'Живуча темна п’явка — притягує сома, великого окуня, ротана і вугра.',
+    description: 'Темна п’явка — притягує сома, великого окуня, ротана і вугра.',
   },
   {
     id: 'frog_bait',
-    name: 'Жаба жива',
+    name: 'Жаба',
     category: 'natural',
     pricePerPack: 195,
     packSize: 8,
@@ -179,7 +179,7 @@ export const BAITS_CATALOG: BaitDef[] = [
   },
   {
     id: 'minnow',
-    name: 'Маленька рибка (Живець)',
+    name: 'Маленька рибка',
     category: 'natural',
     pricePerPack: 165,
     packSize: 10,
@@ -187,7 +187,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     mutantBonus: 0.08,
     predatorBonus: 1.35,
     depthLayer: 'mid',
-    description: 'Жива верховодка чи піскар — безвідмовна наживка на щуку, судака, миня та сома.',
+    description: 'Верховодка чи піскар — безвідмовна наживка на щуку, судака, миня та сома.',
   },
   {
     id: 'crayfish_tail',
