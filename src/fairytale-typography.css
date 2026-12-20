@@ -20,6 +20,7 @@
    Жодних глобальних змін font-family, font-size чи font-weight. */
 #root :not(#root):not(svg):not(path):not(canvas):not(img):not(video) {
   text-shadow: var(--dp-text-shadow);
+  -webkit-text-stroke: .28px rgba(0, 0, 0, .82);
 }
 
 /* Поля введення та підказки. */
