@@ -8,7 +8,7 @@ import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
 
 type MainTab = 'items' | 'fish';
 type ItemGroup = 'all' | 'scrap' | 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-type FishGroup = 'all' | 'normal' | 'mutants' | 'other';
+type FishGroup = 'normal' | 'mutants' | 'other';
 
 const ITEM_GROUPS: { id: ItemGroup; label: string }[] = [
   { id: 'all', label: 'Усі знахідки' },
@@ -21,7 +21,6 @@ const ITEM_GROUPS: { id: ItemGroup; label: string }[] = [
 ];
 
 const FISH_GROUPS: { id: FishGroup; label: string }[] = [
-  { id: 'all', label: 'Усі риби' },
   { id: 'normal', label: 'Звичайні риби' },
   { id: 'mutants', label: 'Мутанти' },
   { id: 'other', label: 'Інше' },
@@ -64,7 +63,7 @@ interface Props { onClose: () => void; }
 export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
   const [mainTab, setMainTab] = useState<MainTab>('items');
   const [itemGroup, setItemGroup] = useState<ItemGroup>('all');
-  const [fishGroup, setFishGroup] = useState<FishGroup>('all');
+  const [fishGroup, setFishGroup] = useState<FishGroup>('normal');
   const [query, setQuery] = useState('');
 
   const items = useMemo(() => {
