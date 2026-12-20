@@ -8,7 +8,7 @@ const STORAGE_KEY = 'polissia-garmin-sonar-layout-v5';
 const LEGACY_STORAGE_KEYS = ['polissia-garmin-sonar-layout-v2', 'polissia-garmin-sonar-layout-v3', 'polissia-garmin-sonar-layout-v4'];
 
 type Layout = { left: number; top: number; width: number; height: number };
-type Props = { screen: ReactNode; visible?: boolean };
+type Props = { screen: ReactNode; visible?: boolean; onToggle: () => void };
 
 function defaultLayout(): Layout {
   const width = Math.min(360, Math.round(window.innerWidth * 0.92));
@@ -52,7 +52,7 @@ function readLayout(): Layout {
  * Garmin overlay is rendered in a body portal so game panels cannot move it.
  * Its initial anchor sits below the game's top navigation panel.
  */
-export function GarminSonarModel({ screen, visible = true }: Props) {
+export function GarminSonarModel({ screen, visible = true, onToggle }: Props) {
   const [layout, setLayout] = useState<Layout>(readLayout);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -269,8 +269,10 @@ export function GarminSonarModel({ screen, visible = true }: Props) {
     >
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 overflow-visible bg-transparent" />
       <div ref={screenRef} className="pointer-events-none absolute z-10 overflow-hidden rounded-[2px] bg-[#031522]">{screen}</div>
-
-
+      <button type="button" onClick={onToggle} aria-label="Згорнути ехолот" title="Згорнути ехолот"
+        className="pointer-events-auto absolute right-1 top-1 z-20 flex h-7 w-7 items-center justify-center rounded-lg border border-white/30 bg-[#071820]/90 text-white shadow-lg">
+        <span aria-hidden="true" className="text-lg leading-none">−</span>
+      </button>
     </div>,
     document.body,
   );
