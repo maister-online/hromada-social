@@ -1,9 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Caveat", cursive;
-  --font-sans: "Caveat", cursive;
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -1999,7 +1998,7 @@ html, body, #root {
 #root .bunker-dialog h1,
 #root .bunker-dialog h2 {
   color: #f0d69a !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   font-weight: 800 !important;
   letter-spacing: .035em;
   text-shadow: 0 2px 2px #000, 0 0 12px rgba(202,158,75,.2) !important;
@@ -2024,7 +2023,7 @@ html, body, #root {
 #root .egypt-profile-window button,
 #root .bunker-dialog button {
   border-color: rgba(196,155,79,.58);
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif;
+  font-family: Arial, Helvetica, sans-serif;
 }
 #root .panel-window button[class*="bg-emerald"],
 #root .egypt-profile-window button[class*="bg-emerald"],
@@ -2111,7 +2110,7 @@ html, body, #root {
   border-radius: 10px;
   color: #f0d69a !important;
   background: linear-gradient(180deg,#514027,#211a12 60%,#15110d) !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   font-size: 9px;
   font-weight: 900;
   letter-spacing: .06em;
@@ -2377,7 +2376,7 @@ html, body, #root {
 #root .bunker-dialog h1, #root .bunker-dialog h2,
 #root .city-chat-window h1, #root .city-chat-window h2 {
   color: #f4dda0 !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   letter-spacing: .025em;
   text-shadow: 0 2px 3px rgba(0,0,0,.9), 0 0 12px rgba(211,174,92,.22) !important;
 }
@@ -2392,7 +2391,7 @@ html, body, #root {
 #root .city-detail-window button {
   border-color: rgba(211,174,92,.58) !important;
   border-radius: 10px !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
 }
 #root .panel-window button[class*="bg-emerald"],
 #root .egypt-profile-window button[class*="bg-emerald"],
@@ -2467,7 +2466,7 @@ html, body, #root {
 #root .home-egypt-panel h1, #root .home-egypt-panel h2, #root .home-egypt-panel h3,
 #root .city-detail-window h1, #root .city-detail-window h2, #root .city-detail-window h3 {
   color: #f4dda0 !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   text-shadow: 0 2px 3px rgba(0,0,0,.85), 0 0 10px rgba(211,174,92,.18);
 }
 #root .panel-window button,
@@ -3253,7 +3252,7 @@ body { background: #10130f; color: var(--ui-text); }
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
 }
 #root .city-location-screen .city-detail-window header,
 #root .city-location-screen .city-detail-window [class*="bg-[#"],
@@ -3277,7 +3276,7 @@ body { background: #10130f; color: var(--ui-text); }
 #root .city-location-screen .city-detail-window span,
 #root .city-location-screen .city-detail-window button,
 #root .city-location-screen .city-detail-window div {
-  font-family: "MedievalSharp", "Palatino Linotype", Georgia, serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.8) !important;
 }
 #root .city-location-screen .city-detail-window h2 {

@@ -75,7 +75,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
         <div className="min-w-0"><div className="text-[9px] font-bold tracking-[.18em] text-amber-300/70">МАЙСТЕР · РОКИТНЕ</div><h3 className="text-sm font-black">Бурштинова майстерня</h3><p className="dp-explanatory-copy text-[10px] text-amber-100/60">1 Бурштин = {money(AMBER_CURRENCY_UAH)}</p></div>
         <button type="button" onClick={onClose} aria-label="Закрити майстерню" className="rounded-lg border border-white/15 p-2"><ArrowLeft className="h-4 w-4" /></button>
       </div>
-      {notice && <div className="shrink-0 border-b border-amber-200/10 bg-amber-300/10 px-3 py-2 text-[10px] text-amber-100">{notice}</div>}
+      {notice && <div className="dp-small-action-copy shrink-0 border-b border-amber-200/10 bg-amber-300/10 px-3 py-2 text-[10px] text-amber-100">{notice}</div>}
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
         <section className="rounded-xl border border-amber-300/20 bg-amber-300/[.06] p-3">
           <div className="flex items-center justify-between gap-2"><b className="dp-section-heading flex items-center gap-2 text-xs"><Gem className="h-4 w-4 text-amber-300" /> Обмін сирцю на валюту</b><span className="text-[10px] text-amber-200">Баланс: {formatAmberCurrency(gameState.amberShards ?? 0)} Бурштину</span></div>
@@ -113,9 +113,9 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
                 <input type="number" min="0.1" max={group.weightG} step="0.1" value={amounts[fraction] ?? String(Math.min(20, group.weightG))} onChange={event => setAmounts(previous => ({ ...previous, [fraction]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-amber-200/20 bg-black/50 px-3 text-sm font-bold text-amber-100 outline-none focus:border-amber-300" />
               </label>
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <button type="button" disabled={!validAmount} onClick={() => sell(fraction, amount)} className="rounded-lg border border-emerald-300/40 bg-emerald-400/15 px-2 py-2 text-[10px] font-black text-emerald-100 disabled:opacity-40">Продати сирець · {money(quote)}</button>
-                <button type="button" disabled={!canExchange} onClick={() => exchange(fraction, amount)} className="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(currency)}</button>
-                <button type="button" disabled={!validAmount || amount > freeCapacity} onClick={() => start(fraction, amount)} className="rounded-lg border border-amber-200/30 bg-amber-100/10 px-2 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40"><Hammer className="mr-1 inline h-3 w-3" /> Виготовити</button>
+                <button type="button" disabled={!validAmount} onClick={() => sell(fraction, amount)} className="dp-small-action-copy rounded-lg border border-emerald-300/40 bg-emerald-400/15 px-2 py-2 text-[10px] font-black text-emerald-100 disabled:opacity-40">Продати сирець · {money(quote)}</button>
+                <button type="button" disabled={!canExchange} onClick={() => exchange(fraction, amount)} className="dp-small-action-copy rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-black disabled:opacity-40">Обміняти · +{formatAmberCurrency(currency)}</button>
+                <button type="button" disabled={!validAmount || amount > freeCapacity} onClick={() => start(fraction, amount)} className="dp-small-action-copy rounded-lg border border-amber-200/30 bg-amber-100/10 px-2 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40"><Hammer className="mr-1 inline h-3 w-3" /> Виготовити</button>
               </div>
               <p className="dp-explanatory-copy mt-1 text-[9px] text-white/45">Виріб: {spec.name} · орієнтовно {money(productValue)} · робота {remaining(now + duration, now)} (20 г/год)</p>
               {validAmount && quote < AMBER_CURRENCY_UAH && <p className="dp-explanatory-copy mt-1 text-[9px] text-amber-200/80">Для обміну потрібно не менше {money(AMBER_CURRENCY_UAH)} (1 Бурштин). Ця партія: {money(quote)}.</p>}
@@ -133,7 +133,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
             return <article key={job.uid} className="rounded-xl border border-amber-200/20 bg-black/35 p-3">
               <div className="flex items-start justify-between gap-2"><div><b className="dp-section-heading text-xs">{job.productName}</b><p className="dp-explanatory-copy mt-0.5 text-[10px] text-white/55">{AMBER_FRACTION_LABELS[job.fraction]} · партія {number(job.weightG)} г</p></div><span className="shrink-0 rounded-md bg-amber-300/10 px-2 py-1 text-[9px] font-bold text-amber-200">{done ? 'Готово' : waiting ? 'У черзі' : 'В роботі'}</span></div>
               <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/60"><span className="flex items-center gap-1"><Clock3 className="h-3 w-3" />{done ? 'Можна забирати' : waiting ? `Старт через ${remaining(job.startedAt,now)}` : `Залишилось ${remaining(job.completesAt,now)}`}</span><b className="text-amber-200">{money(job.productValueUah)}</b></div>
-              {done && <button type="button" onClick={() => collect(job.uid)} className="mt-2 w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black"><PackageCheck className="mr-1 inline h-3 w-3" /> Забрати до рюкзака</button>}
+              {done && <button type="button" onClick={() => collect(job.uid)} className="dp-small-action-copy mt-2 w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black"><PackageCheck className="mr-1 inline h-3 w-3" /> Забрати до рюкзака</button>}
             </article>;
           })}
         </section>

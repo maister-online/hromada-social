@@ -20,7 +20,7 @@ html, body, #root {
 }
 body {
   color: var(--field-text);
-  font-family: "Caveat", cursive !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   -webkit-font-smoothing: antialiased;
 }
 #root * { box-sizing: border-box; }
@@ -30,7 +30,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   outline-offset: 3px;
 }
 h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
-  font-family: "Caveat", cursive !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   letter-spacing: .045em;
   text-transform: uppercase;
 }
@@ -287,7 +287,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   border: 1px solid rgba(211,170,96,.58) !important;
   border-radius: 9px !important;
   box-shadow: inset 0 1px rgba(255,238,194,.12), 0 3px 8px rgba(0,0,0,.48) !important;
-  font-family: "Caveat", cursive !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   font-weight: 700 !important;
   letter-spacing: .055em;
   text-shadow: 0 1px 3px #000;
@@ -385,7 +385,7 @@ h1, h2, h3, h4, .font-display, .game-title, .dialog-title {
   border: 1px solid rgba(218,177,103,.72) !important;
   border-radius: 9px !important;
   box-shadow: inset 0 1px rgba(255,235,190,.12),0 6px 18px rgba(0,0,0,.58) !important;
-  font-family: "Caveat", cursive !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   letter-spacing: .07em;
 }
 #root button[aria-label="Відкрити меню локації"] svg { color: #e7bf72 !important; }

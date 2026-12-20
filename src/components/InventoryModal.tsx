@@ -429,7 +429,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                           className={`rounded-lg border p-3 text-left ${active ? 'border-emerald-400/60 bg-emerald-950/40' : 'border-white/10 bg-black/20'}`}>
                           <span className="block text-xs font-bold text-slate-100">{rod.name}</span>
                           <span className="mt-1 block text-[10px] text-slate-400">{rod.typeLabel} · {rod.lengthM} м · тест {rod.testRangeLabel}</span>
-                          <span className="mt-2 block text-[10px] font-bold text-emerald-300">{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
+                          <span className="dp-small-action-copy mt-2 block text-[10px] font-bold text-emerald-300">{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
                         </button>
                       );
                     })}
@@ -684,7 +684,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       <CatalogPhoto query={f.id === 'feeder_spring' ? 'fishing spring feeder' : 'fishing cage feeder'} fallbackQueries={['fishing feeder']} alt={f.name} className="w-full h-24 rounded-lg mb-2" />
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-slate-100">{f.name}</span>
-                        <span className={`text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-slate-400'}`}>{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
+                        <span className={`dp-small-action-copy text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-slate-400'}`}>{active ? 'ВСТАНОВЛЕНО' : 'ВСТАНОВИТИ'}</span>
                       </div>
                       <div className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{f.description}</div>
                     </button>
@@ -790,7 +790,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       className={`rounded-xl border p-3 text-left disabled:opacity-40 ${active ? 'border-emerald-400/60 bg-emerald-950/40' : 'border-white/10 bg-black/20'}`}>
                       <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-slate-100">{item.name}</span><span className="text-xs font-mono-num text-amber-300">{qty} пач.</span></div>
                       <p className="dp-explanatory-copy mt-1 text-[11px] text-slate-400">{item.targetNote}</p>
-                      <span className="mt-2 block text-[10px] font-bold text-emerald-300">{active ? 'АКТИВНА НА ЦІЙ ТОЧЦІ' : 'ЗАКОРМИТИ ТОЧКУ'}</span>
+                      <span className="dp-small-action-copy mt-2 block text-[10px] font-bold text-emerald-300">{active ? 'АКТИВНА НА ЦІЙ ТОЧЦІ' : 'ЗАКОРМИТИ ТОЧКУ'}</span>
                     </button>
                   );
                 })}
