@@ -6,6 +6,7 @@ import { LootItemDef, FishSpeciesDef } from '../game/types';
 import { BAITS, LOCATIONS, LOOT_ITEMS } from '../game/data';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
+import { isBaitCompatibleWithSpecies } from '../game/fishingRules';
 
 type MainTab = 'items' | 'fish';
 type ItemGroup = 'all' | 'scrap' | 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
@@ -40,30 +41,11 @@ function getItemTypeLabel(item: LootItemDef): string {
   return 'Реліквія та знахідка';
 }
 
-const SPINNING_TARGET_SPECIES = new Set([
-  'perch_river', 'pike_river', 'asp', 'zander', 'pike_ghost', 'zander_crystal',
-  'catfish_glow', 'leviathan_polissia', 'chub', 'ide', 'sabrefish', 'monkey_goby',
-  'volga_zander', 'brown_trout', 'dace_river', 'chub_dwarf', 'round_goby',
-  'rainbow_trout', 'grayling', 'huchen', 'sun_bass', 'mutant_three_eyed_pike',
-  'mutant_black_catfish', 'mutant_electric_zander', 'mutant_ghost_fish',
-  'mutant_water_predator',
-]);
-
-function getSpeciesBaits(species: FishSpeciesDef) {
-  return BAITS.filter((bait) =>
-    species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id])
-  );
-}
-
 function getFishingMethods(species: FishSpeciesDef) {
-  const matchingBaits = getSpeciesBaits(species);
-  const naturalBaits = matchingBaits.filter((bait) => bait.category !== 'lure');
-  const lureBaits = matchingBaits.filter((bait) => bait.category === 'lure');
-  const canSpin = isFishSpecies(species) && SPINNING_TARGET_SPECIES.has(species.id);
   return {
-    float: naturalBaits,
-    feeder: species.preferredDepth === 'surface' ? [] : naturalBaits,
-    spinning: canSpin ? lureBaits : [],
+    float: BAITS.filter((bait) => isBaitCompatibleWithSpecies(species, bait, 'float')),
+    feeder: BAITS.filter((bait) => isBaitCompatibleWithSpecies(species, bait, 'bottom')),
+    spinning: BAITS.filter((bait) => isBaitCompatibleWithSpecies(species, bait, 'spinning')),
   };
 }
 
@@ -292,8 +274,26 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
                   <div className="rounded-xl border border-amber-300/20 bg-amber-950/20 p-3">
                     <h4 className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-100"><Pickaxe size={16}/> Як знайти</h4>
                     <p className="text-xs leading-relaxed text-slate-200">Цю знахідку шукають металошукачем: проскануй сигнал на пошуковій точці та розкопай позначене місце. Рідкість предмета визначає категорію випадіння; покращення рівня металошукача підвищує шанси на цінніші категорії.</p>
-                    <p className="mt-2 text-xs text-slate-300">Типи пошукових точок: старе подвір’я, стара оселя та поле. Для більшості предметів окрема прив’язка до конкретної водойми чи населеного пункту в каталозі не задана.</p>
-                    {selectedItem.id === 'mdx_treasure_map' && <p className="mt-2 text-xs text-amber-100">Для карти скарбів старе подвір’я та стара оселя мають підвищену вагу випадіння порівняно з полем.</p>}
+                    <p className="mt-2 text-xs text-slate-300">У грі точки генеруються трьох типів: старе подвір’я — 25%, стара оселя — 25%, поле — 50%. Усі типи можуть містити знахідки з цього каталогу; окремої прив’язки більшості предметів до конкретної водойми чи населеного пункту немає.</p>
+                    <div className="mt-3 space-y-2">
+                      <p className="text-xs font-semibold text-white">Шанс категорій за рівнем металошукача (після 28% порожньої ями):</p>
+                      <div className="overflow-x-auto">
+                        <table className="w-full min-w-[390px] border-collapse text-[10px] text-slate-200">
+                          <thead><tr className="border-b border-white/10 text-slate-400"><th className="px-1.5 py-1 text-left">Рівень</th><th className="px-1.5 py-1">Брухт</th><th className="px-1.5 py-1">Звич./незвич.</th><th className="px-1.5 py-1">Рідкісні</th><th className="px-1.5 py-1">Епічні</th><th className="px-1.5 py-1">Легендарні</th></tr></thead>
+                          <tbody>
+                            {[
+                              ['1', '46%', '12%', '9%', '3,5%', '1,5%'],
+                              ['2', '44%', '12,5%', '10%', '4%', '1,5%'],
+                              ['3', '42%', '13%', '11%', '4,5%', '1,5%'],
+                              ['4', '40%', '13,5%', '12%', '5%', '1,5%'],
+                              ['5', '38%', '14%', '13%', '5,5%', '1,5%'],
+                            ].map((row) => <tr key={row[0]} className="border-b border-white/5"><td className="px-1.5 py-1 font-semibold">{row[0]}</td>{row.slice(1).map((value, index) => <td key={index} className="px-1.5 py-1 text-center">{value}</td>)}</tr>)}
+                          </tbody>
+                        </table>
+                      </div>
+                      <p className="text-[11px] text-slate-400">Це шанси категорій серед усіх спроб; 28% окремо припадає на порожню яму. Усередині категорії предмети мають різну вагу випадіння, тому відсоток категорії не є особистим шансом саме цієї речі.</p>
+                    </div>
+                    {selectedItem.id === 'mdx_treasure_map' && <p className="mt-2 text-xs text-amber-100">Карта діє на одне наступне розкопування: підвищує шанси корисних категорій на 50%, не змінюючи 28% порожньої ями. На старому подвір’ї та біля старої оселі її вага у виборі предметів утричі більша, ніж на полі.</p>}
                   </div>
                   {selectedItem.containerContents?.length ? <p className="text-xs text-slate-300"><strong className="text-white">Що може бути всередині:</strong> {selectedItem.containerContents.map((id) => LOOT_ITEMS.find((item) => item.id === id)?.name ?? id).join(', ')}</p> : null}
                   {selectedItem.category === 'consumable' && selectedItem.effectLabel && <p className="rounded-lg border border-emerald-300/20 bg-emerald-950/20 p-3 text-xs text-emerald-100">{selectedItem.effectLabel}</p>}
