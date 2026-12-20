@@ -71,6 +71,37 @@ const BASE_CATCH_BITE_BONUS = 1.15;
 const BASE_CATCH_RETENTION_BONUS = 0.96;
 const BASE_CATCH_SNAG_RISK = 0.85;
 
+// Explicit targets for artificial lures: predatory and lure-taking fish only.
+// Wildlife, insects, crayfish and non-predatory forage fish are never spinning targets.
+const SPINNING_TARGET_SPECIES = new Set([
+  'perch_river',
+  'pike_river',
+  'asp',
+  'zander',
+  'pike_ghost',
+  'zander_crystal',
+  'catfish_glow',
+  'leviathan_polissia',
+  'chub',
+  'ide',
+  'sabrefish',
+  'monkey_goby',
+  'volga_zander',
+  'brown_trout',
+  'dace_river',
+  'chub_dwarf',
+  'round_goby',
+  'rainbow_trout',
+  'grayling',
+  'huchen',
+  'sun_bass',
+  'mutant_three_eyed_pike',
+  'mutant_black_catfish',
+  'mutant_electric_zander',
+  'mutant_ghost_fish',
+  'mutant_water_predator',
+]);
+
 const WEATHER_INFO: Record<
   WeatherType,
   { label: string; colorClass: string; Icon: React.ComponentType<{ className?: string }> }
@@ -655,7 +686,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       // Spinning targets predatory fish only; insects, crayfish and other wildlife
       // are caught with natural/plant/anomaly bait on float or bottom tackle.
       const methodAllowsSpecies = rigStats.isSpinningMode
-        ? bait.category === 'lure' && !isNonFishFauna
+        ? bait.category === 'lure' && !isNonFishFauna && SPINNING_TARGET_SPECIES.has(species.id)
         : bait.category !== 'lure' &&
           (!rigStats.isBottomMode || (species.preferredDepth ?? 'bottom') !== 'surface');
       return methodAllowsSpecies &&
