@@ -343,7 +343,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               <div className="inventory-category-grid grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                 {INVENTORY_GROUPS.map((group) => {
                   const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
-                  const iconSrc = `${import.meta.env.BASE_URL}icons/inventory/${group.icon}`;
+                  const iconSrc = `${import.meta.env.BASE_URL}icons/game/${group.icon}`;
                   return (
                     <button key={group.id} type="button"
                       onClick={() => { setActiveGroup(group.id); setTab(group.tabs[0] as InventoryTabId); setMenuLevel('subcategories'); }}
