@@ -7,9 +7,9 @@ import { AMBER_FRACTION_LABELS, getAmberBatchRawValueUah } from '../game/amberEc
 type Bubble = { id: 'buyer' | 'seller' | 'rumor'; x: number; y: number; width: number; height: number; tail: 'left' | 'right' };
 type Props = {
   gameState: SaveState;
-  onSellFish: (uid: string, finalPrice?: number) => void;
+  onSellFish: (uid: string, finalPrice?: number) => boolean;
   onSellWildlife: (uid: string, finalPrice: number) => boolean;
-  onSellLoot: (uid: string, finalPrice?: number) => void;
+  onSellLoot: (uid: string, finalPrice?: number) => boolean;
   onSellInventory: (kind: string, itemId: string, finalPrice: number, quantity?: number) => boolean;
   onSellAmberRaw: (fraction: AmberFractionId, weightG: number, finalPrice?: number) => boolean;
   onSellAllMarketGoods: (category?: 'fish' | 'wildlife' | 'amber' | 'loot') => boolean;
@@ -333,11 +333,15 @@ export const MarketTrading: React.FC<Props> = ({ gameState, onSellFish, onSellWi
   };
   const accept = () => {
     if (!selected || offer <= 0 || offer > selected.price * saleQuantity * 1.5) return;
-    if (selected.kind === 'fish') onSellFish(selected.uid, offer);
+    if (selected.kind === 'fish') {
+      if (!onSellFish(selected.uid, offer)) { setStatus('Не вдалося продати: риби вже немає в садку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
+    }
     else if (selected.kind === 'wildlife') {
       if (!onSellWildlife(selected.uid, offer)) { setStatus('Цю живність уже продано або її немає в садку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     }
-    else if (selected.kind === 'loot') onSellLoot(selected.uid, offer);
+    else if (selected.kind === 'loot') {
+      if (!onSellLoot(selected.uid, offer)) { setStatus('Не вдалося продати: знахідки вже немає або її не приймають.'); setSelected(null); setStep(2); setShowGoods(true); return; }
+    }
     else if (selected.kind === 'amberRaw') {
       if (!selected.fraction || !selected.weightG || !onSellAmberRaw(selected.fraction, selected.weightG, offer)) { setStatus('Цю бурштинову знахідку вже продано або її немає в рюкзаку.'); setSelected(null); setStep(2); setShowGoods(true); return; }
     }
