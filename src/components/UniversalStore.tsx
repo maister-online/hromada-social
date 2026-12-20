@@ -37,21 +37,23 @@ const CATEGORIES: {
   title: string;
   subtitle: string;
   image: string;
-  subcategories: { id: StoreSubcategory; title: string; description: string }[];
+  icon: string;
+  subcategories: { id: StoreSubcategory; title: string; description: string; icon: string }[];
 }[] = [
   {
     id: 'fishing',
     title: 'Рибальські снасті',
     subtitle: 'Вудки, котушки, волосінь та складові оснастки',
     image: asset('assets/fish/carp_mirror.jpg'),
+    icon: '51_fishing_tab.webp',
     subcategories: [
-      { id: 'rods', title: 'Вудилища', description: 'Упорядковано за тестом у грамах — від легких до важких' },
-      { id: 'reels', title: 'Котушки', description: 'Усі моделі з різною тягою, швидкістю та місткістю' },
-      { id: 'lines', title: 'Волосінь', description: 'Три класи міцності' },
-      { id: 'floats', title: 'Поплавки', description: 'Звичайний і нічний' },
-      { id: 'feeder', title: 'Годівниця', description: 'Готова годівниця з вбудованою оснасткою' },
-      { id: 'hooks', title: 'Гачки', description: 'Для поплавкової снасті; у фідері входять до комплекту годівниці' },
-      { id: 'sinkers', title: 'Грузила', description: 'Для поплавкової снасті; у фідері входять до комплекту годівниці' },
+      { id: 'rods', title: 'Вудилища', description: 'Упорядковано за тестом у грамах — від легких до важких', icon: '11_spinning_rod.webp' },
+      { id: 'reels', title: 'Котушки', description: 'Усі моделі з різною тягою, швидкістю та місткістю', icon: '18_tackle.webp' },
+      { id: 'lines', title: 'Волосінь', description: 'Три класи міцності', icon: '15_fishing_line.webp' },
+      { id: 'floats', title: 'Поплавки', description: 'Звичайний і нічний', icon: '12_float_rod.webp' },
+      { id: 'feeder', title: 'Годівниця', description: 'Готова годівниця з вбудованою оснасткою', icon: '13_feeder_rod.webp' },
+      { id: 'hooks', title: 'Гачки', description: 'Для поплавкової снасті; у фідері входять до комплекту годівниці', icon: '18_tackle.webp' },
+      { id: 'sinkers', title: 'Грузила', description: 'Для поплавкової снасті; у фідері входять до комплекту годівниці', icon: '18_tackle.webp' },
     ],
   },
   {
@@ -59,11 +61,12 @@ const CATEGORIES: {
     title: 'Наживки та підгодовування',
     subtitle: 'Наживки, приманки, прикормки й ароматизатори',
     image: asset('assets/fish/carp_mirror.jpg'),
+    icon: '16_bait.webp',
     subcategories: [
-      { id: 'baits', title: 'Наживки', description: 'Живі, рослинні та спеціальні' },
-      { id: 'lures', title: 'Приманки', description: 'Штучні приманки для спінінга' },
-      { id: 'groundbaits', title: 'Прикормки', description: 'Суміші для підгодовування' },
-      { id: 'flavorings', title: 'Ароматизатори', description: 'Діпи та добавки до наживки' },
+      { id: 'baits', title: 'Наживки', description: 'Живі, рослинні та спеціальні', icon: '16_bait.webp' },
+      { id: 'lures', title: 'Приманки', description: 'Штучні приманки для спінінга', icon: '18_tackle.webp' },
+      { id: 'groundbaits', title: 'Прикормки', description: 'Суміші для підгодовування', icon: '17_groundbait.webp' },
+      { id: 'flavorings', title: 'Ароматизатори', description: 'Діпи та добавки до наживки', icon: '16_bait.webp' },
     ],
   },
   {
@@ -71,8 +74,9 @@ const CATEGORIES: {
     title: 'Пошукове спорядження',
     subtitle: 'Металошукач і пошуковий магніт',
     image: asset('assets/backpack-photo.svg'),
+    icon: '22_metal_detector.webp',
     subcategories: [
-      { id: 'gear', title: 'Металошукач і магніт', description: 'Два окремі пошукові інструменти' },
+      { id: 'gear', title: 'Металошукач і магніт', description: 'Два окремі пошукові інструменти', icon: '22_metal_detector.webp' },
     ],
   },
   {
@@ -80,8 +84,9 @@ const CATEGORIES: {
     title: 'Витратні товари',
     subtitle: 'Корисні непродовольчі предмети для мандрівок',
     image: asset('assets/backpack-stalker.svg'),
+    icon: '06_storage.webp',
     subcategories: [
-      { id: 'supplies', title: 'Витратники', description: 'Предмети, які використовуються під час гри' },
+      { id: 'supplies', title: 'Витратники', description: 'Предмети, які використовуються під час гри', icon: '06_storage.webp' },
     ],
   },
 ];
@@ -209,6 +214,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
               <img src={item.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" />
               <div className="absolute inset-x-0 bottom-0 p-3">
+                <img src={asset(`icons/game/${item.icon}`)} alt="" aria-hidden="true" className="absolute right-3 top-3 h-12 w-12 rounded-lg object-cover shadow-lg" loading="lazy" />
                 <h3 className="text-sm font-black leading-tight text-amber-50">{item.title}</h3>
                 <p className="dp-explanatory-copy mt-1 text-[10px] leading-snug text-white/75">{item.subtitle}</p>
                 <span className="mt-2 inline-block rounded-md border border-amber-100/30 bg-black/40 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-amber-100">Відкрити категорії →</span>
@@ -223,7 +229,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {activeCategory?.subcategories.map((item) => (
               <button key={item.id} type="button" onClick={() => setSubcategory(item.id)} className="rounded-xl border border-amber-100/20 bg-white/[.055] p-4 text-left shadow-lg">
-                <span className="block text-sm font-black text-white">{item.title}</span>
+                <span className="flex items-center gap-3"><img src={asset(`icons/game/${item.icon}`)} alt="" aria-hidden="true" className="h-10 w-10 shrink-0 rounded-md object-cover" loading="lazy" /><span className="block text-sm font-black text-white">{item.title}</span></span>
                 <span className="dp-explanatory-copy mt-1 block text-[11px] text-white/55">{item.description}</span>
                 <span className="mt-3 inline-block text-[10px] font-black uppercase tracking-wider text-amber-200">Відкрити каталог →</span>
               </button>
