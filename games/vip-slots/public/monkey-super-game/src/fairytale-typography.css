@@ -1,32 +1,29 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
-
-/* Затверджений рукописний шрифт і білий колір для окремої гри.
-   Не змінюємо розміри карт, лічильників, HUD, кнопок та ігрових показників. */
-:root {
-  --dp-fairytale-font: "Caveat", cursive;
-}
+/* Embedded game typography — clear sans-serif, white text, unchanged HUD geometry. */
+:root { --dp-ui-font: Arial, Helvetica, sans-serif; }
 html, body, #root {
-  font-family: var(--dp-fairytale-font) !important;
+  font-family: var(--dp-ui-font) !important;
   color: #ffffff !important;
 }
-#root :not(svg):not(svg *) {
-  font-family: var(--dp-fairytale-font) !important;
+#root#root :not(svg):not(svg *) {
+  font-family: var(--dp-ui-font) !important;
   color: #ffffff !important;
 }
-#root :is(h1,h2,h3,h4,h5,h6,p,span,b,strong,em,label,small,li,button,a,td,th) {
-  text-shadow: 0 1px 2px rgba(0,0,0,.96), 0 0 5px rgba(0,0,0,.88) !important;
+#root#root :is(h1,h2,h3,h4,h5,h6,p,span,b,strong,em,label,small,li,button,a,td,th) {
+  text-shadow: 0 1px 2px rgba(0,0,0,.98), 0 0 5px rgba(0,0,0,.9) !important;
 }
-#root :is(input,textarea,select,option) {
+#root#root :is(input,textarea,select,option) {
+  font-family: var(--dp-ui-font) !important;
   color: #ffffff !important;
   caret-color: #ffffff;
 }
-#root :is(input,textarea)::placeholder {
-  color: rgba(255,255,255,.9) !important;
+#root#root :is(input,textarea)::placeholder {
+  color: rgba(255,255,255,.92) !important;
   opacity: 1 !important;
 }
-/* Тільки явно позначені довідкові пояснення можна збільшувати. */
-#root .dp-explanatory-copy {
+#root#root .dp-explanatory-copy {
+  font-family: var(--dp-ui-font) !important;
   font-size: clamp(17px, 4.4vw, 20px) !important;
   line-height: 1.38 !important;
   color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.99), 0 0 5px rgba(0,0,0,.92) !important;
 }
