@@ -43,6 +43,7 @@ import {
   formatClock,
 } from '../game/data';
 import { getLocationCatchPool, getWaterSpotInfo, scanSectorFish } from '../game/bathymetry';
+import { WILDLIFE_BAIT_RECIPES } from '../game/wildlifeBaitProcessing';
 import {
   clampCastToWaterBounds,
   getWaterDistBoundsForYaw,
@@ -644,10 +645,20 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const pool = getLocationCatchPool(location);
     // A species may only take a bait explicitly listed in its biological bait profile.
     // No fallback to an unrelated species: an incompatible bait must not create an impossible catch.
-    const candidates = pool.filter((species) =>
-      (!bait.mutantsOnly || species.isMutant) &&
-      (bait.mutantsOnly || species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id]))
-    );
+    const candidates = pool.filter((species) => {
+      const isCatchableWildlife = Boolean(WILDLIFE_BAIT_RECIPES[species.id]);
+      const baitMatchesSpecies =
+        species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id]);
+      // Spinning targets predatory fish only; insects, crayfish and other wildlife
+      // are caught with natural/plant/anomaly bait on float or bottom tackle.
+      const methodAllowsSpecies = rigStats.isSpinningMode
+        ? bait.category === 'lure' && !isCatchableWildlife
+        : bait.category !== 'lure' &&
+          (!rigStats.isBottomMode || (species.preferredDepth ?? 'bottom') !== 'surface');
+      return methodAllowsSpecies &&
+        baitMatchesSpecies &&
+        (!bait.mutantsOnly || species.isMutant);
+    });
     const weighted: FishSpeciesDef[] = [];
 
     const isGroundbaitTarget = (sp: FishSpeciesDef) => {
@@ -668,7 +679,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       if (bait.predatorBonus && sp.fightPower >= 5.5) {
         w += Math.round(bait.predatorBonus * 8);
       }
-      const speciesAttraction = bait.speciesBonus?.[sp.id] ?? (bait.mutantsOnly ? 1.2 : 1);
+      const speciesAttraction = bait.speciesBonus?.[sp.id] ?? 1;
       if (speciesAttraction > 1) w = Math.max(1, Math.round(w * speciesAttraction));
       if (sp.preferredTime === 'night' && isNight) w += 5;
       if (sp.preferredTime === 'dusk' && isDusk) w += 4;
@@ -706,12 +717,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
           location.waterType === 'anomaly_lake' ? 0.3 :
           location.waterType === 'swamp' ? 0.08 :
           location.anomalyActivity >= 40 ? 0.035 : 0;
-        const mutantChance = Math.min(
-          0.72,
-          anomalyBaseChance +
-            bait.mutantBonus * 0.1 +
-            gbMutant * 0.35
-        );
+        const mutantChance = bait.mutantsOnly
+          ? 1
+          : Math.min(
+              0.72,
+              anomalyBaseChance +
+                bait.mutantBonus * 0.1 +
+                gbMutant * 0.35
+            );
         if (Math.random() > mutantChance) continue;
         const mutMult =
           0.7 +
