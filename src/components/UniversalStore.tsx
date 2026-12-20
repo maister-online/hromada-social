@@ -47,7 +47,7 @@ const CATEGORIES: {
     image: asset('assets/fish/carp_mirror.jpg'),
     icon: '51_fishing_tab.webp',
     subcategories: [
-      { id: 'rods', title: 'Вудилища', description: 'Упорядковано за тестом у грамах — від легких до важких', icon: '11_spinning_rod.webp' },
+      { id: 'rods', title: 'Вудилища', description: 'Поплавкові, спінінгові та фідерні моделі', icon: '14_classic_rod.webp' },
       { id: 'reels', title: 'Котушки', description: 'Усі моделі з різною тягою, швидкістю та місткістю', icon: '18_tackle.webp' },
       { id: 'lines', title: 'Волосінь', description: 'Три класи міцності', icon: '15_fishing_line.webp' },
       { id: 'floats', title: 'Поплавки', description: 'Звичайний і нічний', icon: '12_float_rod.webp' },
@@ -98,6 +98,7 @@ type StoreItem = {
   detail: string;
   owned: boolean;
   currency?: 'gold' | 'amber';
+  icon?: string;
   buy: () => void;
 };
 
@@ -123,6 +124,7 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
           detail: `Тест ${item.testRangeLabel} · ${item.typeLabel} · ${item.lengthM} м · до ${item.maxLoadKg} кг · закид +${item.castBonusM} м`,
           owned: gameState.ownedRodIds.includes(item.id) || gameState.equippedRodId === item.id,
           buy: () => onBuyRod(item.id),
+          icon: item.type === 'spinning' ? '11_spinning_rod.webp' : item.type === 'feeder' ? '13_feeder_rod.webp' : '12_float_rod.webp',
         }));
     }
     if (subcategory === 'reels') return REELS
@@ -249,10 +251,13 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
                   : gameState.credits < item.price;
               return (
                 <article key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.055] p-3">
-                  <div className="min-w-0">
+                  <div className="flex min-w-0 items-center gap-3">
+                    {item.icon && <img src={`${import.meta.env.BASE_URL}icons/game/${item.icon}`} alt="" aria-hidden="true" className="h-12 w-12 shrink-0 rounded-lg object-cover" loading="lazy" />}
+                    <div className="min-w-0">
                     <h4 className="truncate text-xs font-black text-white">{item.name}</h4>
                     <p className="dp-explanatory-copy mt-1 text-[10px] text-white/55">{item.detail}</p>
                     <p className="mt-1 text-xs font-black text-amber-200">{item.currency === 'gold' ? 'Золото' : item.currency === 'amber' ? 'Бурштин' : '₴'} {item.price.toLocaleString('uk-UA')}</p>
+                    </div>
                   </div>
                   <button type="button" disabled={item.owned || insufficient} onClick={item.buy} className="shrink-0 rounded-lg bg-amber-400 px-3 py-2 text-[10px] font-black text-[#171108] disabled:bg-white/10 disabled:text-white/40">
                     {item.owned ? 'Уже є' : insufficient ? 'Не вистачає' : 'Купити'}
