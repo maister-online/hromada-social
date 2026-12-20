@@ -61,6 +61,7 @@ import {
   WeatherType,
 } from './game/types';
 import { getRestaurantDayKey, getRestaurantTasks, getRestaurantTaskMatches } from './game/restaurantTasks';
+import { canProcessWildlifeCatch, getWildlifeBaitRecipe, getWildlifeBaitYield } from './game/wildlifeBaitProcessing';
 import { AMBER_CURRENCY_UAH, AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
@@ -1626,6 +1627,33 @@ export default function App() {
   );
 
   // Bunker & Inventory Handlers
+  const handleProcessWildlife = useCallback((uid: string): boolean => {
+    const current = stateRef.current;
+    const target = current.keepnet.find((entry) => entry.uid === uid);
+    if (!target) return false;
+    const species = FISH_MAP[target.speciesId];
+    if (!canProcessWildlifeCatch(target, species)) return false;
+    const recipe = getWildlifeBaitRecipe(target.speciesId);
+    if (!recipe || !BAIT_MAP[recipe.baitId]) return false;
+    const quantity = getWildlifeBaitYield(target.speciesId, target);
+    if (quantity <= 0) return false;
+
+    const nextState: SaveState = {
+      ...current,
+      baitInventory: {
+        ...current.baitInventory,
+        [recipe.baitId]: (current.baitInventory[recipe.baitId] ?? 0) + quantity,
+      },
+      keepnet: current.keepnet.filter((entry) => entry.uid !== uid),
+    };
+    stateRef.current = nextState;
+    persistLocalSave(nextState, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
+    cloudSaveDirtyRef.current = true;
+    setGameState(nextState);
+    showToast(`${species?.name ?? 'Живність'} перероблено: +${quantity} · ${BAIT_MAP[recipe.baitId].name}`);
+    return true;
+  }, [showToast, cloudSaveFailed, getCloudRevision]);
+
   const handleSellWildlife = useCallback((uid: string, finalPrice: number): boolean => {
     const current = stateRef.current;
     const target = current.keepnet.find((entry) => entry.uid === uid);
@@ -2949,6 +2977,7 @@ export default function App() {
           onThrowGroundbait={handleThrowGroundbait}
           onSelectFlavoring={handleSelectFlavoring}
           onUseConsumable={handleUseConsumable}
+          onProcessWildlife={handleProcessWildlife}
           onClose={closeGamePanels}
         />
       )}
