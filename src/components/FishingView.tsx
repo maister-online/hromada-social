@@ -2836,9 +2836,7 @@ interface FishingViewProps {
   onSelectSinker: (sinkerId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
   onDamageTackle: (deltas: Record<string, number>) => void;
-  onOpenQuests: () => void;
   onOpenMap: () => void;
-  onGoToBunker: () => void;
   onRecordMiss: (spotId: string) => void;
   onConsumeTreasureMap: () => void;
 }
@@ -2866,9 +2864,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
   onSelectSinker,
   onSelectFlavoring,
   onDamageTackle,
-  onOpenQuests,
   onOpenMap,
-  onGoToBunker,
   onRecordMiss,
   onConsumeTreasureMap,
 }) => {
