@@ -361,6 +361,11 @@ export interface GroundbaitDef {
   weightBoost: number;
   mutantBoost: number;
   targetNote: string;
+  targetSpeciesIds?: string[];
+  targetFishOnly?: boolean;
+  targetMutantsOnly?: boolean;
+  targetLegendary?: boolean;
+  targetMinFightPower?: number;
   description: string;
 }
 

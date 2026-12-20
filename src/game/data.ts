@@ -578,8 +578,9 @@ export const GROUNDBAITS: GroundbaitDef[] = [
     biteRateBoost: 0.35,
     weightBoost: 0.1,
     mutantBoost: 0,
-    targetNote: 'Річкова та озерна риба',
-    description: 'Швидко стягує мирну рибу до точки закидання на 5 закидів.',
+    targetNote: 'Звичайна риба · річка та озеро',
+    targetFishOnly: true,
+    description: 'Збирає звичайну рибу до точки закидання на 5 закидів; не приваблює раків, комах чи мутантів.',
   },
   {
     id: 'gb_carp',
@@ -589,8 +590,9 @@ export const GROUNDBAITS: GroundbaitDef[] = [
     biteRateBoost: 0.45,
     weightBoost: 0.25,
     mutantBoost: 0.05,
-    targetNote: 'Короп, Лящ, Линь',
-    description: 'Густа макуха з коноплею й ваніллю: помітно збільшує середню вагу трофеїв.',
+    targetNote: 'Короп, сазан, лящ і лин',
+    targetSpeciesIds: ['carp_mirror', 'carp_common', 'carp_scaled', 'carp_leather', 'wild_carp', 'grass_carp', 'bream', 'silver_bream', 'tench'],
+    description: 'Густа макуха з коноплею й ваніллю збирає коропових, ляща та линя; цільові види частіше підходять до наживки й мають бонус до розміру.',
   },
   {
     id: 'gb_predator',
@@ -600,8 +602,9 @@ export const GROUNDBAITS: GroundbaitDef[] = [
     biteRateBoost: 0.4,
     weightBoost: 0.22,
     mutantBoost: 0.14,
-    targetNote: 'Щука, Судак, Сом',
-    description: 'Хмара запаху у воді провокує навіть пасивних хижаків.',
+    targetNote: 'Активні хижаки',
+    targetMinFightPower: 5.5,
+    description: 'Кров’яний шлейф приваблює сильних хижаків; види з високою силою бою частіше підходять до наживки.',
   },
   {
     id: 'gb_anomaly',
@@ -612,7 +615,9 @@ export const GROUNDBAITS: GroundbaitDef[] = [
     weightBoost: 0.3,
     mutantBoost: 0.4,
     targetNote: 'Мутанти та легендарні види',
-    description: 'Випромінює імпульси в товщі води, приманюючи аномальних гігантів.',
+    targetMutantsOnly: true,
+    targetLegendary: true,
+    description: 'Імпульси підсилюють шанс зустріти мутантів і легендарні види; на звичайну фауну суміш майже не впливає.',
   },
 ];
 

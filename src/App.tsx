@@ -1050,7 +1050,7 @@ export default function App() {
       const locId = prev.currentLocationId;
       const activeGb = prev.activeGroundbaitByLoc[locId];
       let nextActiveGb = prev.activeGroundbaitByLoc;
-      if (activeGb) {
+      if (activeGb && baitDef && baitDef.category !== 'lure') {
         const left = activeGb.castsLeft - 1;
         nextActiveGb = { ...prev.activeGroundbaitByLoc };
         if (left > 0) {

@@ -156,15 +156,15 @@ export const UniversalStore: React.FC<UniversalStoreProps> = ({
       .map((item) => ({ id: item.id, name: item.name, price: item.price, detail: 'Грузило', owned: gameState.ownedSinkerIds.includes(item.id), buy: () => onBuySinker(item.id) }));
     if (subcategory === 'baits') return BAITS
       .filter((item) => item.category !== 'lure')
-      .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Упаковка · ' + item.packSize + ' шт.', owned: false, buy: () => onBuyBait(item.id) }));
+      .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Упаковка · ' + item.packSize + ' шт. · у рюкзаку: ' + (gameState.baitInventory[item.id] ?? 0), owned: false, buy: () => onBuyBait(item.id) }));
     if (subcategory === 'lures') return BAITS
       .filter((item) => item.category === 'lure')
-      .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Штучна приманка · ' + item.packSize + ' шт.', owned: false, buy: () => onBuyBait(item.id) }));
+      .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Штучна приманка · ' + item.packSize + ' шт. · у рюкзаку: ' + (gameState.baitInventory[item.id] ?? 0), owned: false, buy: () => onBuyBait(item.id) }));
     if (subcategory === 'flavorings') return FLAVORINGS
       .filter((item) => item.pricePerPack > 0)
       .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Ароматизатор · ' + item.packSize + ' доз', owned: false, buy: () => onBuyFlavoring(item.id) }));
     if (subcategory === 'groundbaits') return GROUNDBAITS
-      .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Прикормка · ' + item.packSize + ' пачки', owned: false, buy: () => onBuyGroundbait(item.id) }));
+      .map((item) => ({ id: item.id, name: item.name, price: item.pricePerPack, detail: 'Прикормка · ' + item.packSize + ' пачки · у запасі: ' + (gameState.groundbaitInventory[item.id] ?? 0), owned: false, buy: () => onBuyGroundbait(item.id) }));
     if (subcategory === 'gear') return GEAR_ITEMS.map((item) => ({
       id: item.id,
       name: item.name,

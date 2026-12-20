@@ -647,8 +647,17 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const candidates = pool.filter((species) => species.preferredBaits.includes(bait.id));
     const weighted: FishSpeciesDef[] = [];
 
-    const gbMutant = activeGbDef && !rigStats.isSpinningMode ? activeGbDef.mutantBoost : 0;
-    const gbWeight = activeGbDef && !rigStats.isSpinningMode ? activeGbDef.weightBoost : 0;
+    const isGroundbaitTarget = (sp: FishSpeciesDef) => {
+      if (!activeGbDef || rigStats.isSpinningMode) return false;
+      const faunaKind = sp.faunaKind ?? (sp.isMutant ? 'mutant' : 'fish');
+      return Boolean(
+        (activeGbDef.targetFishOnly && faunaKind === 'fish') ||
+        activeGbDef.targetSpeciesIds?.includes(sp.id) ||
+        (activeGbDef.targetMutantsOnly && sp.isMutant) ||
+        (activeGbDef.targetLegendary && sp.rarity === 'legendary') ||
+        (activeGbDef.targetMinFightPower !== undefined && sp.fightPower >= activeGbDef.targetMinFightPower)
+      );
+    };
 
     for (const sp of candidates) {
       let w =
@@ -680,7 +689,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
         if (sp.preferredDepth === 'bottom' && sp.maxWeightKg >= 4.5) w = Math.max(1, Math.round(w * 0.55));
       }
 
+      const groundbaitTarget = isGroundbaitTarget(sp);
+      if (activeGbDef && !rigStats.isSpinningMode) {
+        // Targeted mixes change which species approach the bait, not just the bite timer.
+        w = Math.max(1, Math.round(w * (groundbaitTarget ? 2.6 : 0.8)));
+      }
+
       if (sp.isMutant) {
+        const gbMutant = groundbaitTarget ? activeGbDef?.mutantBoost ?? 0 : 0;
         const anomalyBaseChance =
           location.waterType === 'anomaly_lake' ? 0.3 :
           location.waterType === 'swamp' ? 0.08 :
@@ -689,7 +705,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           0.72,
           anomalyBaseChance +
             bait.mutantBonus * 0.1 +
-            gbMutant * 0.12
+            gbMutant * 0.35
         );
         if (Math.random() > mutantChance) continue;
         const mutMult =
@@ -707,6 +723,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const depthWeightBonus = isDeepSpot ? 0.035 : 0;
     // One shared size percentile controls both mass and length: a longer fish is also heavier.
     // A beta-like curve makes small/ordinary specimens common and trophy specimens genuinely rare.
+    const gbWeight = isGroundbaitTarget(chosen) ? activeGbDef?.weightBoost ?? 0 : 0;
     const sizeBoost = Math.min(0.12, Math.max(0, gbWeight + depthWeightBonus + rigStats.weightBoostMult));
     const sizeRoll = Math.min(0.999, Math.pow(Math.random(), 2.4) + sizeBoost);
     // Fish mass grows approximately with the cube of body length, not linearly.
