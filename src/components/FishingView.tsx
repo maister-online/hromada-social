@@ -2022,7 +2022,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-100">
                   Вибір наживки або штучної приманки
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="dp-explanatory-copy text-xs text-slate-400">
                   Доступно {BAITS.length} видів наживок і воблерів · Торкніться картки для встановлення
                 </p>
               </div>
@@ -2119,7 +2119,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-100">
                   Екіпіровка рибалки та монтаж снасті
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="dp-explanatory-copy text-xs text-slate-400">
                   Макс. закид {maxCastM.toFixed(0)} м · Ліміт навантаження{' '}
                   {rigStats.maxGearLoadKg.toFixed(1)} кг · Множник кльову ×
                   {rigStats.biteSpeedMult.toFixed(2)}
@@ -2184,7 +2184,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-slate-400">Обрана наживка встановлюється на гачок. Витрата відбувається під час закиду; штучні приманки багаторазові.</p>
+                  <p className="dp-explanatory-copy text-xs text-slate-400">Обрана наживка встановлюється на гачок. Витрата відбувається під час закиду; штучні приманки багаторазові.</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {filteredBaits.map((item) => {
                       const qty = gameState.baitInventory[item.id] ?? 0;
@@ -2468,7 +2468,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
                 <h3 className="font-display text-xl font-bold text-slate-100">
                   Садок ({keepnetWeight.toFixed(1)} / {keepnetCap} кг)
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="dp-explanatory-copy text-xs text-slate-400">
                   Продайте улов Тарасу Гнатовичу в Бункері «Щит-04»
                 </p>
               </div>
@@ -2482,7 +2482,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             </div>
             <div className="flex-1 overflow-y-auto custom-scroll space-y-2">
               {gameState.keepnet.length === 0 ? (
-                <p className="text-xs text-slate-400 py-8 text-center">Садок порожній.</p>
+                <p className="dp-explanatory-copy text-xs text-slate-400 py-8 text-center">Садок порожній.</p>
               ) : (
                 gameState.keepnet.map((f) => {
                   const sp = FISH_MAP[f.speciesId];
@@ -2544,7 +2544,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
               <h3 className="font-display text-2xl font-bold text-slate-100">
                 {caughtSpecies.name}
               </h3>
-              <p className="text-xs text-slate-400 italic">{caughtSpecies.latinName}</p>
+              <p className="dp-explanatory-copy text-xs text-slate-400 italic">{caughtSpecies.latinName}</p>
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-xs bg-[#070c09] border border-white/10 rounded p-3">
@@ -2570,7 +2570,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
 
             <p className="dp-explanatory-copy text-xs text-slate-300 leading-relaxed">{caughtSpecies.description}</p>
             {caughtSpecies.uniqueTrait && (
-              <p className="text-[11px] text-amber-300/90">
+              <p className="dp-explanatory-copy text-[11px] text-amber-300/90">
                 Особливість: {caughtSpecies.uniqueTrait}
               </p>
             )}
@@ -2579,7 +2579,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             )}
 
             {!canFitInKeepnet && (
-              <p className="text-xs text-rose-300 font-medium">
+              <p className="dp-explanatory-copy text-xs text-rose-300 font-medium">
                 Садок заповнений ({keepnetWeight.toFixed(1)}/{keepnetCap} кг)! Можна лише відпустити за досвід або продати улов у Бункері.
               </p>
             )}
