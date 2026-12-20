@@ -1,35 +1,56 @@
-/* One typography source of truth for the main game UI.
-   Keep the handwritten display font. Only explicitly marked explanatory copy
-   receives the larger companion font; map, controls, meters and headings keep
-   their component-defined sizes. City and cinematic screens stay excluded. */
+/* Дике Полісся — єдина система тексту.
+   Один затверджений рукописний шрифт успадковується від базової теми.
+   Тут немає глобальних змін розмірів, товщини, відступів або геометрії UI.
+   Розмір збільшується тільки для елементів .dp-explanatory-copy. */
+
 :root {
-  --dp-fairytale-font: "Caveat", cursive;
-  --dp-fairytale-text: #fff0d6;
+  --dp-text-primary: #ffffff;
+  --dp-text-shadow: 0 1px 2px rgba(0, 0, 0, .96), 0 0 5px rgba(0, 0, 0, .82);
 }
-#root .game-viewport {
-  font-family: var(--dp-fairytale-font) !important;
-  color: #ffffff !important;
+
+/* Колір усіх написів, чисел, підписів і тексту в основному інтерфейсі.
+   Не задаємо font-family / font-size / font-weight — їхні узгоджені значення
+   та розміри компонентів залишаються недоторканими. */
+#root .game-viewport,
+#root .game-viewport *,
+#root [role="dialog"],
+#root [role="dialog"] *,
+#root [data-radix-portal],
+#root [data-radix-portal] * {
+  color: var(--dp-text-primary) !important;
+  text-shadow: var(--dp-text-shadow);
 }
-/* Preserve component-defined font sizes and weights throughout the game. */
-#root .game-viewport * {
-  font-family: var(--dp-fairytale-font) !important;
-  color: #ffffff !important;
+
+/* Поля введення та підказки також мають білий, читабельний текст. */
+#root input,
+#root textarea,
+#root select,
+#root option {
+  color: var(--dp-text-primary) !important;
+  caret-color: var(--dp-text-primary);
+  text-shadow: var(--dp-text-shadow);
 }
-/* Headings change color only; their original sizes and weights stay intact. */
-#root .game-viewport :is(h1,h2,h3,h4,h5,h6,.dp-section-heading,.inventory-section-heading) {
-  color: #ffffff !important;
-  -webkit-text-stroke: .38px rgba(0,0,0,.9);
-  text-shadow: 0 2px 4px rgba(0,0,0,.98), 0 0 7px rgba(0,0,0,.92) !important;
+
+#root input::placeholder,
+#root textarea::placeholder {
+  color: rgba(255, 255, 255, .82) !important;
+  opacity: 1 !important;
 }
-/* Enlarge only copy explicitly marked as explanatory text.
-   Do not target generic paragraphs, labels, small tags, buttons or controls. */
+
+/* Збільшуємо тільки пояснювальні фрази, які явно позначені в компонентах.
+   Шрифт не підміняємо: використовується той самий рукописний шрифт гри. */
 #root .game-viewport.dp-readable-game-type .dp-explanatory-copy {
-  font-family: Arial, Helvetica, sans-serif !important;
-  font-size: clamp(17px, 4.4vw, 20px) !important;
+  font-size: clamp(16px, 4.2vw, 19px) !important;
   font-weight: 700 !important;
-  line-height: 1.42 !important;
+  line-height: 1.38 !important;
   letter-spacing: 0 !important;
   color: #ffffff !important;
-  -webkit-text-stroke: 0 !important;
-  text-shadow: 0 1px 3px rgba(0,0,0,.98), 0 0 1px rgba(0,0,0,.95) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .98), 0 0 6px rgba(0, 0, 0, .9) !important;
+}
+
+/* Іконки та SVG не отримують текстових ефектів. */
+#root .game-viewport svg,
+#root [role="dialog"] svg,
+#root [data-radix-portal] svg {
+  text-shadow: none !important;
 }
