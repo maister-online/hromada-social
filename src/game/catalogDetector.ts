@@ -21,6 +21,1133 @@ export const DETECTOR_UPGRADES: DetectorUpgrade[] = [
   { level: 5, name: 'Експерт Полісся', price: 53100, range: 53, maxDepth: 4, precision: 0.94, description: 'Максимальна дальність, точніше наведення та менший радіус помилки.' },
 ];
 
+
+
+// Розширення основного каталогу металопошуку: відібрано 112 унікальних предметів.
+const DETECTOR_EXTRA_ROWS = [
+  {
+    "id": "mdx_junk_01",
+    "name": "Зім’ятий алюмінієвий ковпачок",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_02",
+    "name": "Іржавий дротяний гачок",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_03",
+    "name": "Обломок цвяха",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_04",
+    "name": "Стара шайба",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_05",
+    "name": "Погнута гайка",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_06",
+    "name": "Уламок бляхи",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_07",
+    "name": "Залізна скоба",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_08",
+    "name": "Ржавий ланцюжковий карабін",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_09",
+    "name": "Фрагмент жерстяної банки",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_10",
+    "name": "Металева кришка",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_11",
+    "name": "Пружина від механізму",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_12",
+    "name": "Уламок латунної трубки",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_13",
+    "name": "Залізний обруч",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_14",
+    "name": "Стара заклепка",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_junk_15",
+    "name": "Фрагмент металевої ручки",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 2,
+    "weight": 0.08,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_001",
+    "name": "Зігнутий мідний цвяшок",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_002",
+    "name": "Алюмінієва заклепка",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_003",
+    "name": "Залізний шплінт",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_004",
+    "name": "Уламок тонкого дроту",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_005",
+    "name": "Стара металева скріпка",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_006",
+    "name": "Плоска шайба великого розміру",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_007",
+    "name": "Латунний гвинт",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_008",
+    "name": "Фрагмент жерстяного обідка",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_009",
+    "name": "Залізний затискач",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_010",
+    "name": "Обірвана ланка тонкого ланцюга",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_011",
+    "name": "Мідний наконечник дроту",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_012",
+    "name": "Стара пружинна скоба",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_013",
+    "name": "Погнутий металевий затискач",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_014",
+    "name": "Фрагмент оцинкованої пластини",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_015",
+    "name": "Залізний цвях із широкою шляпкою",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_016",
+    "name": "Маленька латунна гайка",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_017",
+    "name": "Уламок металевого хомута",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_018",
+    "name": "Стара скоба від ящика",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_019",
+    "name": "Фрагмент сталевого троса",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_020",
+    "name": "Залізна пластинка з отвором",
+    "group": "Брухт і дрібне сміття",
+    "rarity": "common",
+    "base": 3,
+    "weight": 0.09,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_crockery_01",
+    "name": "Емальована миска з відбитим краєм",
+    "group": "Посуд і кухонні речі",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.55,
+    "color": "#94a3b8",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_crockery_02",
+    "name": "Алюмінієва кружка",
+    "group": "Посуд і кухонні речі",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.55,
+    "color": "#94a3b8",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_crockery_03",
+    "name": "Латунна ручка від чайника",
+    "group": "Посуд і кухонні речі",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.55,
+    "color": "#94a3b8",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_crockery_04",
+    "name": "Срібляста виделка",
+    "group": "Посуд і кухонні речі",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.55,
+    "color": "#94a3b8",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_crockery_05",
+    "name": "Стара столова ложка",
+    "group": "Посуд і кухонні речі",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.55,
+    "color": "#94a3b8",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_021",
+    "name": "Алюмінієвий кухоль із вм’ятиною",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_022",
+    "name": "Емальована кришка каструлі",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_023",
+    "name": "Мідна ручка від сковороди",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_024",
+    "name": "Латунний носик чайника",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_025",
+    "name": "Залізна решітка від плити",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_026",
+    "name": "Металевий піднос",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_027",
+    "name": "Алюмінієва ложка для взуття",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_028",
+    "name": "Стара консервна відкривачка",
+    "group": "Побутові речі та посуд",
+    "rarity": "common",
+    "base": 24,
+    "weight": 0.42,
+    "color": "#78716c",
+    "icon": "scrap"
+  },
+  {
+    "id": "chapel_relic_common",
+    "name": "Реліквія Забутої каплиці",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "common",
+    "base": 65,
+    "weight": 0.025,
+    "color": "#a8a29e",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_tools_01",
+    "name": "Старий розвідний ключ",
+    "group": "Інструменти та господарство",
+    "rarity": "uncommon",
+    "base": 35,
+    "weight": 0.35,
+    "color": "#b45309",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_tools_02",
+    "name": "Ручні плоскогубці",
+    "group": "Інструменти та господарство",
+    "rarity": "uncommon",
+    "base": 35,
+    "weight": 0.35,
+    "color": "#b45309",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_tools_03",
+    "name": "Кусачки з дерев’яними ручками",
+    "group": "Інструменти та господарство",
+    "rarity": "uncommon",
+    "base": 35,
+    "weight": 0.35,
+    "color": "#b45309",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_tools_04",
+    "name": "Залізний молоток",
+    "group": "Інструменти та господарство",
+    "rarity": "uncommon",
+    "base": 35,
+    "weight": 0.35,
+    "color": "#b45309",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_personal_01",
+    "name": "Бронзова пряжка ременя",
+    "group": "Особисті речі та одяг",
+    "rarity": "uncommon",
+    "base": 45,
+    "weight": 0.12,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_personal_02",
+    "name": "Мідний ґудзик із гербом",
+    "group": "Особисті речі та одяг",
+    "rarity": "uncommon",
+    "base": 45,
+    "weight": 0.12,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_personal_03",
+    "name": "Срібляста шпилька для краватки",
+    "group": "Особисті речі та одяг",
+    "rarity": "uncommon",
+    "base": 45,
+    "weight": 0.12,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_personal_04",
+    "name": "Стара запонка",
+    "group": "Особисті речі та одяг",
+    "rarity": "uncommon",
+    "base": 45,
+    "weight": 0.12,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_misc_01",
+    "name": "Латунна печатка з ініціалами",
+    "group": "Документи, ремесла та дивні знахідки",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.25,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_misc_02",
+    "name": "Металева номерна табличка",
+    "group": "Документи, ремесла та дивні знахідки",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.25,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_misc_03",
+    "name": "Старий ключ із біркою",
+    "group": "Документи, ремесла та дивні знахідки",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.25,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_misc_04",
+    "name": "Пломба залізничного вантажу",
+    "group": "Документи, ремесла та дивні знахідки",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.25,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_066",
+    "name": "Золотиста жіноча каблучка без каменя",
+    "group": "Особисті речі та прикраси",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.13,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_067",
+    "name": "Бронзова каблучка з синім скельцем",
+    "group": "Особисті речі та прикраси",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.13,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_068",
+    "name": "Мідний перстень із простим орнаментом",
+    "group": "Особисті речі та прикраси",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.13,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_069",
+    "name": "Срібляста каблучка з чорним камінцем",
+    "group": "Особисті речі та прикраси",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.13,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_070",
+    "name": "Стара обручка з гравіюванням",
+    "group": "Особисті речі та прикраси",
+    "rarity": "uncommon",
+    "base": 55,
+    "weight": 0.13,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_111",
+    "name": "Срібляста чайна ложечка з візерунком",
+    "group": "Столові прибори",
+    "rarity": "uncommon",
+    "base": 62,
+    "weight": 0.24,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_112",
+    "name": "Стара десертна виделка",
+    "group": "Столові прибори",
+    "rarity": "uncommon",
+    "base": 62,
+    "weight": 0.24,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_113",
+    "name": "Латунна ложка для спецій",
+    "group": "Столові прибори",
+    "rarity": "uncommon",
+    "base": 62,
+    "weight": 0.24,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_coins_01",
+    "name": "Мідна монета Австро-Угорщини",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_coins_02",
+    "name": "Срібний польський злотий 1920-х",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_coins_03",
+    "name": "Німецький пфеніг початку XX ст.",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_coins_04",
+    "name": "Монета міжвоєнної Польщі",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_coins_05",
+    "name": "Мідний солід Речі Посполитої",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_coins_06",
+    "name": "Срібний півгрош",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_coins_07",
+    "name": "Російська імперська деньга",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_coins_08",
+    "name": "Мідна монета часів Миколи II",
+    "group": "Монети та жетони",
+    "rarity": "rare",
+    "base": 90,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_military_01",
+    "name": "Кокарда старої військової кашкети",
+    "group": "Військове спорядження та знаки",
+    "rarity": "rare",
+    "base": 110,
+    "weight": 0.18,
+    "color": "#a3a3a3",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_military_02",
+    "name": "Польовий ґудзик із цифрою",
+    "group": "Військове спорядження та знаки",
+    "rarity": "rare",
+    "base": 110,
+    "weight": 0.18,
+    "color": "#a3a3a3",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_military_03",
+    "name": "Фрагмент ременя амуніції",
+    "group": "Військове спорядження та знаки",
+    "rarity": "rare",
+    "base": 110,
+    "weight": 0.18,
+    "color": "#a3a3a3",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_military_04",
+    "name": "Металева пряжка спорядження",
+    "group": "Військове спорядження та знаки",
+    "rarity": "rare",
+    "base": 110,
+    "weight": 0.18,
+    "color": "#a3a3a3",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_containers_01",
+    "name": "Шкіряний гаманець із монетами",
+    "group": "Схованки та ємності зі вмістом",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.7,
+    "color": "#d97706",
+    "icon": "chest"
+  },
+  {
+    "id": "mdx_containers_02",
+    "name": "Глиняний глечик із монетами",
+    "group": "Схованки та ємності зі вмістом",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.7,
+    "color": "#d97706",
+    "icon": "chest"
+  },
+  {
+    "id": "mdx_containers_03",
+    "name": "Невелика дерев’яна скринька зі змішаними речами",
+    "group": "Схованки та ємності зі вмістом",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.7,
+    "color": "#d97706",
+    "icon": "chest"
+  },
+  {
+    "id": "mdx_containers_04",
+    "name": "Стара дорожня скриня з посудом",
+    "group": "Схованки та ємності зі вмістом",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.7,
+    "color": "#d97706",
+    "icon": "chest"
+  },
+  {
+    "id": "mdx_new_161",
+    "name": "Золота каблучка з маленьким гранатом",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.012,
+    "color": "#60a5fa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_162",
+    "name": "Золотий ланцюжок із тонкими ланками",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.012,
+    "color": "#60a5fa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_163",
+    "name": "Золота сережка з перламутром",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.012,
+    "color": "#60a5fa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_164",
+    "name": "Золотий кулон із синім склом",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.012,
+    "color": "#60a5fa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_165",
+    "name": "Золотий хрестик із потертою поверхнею",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "rare",
+    "base": 180,
+    "weight": 0.012,
+    "color": "#60a5fa",
+    "icon": "scrap"
+  },
+  {
+    "id": "chapel_relic_rare",
+    "name": "Старовинна реліквія Забутої каплиці",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "rare",
+    "base": 280,
+    "weight": 0.018,
+    "color": "#c084fc",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_awards_01",
+    "name": "Медаль за вислугу років",
+    "group": "Нагороди та фалеристика",
+    "rarity": "epic",
+    "base": 260,
+    "weight": 0.035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_awards_02",
+    "name": "Пам’ятна медаль міського товариства",
+    "group": "Нагороди та фалеристика",
+    "rarity": "epic",
+    "base": 260,
+    "weight": 0.035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_awards_03",
+    "name": "Нагрудний знак залізничника",
+    "group": "Нагороди та фалеристика",
+    "rarity": "epic",
+    "base": 260,
+    "weight": 0.035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_awards_04",
+    "name": "Спортивний значок довоєнного часу",
+    "group": "Нагороди та фалеристика",
+    "rarity": "epic",
+    "base": 260,
+    "weight": 0.035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_awards_05",
+    "name": "Ювілейний знак на стрічці",
+    "group": "Нагороди та фалеристика",
+    "rarity": "epic",
+    "base": 260,
+    "weight": 0.035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_awards_06",
+    "name": "Фрагмент орденної колодки",
+    "group": "Нагороди та фалеристика",
+    "rarity": "epic",
+    "base": 260,
+    "weight": 0.035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_awards_07",
+    "name": "Стара відзнака пожежника",
+    "group": "Нагороди та фалеристика",
+    "rarity": "epic",
+    "base": 260,
+    "weight": 0.035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_arms_01",
+    "name": "Стара гвинтівка — деактивований музейний предмет",
+    "group": "Історичні предмети озброєння",
+    "rarity": "epic",
+    "base": 320,
+    "weight": 1.1,
+    "color": "#94a3b8",
+    "icon": "weapon"
+  },
+  {
+    "id": "mdx_arms_02",
+    "name": "Іржавий штик-ніж у піхвах",
+    "group": "Історичні предмети озброєння",
+    "rarity": "epic",
+    "base": 320,
+    "weight": 1.1,
+    "color": "#94a3b8",
+    "icon": "weapon"
+  },
+  {
+    "id": "mdx_arms_03",
+    "name": "Піхви від багнета",
+    "group": "Історичні предмети озброєння",
+    "rarity": "epic",
+    "base": 320,
+    "weight": 1.1,
+    "color": "#94a3b8",
+    "icon": "weapon"
+  },
+  {
+    "id": "mdx_arms_04",
+    "name": "Дерев’яний приклад старої гвинтівки",
+    "group": "Історичні предмети озброєння",
+    "rarity": "epic",
+    "base": 320,
+    "weight": 1.1,
+    "color": "#94a3b8",
+    "icon": "weapon"
+  },
+  {
+    "id": "mdx_arms_05",
+    "name": "Металевий затильник приклада",
+    "group": "Історичні предмети озброєння",
+    "rarity": "epic",
+    "base": 320,
+    "weight": 1.1,
+    "color": "#94a3b8",
+    "icon": "weapon"
+  },
+  {
+    "id": "mdx_new_176",
+    "name": "Срібна табакерка з родинним гербом",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "epic",
+    "base": 420,
+    "weight": 0.006,
+    "color": "#c084fc",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_177",
+    "name": "Бронзова печатка земського урядника",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "epic",
+    "base": 420,
+    "weight": 0.006,
+    "color": "#c084fc",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_178",
+    "name": "Медальйон із портретом історичної постаті",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "epic",
+    "base": 420,
+    "weight": 0.006,
+    "color": "#c084fc",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_196",
+    "name": "Золота гривна з давнім орнаментом",
+    "group": "Легендарні коштовності",
+    "rarity": "legendary",
+    "base": 1100,
+    "weight": 0.004,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_197",
+    "name": "Золотий дукат із рідкісним штемпелем",
+    "group": "Легендарні коштовності",
+    "rarity": "legendary",
+    "base": 1100,
+    "weight": 0.004,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_198",
+    "name": "Золотий перстень із великим бурштином",
+    "group": "Легендарні коштовності",
+    "rarity": "legendary",
+    "base": 1100,
+    "weight": 0.004,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_199",
+    "name": "Срібний скарб із трьох старовинних монет",
+    "group": "Легендарні коштовності",
+    "rarity": "legendary",
+    "base": 1100,
+    "weight": 0.004,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_new_200",
+    "name": "Золотий медальйон із прихованим портретом",
+    "group": "Легендарні коштовності",
+    "rarity": "legendary",
+    "base": 1100,
+    "weight": 0.004,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "chapel_relic_legendary",
+    "name": "Священна реліквія Забутої каплиці",
+    "group": "Легендарні коштовності",
+    "rarity": "legendary",
+    "base": 1250,
+    "weight": 0.012,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  }
+] as const;
+const DETECTOR_CONTAINER_CONTENTS: Record<string, string[]> = {"mdx_containers_01":["md_poland_1_grosz","md_ussr_5_kopecks","md_imperial_1_kopeck","md_ukraine_1_hryvnia","md_polish_2grosze"],"mdx_containers_02":["md_copper_coin","md_catherine_2kop","md_poland_2_grosze","md_ussr_10_kopecks","md_ukraine_2_hryvnia"],"mdx_containers_03":["md_jewelry_brooch","md_silver_cross","md_polissia_cross","md_mil_polish_badge","md_house_padlock"],"mdx_containers_04":["md_house_pocket_watch","md_jewelry_silver_spoon","md_polissia_amber_pendant","md_mil_dog_tag","md_old_compass"]};
+
 export const DETECTOR_LOOT_CATALOG: LootItemDef[] = [
   { id: 'md_nail', name: 'Іржавий цвях', category: 'relic', marketGroup: 'scrap', rarity: 'common', sellValue: 1, minAnomalyReq: 0, weightKg: 0.001, accentColor: '#78716c', iconKey: 'scrap', description: 'Звичайний кований цвях, близько 1 грама.' },
   { id: 'md_screw', name: 'Старий шуруп', category: 'relic', marketGroup: 'scrap', rarity: 'common', sellValue: 1, minAnomalyReq: 0, weightKg: 0.002, accentColor: '#94a3b8', iconKey: 'scrap', description: 'Іржавий шуруп, близько 2 грамів.' },
@@ -159,4 +1286,32 @@ export const DETECTOR_LOOT_CATALOG: LootItemDef[] = [
   { id: 'md_polissia_amber_pendant', name: 'Бурштиновий кулон в оправі', category: 'relic', marketGroup: 'jewelry', rarity: 'rare', sellValue: 520, minAnomalyReq: 0, weightKg: 0.014, accentColor: '#cbd5e1', iconKey: 'scrap', description: 'Поліська прикраса з бурштином.' },
   { id: 'md_polissia_cross', name: 'Старий натільний хрест', category: 'relic', marketGroup: 'jewelry', rarity: 'uncommon', sellValue: 120, minAnomalyReq: 0, weightKg: 0.035, accentColor: '#b45309', iconKey: 'scrap', description: 'Мідний або латунний хрестик.' },
   { id: 'md_polissia_horse_harness', name: 'Латунна бляха кінської упряжі', category: 'relic', marketGroup: 'relics', rarity: 'uncommon', sellValue: 95, minAnomalyReq: 0, weightKg: 0.055, accentColor: '#b45309', iconKey: 'scrap', description: 'Побутова річ із поліського господарства.' },
+
+  ...DETECTOR_EXTRA_ROWS.map((item, index) => ({
+    id: item.id,
+    name: item.name,
+    category: 'relic' as const,
+    marketGroup: (item.group.toLocaleLowerCase('uk-UA').includes('брухт') ? 'scrap' : item.group.toLocaleLowerCase('uk-UA').includes('монет') ? 'coins' : item.group.toLocaleLowerCase('uk-UA').includes('прикра') || item.group.toLocaleLowerCase('uk-UA').includes('коштов') ? 'jewelry' : 'relics') as import('./types').MarketGroup,
+    rarity: item.rarity,
+    sellValue: Math.max(1, Math.round(item.base * (0.82 + (index % 7) * 0.09))),
+    minAnomalyReq: item.rarity === 'epic' ? 8 : 0,
+    weightKg: Math.max(0.004, item.weight * (0.72 + (index % 5) * 0.14)),
+    accentColor: item.color,
+    iconKey: item.icon,
+    description: item.group + '. ' + item.name + '. Стан і збереженість впливають на оцінку знахідки.',
+    ...(DETECTOR_CONTAINER_CONTENTS[item.id] ? { containerContents: DETECTOR_CONTAINER_CONTENTS[item.id] } : {}),
+  })),
+  {
+    id: 'mdx_treasure_map',
+    name: 'Карта скарбів Полісся',
+    category: 'consumable',
+    rarity: 'rare',
+    sellValue: 0,
+    minAnomalyReq: 0,
+    weightKg: 0.03,
+    accentColor: '#d6a84f',
+    iconKey: 'map',
+    effectLabel: '+50% до шансу корисної знахідки на 1 розкопування',
+    description: 'Стара карта з позначеним районом пошуку. Використай у рюкзаку: наступне розкопування матиме на 50% вищий шанс знайти корисну річ. Карта зникає після однієї спроби.',
+  },
 ];
