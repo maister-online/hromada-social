@@ -4,7 +4,7 @@ import { BaitDef, FlavoringDef } from './types';
 // Збережено існуючі ID: worm, bloodworm, corn, minnow, spinner, anomaly_paste
 
 export const BAITS_CATALOG: BaitDef[] = [
-  // === ЖИВІ НАЖИВКИ (17) ===
+  // === ПРИРОДНІ ТА РОСЛИННІ НАЖИВКИ ===
   {
     id: 'earthworm',
     name: "Дощовий черв'як",
