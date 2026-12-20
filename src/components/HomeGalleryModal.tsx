@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { FISH_SPECIES } from '../game/data';
 import { DETECTOR_LOOT_CATALOG } from '../game/catalogDetector';
-import { EXTRA_DETECTOR_LOOT_CATALOG } from '../game/catalogDetectorExtra';
 import { LootItemDef, FishSpeciesDef } from '../game/types';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
@@ -49,7 +48,7 @@ export const HomeGalleryModal: React.FC<Props> = ({ onClose }) => {
   const [query, setQuery] = useState('');
 
   const items = useMemo(() => {
-    const all = [...DETECTOR_LOOT_CATALOG, ...EXTRA_DETECTOR_LOOT_CATALOG]
+    const all = DETECTOR_LOOT_CATALOG
       .filter((item) => item.category !== 'consumable' || item.id.startsWith('mdx_'));
     const q = query.trim().toLocaleLowerCase('uk-UA');
     return all.filter((item) => {
