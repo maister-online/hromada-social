@@ -88,7 +88,7 @@ export const ChapelDiscoveryModal: React.FC<ChapelDiscoveryModalProps> = ({ item
         <button type="button" onClick={onClose} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-200/40 bg-amber-500/20 px-4 text-sm font-extrabold text-amber-100">
           <PackageCheck className="h-4 w-4" /> ДО РЮКЗАКА
         </button>
-        <p className="mt-2 text-[10px] text-slate-500">Предмет уже зараховано до розділу «Знахідки» у рюкзаку.</p>
+        <p className="dp-explanatory-copy mt-2 text-[10px] text-slate-500">Предмет уже зараховано до розділу «Знахідки» у рюкзаку.</p>
       </section>
     </div>
   );
