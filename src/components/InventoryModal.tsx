@@ -87,13 +87,13 @@ const TABS: { id: InventoryTabId; label: string }[] = [
 ];
 
 const INVENTORY_GROUPS = [
-  { id: 'equipment', label: 'Екіпірування', icon: ShieldCheck, tabs: ['equipment'] },
-  { id: 'detector', label: 'Металопошук', icon: ScanSearch, tabs: ['gear'] },
-  { id: 'fishing', label: 'Рибалка', icon: Fish, tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'groundbaits', 'lures'] },
-  { id: 'amber', label: 'Бурштин', icon: Gem, tabs: ['amber', 'amber-products'] },
-  { id: 'finds', label: 'Знахідки', icon: Search, tabs: ['finds', 'artifacts'] },
-  { id: 'catch', label: 'Улов', icon: Anchor, tabs: ['fish', 'wildlife'] },
-  { id: 'misc', label: 'Різне', icon: PackageOpen, tabs: ['misc', 'valuable'] },
+  { id: 'equipment', label: 'Екіпірування', icon: 'equipment.webp', tabs: ['equipment'] },
+  { id: 'detector', label: 'Металопошук', icon: 'detecting.webp', tabs: ['gear'] },
+  { id: 'fishing', label: 'Рибалка', icon: 'fishing.webp', tabs: ['rods', 'reels', 'lines', 'floats', 'rigs', 'baits', 'groundbaits', 'lures'] },
+  { id: 'amber', label: 'Бурштин', icon: 'amber.webp', tabs: ['amber', 'amber-products'] },
+  { id: 'finds', label: 'Знахідки', icon: 'finds.webp', tabs: ['finds', 'artifacts'] },
+  { id: 'catch', label: 'Улов', icon: 'catch.webp', tabs: ['fish', 'wildlife'] },
+  { id: 'misc', label: 'Різне', icon: 'misc.webp', tabs: ['misc', 'valuable'] },
 ] as const;
 
 type InventoryGroupId = typeof INVENTORY_GROUPS[number]['id'];
@@ -334,13 +334,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               <div className="inventory-category-grid grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                 {INVENTORY_GROUPS.map((group) => {
                   const total = group.tabs.reduce((sum, id) => sum + (countBadge(id as InventoryTabId) ?? 0), 0);
-                  const Icon = group.icon;
+                  const iconSrc = `${import.meta.env.BASE_URL}icons/inventory/${group.icon}`;
                   return (
                     <button key={group.id} type="button"
                       onClick={() => { setActiveGroup(group.id); setTab(group.tabs[0] as InventoryTabId); setMenuLevel('subcategories'); }}
                       className="inventory-category-tile flex min-h-[76px] items-center gap-3 px-3 py-3 text-left transition-colors"
                       aria-label={group.label}>
-                      <span className="inventory-category-icon flex h-11 w-11 shrink-0 items-center justify-center"><Icon className="h-6 w-6" /></span>
+                      <span className="inventory-category-icon flex h-11 w-11 shrink-0 items-center justify-center"><img src={iconSrc} alt="" aria-hidden="true" className="h-10 w-10 rounded-md object-cover" loading="lazy" /></span>
                       <span className="min-w-0 flex-1">
                         <span className="dp-section-heading block text-xs sm:text-sm font-bold leading-tight">{group.label}</span>
                         <span className="mt-1 block text-[10px] font-mono-num opacity-65">{total} предметів</span>
