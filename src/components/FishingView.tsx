@@ -71,8 +71,8 @@ const BASE_CATCH_BITE_BONUS = 1.15;
 const BASE_CATCH_RETENTION_BONUS = 0.96;
 const BASE_CATCH_SNAG_RISK = 0.85;
 
-// Explicit targets for artificial lures: predatory and lure-taking fish only.
-// Wildlife, insects, crayfish and non-predatory forage fish are never spinning targets.
+// Explicit targets for artificial lures: only fish with a defined lure-catching profile.
+// Wildlife, insects and crayfish are never spinning targets.
 const SPINNING_TARGET_SPECIES = new Set([
   'perch_river',
   'pike_river',
