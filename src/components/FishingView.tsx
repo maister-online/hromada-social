@@ -360,6 +360,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const [showRigDrawer, setShowRigDrawer] = useState(false);
   const [rigTab, setRigTab] = useState<RigTab>('rod');
   const [showSonar, setShowSonar] = useState(true);
+  useEffect(() => {
+    if (isModalOpen) setShowSonar(false);
+  }, [isModalOpen]);
   const [sonarScan, setSonarScan] = useState(0);
   const [reticlePos, setReticlePos] = useState<{
     xPct: number;
