@@ -149,6 +149,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     biteSpeedBonus: 1.26,
     mutantBonus: 0.02,
     depthLayer: 'mid',
+    speciesBonus: { bleak: 1.35, ukleika: 1.4, roach: 1.25, rudd: 1.25, bream: 1.2, dace_river: 1.3 },
     description: 'Тонка білкова наживка, від якої не відмовиться жодна біла риба.',
   },
   {
