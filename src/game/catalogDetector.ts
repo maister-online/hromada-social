@@ -507,7 +507,7 @@ const DETECTOR_EXTRA_ROWS = [
   },
   {
     "id": "chapel_relic_common",
-    "name": "Реліквія Забутої каплиці",
+    "name": "Фрагмент латунного оздоблення Забутої каплиці",
     "group": "Історичні та колекційні реліквії",
     "rarity": "common",
     "base": 65,
@@ -879,8 +879,8 @@ const DETECTOR_EXTRA_ROWS = [
     "id": "mdx_new_161",
     "name": "Золота каблучка з маленьким гранатом",
     "group": "Золоті та срібні прикраси",
-    "rarity": "rare",
-    "base": 180,
+    "rarity": "epic",
+    "base": 850,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -889,8 +889,8 @@ const DETECTOR_EXTRA_ROWS = [
     "id": "mdx_new_162",
     "name": "Золотий ланцюжок із тонкими ланками",
     "group": "Золоті та срібні прикраси",
-    "rarity": "rare",
-    "base": 180,
+    "rarity": "epic",
+    "base": 1050,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -899,8 +899,8 @@ const DETECTOR_EXTRA_ROWS = [
     "id": "mdx_new_163",
     "name": "Золота сережка з перламутром",
     "group": "Золоті та срібні прикраси",
-    "rarity": "rare",
-    "base": 180,
+    "rarity": "epic",
+    "base": 780,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -909,8 +909,8 @@ const DETECTOR_EXTRA_ROWS = [
     "id": "mdx_new_164",
     "name": "Золотий кулон із синім склом",
     "group": "Золоті та срібні прикраси",
-    "rarity": "rare",
-    "base": 180,
+    "rarity": "epic",
+    "base": 900,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -919,8 +919,8 @@ const DETECTOR_EXTRA_ROWS = [
     "id": "mdx_new_165",
     "name": "Золотий хрестик із потертою поверхнею",
     "group": "Золоті та срібні прикраси",
-    "rarity": "rare",
-    "base": 180,
+    "rarity": "epic",
+    "base": 820,
     "weight": 0.012,
     "color": "#60a5fa",
     "icon": "scrap"
@@ -1145,6 +1145,227 @@ const DETECTOR_EXTRA_ROWS = [
     "color": "#fbbf24",
     "icon": "scrap"
   }
+,
+  {
+    "id": "mdx_antique_001",
+    "name": "Римський бронзовий фоліс",
+    "group": "Монети та нумізматика",
+    "rarity": "rare",
+    "base": 720,
+    "weight": 0.004,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_002",
+    "name": "Візантійський срібний міліарісій",
+    "group": "Монети та нумізматика",
+    "rarity": "epic",
+    "base": 3800,
+    "weight": 0.003,
+    "color": "#a78bfa",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_003",
+    "name": "Срібний арабський дирхем",
+    "group": "Монети та нумізматика",
+    "rarity": "rare",
+    "base": 1450,
+    "weight": 0.003,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_004",
+    "name": "Срібний празький гріш",
+    "group": "Монети та нумізматика",
+    "rarity": "rare",
+    "base": 1250,
+    "weight": 0.003,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_005",
+    "name": "Срібний грош Великого князівства Литовського",
+    "group": "Монети та нумізматика",
+    "rarity": "rare",
+    "base": 1350,
+    "weight": 0.003,
+    "color": "#cbd5e1",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_006",
+    "name": "Римський срібний квінарій",
+    "group": "Монети та нумізматика",
+    "rarity": "epic",
+    "base": 3100,
+    "weight": 0.002,
+    "color": "#a78bfa",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_007",
+    "name": "Золотий солід Візантії",
+    "group": "Монети та нумізматика",
+    "rarity": "legendary",
+    "base": 24000,
+    "weight": 0.004,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_008",
+    "name": "Скарб із п’яти римських денаріїв",
+    "group": "Монети та нумізматика",
+    "rarity": "legendary",
+    "base": 18000,
+    "weight": 0.018,
+    "color": "#fbbf24",
+    "icon": "chest"
+  },
+  {
+    "id": "mdx_antique_009",
+    "name": "Римська бронзова фібула з орнаментом",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "rare",
+    "base": 950,
+    "weight": 0.025,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_010",
+    "name": "Срібна фібула з рослинним орнаментом",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "epic",
+    "base": 2300,
+    "weight": 0.018,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_011",
+    "name": "Золота обручка з майстерним клеймом",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "epic",
+    "base": 2600,
+    "weight": 0.009,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_012",
+    "name": "Срібний перстень із родовим гербом",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "epic",
+    "base": 2100,
+    "weight": 0.014,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_013",
+    "name": "Золотий перстень із рубіном",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "legendary",
+    "base": 7800,
+    "weight": 0.012,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_014",
+    "name": "Золота підвіска з перлиною",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "epic",
+    "base": 3400,
+    "weight": 0.011,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_015",
+    "name": "Пара золотих сережок із гранатами",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "epic",
+    "base": 3900,
+    "weight": 0.008,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_016",
+    "name": "Срібна брошка тонкої філіграні",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "rare",
+    "base": 1150,
+    "weight": 0.016,
+    "color": "#cbd5e1",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_017",
+    "name": "Золотий браслет із бурштиновою вставкою",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "legendary",
+    "base": 9800,
+    "weight": 0.026,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_018",
+    "name": "Срібний кишеньковий годинник із гравіюванням",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "epic",
+    "base": 2800,
+    "weight": 0.085,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_019",
+    "name": "Бронзовий складень із емаллю",
+    "group": "Історичні та колекційні реліквії",
+    "rarity": "epic",
+    "base": 2450,
+    "weight": 0.045,
+    "color": "#a78bfa",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_020",
+    "name": "Золота печатка з родовим гербом",
+    "group": "Золоті та срібні прикраси",
+    "rarity": "legendary",
+    "base": 11500,
+    "weight": 0.016,
+    "color": "#fbbf24",
+    "icon": "scrap"
+  },
+  {
+    "id": "mdx_antique_021",
+    "name": "Золотий флорин із чітким штемпелем",
+    "group": "Монети та нумізматика",
+    "rarity": "legendary",
+    "base": 26000,
+    "weight": 0.0035,
+    "color": "#fbbf24",
+    "icon": "coin"
+  },
+  {
+    "id": "mdx_antique_022",
+    "name": "Срібний талер із гербом князівського роду",
+    "group": "Монети та нумізматика",
+    "rarity": "epic",
+    "base": 4200,
+    "weight": 0.028,
+    "color": "#a78bfa",
+    "icon": "coin"
+  }
 ] as const;
 const DETECTOR_CONTAINER_CONTENTS: Record<string, string[]> = {"mdx_containers_01":["md_poland_1_grosz","md_ussr_5_kopecks","md_imperial_1_kopeck","md_ukraine_1_hryvnia","md_polish_2grosze"],"mdx_containers_02":["md_copper_coin","md_catherine_2kop","md_poland_2_grosze","md_ussr_10_kopecks","md_ukraine_2_hryvnia"],"mdx_containers_03":["md_jewelry_brooch","md_silver_cross","md_polissia_cross","md_mil_polish_badge","md_house_padlock"],"mdx_containers_04":["md_house_pocket_watch","md_jewelry_silver_spoon","md_polissia_amber_pendant","md_mil_dog_tag","md_old_compass"]};
 
@@ -1191,11 +1412,11 @@ export const DETECTOR_LOOT_CATALOG: LootItemDef[] = [
   { id: 'md_old_compass', name: 'Польовий компас у футлярі', category: 'relic', marketGroup: 'relics', rarity: 'rare', sellValue: 190, minAnomalyReq: 0, weightKg: 0.21, accentColor: '#d6a84b', iconKey: 'scrap', description: 'Старий механічний компас, 210 грамів.' },
   { id: 'md_bullet_belt', name: 'Фрагмент металевої амуніції', category: 'relic', marketGroup: 'scrap', rarity: 'common', sellValue: 5, minAnomalyReq: 0, weightKg: 0.11, accentColor: '#78716c', iconKey: 'scrap', description: 'Іржавий фрагмент спорядження, 110 грамів.' },
   { id: 'md_pipe_wrench', name: 'Старий трубний ключ', category: 'relic', marketGroup: 'scrap', rarity: 'common', sellValue: 18, minAnomalyReq: 0, weightKg: 0.85, accentColor: '#78716c', iconKey: 'scrap', description: 'Важкий розвідний ключ, 850 грамів.' },
-  { id: 'md_roman_as', name: 'Римський мідний ас', category: 'relic', marketGroup: 'coins', rarity: 'common', sellValue: 95, minAnomalyReq: 0, weightKg: 0.008, accentColor: '#b45309', iconKey: 'coin', description: 'Мідна монета Римської імперії, звичайний обіговий номінал.' },
-  { id: 'md_roman_dupondius', name: 'Римський дупондій', category: 'relic', marketGroup: 'coins', rarity: 'uncommon', sellValue: 180, minAnomalyReq: 0, weightKg: 0.012, accentColor: '#b45309', iconKey: 'coin', description: 'Мідна або латунна монета подвійного номіналу.' },
-  { id: 'md_roman_sestertius', name: 'Римський сестерцій', category: 'relic', marketGroup: 'coins', rarity: 'rare', sellValue: 650, minAnomalyReq: 0, weightKg: 0.025, accentColor: '#cbd5e1', iconKey: 'coin', description: 'Велика римська латунна монета; оцінка залежить від імператора та стану.' },
+  { id: 'md_roman_as', name: 'Римський мідний ас', category: 'relic', marketGroup: 'coins', rarity: 'rare', sellValue: 420, minAnomalyReq: 0, weightKg: 0.008, accentColor: '#b45309', iconKey: 'coin', description: 'Мідна монета Римської імперії, звичайний обіговий номінал.' },
+  { id: 'md_roman_dupondius', name: 'Римський дупондій', category: 'relic', marketGroup: 'coins', rarity: 'rare', sellValue: 620, minAnomalyReq: 0, weightKg: 0.012, accentColor: '#b45309', iconKey: 'coin', description: 'Мідна або латунна монета подвійного номіналу.' },
+  { id: 'md_roman_sestertius', name: 'Римський сестерцій', category: 'relic', marketGroup: 'coins', rarity: 'rare', sellValue: 980, minAnomalyReq: 0, weightKg: 0.025, accentColor: '#cbd5e1', iconKey: 'coin', description: 'Велика римська латунна монета; оцінка залежить від імператора та стану.' },
   { id: 'md_roman_denarius', name: 'Римський срібний денарій', category: 'relic', marketGroup: 'coins', rarity: 'epic', sellValue: 4200, minAnomalyReq: 0, weightKg: 0.0034, accentColor: '#a78bfa', iconKey: 'coin', description: 'Срібний денарій римської доби; рідкість залежить від правителя й різновиду.' },
-  { id: 'md_roman_antoninianus', name: 'Римський антонініан', category: 'relic', marketGroup: 'coins', rarity: 'rare', sellValue: 850, minAnomalyReq: 0, weightKg: 0.0045, accentColor: '#cbd5e1', iconKey: 'coin', description: 'Пізньоримська срібляста монета, часто з низьким вмістом срібла.' },
+  { id: 'md_roman_antoninianus', name: 'Римський антонініан', category: 'relic', marketGroup: 'coins', rarity: 'rare', sellValue: 1150, minAnomalyReq: 0, weightKg: 0.0045, accentColor: '#cbd5e1', iconKey: 'coin', description: 'Пізньоримська срібляста монета, часто з низьким вмістом срібла.' },
   { id: 'md_roman_aureus', name: 'Римський золотий ауреус', category: 'relic', marketGroup: 'coins', rarity: 'legendary', sellValue: 52000, minAnomalyReq: 0, weightKg: 0.0072, accentColor: '#fbbf24', iconKey: 'coin', description: 'Надзвичайно рідкісна золота монета; знахідка музейного рівня.' },
   { id: 'md_poland_1_grosz', name: 'Польський 1 грош', category: 'relic', marketGroup: 'coins', rarity: 'common', sellValue: 12, minAnomalyReq: 0, weightKg: 0.0015, accentColor: '#b45309', iconKey: 'coin', description: 'Звичайна дрібна польська монета.' },
   { id: 'md_poland_2_grosze', name: 'Польські 2 гроші', category: 'relic', marketGroup: 'coins', rarity: 'common', sellValue: 15, minAnomalyReq: 0, weightKg: 0.002, accentColor: '#b45309', iconKey: 'coin', description: 'Мідна або бронзова дрібна монета.' },
