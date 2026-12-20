@@ -2286,7 +2286,7 @@ export default function App() {
   const handleBuyBaitPack = useCallback(
     (baitId: string) => {
       const b = BAITS.find((item) => item.id === baitId);
-      if (!b || stateRef.current.credits < b.pricePerPack) return;
+      if (!b || b.pricePerPack <= 0 || stateRef.current.credits < b.pricePerPack) return;
       audioEngine.playCoin();
       showToast(`Куплено: ${b.name} (+${b.packSize} шт.)`);
       setGameState((prev) => {
