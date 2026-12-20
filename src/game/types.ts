@@ -548,6 +548,7 @@ export interface SaveState {
   consumableInventory: Record<string, number>;
   itemDurability: Record<string, number>; // 0..100 (%)
   foundLoot: FoundLootEntry[];
+  pawnshopSoldLootUids?: string[];
   detectorMissedSpotIds?: string[];
   detectorLevel: number; // 1..5, saved metal-detector upgrade level
   activeGroundbaitByLoc: Partial<Record<LocationId, { groundbaitId: string; castsLeft: number }>>;
