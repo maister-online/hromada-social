@@ -213,7 +213,7 @@ export const BestiaryModal: React.FC<BestiaryModalProps> = ({ discovered, onClos
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 border-t border-white/10 pt-2.5">
+                  <p className="dp-explanatory-copy text-xs text-slate-500 border-t border-white/10 pt-2.5">
                     Активність: {sp.preferredTime === 'night' ? 'Ніч' : sp.preferredTime === 'dusk' ? 'Світанок / Вечір' : sp.preferredTime === 'day' ? 'День' : 'Будь-який час'}
                   </p>
                 )}
