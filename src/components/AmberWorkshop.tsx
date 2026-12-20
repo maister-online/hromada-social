@@ -72,7 +72,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
   return (
     <div className="absolute inset-x-2 bottom-3 top-[104px] z-40 mx-auto flex max-w-3xl flex-col overflow-hidden rounded-2xl border border-amber-200/30 amber-workshop-panel bg-[#100c08]/95 text-amber-50 shadow-2xl backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:top-24">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-amber-200/15 px-3 py-2.5">
-        <div className="min-w-0"><div className="text-[9px] font-bold tracking-[.18em] text-amber-300/70">МАЙСТЕР · РОКИТНЕ</div><h3 className="text-sm font-black">Бурштинова майстерня</h3><p className="text-[10px] text-amber-100/60">1 Бурштин = {money(AMBER_CURRENCY_UAH)}</p></div>
+        <div className="min-w-0"><div className="text-[9px] font-bold tracking-[.18em] text-amber-300/70">МАЙСТЕР · РОКИТНЕ</div><h3 className="text-sm font-black">Бурштинова майстерня</h3><p className="dp-explanatory-copy text-[10px] text-amber-100/60">1 Бурштин = {money(AMBER_CURRENCY_UAH)}</p></div>
         <button type="button" onClick={onClose} aria-label="Закрити майстерню" className="rounded-lg border border-white/15 p-2"><ArrowLeft className="h-4 w-4" /></button>
       </div>
       {notice && <div className="shrink-0 border-b border-amber-200/10 bg-amber-300/10 px-3 py-2 text-[10px] text-amber-100">{notice}</div>}
@@ -94,7 +94,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
 
         <section className="space-y-2">
           <div className="flex items-center justify-between"><b className="dp-section-heading text-xs">Сирець у рюкзаку</b><span className="text-[10px] text-white/50">{raw.length.toLocaleString('uk-UA')} камінців · {number(raw.reduce((sum,piece)=>sum+piece.weightG,0))} г</span></div>
-          {grouped.every(group => group.count === 0) ? <p className="rounded-lg border border-white/10 p-4 text-center text-[11px] text-white/50">Сирцю поки немає. Знайди бурштин у «Бурштинових баньках».</p> : grouped.filter(group => group.count > 0).map(group => {
+          {grouped.every(group => group.count === 0) ? <p className="dp-explanatory-copy rounded-lg border border-white/10 p-4 text-center text-[11px] text-white/50">Сирцю поки немає. Знайди бурштин у «Бурштинових баньках».</p> : grouped.filter(group => group.count > 0).map(group => {
             const fraction = group.fraction;
             const spec = getAmberCraftSpec({ fraction });
             const amount = group.amount;
@@ -106,7 +106,7 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
             const duration = getAmberCraftDurationMs(amount);
             return <article key={fraction} className="rounded-xl border border-amber-100/15 bg-black/30 p-2.5">
               <div className="flex items-start justify-between gap-2">
-                <div><b className="dp-section-heading text-xs">{AMBER_FRACTION_LABELS[fraction]}</b><p className="text-[10px] text-white/55">{group.count.toLocaleString('uk-UA')} шт. · {number(group.weightG)} г загалом · {money(AMBER_MARKET_UAH_PER_KG[fraction])}/кг</p></div>
+                <div><b className="dp-section-heading text-xs">{AMBER_FRACTION_LABELS[fraction]}</b><p className="dp-explanatory-copy text-[10px] text-white/55">{group.count.toLocaleString('uk-UA')} шт. · {number(group.weightG)} г загалом · {money(AMBER_MARKET_UAH_PER_KG[fraction])}/кг</p></div>
                 <b className="text-xs text-amber-200">{money(getAmberBatchRawValueUah(fraction, group.weightG))}</b>
               </div>
               <label className="mt-2 block text-[9px] text-white/55">Вага партії для операції (г)
@@ -127,11 +127,11 @@ export const AmberWorkshop: React.FC<Props> = ({ gameState, onSellRaw, onExchang
         <section className="space-y-2">
           <div className="flex items-center justify-between"><b className="dp-section-heading flex items-center gap-2 text-xs"><Hammer className="h-4 w-4 text-amber-300" /> Виробництво майстра</b><span className="text-[10px] text-white/50">{number(queuedWeight)}/{AMBER_WORKSHOP_CAPACITY_G} г зайнято</span></div>
           <p className="dp-explanatory-copy text-white/55">Майстер приймає не більше {AMBER_WORKSHOP_CAPACITY_G} г одночасно з урахуванням черги. Кожні {AMBER_WORKSHOP_GRAMS_PER_HOUR} г обробляються одну годину. Час і черга зберігаються, навіть коли гра закрита.</p>
-          {jobs.length === 0 ? <p className="rounded-lg border border-white/10 p-3 text-center text-[10px] text-white/45">Замовлень немає.</p> : jobs.slice().sort((a,b)=>a.startedAt-b.startedAt).map(job => {
+          {jobs.length === 0 ? <p className="dp-explanatory-copy rounded-lg border border-white/10 p-3 text-center text-[10px] text-white/45">Замовлень немає.</p> : jobs.slice().sort((a,b)=>a.startedAt-b.startedAt).map(job => {
             const waiting = now < job.startedAt;
             const done = now >= job.completesAt;
             return <article key={job.uid} className="rounded-xl border border-amber-200/20 bg-black/35 p-3">
-              <div className="flex items-start justify-between gap-2"><div><b className="dp-section-heading text-xs">{job.productName}</b><p className="mt-0.5 text-[10px] text-white/55">{AMBER_FRACTION_LABELS[job.fraction]} · партія {number(job.weightG)} г</p></div><span className="shrink-0 rounded-md bg-amber-300/10 px-2 py-1 text-[9px] font-bold text-amber-200">{done ? 'Готово' : waiting ? 'У черзі' : 'В роботі'}</span></div>
+              <div className="flex items-start justify-between gap-2"><div><b className="dp-section-heading text-xs">{job.productName}</b><p className="dp-explanatory-copy mt-0.5 text-[10px] text-white/55">{AMBER_FRACTION_LABELS[job.fraction]} · партія {number(job.weightG)} г</p></div><span className="shrink-0 rounded-md bg-amber-300/10 px-2 py-1 text-[9px] font-bold text-amber-200">{done ? 'Готово' : waiting ? 'У черзі' : 'В роботі'}</span></div>
               <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/60"><span className="flex items-center gap-1"><Clock3 className="h-3 w-3" />{done ? 'Можна забирати' : waiting ? `Старт через ${remaining(job.startedAt,now)}` : `Залишилось ${remaining(job.completesAt,now)}`}</span><b className="text-amber-200">{money(job.productValueUah)}</b></div>
               {done && <button type="button" onClick={() => collect(job.uid)} className="mt-2 w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-black"><PackageCheck className="mr-1 inline h-3 w-3" /> Забрати до рюкзака</button>}
             </article>;
