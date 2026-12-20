@@ -34,7 +34,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       'border-radius:8px',
       'background:linear-gradient(155deg,#30271b,#17130e 58%,#0b0907)',
       'color:#eadfc9',
-      'font:18px/1.15 "Caveat",cursive',
+      'font:18px/1.15 Arial,Helvetica,sans-serif',
       'box-shadow:0 8px 28px rgba(0,0,0,.35)',
     ].join(';');
 
