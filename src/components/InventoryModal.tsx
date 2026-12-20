@@ -723,7 +723,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             <div className="space-y-6">
               <section className="space-y-2.5">
                 <h3 className="text-xs font-semibold text-slate-300">
-                  Живі, рослинні та аномальні наживки (натисніть щоб встановити)
+                  Наживки та насадки (натисніть, щоб встановити)
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {BAITS.filter((b) => b.category !== 'lure').map((b) => {
