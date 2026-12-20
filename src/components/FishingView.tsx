@@ -647,7 +647,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     // No fallback to an unrelated species: an incompatible bait must not create an impossible catch.
     const candidates = pool.filter((species) => {
       const faunaKind = species.faunaKind ?? (species.isMutant ? 'mutant' : 'fish');
-      const isCatchableWildlife =
+      const isNonFishFauna =
         Boolean(WILDLIFE_BAIT_RECIPES[species.id]) ||
         ['crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
       const baitMatchesSpecies =
@@ -655,7 +655,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       // Spinning targets predatory fish only; insects, crayfish and other wildlife
       // are caught with natural/plant/anomaly bait on float or bottom tackle.
       const methodAllowsSpecies = rigStats.isSpinningMode
-        ? bait.category === 'lure' && !isCatchableWildlife
+        ? bait.category === 'lure' && !isNonFishFauna
         : bait.category !== 'lure' &&
           (!rigStats.isBottomMode || (species.preferredDepth ?? 'bottom') !== 'surface');
       return methodAllowsSpecies &&
