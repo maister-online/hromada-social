@@ -3586,3 +3586,20 @@ body { background: #10130f; color: var(--ui-text); }
     max-width: 40px !important;
   }
 }
+
+
+/* Consistent, touch-friendly navigation controls for every game window. */
+button[aria-label*="Закрити"],
+button[title*="Закрити"],
+button[aria-label="Назад"],
+button[title="Назад"] {
+  min-width: 44px;
+  min-height: 44px;
+}
+button[aria-label*="Закрити"]:focus-visible,
+button[title*="Закрити"]:focus-visible,
+button[aria-label="Назад"]:focus-visible,
+button[title="Назад"]:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+}
