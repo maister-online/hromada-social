@@ -24,6 +24,7 @@ import { ItemIllustration } from './ItemIllustration';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
 import { AMBER_FRACTION_LABELS } from '../game/amberEconomy';
+import { getWildlifeBaitRecipe, getWildlifeBaitYield } from '../game/wildlifeBaitProcessing';
 
 export type InventoryTabId =
   | 'equipment'
@@ -62,6 +63,7 @@ interface InventoryModalProps {
   onThrowGroundbait: (groundbaitId: string) => void;
   onSelectFlavoring: (flavId: string) => void;
   onUseConsumable: (itemId: string) => void;
+  onProcessWildlife: (uid: string) => boolean;
   onClose: () => void;
 }
 
@@ -128,6 +130,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   onThrowGroundbait,
   onSelectFlavoring,
   onUseConsumable,
+  onProcessWildlife,
   onClose,
 }) => {
   const [tab, setTab] = useState<InventoryTabId>(initialTab);
@@ -868,24 +871,35 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     return (
                       <div
                         key={f.uid}
-                        className="p-3.5 rounded-xl border border-white/12 bg-[#070d0a] flex items-center justify-between gap-3"
+                        className="p-3.5 rounded-xl border border-white/12 bg-[#070d0a] space-y-3"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-16 h-11 bg-[#040706] border border-white/10 rounded overflow-hidden shrink-0">
-                            <FishIllustration species={sp} className="w-full h-full" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-slate-100 truncate">
-                              {sp.name}
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-16 h-11 bg-[#040706] border border-white/10 rounded overflow-hidden shrink-0">
+                              <FishIllustration species={sp} className="w-full h-full" />
                             </div>
-                            <div className="text-[11px] text-slate-400 font-mono-num">
-                              {f.weightKg} кг · {f.lengthCm} см
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-slate-100 truncate">{sp.name}</div>
+                              <div className="text-[11px] text-slate-400 font-mono-num">{f.weightKg} кг · {f.lengthCm} см</div>
                             </div>
                           </div>
+                          <span className="font-mono-num text-xs font-semibold text-amber-300 shrink-0">~₴ {f.value}</span>
                         </div>
-                        <span className="font-mono-num text-xs font-semibold text-amber-300 shrink-0">
-                          ~₴ {f.value}
-                        </span>
+                        {(() => {
+                          const recipe = getWildlifeBaitRecipe(f.speciesId);
+                          const output = recipe ? BAITS.find((bait) => bait.id === recipe.baitId) : undefined;
+                          const amount = recipe ? getWildlifeBaitYield(f.speciesId, f) : 0;
+                          return (
+                            <button
+                              type="button"
+                              disabled={!recipe || amount <= 0}
+                              onClick={() => onProcessWildlife(f.uid)}
+                              className="w-full min-h-10 rounded-lg border border-emerald-300/30 bg-emerald-900/30 px-3 py-2 text-left text-xs font-semibold text-white disabled:opacity-40"
+                            >
+                              Переробити → {output?.name ?? 'наживка'} · +{amount} шт.
+                            </button>
+                          );
+                        })()}
                       </div>
                     );
                   })}
