@@ -37,12 +37,12 @@ export type AmberCraftSpec = {
 
 export const AMBER_CRAFT_SPECS: Record<AmberFractionId, AmberCraftSpec> = {
   minus: { recipeId: 'amber_mosaic', name: 'Бурштиновий мозаїчний сувенір', category: 'Сувеніри', durationMs: 30 * 60_000, valueMultiplier: 2 },
-  two: { recipeId: 'amber_bracelet', name: 'Браслет із поліського бурштину', category: 'Прикраси', durationMs: 60 * 60_000, valueMultiplier: 2.2 },
-  five: { recipeId: 'amber_pendant', name: 'Бурштиновий кулон', category: 'Прикраси', durationMs: 2 * 60 * 60_000, valueMultiplier: 2.5 },
-  ten: { recipeId: 'amber_necklace', name: 'Намисто з добірного бурштину', category: 'Прикраси', durationMs: 4 * 60 * 60_000, valueMultiplier: 2.8 },
-  twenty: { recipeId: 'amber_figurine', name: 'Різьблена бурштинова фігурка', category: 'Авторські вироби', durationMs: 8 * 60 * 60_000, valueMultiplier: 3 },
-  fifty: { recipeId: 'amber_exclusive', name: 'Ексклюзивна бурштинова прикраса', category: 'Ексклюзив', durationMs: 12 * 60 * 60_000, valueMultiplier: 3.2 },
-  hundred: { recipeId: 'amber_vip', name: 'Колекційна бурштинова скульптура', category: 'Колекційні вироби', durationMs: 24 * 60 * 60_000, valueMultiplier: 3.5 },
+  two: { recipeId: 'amber_bracelet', name: 'Браслет із поліського бурштину', category: 'Прикраси', durationMs: 60 * 60_000, valueMultiplier: 2.5 },
+  five: { recipeId: 'amber_pendant', name: 'Бурштиновий кулон', category: 'Прикраси', durationMs: 2 * 60 * 60_000, valueMultiplier: 3 },
+  ten: { recipeId: 'amber_necklace', name: 'Намисто з добірного бурштину', category: 'Прикраси', durationMs: 4 * 60 * 60_000, valueMultiplier: 3.5 },
+  twenty: { recipeId: 'amber_figurine', name: 'Різьблена бурштинова фігурка', category: 'Авторські вироби', durationMs: 8 * 60 * 60_000, valueMultiplier: 4 },
+  fifty: { recipeId: 'amber_exclusive', name: 'Ексклюзивна бурштинова прикраса', category: 'Ексклюзив', durationMs: 12 * 60 * 60_000, valueMultiplier: 5 },
+  hundred: { recipeId: 'amber_vip', name: 'Колекційна бурштинова скульптура', category: 'Колекційні вироби', durationMs: 24 * 60 * 60_000, valueMultiplier: 6 },
   large: { recipeId: 'amber_unique', name: 'Монументальна авторська скульптура з поліського бурштину', category: 'Унікальні колекційні вироби', durationMs: 120 * 60 * 60_000, valueMultiplier: 8 },
 };
 
