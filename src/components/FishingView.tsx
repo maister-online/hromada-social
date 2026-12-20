@@ -646,7 +646,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     // No fallback to an unrelated species: an incompatible bait must not create an impossible catch.
     const candidates = pool.filter((species) =>
       (!bait.mutantsOnly || species.isMutant) &&
-      (species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id]))
+      (bait.mutantsOnly || species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id]))
     );
     const weighted: FishSpeciesDef[] = [];
 
@@ -668,7 +668,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       if (bait.predatorBonus && sp.fightPower >= 5.5) {
         w += Math.round(bait.predatorBonus * 8);
       }
-      const speciesAttraction = bait.speciesBonus?.[sp.id] ?? 1;
+      const speciesAttraction = bait.speciesBonus?.[sp.id] ?? (bait.mutantsOnly ? 1.2 : 1);
       if (speciesAttraction > 1) w = Math.max(1, Math.round(w * speciesAttraction));
       if (sp.preferredTime === 'night' && isNight) w += 5;
       if (sp.preferredTime === 'dusk' && isDusk) w += 4;
