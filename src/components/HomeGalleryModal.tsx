@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Search, X, Info, MapPin, Clock, Waves, Fish, Bug, Pickaxe, Anchor } from 'lucide-react';
+import { Search, X, Info, MapPin, Waves, Fish, Pickaxe, Anchor } from 'lucide-react';
 import { ALL_FAUNA_CATALOG } from '../game/catalogFauna';
 import { DETECTOR_LOOT_CATALOG } from '../game/catalogDetector';
 import { LootItemDef, FishSpeciesDef } from '../game/types';
-import { BAITS, LOCATIONS } from '../game/data';
+import { BAITS, LOCATIONS, LOOT_ITEMS } from '../game/data';
 import { CatalogPhoto } from './CatalogPhoto';
 import { detectorPhotoSearch } from '../game/detectorPhotoSearch';
 
