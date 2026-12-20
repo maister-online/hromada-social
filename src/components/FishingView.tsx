@@ -643,7 +643,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
     const isDusk = (h >= 17 && h < 20.5) || (h > 5.0 && h <= 8.0);
 
     const pool = getLocationCatchPool(location);
-    const candidates = pool.length > 0 ? pool : [FISH_SPECIES[0]];
+    // A species may only take a bait explicitly listed in its biological bait profile.
+    // No fallback to an unrelated species: an incompatible bait must not create an impossible catch.
+    const candidates = pool.filter((species) => species.preferredBaits.includes(bait.id));
     const weighted: FishSpeciesDef[] = [];
 
     const gbMutant = activeGbDef && !rigStats.isSpinningMode ? activeGbDef.mutantBoost : 0;
@@ -652,7 +654,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
     for (const sp of candidates) {
       let w =
         sp.rarity === 'common' ? 9 : sp.rarity === 'uncommon' ? 5 : sp.rarity === 'rare' ? 3 : 1;
-      if (sp.preferredBaits.includes(bait.id)) w += 6;
       if (bait.predatorBonus && sp.fightPower >= 5.5) {
         w += Math.round(bait.predatorBonus * 8);
       }
@@ -702,6 +703,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
       for (let i = 0; i < w; i++) weighted.push(sp);
     }
 
+    if (weighted.length === 0) return null;
     const chosen = weighted[Math.floor(Math.random() * weighted.length)];
     const depthWeightBonus = isDeepSpot ? 0.035 : 0;
     // One shared size percentile controls both mass and length: a longer fish is also heavier.
@@ -977,11 +979,18 @@ export const FishingView: React.FC<FishingViewProps> = ({
             if (waitTimerRef.current <= 0) {
               const strikeChance = Math.min(0.72, 0.30 + (bait.predatorBonus ?? 0) * 0.12 + (bait.biteSpeedBonus - 1) * 0.18);
               if (Math.random() < strikeChance) {
-                audioEngine.playBiteBell();
-                sceneRef.current?.triggerWaterSplash(0.8);
-                setPhase('BITE');
-                biteWindowRef.current = 2.2 + rigStats.catchRetentionBonus;
-                setStatusMsg('АТАКА! Хижак схопив приманку — підсікайте!');
+                const target = pickHookTarget();
+                if (target) {
+                  hookedTargetRef.current = target;
+                  audioEngine.playBiteBell();
+                  sceneRef.current?.triggerWaterSplash(0.8);
+                  setPhase('BITE');
+                  biteWindowRef.current = 2.2 + rigStats.catchRetentionBonus;
+                  setStatusMsg('АТАКА! Хижак схопив приманку — підсікайте!');
+                } else {
+                  waitTimerRef.current = 0.7 + Math.random() * 1.2;
+                  setStatusMsg('Хижак не зацікавився цією приманкою. Продовжуйте проводку.');
+                }
               } else {
                 waitTimerRef.current = 0.7 + Math.random() * 1.2;
                 setStatusMsg('Проводка приманки… продовжуйте підмотування.');
@@ -1015,14 +1024,24 @@ export const FishingView: React.FC<FishingViewProps> = ({
             waitTimerRef.current = (5 + Math.random() * 13) / biteRate;
             setStatusMsg('Риба торкнулася наживки, але не взяла. Чекаємо...');
           } else {
-            audioEngine.playBiteBell();
-            if (rigStats.hasAcousticAlarm) {
-              window.setTimeout(() => audioEngine.playBiteBell(), 140);
+            const target = pickHookTarget();
+            if (!target) {
+              setPhase('WAITING');
+              const gbSpeed = activeGbDef && !rigStats.isSpinningMode ? 1 + activeGbDef.biteRateBoost : 1;
+              const biteRate = Math.max(0.75, Math.min(1.8, rigStats.biteSpeedMult * gbSpeed));
+              waitTimerRef.current = (5 + Math.random() * 13) / biteRate;
+              setStatusMsg('На цю наживку тут не підійшла сумісна риба. Спробуйте іншу наживку або точку.');
+            } else {
+              hookedTargetRef.current = target;
+              audioEngine.playBiteBell();
+              if (rigStats.hasAcousticAlarm) {
+                window.setTimeout(() => audioEngine.playBiteBell(), 140);
+              }
+              sceneRef.current?.triggerWaterSplash(0.8);
+              setPhase('BITE');
+              biteWindowRef.current = 2.6 + rigStats.catchRetentionBonus;
+              setStatusMsg(rigStats.isBottomMode ? 'ДЗВІНОК! ФІДЕР КЛЮЄ — торкніться екрана, щоб підсікти!' : 'КЛЮЄ! Тисніть [ПІДСІКТИ] або [Пробіл]!');
             }
-            sceneRef.current?.triggerWaterSplash(0.8);
-            setPhase('BITE');
-            biteWindowRef.current = 2.6 + rigStats.catchRetentionBonus;
-            setStatusMsg(rigStats.isBottomMode ? 'ДЗВІНОК! ФІДЕР КЛЮЄ — торкніться екрана, щоб підсікти!' : 'КЛЮЄ! Тисніть [ПІДСІКТИ] або [Пробіл]!');
           }
         }
       } else if (curPhase === 'BITE') {
@@ -1231,6 +1250,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
     activeGbDef,
     bait.id,
     completeCatch,
+    pickHookTarget,
     effectiveRetrieveSpeed,
     line.id,
     location,
@@ -1348,8 +1368,12 @@ export const FishingView: React.FC<FishingViewProps> = ({
     }
     if (cur !== 'BITE') return;
 
-    const target = pickHookTarget();
-    hookedTargetRef.current = target;
+    const target = hookedTargetRef.current;
+    if (!target) {
+      setPhase('WAITING');
+      setStatusMsg('Риба зійшла до підсікання. Зачекайте наступного клювання.');
+      return;
+    }
     setHookedSpecies(target.kind === 'fish' && target.species ? target.species : null);
     const strikeDistance = rigStats.isSpinningMode ? fishDistRef.current : activeCastSpotRef.current.distM;
     const startFightDist = Number(Math.max(0.35, Math.min(strikeDistance, maxCastM)).toFixed(1));
