@@ -606,11 +606,11 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
-                { id: 'scooter', name: 'Скутер', description: 'Легкий транспорт для пересування міськими та звичайними локаціями.', priceUah: 50_000, priceGold: 0, currency: 'credits' as const, icon: '🛵' },
-                { id: 'motorcycle', name: 'Мотоцикл', description: 'Швидкий двоколісний транспорт для поїздок між доступними місцями.', priceUah: 70_000, priceGold: 0, currency: 'credits' as const, icon: '🏍️' },
-                { id: 'quad_bike', name: 'Квадроцикл', description: 'Позашляховий транспорт для боліт, лісу та майбутнього видобутку бурштину.', priceUah: 350_000, priceGold: 0, currency: 'amber' as const, icon: '🛻' },
-                { id: 'uaz', name: 'УАЗ', description: 'Позашляховик для пересування поліськими локаціями.', priceUah: 450_000, priceGold: 0, currency: 'amber' as const, icon: '🚙' },
-                { id: 'land_rover_defender', name: 'Land Rover Defender', description: 'Експедиційний автомобіль для далеких поїздок та інших карт, зокрема Чорнобиля.', priceUah: 0, priceGold: 20, currency: 'gold' as const, icon: '🚘' },
+                { id: 'scooter', name: 'Скутер', description: 'Легкий транспорт для пересування міськими та звичайними локаціями.', priceUah: 50_000, priceGold: 0, currency: 'credits' as const, icon: '41_scooter.webp' },
+                { id: 'motorcycle', name: 'Мотоцикл', description: 'Швидкий двоколісний транспорт для поїздок між доступними місцями.', priceUah: 70_000, priceGold: 0, currency: 'credits' as const, icon: '42_motorcycle.webp' },
+                { id: 'quad_bike', name: 'Квадроцикл', description: 'Позашляховий транспорт для боліт, лісу та майбутнього видобутку бурштину.', priceUah: 350_000, priceGold: 0, currency: 'amber' as const, icon: '44_atv.webp' },
+                { id: 'uaz', name: 'УАЗ', description: 'Позашляховик для пересування поліськими локаціями.', priceUah: 450_000, priceGold: 0, currency: 'amber' as const, icon: '43_uaz.webp' },
+                { id: 'land_rover_defender', name: 'Land Rover Defender', description: 'Експедиційний автомобіль для далеких поїздок та інших карт, зокрема Чорнобиля.', priceUah: 0, priceGold: 20, currency: 'gold' as const, icon: '45_expedition.webp' },
               ].map((vehicle) => {
                 const owned = (gameState.ownedVehicleIds ?? []).includes(vehicle.id);
                 const amberPrice = vehicle.currency === 'amber' && vehicle.priceUah
@@ -624,7 +624,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 return (
                   <article key={vehicle.id} className="rounded-xl border border-amber-100/20 bg-black/35 p-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg border border-amber-100/15 bg-[#352719] text-3xl">{vehicle.icon}</div>
+                      <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-amber-100/15 bg-[#352719]"><img src={`${import.meta.env.BASE_URL}icons/game/${vehicle.icon}`} alt={vehicle.name} className="h-full w-full object-contain p-1" loading="lazy" /></div>
                       <div className="min-w-0 flex-1">
                         <h4 className="text-sm font-black">{vehicle.name}</h4>
                         <p className="dp-explanatory-copy mt-1 text-[10px] leading-relaxed text-amber-50/70">{vehicle.description}</p>
