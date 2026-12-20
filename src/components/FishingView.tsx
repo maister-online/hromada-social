@@ -683,8 +683,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
         ['crayfish', 'beetle', 'insect', 'wildlife'].includes(faunaKind);
       const baitMatchesSpecies =
         species.preferredBaits.includes(bait.id) || Boolean(bait.speciesBonus?.[species.id]);
-      // Spinning targets predatory fish only; insects, crayfish and other wildlife
-      // are caught with natural/plant/anomaly bait on float or bottom tackle.
+      // Spinning is limited to species with an explicit artificial-lure profile.
+      // Other catalogued fauna use natural/plant/anomaly bait on float or bottom tackle.
       const methodAllowsSpecies = rigStats.isSpinningMode
         ? bait.category === 'lure' && !isNonFishFauna && SPINNING_TARGET_SPECIES.has(species.id)
         : bait.category !== 'lure' &&
