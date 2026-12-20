@@ -7,6 +7,7 @@ import { AmberWorkshop } from './AmberWorkshop';
 import type { SaveState } from '../game/types';
 import { AMBER_CURRENCY_UAH } from '../game/amberEconomy';
 import { LOOT_MAP } from '../game/data';
+import { getAmberPawnshopStory, getPawnshopStory } from '../game/pawnshopStories';
 import { getRestaurantDayKey, getRestaurantTasks, getRestaurantTaskMatches } from '../game/restaurantTasks';
 import { MapPin, X } from 'lucide-react';
 
@@ -105,6 +106,7 @@ interface CityViewProps {
 
 export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAvatar, credits, goldCoins, amberShards, onChangeCredits, gameState, onCompleteRestaurantTask, onSellMarketFish, onSellMarketWildlife, onSellMarketLoot, onSellPawnshopLoot, onSellMarketInventory, onSellAmberProduct, onSellAmberRaw, onExchangeAmberRaw, onStartAmberProduction, onCollectAmberProduct, onSellAllMarketGoods, onBuyMarketLoot, onUpdateThiefDailyStock, onBuyVehicle, onBuyRod, onBuyReel, onBuyLine, onBuyFloat, onBuyFeeder, onBuyHook, onBuySinker, onBuyBottomRig, onBuyGear, onBuyPremiumGear, onBuyBait, onBuyFlavoring, onBuyGroundbait, onBuyConsumable }) => {
   const [activeId, setActiveId] = useState<PlaceId | null>(null);
+  const [expandedPawnshopStoryUid, setExpandedPawnshopStoryUid] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [cafeImageFailed, setCafeImageFailed] = useState(false);
   const [restaurantImageFailed, setRestaurantImageFailed] = useState(false);
@@ -554,13 +556,24 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 return <div className="space-y-2">{items.map((item) => {
                   const rarityLabel = item.rarity === 'legendary' ? 'Легендарна знахідка' : item.rarity === 'epic' ? 'Епічна знахідка' : 'Бурштиновий виріб';
                   const weightLabel = item.kind === 'amber' ? (item.weight / 1000).toFixed(3) + ' кг' : item.weight < 1 ? (item.weight * 1000).toFixed(0) + ' г' : item.weight.toFixed(2) + ' кг';
-                  return <article key={item.kind + ':' + item.uid} className="flex items-center gap-2 rounded-xl border border-amber-100/20 bg-black/35 p-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[12px] font-bold leading-snug text-white">{item.name}</p>
-                      <p className="dp-explanatory-copy mt-0.5 text-[9px] font-semibold text-amber-100/75">{rarityLabel} · {weightLabel}</p>
-                      <p className="mt-1 text-[12px] font-black text-amber-200">₴ {item.price.toLocaleString('uk-UA')}</p>
+                  const story = item.kind === 'amber' ? getAmberPawnshopStory(item.name) : getPawnshopStory(gameState.foundLoot.find((entry) => entry.uid === item.uid)?.itemId ?? '', item.name);
+                  const storyOpen = expandedPawnshopStoryUid === item.uid;
+                  return <article key={item.kind + ':' + item.uid} className="rounded-xl border border-amber-100/20 bg-black/35 p-2.5">
+                    <div className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[12px] font-bold leading-snug text-white">{item.name}</p>
+                        <p className="dp-explanatory-copy mt-0.5 text-[9px] font-semibold text-amber-100/75">{rarityLabel} · {weightLabel}</p>
+                        <p className="mt-1 text-[12px] font-black text-amber-200">₴ {item.price.toLocaleString('uk-UA')}</p>
+                      </div>
+                      <button type="button" onClick={() => setExpandedPawnshopStoryUid(storyOpen ? null : item.uid)} aria-expanded={storyOpen} className="shrink-0 rounded-lg border border-white/25 bg-white/10 px-2.5 py-2 text-[10px] font-bold text-white active:scale-[.98]">{storyOpen ? 'Сховати історію' : 'Історія речі'}</button>
+                      <button type="button" onClick={() => { if (item.kind === 'loot') onSellPawnshopLoot(item.uid); else onSellAmberProduct(item.uid, item.price); }} className="shrink-0 rounded-lg border border-amber-200/45 bg-amber-500/20 px-3 py-2 text-[10px] font-black text-white shadow-sm active:scale-[.98]">Продати</button>
                     </div>
-                    <button type="button" onClick={() => { if (item.kind === 'loot') onSellPawnshopLoot(item.uid); else onSellAmberProduct(item.uid, item.price); }} className="shrink-0 rounded-lg border border-amber-200/45 bg-amber-500/20 px-3 py-2 text-[10px] font-black text-white shadow-sm active:scale-[.98]">Продати</button>
+                    {storyOpen && <div className="mt-2 rounded-lg border border-amber-200/20 bg-[#20190f]/80 p-3">
+                      <p className="text-[11px] font-black text-amber-200">{story.title}</p>
+                      <p className="mt-1 text-[9px] font-semibold text-amber-100/65">{story.era}</p>
+                      <p className="mt-2 whitespace-pre-line text-[11px] leading-relaxed text-white/95">{story.text}</p>
+                      <p className="mt-2 border-t border-amber-100/15 pt-2 text-[9px] italic text-amber-100/55">Переказ скупника. Художня історія, а не підтверджена біографія цієї знахідки.</p>
+                    </div>}
                   </article>;
                 })}</div>;
               })()}
