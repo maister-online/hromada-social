@@ -76,7 +76,7 @@
 #root .title-menu-panel h1,
 #root .title-menu-panel h2 {
   color: var(--dp-brass-hi) !important;
-  font-family: "Caveat", cursive !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   letter-spacing: .045em;
   text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 18px rgba(189,145,72,.16);
 }
@@ -1546,7 +1546,7 @@ html, body, #root {
   .amber-workshop-panel,.bunker-dialog,.city-detail-window,.home-egypt-panel,
   .egypt-profile-window) :is(h1,h2,h3,.dialog-title) {
   color: #f0d9a7 !important;
-  font-family: "Caveat", cursive !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   letter-spacing: .035em;
   text-shadow: 0 2px 5px rgba(0,0,0,.82);
 }
@@ -3961,7 +3961,7 @@ html, body, #root {
   .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
   .title-menu-panel, .dp-game-statusbar
 ) {
-  font-family: "Caveat", cursive;
+  font-family: Arial, Helvetica, sans-serif;
 }
 #root :is(
   .rpg-window, .panel-window, .bunker-dialog, .city-detail-window,
@@ -3969,6 +3969,6 @@ html, body, #root {
   .bestiary-modal-window, .amber-workshop-panel, .city-chat-window,
   .title-menu-panel
 ) :is(h1,h2,h3,h4) {
-  font-family: "Caveat", cursive;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
