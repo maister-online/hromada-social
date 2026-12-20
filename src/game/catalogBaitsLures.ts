@@ -102,6 +102,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     biteSpeedBonus: 1.15,
     mutantBonus: 0.02,
     depthLayer: 'surface',
+    speciesBonus: { chub: 1.45, chub_dwarf: 1.35, ide: 1.35, asp: 1.3, rudd: 1.25, grayling: 1.25, brown_trout: 1.2 },
     description: 'Поверхнева жива приманка на головня, жереха, краснопірку та харіуса.',
   },
   {
@@ -124,6 +125,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     biteSpeedBonus: 1.2,
     mutantBonus: 0,
     depthLayer: 'surface',
+    speciesBonus: { bleak: 1.35, ukleika: 1.4, dace_river: 1.35, chub: 1.25, grayling: 1.25, brown_trout: 1.2 },
     description: 'Легка комаха для лову верховодки, уклейки та чехоні у верхньому шарі води.',
   },
   {
@@ -135,6 +137,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     biteSpeedBonus: 1.14,
     mutantBonus: 0.04,
     depthLayer: 'surface',
+    speciesBonus: { chub: 1.45, chub_dwarf: 1.35, ide: 1.3, asp: 1.25, perch_river: 1.2, grayling: 1.2 },
     description: 'Великий жук — найкращий делікатес під кущами на трофейного головня та язя.',
   },
   {
@@ -157,6 +160,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     biteSpeedBonus: 1.12,
     mutantBonus: 0.07,
     depthLayer: 'bottom',
+    speciesBonus: { catfish: 1.55, catfish_bullhead: 1.4, burbot: 1.45, european_eel: 1.4, swamp_eel: 1.4, perch_river: 1.25, zander: 1.2 },
     description: 'Живуча темна п’явка — притягує сома, великого окуня, ротана і вугра.',
   },
   {
@@ -169,6 +173,7 @@ export const BAITS_CATALOG: BaitDef[] = [
     mutantBonus: 0.1,
     predatorBonus: 1.25,
     depthLayer: 'surface',
+    speciesBonus: { pike_river: 1.6, catfish: 1.45, zander: 1.25, brown_trout: 1.2, rainbow_trout: 1.2, mutant_three_eyed_pike: 1.4, mutant_black_catfish: 1.35, mutant_water_predator: 1.5 },
     description: 'Класична приманка на гігантського сома, щуку-крокодила та водяного хижака.',
   },
   {
@@ -192,7 +197,58 @@ export const BAITS_CATALOG: BaitDef[] = [
     biteSpeedBonus: 1.2,
     mutantBonus: 0.09,
     depthLayer: 'bottom',
+    speciesBonus: { catfish: 1.45, burbot: 1.35, european_eel: 1.35, swamp_eel: 1.35, zander: 1.25, sterlet: 1.35, russian_sturgeon: 1.3, carp_common: 1.2, carp_mirror: 1.2, mutant_black_catfish: 1.3 },
     description: 'Соковите м’ясо рака для миня, стерляді, вугра, сазана й великих сомових.',
+  },
+
+  // === НАЖИВКИ, ОТРИМАНІ З ВОДНОЇ ЖИВНОСТІ ===
+  {
+    id: 'snail_meat', name: 'М’ясо равлика', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.08, mutantBonus: 0, depthLayer: 'bottom',
+    speciesBonus: { tench: 1.65, crucian: 1.45, crucian_common: 1.45, silver_crucian: 1.45, bream: 1.3, carp_common: 1.25, carp_mirror: 1.25, carp_scaled: 1.25, carp_leather: 1.25 },
+    description: 'М’якоть ставкового равлика для донної ловлі линя, карася, ляща та коропа.',
+  },
+  {
+    id: 'newt_bait', name: 'Тритонова наживка', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.05, mutantBonus: 0.02, depthLayer: 'bottom',
+    speciesBonus: { pike_river: 1.45, perch_river: 1.3, zander: 1.3, brown_trout: 1.25, rainbow_trout: 1.25, mutant_three_eyed_pike: 1.35 },
+    description: 'Шматочок м’яса тритона або саламандри — вибіркова наживка на хижу рибу.',
+  },
+  {
+    id: 'snake_meat', name: 'М’ясо водяної змії', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.04, mutantBonus: 0.03, depthLayer: 'bottom',
+    speciesBonus: { catfish: 1.65, catfish_bullhead: 1.4, burbot: 1.45, pike_river: 1.35, zander: 1.3, mutant_black_catfish: 1.45, mutant_water_predator: 1.35 },
+    description: 'М’ясна наживка з водяного вужа для великого сома, миня та щуки.',
+  },
+  {
+    id: 'water_spider_bait', name: 'Водяний павук', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.12, mutantBonus: 0, depthLayer: 'mid',
+    speciesBonus: { perch_river: 1.45, ruffe: 1.35, chub: 1.3, grayling: 1.3, brown_trout: 1.25, rainbow_trout: 1.25 },
+    description: 'Невелика природна наживка для окуня, йоржа, головня та форелі.',
+  },
+  {
+    id: 'turtle_meat', name: 'М’ясо болотяної черепахи', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.02, mutantBonus: 0.04, depthLayer: 'bottom',
+    speciesBonus: { catfish: 1.55, burbot: 1.4, pike_river: 1.3, mutant_black_catfish: 1.5, mutant_water_predator: 1.4 },
+    description: 'Щільна м’ясна наживка для великого донного хижака.',
+  },
+  {
+    id: 'mussel_meat', name: 'М’ясо перлівниці', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.12, mutantBonus: 0, depthLayer: 'bottom',
+    speciesBonus: { carp_common: 1.5, carp_mirror: 1.5, carp_scaled: 1.5, carp_leather: 1.5, bream: 1.35, tench: 1.3, sterlet: 1.25, russian_sturgeon: 1.25 },
+    description: 'М’якоть прісноводного молюска для коропових і донних реліктових риб.',
+  },
+  {
+    id: 'tadpole_bait', name: 'Пуголовок', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.1, mutantBonus: 0.02, depthLayer: 'surface',
+    speciesBonus: { pike_river: 1.45, perch_river: 1.35, zander: 1.25, mutant_three_eyed_pike: 1.3 },
+    description: 'Маленький пуголовок для прибережного хижака та молодого окуня.',
+  },
+  {
+    id: 'radioactive_crayfish_meat', name: 'Радіоактивне м’ясо рака', category: 'natural', pricePerPack: 0, packSize: 1,
+    biteSpeedBonus: 1.08, mutantBonus: 0.55, depthLayer: 'bottom', mutantsOnly: true,
+    speciesBonus: { mutant_three_eyed_pike: 1.25, mutant_black_catfish: 1.55, mutant_giant_carp: 1.3, mutant_twoheaded_crucian: 1.2, mutant_electric_zander: 1.35, mutant_blind_bream: 1.2, mutant_ghost_fish: 1.35, mutant_armored_crayfish: 1.5, mutant_giant_leech: 1.2, mutant_swamp_frog: 1.25, mutant_giant_beetle: 1.2, mutant_water_predator: 1.55, crayfish_radiation: 1.35, crayfish_mutant: 1.35, crayfish_spider: 1.35, crayfish_twoheaded: 1.4, crayfish_berserk: 1.45, crayfish_yobnutyi: 1.5 },
+    description: 'М’ясо мутованих раків із радіоактивним слідом. Працює виключно на мутантну фауну.',
   },
 
   // === РОСЛИННІ НАЖИВКИ (14) ===
