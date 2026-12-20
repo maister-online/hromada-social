@@ -123,7 +123,8 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
     keepnet: mergeFishByUid(local.keepnet ?? [], cloud.keepnet ?? []),
     homeStoredFish: mergeFishByUid(local.homeStoredFish ?? [], cloud.homeStoredFish ?? []),
     homeTrophyFish: mergeFishByUid(local.homeTrophyFish ?? [], cloud.homeTrophyFish ?? []),
-    foundLoot: mergeFishByUid(local.foundLoot ?? [], cloud.foundLoot ?? []),
+    pawnshopSoldLootUids: [...new Set([...(cloud.pawnshopSoldLootUids ?? []), ...(local.pawnshopSoldLootUids ?? [])])],
+    foundLoot: mergeFishByUid(local.foundLoot ?? [], cloud.foundLoot ?? []).filter(entry => !new Set([...(cloud.pawnshopSoldLootUids ?? []), ...(local.pawnshopSoldLootUids ?? [])]).has(entry.uid)),
     homeStoredLoot: mergeFishByUid(local.homeStoredLoot ?? [], cloud.homeStoredLoot ?? []),
     homeTrophyLoot: mergeFishByUid(local.homeTrophyLoot ?? [], cloud.homeTrophyLoot ?? []),
     fishingJournal: mergeFishByUid(local.fishingJournal ?? [], cloud.fishingJournal ?? [])
@@ -1906,6 +1907,32 @@ export default function App() {
     [showToast]
   );
 
+  const handleSellPawnshopLoot = useCallback((uid: string): boolean => {
+    const current = stateRef.current;
+    const target = current.foundLoot.find((entry) => entry.uid === uid);
+    const item = target ? LOOT_MAP[target.itemId] : undefined;
+    const soldUids = current.pawnshopSoldLootUids ?? [];
+    if (!target || !item || item.category === 'consumable' ||
+      (item.rarity !== 'epic' && item.rarity !== 'legendary') ||
+      ['loot_amber', 'mdx_treasure_map', 'treasure_map'].includes(target.itemId) ||
+      /(^|[_-])map($|[_-])/i.test(target.itemId) ||
+      soldUids.includes(uid) || !Number.isFinite(target.value) || target.value <= 0) return false;
+
+    const payout = Math.max(1, Math.round(target.value));
+    const nextState: SaveState = {
+      ...current,
+      foundLoot: current.foundLoot.filter((entry) => entry.uid !== uid),
+      pawnshopSoldLootUids: [...new Set([...soldUids, uid])],
+      credits: current.credits + payout,
+      totalEarnedCredits: current.totalEarnedCredits + payout,
+    };
+    stateRef.current = nextState;
+    setGameState(nextState);
+    audioEngine.playCoin();
+    showToast('Скупник придбав «' + item.name + '» за ₴ ' + payout.toLocaleString('uk-UA') + '!');
+    return true;
+  }, [showToast]);
+
   const handleSellAllLoot = useCallback(
     (totalPrice?: number) => {
       const isSellableLoot = (entry: SaveState['foundLoot'][number]) =>
@@ -2727,6 +2754,7 @@ export default function App() {
           onSellMarketFish={handleSellFish}
           onSellMarketWildlife={handleSellWildlife}
           onSellMarketLoot={handleSellLoot}
+          onSellPawnshopLoot={handleSellPawnshopLoot}
           onSellMarketInventory={handleSellMarketInventory}
           onSellAmberProduct={handleSellAmberProduct}
           onSellAmberRaw={handleSellAmberRaw}
