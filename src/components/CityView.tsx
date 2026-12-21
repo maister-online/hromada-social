@@ -541,7 +541,7 @@ export const CityView: React.FC<CityViewProps> = ({ userId, playerName, playerAv
                 </div>
               </div>
               <p className="mt-2 text-[12px] font-semibold leading-relaxed text-white">«Привіт! Є щось рідкісне? Принось, я куплю. Особливо цікавлять цінні знахідки та бурштинові прикраси»</p>
-              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/75">За епічні плачу ×4, за легендарні ×6 від базової ціни ринку, за готові бурштинові прикраси ×3. Сирий бурштин і валюту не скуповую.</p>
+              <p className="dp-explanatory-copy mt-1 text-[10px] text-amber-100/75">За епічні плачу ×4, за легендарні ×6 від базової ціни ринку. Готові бурштинові прикраси скуповую за базовою ціною, без націнки. Сирий бурштин і валюту не скуповую.</p>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2.5 sm:p-3">
               {(() => {
