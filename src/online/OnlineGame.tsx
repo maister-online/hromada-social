@@ -304,7 +304,7 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
         if (!result.saved) {
           // Keep the rejected local snapshot separately so a later reload cannot erase it.
           try {
-            localStorage.setItem('polissia_fishing_save_conflict_v1', JSON.stringify({
+            localStorage.setItem(`polissia_fishing_save_conflict_v1_${currentUser.uid}`, JSON.stringify({
               state,
               uid: currentUser.uid,
               detectedAt: Date.now(),
@@ -322,7 +322,7 @@ export const OnlineGameProvider: React.FC<React.PropsWithChildren> = ({ children
         console.error('Cloud save failed:', error);
         // Keep the exact failed snapshot for automatic recovery on the next launch.
         try {
-          localStorage.setItem('polissia_fishing_save_conflict_v1', JSON.stringify({
+          localStorage.setItem(`polissia_fishing_save_conflict_v1_${currentUser.uid}`, JSON.stringify({
             state,
             uid: currentUser.uid,
             detectedAt: Date.now(),
