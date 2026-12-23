@@ -419,7 +419,7 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
     name: 'Кисоричі · Торф’яне болото',
     regionLabel: 'Туманні торф’яники на межі аномалії',
     backdropPhotoUrl: kysorychiPhoto,
-    depthRangeM: [0.2, 2.5],
+    depthRangeM: [0.2, 1.0],
     waterType: 'swamp',
     waterLabel: 'Торф’яне болото',
     mapX: 50.1,
