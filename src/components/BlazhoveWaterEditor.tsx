@@ -83,7 +83,8 @@ export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Бла�
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-white/20 bg-[#101820] p-2">
-        <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints(p => p.slice(0, -1))} disabled={!points.length}>Скасувати точку</button>
+        <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => { setPoints(p => p.slice(0, -1)); setSelectedPoint(null); }} disabled={!points.length}>Скасувати останню</button>
+        <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => { if (selectedPoint !== null) setPoints(p => p.filter((_, i) => i !== selectedPoint)); setSelectedPoint(null); }} disabled={selectedPoint === null}>Видалити вибрану</button>
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints([])} disabled={!points.length}>Очистити</button>
         <button className="ml-auto rounded bg-sky-700 px-3 py-2 text-sm font-bold disabled:opacity-40" onClick={copyCoordinates} disabled={points.length < 6}>Зберегти координати</button>
         <span className="w-full text-xs text-white/70">{copied ? 'Координати скопійовано або завантажено у файл.' : selectedPoint !== null ? `Вибрана точка ${selectedPoint + 1}: перетягни маркер або видали його.` : 'Торкнися маркера, щоб вибрати й пересунути його. Потрібно щонайменше 6 точок.'}</span>
