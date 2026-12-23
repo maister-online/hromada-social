@@ -2453,6 +2453,10 @@ export const ALL_FAUNA_CATALOG: FishSpeciesDef[] = [
 export function getExtraSpeciesIdsForLocation(locId: LocationId, waterType: string, anomaly: number): string[] {
   const extra: string[] = [];
   if (locId === 'rokitne_bunker') return extra;
+  // Блажове: слабкі локальні аномалії в чистій річці — лише кілька рідкісних водних мутантів.
+  if (locId === 'blazhove') {
+    extra.push('mutant_ghost_fish', 'mutant_blind_bream', 'mutant_armored_crayfish');
+  }
 
   if (waterType === 'river') {
     extra.push(
