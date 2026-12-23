@@ -12,6 +12,7 @@ const TitleScreen = lazy(() => import('./components/TitleScreen').then((m) => ({
 const HomeView = lazy(() => import('./components/HomeView').then((m) => ({ default: m.HomeView })));
 const CityView = lazy(() => import('./components/CityView').then((m) => ({ default: m.CityView })));
 const AmberBanykyView = lazy(() => import('./components/AmberBanykyView').then((m) => ({ default: m.AmberBanykyView })));
+const BlazhoveWaterEditor = lazy(() => import('./components/BlazhoveWaterEditor'));
 import { ChapelDiscoveryModal } from './components/ChapelDiscoveryModal';
 const PlayerProfileModal = lazy(() => import('./online/PlayerProfileModal').then((m) => ({ default: m.PlayerProfileModal })));
 const CityChat = lazy(() => import('./online/CityChat').then((m) => ({ default: m.CityChat })));
@@ -3064,6 +3065,12 @@ export default function App() {
         </section>
       )}
       </Suspense>
+
+      {new URLSearchParams(window.location.search).get('waterEditor') === 'blazhove' && currentLoc.id === 'blazhove' && (
+        <Suspense fallback={<div className="fixed inset-0 z-[9999] bg-black text-white p-4">Завантаження редактора меж водойми…</div>}>
+          <BlazhoveWaterEditor imageUrl={currentLoc.backdropPhotoUrl} />
+        </Suspense>
+      )}
 
       {screen !== 'TITLE' && screen !== 'MAP' && (
         <div aria-label="Поточна локація" className={`pointer-events-none fixed left-2 z-[189] max-w-[68vw] truncate rounded-md border border-white/15 bg-black/55 px-2 py-1 text-[11px] font-semibold leading-tight text-white shadow-md backdrop-blur-sm ${topPanelExpanded ? 'top-[calc(env(safe-area-inset-top)+3.25rem)]' : 'top-[calc(env(safe-area-inset-top)+0.5rem)]'}`}>
