@@ -1789,7 +1789,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
           }`}
         >
           {aimBlockedByShore
-            ? `Берег · межа води (${castDistM.toFixed(1)} м)`
+            ? `Берег · межа води (${location.id === 'flooded_square' ? '15.0' : castDistM.toFixed(1)} м)`
             : `${isAimingRecast ? 'Перекид: ' : ''}${location.id === 'flooded_square' ? '15.0' : castDistM.toFixed(1)} м · Глиб. ${currentWaterSpot.depthM} м · ${currentWaterSpot.zoneLabel}`}
         </div>
       )}
