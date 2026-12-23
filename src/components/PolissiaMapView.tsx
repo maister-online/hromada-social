@@ -106,13 +106,13 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
     flooded_square: { x: 43.73015854177862, y: 45.09488041239574 },
     rokitne_bunker: { x: 23.938875420455886, y: 48.19433419707692 },
     rokitne: { x: 30.285492911423876, y: 43.26789142095554 },
-    masevychi: { x: 55.24780061049943, y: 29.078340195290775 },
+    masevychi: { x: 45.44504143937594, y: 53.69876349923567 },
     karpylivka: { x: 56.57407096972694, y: 63.659149973016035 },
     tomashgorod: { x: 24.81481367472273, y: 38.89724329898232 },
     snovydovychi: { x: 69.13446986162987, y: 47.81560490498631 },
     kysorychi: { x: 56.2037020279057, y: 54.33584112870066 },
     bilovizh: { x: 81.42765552669675, y: 31.036894839912076 },
-    borove: { x: 90.20350258655098, y: 60.03951019606496 },
+    borove: { x: 84.19952777440695, y: 57.66028127362651 },
     blazhove: { x: 63.0347389952321, y: 25.354083437474102 },
     rivnensky_reserve: { x: 5.305549323749357, y: 28.698347140390318 },
     forgotten_chapel: { x: 73.2, y: 53.4 },
@@ -124,7 +124,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
     const configRef = doc(db, 'gameConfig', 'polissiaWorldMap');
     return onSnapshot(configRef, async (snapshot) => {
       const config = snapshot.data();
-      if (isMapAdmin && config?.coordinatesRevision !== '2026-12-23-user-approved') {
+      if (isMapAdmin && config?.coordinatesRevision !== '2026-12-23-user-approved-v2') {
         try {
           await setDoc(configRef, {
             version: 1,
