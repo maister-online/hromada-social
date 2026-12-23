@@ -350,6 +350,12 @@ export function getWaterDistBoundsForYaw(
   maxCastM: number,
   vp?: ViewportDims
 ): { minDistM: number; maxDistM: number; hasWater: boolean } {
+  // Flooded Square's visualizer scale is fixed at 15 m, independent of the
+  // sampled photo-water polygon span. Keep the polygon itself unchanged.
+  if (loc.id === 'flooded_square') {
+    return { minDistM: 1, maxDistM: 15, hasWater: true };
+  }
+
   const safeYaw = Math.max(-0.82, Math.min(0.82, yaw));
   const dims = vp ?? getViewportDims();
   const steps = 40;
