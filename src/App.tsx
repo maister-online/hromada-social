@@ -17,6 +17,7 @@ import { ChapelDiscoveryModal } from './components/ChapelDiscoveryModal';
 const PlayerProfileModal = lazy(() => import('./online/PlayerProfileModal').then((m) => ({ default: m.PlayerProfileModal })));
 const CityChat = lazy(() => import('./online/CityChat').then((m) => ({ default: m.CityChat })));
 import { WindowSystem } from './online/WindowSystem';
+import { FLOODED_SQUARE_WATER_POLY_UV } from './game/waterBounds';
 import { audioEngine } from './game/audio';
 import { getPawnshopOfferPrice } from './game/pawnshopPricing';
 import { useOnlineGame } from './online/OnlineGame';
@@ -3071,7 +3072,7 @@ export default function App() {
           {new URLSearchParams(window.location.search).get('waterEditor') === 'kysorychi' ? (
             <BlazhoveWaterEditor imageUrl={LOCATIONS.kysorychi?.backdropPhotoUrl} locationTitle="Кисоричі · Торф’яне болото" filePrefix="kysorychi" />
           ) : new URLSearchParams(window.location.search).get('waterEditor') === 'flooded_square' ? (
-            <BlazhoveWaterEditor imageUrl={LOCATIONS.flooded_square?.backdropPhotoUrl} locationTitle="Затоплений сквер · Рокитне" filePrefix="flooded-square" />
+            <BlazhoveWaterEditor imageUrl={LOCATIONS.flooded_square?.backdropPhotoUrl} locationTitle="Затоплений сквер · Рокитне" filePrefix="flooded-square" initialPoints={FLOODED_SQUARE_WATER_POLY_UV.map(([x, y]) => ({ x, y }))} />
           ) : (
             <BlazhoveWaterEditor imageUrl={LOCATIONS.blazhove?.backdropPhotoUrl} />
           )}
