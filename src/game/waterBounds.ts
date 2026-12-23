@@ -250,11 +250,11 @@ export function isScreenPointInPhotoWater(
   return pointInPolygon(u, v, spec.waterPolyUV);
 }
 
-// Camera projection matching ShoreFishingScene (FOV=56, pos=(0,2.35,1.35), photo lookAt=(0,-0.35,-18))
+// Camera projection matching ShoreFishingScene (FOV=56, pos=(0,2.35,1.35), lookAt=(0,1.45,-18))
 const PHOTO_CAM_POS = [0, 2.35, 1.35] as const;
 const PHOTO_CAM_FWD = (() => {
   const dx = 0;
-  const dy = -0.35 - 2.35;
+  const dy = 1.45 - 2.35;
   const dz = -18 - 1.35;
   const len = Math.hypot(dx, dy, dz);
   return [dx / len, dy / len, dz / len] as const;
@@ -350,12 +350,6 @@ export function getWaterDistBoundsForYaw(
   maxCastM: number,
   vp?: ViewportDims
 ): { minDistM: number; maxDistM: number; hasWater: boolean } {
-  // Flooded Square's visualizer scale is fixed at 15 m, independent of the
-  // sampled photo-water polygon span. Keep the polygon itself unchanged.
-  if (loc.id === 'flooded_square') {
-    return { minDistM: 1, maxDistM: 15, hasWater: true };
-  }
-
   const safeYaw = Math.max(-0.82, Math.min(0.82, yaw));
   const dims = vp ?? getViewportDims();
   const steps = 40;
