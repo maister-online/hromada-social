@@ -98,20 +98,60 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   });
   const [editPositions, setEditPositions] = useState<Record<string, { x: number; y: number }> | null>(null);
 
+  // User-approved main world map coordinates, separate from photo water-boundary UV data.
+  const approvedMapPositions: Record<string, { x: number; y: number }> = {
+    home: { x: 17.16820933282459, y: 44.13812481171904 },
+    amber_banyky: { x: 13.957076686555899, y: 27.296925408166068 },
+    rokitne_city: { x: 43.51851808681412, y: 48.40315051544878 },
+    flooded_square: { x: 43.73015854177862, y: 45.09488041239574 },
+    rokitne_bunker: { x: 23.938875420455886, y: 48.19433419707692 },
+    rokitne: { x: 30.285492911423876, y: 43.26789142095554 },
+    masevychi: { x: 55.24780061049943, y: 29.078340195290775 },
+    karpylivka: { x: 56.57407096972694, y: 63.659149973016035 },
+    tomashgorod: { x: 24.81481367472273, y: 38.89724329898232 },
+    snovydovychi: { x: 69.13446986162987, y: 47.81560490498631 },
+    kysorychi: { x: 56.2037020279057, y: 54.33584112870066 },
+    bilovizh: { x: 81.42765552669675, y: 31.036894839912076 },
+    borove: { x: 90.20350258655098, y: 60.03951019606496 },
+    blazhove: { x: 63.0347389952321, y: 25.354083437474102 },
+    rivnensky_reserve: { x: 5.305549323749357, y: 28.698347140390318 },
+    forgotten_chapel: { x: 73.2, y: 53.4 },
+  };
+
   // Shared world map configuration: every signed-in player receives the same coordinates.
+  // The dated revision publishes the user's approved coordinate set once to Firestore.
   useEffect(() => {
     const configRef = doc(db, 'gameConfig', 'polissiaWorldMap');
-    return onSnapshot(configRef, (snapshot) => {
-      const remote = snapshot.data()?.positions;
+    return onSnapshot(configRef, async (snapshot) => {
+      const config = snapshot.data();
+      if (isMapAdmin && config?.coordinatesRevision !== '2026-12-23-user-approved') {
+        try {
+          await setDoc(configRef, {
+            version: 1,
+            map: 'polissia-world-map',
+            positions: approvedMapPositions,
+            coordinatesRevision: '2026-12-23-user-approved',
+            updatedAt: serverTimestamp(),
+            updatedBy: userId,
+          }, { merge: true });
+        } catch (error) {
+          console.error('Publishing approved map coordinates:', error);
+          setMapSaveStatus('Не вдалося опублікувати нові координати карти в хмару');
+        }
+        return;
+      }
+      const remote = config?.positions;
       if (remote && typeof remote === 'object' && !Array.isArray(remote)) {
         setMapPositions(remote as Record<string, { x: number; y: number }>);
         try { window.localStorage.setItem('polissia_map_positions_v1', JSON.stringify(remote)); } catch { /* local cache is optional */ }
+      } else if (!snapshot.exists()) {
+        setMapPositions(approvedMapPositions);
       }
     }, (error) => {
       console.error('Shared map config listener:', error);
       setMapSaveStatus('Хмарна карта недоступна — показано останні збережені координати');
     });
-  }, []);
+  }, [isMapAdmin, userId]);
   const [draggingMapPoint, setDraggingMapPoint] = useState<string | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const mapPointPointerRef = useRef<number | null>(null);
@@ -130,8 +170,8 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   };
   const copyMapPositions = async () => {
     const completePositions = Object.fromEntries([
-      ['home', getMapPosition('home', 48.7, 48.4)],
-      ['amber_banyky', getMapPosition('amber_banyky', 65.5, 60.5)],
+      ['home', getMapPosition('home', 17.16820933282459, 44.13812481171904)],
+      ['amber_banyky', getMapPosition('amber_banyky', 13.957076686555899, 27.296925408166068)],
       ...Object.values(LOCATIONS).map((loc) => [loc.id, getMapPosition(loc.id, loc.mapX, loc.mapY)]),
     ]);
     const config = JSON.stringify({ version: 1, map: 'polissia-world-map', positions: completePositions }, null, 2);
@@ -147,7 +187,10 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
     setMapSaveStatus('Зберігаю для всіх гравців…');
     try {
       await setDoc(doc(db, 'gameConfig', 'polissiaWorldMap'), {
+        version: 1,
+        map: 'polissia-world-map',
         positions: editPositions,
+        coordinatesRevision: 'manual-edit',
         updatedAt: serverTimestamp(),
         updatedBy: userId,
       }, { merge: true });
