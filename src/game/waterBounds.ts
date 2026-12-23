@@ -180,7 +180,7 @@ export function getPhotoVisualBounds(loc: LocationDef): { near: number; far: num
 }
 
 export function toVisualWaterDist(loc: LocationDef, distM: number, maxCastM: number): number {
-  const safeMax = Math.max(12, maxCastM);
+  const safeMax = loc.id === 'flooded_square' ? 15 : Math.max(12, maxCastM);
   if (loc.backdropPhotoUrl) {
     const { near, far } = getPhotoVisualBounds(loc);
     const frac = Math.max(0, Math.min(1, (distM - 1) / Math.max(1, safeMax - 1)));
@@ -192,7 +192,7 @@ export function toVisualWaterDist(loc: LocationDef, distM: number, maxCastM: num
 }
 
 export function fromVisualWaterDist(loc: LocationDef, visualDist: number, maxCastM: number): number {
-  const safeMax = Math.max(12, maxCastM);
+  const safeMax = loc.id === 'flooded_square' ? 15 : Math.max(12, maxCastM);
   if (loc.backdropPhotoUrl) {
     const { near, far } = getPhotoVisualBounds(loc);
     const frac = Math.max(0, Math.min(1, (visualDist - near) / Math.max(1, far - near)));
@@ -353,7 +353,7 @@ export function getWaterDistBoundsForYaw(
 ): { minDistM: number; maxDistM: number; hasWater: boolean } {
   const safeYaw = Math.max(-0.82, Math.min(0.82, yaw));
   const dims = vp ?? getViewportDims();
-  const steps = 40;
+  const steps = Math.max(40, Math.ceil(Math.max(1, maxCastM - 1) * 10));
   let minValid: number | null = null;
   let maxValid: number | null = null;
 
