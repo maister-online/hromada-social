@@ -58,12 +58,16 @@ export default function BlazhoveWaterEditor({ imageUrl }: Props) {
       </div>
       {showHelp && <div className="shrink-0 bg-sky-950 px-3 py-2 text-xs leading-relaxed">Постав точки послідовно по межі води: почни з одного берега у верхній частині струмка, пройди весь лівий край донизу, потім правий край у зворотному напрямку й замкни контур. Торкайся саме межі вода/берег. Можна скасувати останню точку.</div>}
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
-        <div className="absolute inset-0" onPointerDown={addPoint}>
-          {imageUrl ? <img ref={imageRef} src={imageUrl} alt="Фото локації Блажове" draggable={false} className="h-full w-full object-contain pointer-events-none select-none" /> : <div className="p-4 text-red-300">Фото локації не передано редактору.</div>}
-          <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1 1" preserveAspectRatio="none">
-            {points.length > 1 && <polyline points={polygon} fill="rgba(0,190,255,.20)" stroke="#ffe45c" strokeWidth=".003" vectorEffect="non-scaling-stroke" />}
-            {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r=".009" fill="#ffdf38" stroke="#111" strokeWidth=".002" vectorEffect="non-scaling-stroke" /><text x={p.x + .012} y={p.y - .012} fill="white" stroke="#111" strokeWidth=".003" paintOrder="stroke" fontSize=".022">{i + 1}</text></g>)}
-          </svg>
+        <div className="absolute inset-0 flex items-center justify-center" onPointerDown={addPoint}>
+          {imageUrl ? (
+            <div className="relative max-h-full max-w-full" style={{ aspectRatio: '768 / 1344', height: '100%', width: 'auto' }}>
+              <img ref={imageRef} src={imageUrl} alt="Фото локації Блажове" draggable={false} className="h-full w-full pointer-events-none select-none" />
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1 1" preserveAspectRatio="none">
+                {points.length > 1 && <polyline points={polygon} fill="rgba(0,190,255,.20)" stroke="#ffe45c" strokeWidth=".003" vectorEffect="non-scaling-stroke" />}
+                {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r=".009" fill="#ffdf38" stroke="#111" strokeWidth=".002" vectorEffect="non-scaling-stroke" /><text x={p.x + .012} y={p.y - .012} fill="white" stroke="#111" strokeWidth=".003" paintOrder="stroke" fontSize=".022">{i + 1}</text></g>)}
+              </svg>
+            </div>
+          ) : <div className="p-4 text-red-300">Фото локації не передано редактору.</div>}
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-white/20 bg-[#101820] p-2">
