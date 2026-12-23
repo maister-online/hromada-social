@@ -596,7 +596,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
         : depthLayer === 'mid' ? 0.009 : 0.002;
     const lootChance = Math.min(
       0.14,
-      baseLootChance * (location.waterType === 'anomaly_lake' ? 1.7 : location.anomalyActivity >= 55 ? 1.25 : 1)
+      baseLootChance * (location.id === 'blazhove' && depthLayer === 'bottom'
+        ? 1.2
+        : location.waterType === 'anomaly_lake' ? 1.7 : location.anomalyActivity >= 55 ? 1.25 : 1)
     );
     const anomalyLootIds = new Set([
       'loot_sunken_detector', 'loot_isotope_case', 'loot_blue_tear',
