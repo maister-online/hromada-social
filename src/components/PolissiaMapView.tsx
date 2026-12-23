@@ -101,19 +101,19 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   // User-approved main world map coordinates, separate from photo water-boundary UV data.
   const approvedMapPositions: Record<string, { x: number; y: number }> = {
     home: { x: 17.16820933282459, y: 44.13812481171904 },
-    amber_banyky: { x: 13.957076686555899, y: 27.296925408166068 },
+    amber_banyky: { x: 17.09401891668517, y: 28.147292040620254 },
     rokitne_city: { x: 43.51851808681412, y: 48.40315051544878 },
     flooded_square: { x: 43.73015854177862, y: 45.09488041239574 },
     rokitne_bunker: { x: 23.938875420455886, y: 48.19433419707692 },
     rokitne: { x: 30.285492911423876, y: 43.26789142095554 },
-    masevychi: { x: 45.44504143937594, y: 53.69876349923567 },
+    masevychi: { x: 45.2279205184905, y: 54.029306419465215 },
     karpylivka: { x: 56.57407096972694, y: 63.659149973016035 },
     tomashgorod: { x: 24.81481367472273, y: 38.89724329898232 },
     snovydovychi: { x: 69.13446986162987, y: 47.81560490498631 },
-    kysorychi: { x: 56.2037020279057, y: 54.33584112870066 },
-    bilovizh: { x: 81.42765552669675, y: 31.036894839912076 },
-    borove: { x: 84.19952777440695, y: 57.66028127362651 },
-    blazhove: { x: 63.0347389952321, y: 25.354083437474102 },
+    kysorychi: { x: 50.21367410422508, y: 57.740504925067604 },
+    bilovizh: { x: 80.680195494293, y: 30.357214895825425 },
+    borove: { x: 90.20350258655098, y: 60.03951019606496 },
+    blazhove: { x: 62.25071164315623, y: 24.47712933293796 },
     rivnensky_reserve: { x: 5.305549323749357, y: 28.698347140390318 },
     forgotten_chapel: { x: 73.2, y: 53.4 },
   };
@@ -124,7 +124,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
     const configRef = doc(db, 'gameConfig', 'polissiaWorldMap');
     return onSnapshot(configRef, async (snapshot) => {
       const config = snapshot.data();
-      if (isMapAdmin && config?.coordinatesRevision !== '2026-12-23-user-approved-v2') {
+      if (isMapAdmin && config?.coordinatesRevision !== '2026-12-23-user-approved-v3') {
         try {
           await setDoc(configRef, {
             version: 1,
@@ -171,7 +171,7 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
   const copyMapPositions = async () => {
     const completePositions = Object.fromEntries([
       ['home', getMapPosition('home', 17.16820933282459, 44.13812481171904)],
-      ['amber_banyky', getMapPosition('amber_banyky', 13.957076686555899, 27.296925408166068)],
+      ['amber_banyky', getMapPosition('amber_banyky', 17.09401891668517, 28.147292040620254)],
       ...Object.values(LOCATIONS).map((loc) => [loc.id, getMapPosition(loc.id, loc.mapX, loc.mapY)]),
     ]);
     const config = JSON.stringify({ version: 1, map: 'polissia-world-map', positions: completePositions }, null, 2);
@@ -497,8 +497,8 @@ export const PolissiaMapView: React.FC<PolissiaMapViewProps> = ({
               onPointerUp={endMapPointDrag}
               onPointerCancel={endMapPointDrag}
               style={{
-                left: `${getMapPosition('amber_banyky', 65.5, 60.5).x}%`,
-                top: `${getMapPosition('amber_banyky', 65.5, 60.5).y}%`,
+                left: `${getMapPosition('amber_banyky', 17.09401891668517, 28.147292040620254).x}%`,
+                top: `${getMapPosition('amber_banyky', 17.09401891668517, 28.147292040620254).y}%`,
                 transform: `translate(-50%, -50%) scale(${1 / Math.max(1, Math.pow(zoom, 0.52))})`,
                 touchAction: 'none',
               }}
