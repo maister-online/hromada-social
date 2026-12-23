@@ -6,6 +6,7 @@ export type WeatherType = 'clear' | 'fog' | 'rain';
 
 export type LocationId =
   | 'rokitne_city'
+  | 'flooded_square'
   | 'rokitne_bunker'
   | 'rokitne'
   | 'tomashgorod'
