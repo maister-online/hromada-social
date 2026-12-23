@@ -304,12 +304,14 @@ export const FishingView: React.FC<FishingViewProps> = ({
   const isTackleBroken = isRodBroken || isReelBroken || isLineBroken;
 
   const rodIdx = RODS.findIndex((r) => r.id === rod.id);
-  // Float tackle is a short-range setup; feeder/donka and spinning use their actual gear limits.
+  // The location's water scale is independent of the equipped rig.
+  // Float remains short-range; other rigs are limited by both the location and their actual gear.
   const gearCastLimitM = Math.min(location.maxCastDistanceM + rigStats.totalCastBonusM, reel.lineCapacityM, line.lengthM);
-  // Flooded Square visualizer uses a fixed 15 m location scale, independent of reel/line caps.
-  const maxCastM = location.id === 'flooded_square'
-    ? 15
-    : rigStats.isFloatMode ? Math.min(6, gearCastLimitM) : gearCastLimitM;
+  const maxCastM = rigStats.isFloatMode
+    ? Math.min(6, gearCastLimitM)
+    : location.id === 'flooded_square'
+      ? Math.min(location.maxCastDistanceM, gearCastLimitM)
+      : gearCastLimitM;
   const keepnetCap =
     (KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.capacityKg ?? 15) +
     rigStats.keepnetBonusKg;
@@ -1789,8 +1791,8 @@ export const FishingView: React.FC<FishingViewProps> = ({
           }`}
         >
           {aimBlockedByShore
-            ? `Берег · межа води (${location.id === 'flooded_square' ? '15.0' : castDistM.toFixed(1)} м)`
-            : `${isAimingRecast ? 'Перекид: ' : ''}${location.id === 'flooded_square' ? '15.0' : castDistM.toFixed(1)} м · Глиб. ${currentWaterSpot.depthM} м · ${currentWaterSpot.zoneLabel}`}
+            ? `Берег · межа води (${castDistM.toFixed(1)} м)`
+            : `${isAimingRecast ? 'Перекид: ' : ''}${castDistM.toFixed(1)} м · Глиб. ${currentWaterSpot.depthM} м · ${currentWaterSpot.zoneLabel}`}
         </div>
       )}
 
