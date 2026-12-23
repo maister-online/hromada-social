@@ -120,10 +120,10 @@ const PHOTO_WATER_SPECS: Record<string, PhotoWaterSpec> = {
   flooded_square: {
     natW: 1536,
     natH: 2752,
-    // Keep the cast projection on the visible foreground water in this portrait photo.
-    visualNearDist: 3.4,
-    visualFarDist: 4.2,
-    minWorldZ: -2.8,
+    // Match the calibrated portrait-water projection used by Kysorychi.
+    visualNearDist: 4.0,
+    visualFarDist: 30.0,
+    minWorldZ: -3.2,
     waterPolyUV: FLOODED_SQUARE_WATER_POLY_UV,
   },
   rokitne: {
