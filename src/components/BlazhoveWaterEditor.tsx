@@ -9,6 +9,8 @@ export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Бла�
   const [points, setPoints] = useState<Point[]>([]);
   const [showHelp, setShowHelp] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [selectedPoint, setSelectedPoint] = useState<number | null>(null);
+  const draggingPointRef = useRef<number | null>(null);
   const [imageRatio, setImageRatio] = useState('768 / 1344');
 
   const polygon = useMemo(() => points.map(p => `${p.x.toFixed(5)},${p.y.toFixed(5)}`).join(' '), [points]);
@@ -29,6 +31,15 @@ export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Бла�
     const y = (event.clientY - top) / renderedH;
     if (x < 0 || x > 1 || y < 0 || y > 1) return;
     setPoints(prev => [...prev, { x, y }]);
+    setSelectedPoint(null);
+  }
+
+  function updatePointFromPointer(index: number, event: React.PointerEvent<SVGCircleElement>) {
+    if (!imageRef.current || draggingPointRef.current !== index) return;
+    const rect = imageRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    setPoints(prev => prev.map((point, i) => i === index ? { x, y } : point));
   }
 
   async function copyCoordinates() {
@@ -64,8 +75,8 @@ export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Бла�
             <div className="relative max-h-full max-w-full" style={{ aspectRatio: imageRatio, height: '100%', width: 'auto' }}>
               <img ref={imageRef} src={imageUrl} alt={`Фото локації ${locationTitle}`} draggable={false} onLoad={event => setImageRatio(`${event.currentTarget.naturalWidth} / ${event.currentTarget.naturalHeight}`)} className="h-full w-full pointer-events-none select-none" />
               <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1 1" preserveAspectRatio="none">
-                {points.length > 1 && <polyline points={polygon} fill="rgba(0,190,255,.20)" stroke="#ffe45c" strokeWidth=".003" vectorEffect="non-scaling-stroke" />}
-                {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r=".009" fill="#ffdf38" stroke="#111" strokeWidth=".002" vectorEffect="non-scaling-stroke" /><text x={p.x + .012} y={p.y - .012} fill="white" stroke="#111" strokeWidth=".003" paintOrder="stroke" fontSize=".022">{i + 1}</text></g>)}
+                {points.length > 1 && <polygon points={polygon} fill="rgba(0,190,255,.20)" stroke="#ffe45c" strokeWidth=".003" vectorEffect="non-scaling-stroke" />}
+                {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r={selectedPoint === i ? '.014' : '.009'} fill={selectedPoint === i ? '#ff7b38' : '#ffdf38'} stroke="#111" strokeWidth=".002" vectorEffect="non-scaling-stroke" onPointerDown={event => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); draggingPointRef.current = i; setSelectedPoint(i); }} onPointerMove={event => updatePointFromPointer(i, event)} onPointerUp={event => { event.stopPropagation(); draggingPointRef.current = null; }} onPointerCancel={() => { draggingPointRef.current = null; }} onClick={event => { event.stopPropagation(); setSelectedPoint(i); }} /><text x={p.x + .012} y={p.y - .012} fill="white" stroke="#111" strokeWidth=".003" paintOrder="stroke" fontSize=".022">{i + 1}</text></g>)}
               </svg>
             </div>
           ) : <div className="p-4 text-red-300">Фото локації не передано редактору.</div>}
@@ -75,7 +86,7 @@ export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Бла�
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints(p => p.slice(0, -1))} disabled={!points.length}>Скасувати точку</button>
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints([])} disabled={!points.length}>Очистити</button>
         <button className="ml-auto rounded bg-sky-700 px-3 py-2 text-sm font-bold disabled:opacity-40" onClick={copyCoordinates} disabled={points.length < 6}>Зберегти координати</button>
-        <span className="w-full text-xs text-white/70">{copied ? 'Координати скопійовано або завантажено у файл.' : 'Потрібно щонайменше 6 точок.'}</span>
+        <span className="w-full text-xs text-white/70">{copied ? 'Координати скопійовано або завантажено у файл.' : selectedPoint !== null ? `Вибрана точка ${selectedPoint + 1}: перетягни маркер або видали його.` : 'Торкнися маркера, щоб вибрати й пересунути його. Потрібно щонайменше 6 точок.'}</span>
       </div>
     </div>
   );
