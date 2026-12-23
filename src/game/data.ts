@@ -91,7 +91,7 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
   flooded_square: {
     id: 'flooded_square',
     name: 'Затоплений сквер',
-    regionLabel: 'Міська водойма в центрі Рокитного',
+    regionLabel: 'Затоплений центр селища Рокитне',
     backdropPhotoUrl: floodedSquarePhoto,
     depthRangeM: [0.2, 1.5],
     waterType: 'lake',
@@ -107,8 +107,8 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
     waterColorShallow: '#39717a',
     fogColor: '#20383b',
     glowColor: '#67c9d0',
-    description: 'Затоплений сквер у центральній частині Рокитного. Невелика міська водойма зі спокійною водою, мілководдям і затишними ділянками біля затоплених доріжок та кущів.',
-    bestTimeHint: 'Ранок і вечір · Поплавець, легкий фідер і спінінг на хижака',
+    description: 'Затоплений центр селища Рокитне: міська стояча водойма з мілководдям, затопленими доріжками, кущами та старими речами, що опинилися під водою.',
+    bestTimeHint: 'Ранок і вечір · Поплавець і легкий фідер; спінінг уздовж затоплених кущів',
     speciesIds: [
       'crucian',
       'silver_crucian',
