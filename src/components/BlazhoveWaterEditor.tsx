@@ -1,0 +1,77 @@
+import { useMemo, useRef, useState } from 'react';
+
+type Point = { x: number; y: number };
+
+type Props = { imageUrl?: string };
+
+export default function BlazhoveWaterEditor({ imageUrl }: Props) {
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [points, setPoints] = useState<Point[]>([]);
+  const [showHelp, setShowHelp] = useState(true);
+  const [copied, setCopied] = useState(false);
+
+  const polygon = useMemo(() => points.map(p => `${p.x.toFixed(5)},${p.y.toFixed(5)}`).join(' '), [points]);
+
+  function addPoint(event: React.PointerEvent<HTMLDivElement>) {
+    if (!imageRef.current) return;
+    const rect = imageRef.current.getBoundingClientRect();
+    const img = imageRef.current;
+    const naturalRatio = img.naturalWidth / img.naturalHeight;
+    const boxRatio = rect.width / rect.height;
+    let renderedW = rect.width;
+    let renderedH = rect.height;
+    if (boxRatio > naturalRatio) renderedW = rect.height * naturalRatio;
+    else renderedH = rect.width / naturalRatio;
+    const left = rect.left + (rect.width - renderedW) / 2;
+    const top = rect.top + (rect.height - renderedH) / 2;
+    const x = (event.clientX - left) / renderedW;
+    const y = (event.clientY - top) / renderedH;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    setPoints(prev => [...prev, { x, y }]);
+  }
+
+  async function copyCoordinates() {
+    const result = `// Блажове · Блакитний розлом — межа водойми (нормалізовані координати 0..1)\nwaterPolyUV: [\n${points.map(p => `  [${p.x.toFixed(5)}, ${p.y.toFixed(5)}],`).join('\n')}\n],`;
+    try {
+      await navigator.clipboard.writeText(result);
+      setCopied(true);
+    } catch {
+      const blob = new Blob([result], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'blazhove-water-coordinates.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      setCopied(true);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[9999] flex flex-col bg-black text-white" style={{ touchAction: 'none' }}>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/20 bg-[#101820] p-2">
+        <div className="min-w-0">
+          <div className="text-sm font-bold">Редактор меж водойми · Блажове</div>
+          <div className="text-xs text-white/70">Точок: {points.length} · Натискай по краю води</div>
+        </div>
+        <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setShowHelp(v => !v)}>Інструкція</button>
+      </div>
+      {showHelp && <div className="shrink-0 bg-sky-950 px-3 py-2 text-xs leading-relaxed">Постав точки послідовно по межі води: почни з одного берега у верхній частині струмка, пройди весь лівий край донизу, потім правий край у зворотному напрямку й замкни контур. Торкайся саме межі вода/берег. Можна скасувати останню точку.</div>}
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
+        <div className="absolute inset-0" onPointerDown={addPoint}>
+          {imageUrl ? <img ref={imageRef} src={imageUrl} alt="Фото локації Блажове" draggable={false} className="h-full w-full object-contain pointer-events-none select-none" /> : <div className="p-4 text-red-300">Фото локації не передано редактору.</div>}
+          <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1 1" preserveAspectRatio="none">
+            {points.length > 1 && <polyline points={polygon} fill="rgba(0,190,255,.20)" stroke="#ffe45c" strokeWidth=".003" vectorEffect="non-scaling-stroke" />}
+            {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r=".009" fill="#ffdf38" stroke="#111" strokeWidth=".002" vectorEffect="non-scaling-stroke" /><text x={p.x + .012} y={p.y - .012} fill="white" stroke="#111" strokeWidth=".003" paintOrder="stroke" fontSize=".022">{i + 1}</text></g>)}
+          </svg>
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-white/20 bg-[#101820] p-2">
+        <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints(p => p.slice(0, -1))} disabled={!points.length}>Скасувати точку</button>
+        <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints([])} disabled={!points.length}>Очистити</button>
+        <button className="ml-auto rounded bg-sky-700 px-3 py-2 text-sm font-bold disabled:opacity-40" onClick={copyCoordinates} disabled={points.length < 6}>Зберегти координати</button>
+        <span className="w-full text-xs text-white/70">{copied ? 'Координати скопійовано або завантажено у файл.' : 'Потрібно щонайменше 6 точок.'}</span>
+      </div>
+    </div>
+  );
+}
