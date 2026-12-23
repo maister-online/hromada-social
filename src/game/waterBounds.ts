@@ -123,7 +123,8 @@ const PHOTO_WATER_SPECS: Record<string, PhotoWaterSpec> = {
     // Calibrate the visible flooded-square water depth to the location's 15 m fishing range.
     // Keep the traced shoreline polygon and near-bank limit unchanged.
     visualNearDist: 4.0,
-    visualFarDist: 10.0,
+    // Calibrated against the live Photo Mode camera: the far edge maps to 15 m.
+    visualFarDist: 6.5,
     minWorldZ: -3.2,
     waterPolyUV: FLOODED_SQUARE_WATER_POLY_UV,
   },
@@ -250,11 +251,11 @@ export function isScreenPointInPhotoWater(
   return pointInPolygon(u, v, spec.waterPolyUV);
 }
 
-// Camera projection matching ShoreFishingScene (FOV=56, pos=(0,2.35,1.35), lookAt=(0,1.45,-18))
+// Camera projection matching the live Photo Mode camera (FOV=56, pos=(0,2.35,1.35), lookAt=(0,-0.35,-18)).
 const PHOTO_CAM_POS = [0, 2.35, 1.35] as const;
 const PHOTO_CAM_FWD = (() => {
   const dx = 0;
-  const dy = 1.45 - 2.35;
+  const dy = -0.35 - 2.35;
   const dz = -18 - 1.35;
   const len = Math.hypot(dx, dy, dz);
   return [dx / len, dy / len, dz / len] as const;
