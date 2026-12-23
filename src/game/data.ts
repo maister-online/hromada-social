@@ -3,6 +3,7 @@ import bunkerPhoto from '../../Improve_gaming_graphics_quality_fd249ac9_2K.jpg';
 import rokitneRiverPhoto from '../../Adjusting_camera_and_colors_3826b4b0_2K.jpg';
 import snovydovychiPhoto from '../../Прибери._Катери_з_води_5ef0e18f_2K.jpg';
 import blazhovePhoto from '../../Creating_realistic_image_3f5cb8e8.jpg';
+import kysorychiPhoto from '../../Прибери_людей_з_води_94b850a0_2K.jpg';
 import {
   ALL_FAUNA_CATALOG,
   CRAYFISH_SPECIES as CRAYFISH_CAT,
@@ -417,6 +418,7 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
     id: 'kysorychi',
     name: 'Кисоричі · Торф’яне болото',
     regionLabel: 'Туманні торф’яники на межі аномалії',
+    backdropPhotoUrl: kysorychiPhoto,
     depthRangeM: [0.2, 2.5],
     waterType: 'swamp',
     waterLabel: 'Торф’яне болото',
