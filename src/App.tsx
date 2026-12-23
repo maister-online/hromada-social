@@ -3066,9 +3066,9 @@ export default function App() {
       )}
       </Suspense>
 
-      {new URLSearchParams(window.location.search).get('waterEditor') === 'blazhove' && currentLoc.id === 'blazhove' && (
+      {new URLSearchParams(window.location.search).get('waterEditor') === 'blazhove' && (
         <Suspense fallback={<div className="fixed inset-0 z-[9999] bg-black text-white p-4">Завантаження редактора меж водойми…</div>}>
-          <BlazhoveWaterEditor imageUrl={currentLoc.backdropPhotoUrl} />
+          <BlazhoveWaterEditor imageUrl={LOCATIONS.find(loc => loc.id === 'blazhove')?.backdropPhotoUrl} />
         </Suspense>
       )}
 
