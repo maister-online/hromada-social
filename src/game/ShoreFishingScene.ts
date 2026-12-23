@@ -742,6 +742,9 @@ export class ShoreFishingScene {
       this.scene.remove(this.bobberRig.group, this.bobberRig.rippleRing);
     }
     this.bobberRig = buildBobberRig(false, floatDef);
+    if (loc.id === 'flooded_square') {
+      this.bobberRig.group.scale.setScalar(0.65);
+    }
     this.bobberRig.group.visible = false;
     this.bobberRig.group.renderOrder = 2;
     this.bobberRig.rippleRing.visible = false;
