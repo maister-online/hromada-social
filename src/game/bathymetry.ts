@@ -77,7 +77,8 @@ export function getLocationCatchPool(loc: LocationDef) {
       if (fishLike && loc.waterType === 'river' && LAKE_ONLY_FISH.has(species.id)) return false;
       if (fishLike && loc.waterType === 'lake' && RIVER_ONLY_FISH.has(species.id)) return false;
       if (fishLike && loc.waterType === 'swamp' && !SWAMP_FISH.has(species.id) && !species.isMutant) return false;
-      if (species.isMutant && loc.waterType !== 'anomaly_lake' && loc.anomalyActivity < 40) return false;
+      const blazhoveRiverMutants = loc.id === 'blazhove' && new Set(['mutant_ghost_fish', 'mutant_blind_bream', 'mutant_armored_crayfish']).has(species.id);
+      if (species.isMutant && loc.waterType !== 'anomaly_lake' && loc.anomalyActivity < 40 && !blazhoveRiverMutants) return false;
       return true;
     });
 }
