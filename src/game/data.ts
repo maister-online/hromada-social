@@ -101,7 +101,7 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
     pinTheme: 'river',
     anomalyActivity: 8,
     dangerRating: 'Низька · міська зона',
-    maxCastDistanceM: 24,
+    maxCastDistanceM: 15,
     currentSpeed: 0.03,
     waterColorDeep: '#102b32',
     waterColorShallow: '#39717a',
