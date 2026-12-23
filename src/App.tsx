@@ -3066,10 +3066,12 @@ export default function App() {
       )}
       </Suspense>
 
-      {['blazhove', 'kysorychi'].includes(new URLSearchParams(window.location.search).get('waterEditor') || '') && (
+      {user.uid === 'hopzl7sDg6RIIXXZw8hXIoyxbX93' && ['blazhove', 'kysorychi', 'flooded_square'].includes(new URLSearchParams(window.location.search).get('waterEditor') || '') && (
         <Suspense fallback={<div className="fixed inset-0 z-[9999] bg-black text-white p-4">Завантаження редактора меж водойми…</div>}>
           {new URLSearchParams(window.location.search).get('waterEditor') === 'kysorychi' ? (
             <BlazhoveWaterEditor imageUrl={LOCATIONS.kysorychi?.backdropPhotoUrl} locationTitle="Кисоричі · Торф’яне болото" filePrefix="kysorychi" />
+          ) : new URLSearchParams(window.location.search).get('waterEditor') === 'flooded_square' ? (
+            <BlazhoveWaterEditor imageUrl={LOCATIONS.flooded_square?.backdropPhotoUrl} locationTitle="Затоплений сквер · Рокитне" filePrefix="flooded-square" />
           ) : (
             <BlazhoveWaterEditor imageUrl={LOCATIONS.blazhove?.backdropPhotoUrl} />
           )}
