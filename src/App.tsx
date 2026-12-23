@@ -68,9 +68,10 @@ import { canProcessWildlifeCatch, getWildlifeBaitRecipe, getWildlifeBaitYield } 
 import { AMBER_CURRENCY_UAH, AMBER_WORKSHOP_CAPACITY_G, consumeAmberBatch, getAmberBatchRawValueUah, getAmberCraftSpec, getAmberCraftDurationMs, getAmberFinishedBatchValueUah, getAmberRawValueUah } from './game/amberEconomy';
 
 const SAVE_KEY = 'polissia_fishing_save_v1';
-const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
-const SAVE_META_KEY = `${SAVE_KEY}_meta`;
-const SAVE_BACKUP_META_KEY = `${SAVE_KEY}_backup_meta`;
+const getSaveKeys = (uid: string) => {
+  const key = `${SAVE_KEY}_${uid}`;
+  return { primary: key, backup: `${key}_backup`, meta: `${key}_meta`, backupMeta: `${key}_backup_meta`, conflict: `polissia_fishing_save_conflict_v1_${uid}` };
+};
 
 function rollChapelContainerContents(item: LootItemDef): { itemId: string; count: number }[] {
   const available = [...(item.containerContents ?? [])];
@@ -85,24 +86,25 @@ function rollChapelContainerContents(item: LootItemDef): { itemId: string; count
   return contents;
 }
 
-function persistLocalSave(snapshot: SaveState, cloudRevision: number): void {
+function persistLocalSave(snapshot: SaveState, cloudRevision: number, uid: string): void {
+  const keys = getSaveKeys(uid);
   try {
-    const current = localStorage.getItem(SAVE_KEY);
+    const current = localStorage.getItem(keys.primary);
     if (current) {
       try {
         const parsed = JSON.parse(current) as Partial<SaveState>;
         if (parsed && typeof parsed.equippedRodId === 'string') {
-          localStorage.setItem(SAVE_BACKUP_KEY, current);
-          const currentMeta = localStorage.getItem(SAVE_META_KEY);
-          if (currentMeta) localStorage.setItem(SAVE_BACKUP_META_KEY, currentMeta);
-          else localStorage.removeItem(SAVE_BACKUP_META_KEY);
+          localStorage.setItem(keys.backup, current);
+          const currentMeta = localStorage.getItem(keys.meta);
+          if (currentMeta) localStorage.setItem(keys.backupMeta, currentMeta);
+          else localStorage.removeItem(keys.backupMeta);
         }
       } catch {
         // Never replace a known-good backup with a corrupted primary save.
       }
     }
-    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
-    localStorage.setItem(SAVE_META_KEY, JSON.stringify({ cloudRevision, savedAt: Date.now() }));
+    localStorage.setItem(keys.primary, JSON.stringify(snapshot));
+    localStorage.setItem(keys.meta, JSON.stringify({ cloudRevision, savedAt: Date.now() }));
   } catch {
     // Keep the last valid save if browser storage is full or unavailable.
   }
@@ -176,12 +178,12 @@ function mergeRecoveredSave(local: SaveState, cloud: SaveState): SaveState {
 
 function readConflictSave(currentUid: string): ConflictSaveRecord | null {
   try {
-    const raw = localStorage.getItem('polissia_fishing_save_conflict_v1');
+    const raw = localStorage.getItem(getSaveKeys(currentUid).conflict);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ConflictSaveRecord>;
     const state = parsed.state as Partial<SaveState> | undefined;
     if (!state || typeof state.equippedRodId !== 'string' || !Array.isArray(state.keepnet)) return null;
-    if (parsed.uid && parsed.uid !== currentUid) return null;
+    if (parsed.uid !== currentUid) return null;
     return {
       state: state as SaveState,
       detectedAt: typeof parsed.detectedAt === 'number' ? parsed.detectedAt : 0,
@@ -193,19 +195,20 @@ function readConflictSave(currentUid: string): ConflictSaveRecord | null {
   }
 }
 
-function getLocalSaveCloudRevision(): number {
+function getLocalSaveCloudRevision(uid: string): number {
+  const keys = getSaveKeys(uid);
   try {
     // If the primary save is corrupt, use metadata belonging to its backup,
     // never metadata from the newer (corrupt) primary snapshot.
     let primaryIsValid = false;
-    const primary = localStorage.getItem(SAVE_KEY);
+    const primary = localStorage.getItem(keys.primary);
     if (primary) {
       try {
         const parsed = JSON.parse(primary) as Partial<SaveState>;
         primaryIsValid = Boolean(parsed && typeof parsed.equippedRodId === 'string');
       } catch { /* fall back to backup metadata */ }
     }
-    const raw = localStorage.getItem(primaryIsValid ? SAVE_META_KEY : SAVE_BACKUP_META_KEY);
+    const raw = localStorage.getItem(primaryIsValid ? keys.meta : keys.backupMeta);
     if (!raw) return 0; // Legacy local saves predate cloud revision tracking.
     const parsed = JSON.parse(raw) as { cloudRevision?: unknown };
     return Number.isSafeInteger(parsed.cloudRevision) && typeof parsed.cloudRevision === 'number' && parsed.cloudRevision >= 0
@@ -315,10 +318,11 @@ function createFreshSave(): SaveState {
   };
 }
 
-function loadSavedGame(backupAttempt = false): SaveState | null {
+function loadSavedGame(uid: string, backupAttempt = false): SaveState | null {
+  const keys = getSaveKeys(uid);
   try {
-    const raw = localStorage.getItem(backupAttempt ? SAVE_BACKUP_KEY : SAVE_KEY);
-    if (!raw) return backupAttempt ? null : loadSavedGame(true);
+    const raw = localStorage.getItem(backupAttempt ? keys.backup : keys.primary);
+    if (!raw) return backupAttempt ? null : loadSavedGame(uid, true);
     const parsed = JSON.parse(raw) as Partial<SaveState> & { sanity?: number; hunger?: number; radiation?: number; radSuitLevel?: number };
     if (!parsed || !parsed.equippedRodId) return null;
     const { sanity: _legacySanity, hunger: _legacyHunger, radiation: _legacyRadiation, radSuitLevel: _legacyRadSuitLevel, ...saved } = parsed;
@@ -445,7 +449,7 @@ function loadSavedGame(backupAttempt = false): SaveState | null {
       savedTackleSets,
     };
   } catch {
-    return backupAttempt ? null : loadSavedGame(true);
+    return backupAttempt ? null : loadSavedGame(uid, true);
   }
 }
 
@@ -464,7 +468,7 @@ export default function App() {
   const [hasCloudSave, setHasCloudSave] = useState(false);
   const [cloudSaveFailed, setCloudSaveFailed] = useState(false);
   const [, setCloudSaveMessage] = useState('Підключення до сервера…');
-  const [existingSave] = useState<SaveState | null>(() => loadSavedGame());
+  const [existingSave] = useState<SaveState | null>(() => loadSavedGame(user.uid));
   const [gameState, setGameState] = useState<SaveState>(() => existingSave ?? createFreshSave());
   const [screen, setScreen] = useState<ScreenMode>('TITLE');
   const processedChapelRelicsRef = useRef<Set<string>>(new Set());
@@ -612,14 +616,14 @@ export default function App() {
         const recovered = mergeRecoveredSave(conflictSave.state, cloudBase);
         conflictRecoveryPendingRef.current = true;
         setGameState(recovered);
-        persistLocalSave(recovered, getCloudRevision());
+        persistLocalSave(recovered, getCloudRevision(), user.uid);
         cloudSaveDirtyRef.current = true;
         const restored = await saveGame(recovered);
         if (!active) return;
         if (restored) {
-          try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
+          try { localStorage.removeItem(getSaveKeys(user.uid).conflict); } catch { /* best effort */ }
           conflictRecoveryPendingRef.current = false;
-          persistLocalSave(recovered, getCloudRevision());
+          persistLocalSave(recovered, getCloudRevision(), user.uid);
           cloudSaveDirtyRef.current = false;
           setHasCloudSave(true);
           setCloudSaveMessage('Прогрес відновлено');
@@ -632,7 +636,7 @@ export default function App() {
         return;
       }
       if (cloudSave) {
-        const localRevision = getLocalSaveCloudRevision();
+        const localRevision = getLocalSaveCloudRevision(user.uid);
         const remoteRevision = getCloudRevision();
         if (existingSave && localRevision >= remoteRevision && localRevision > 0) {
           // The local snapshot was made against this cloud revision (or a newer one),
@@ -801,12 +805,12 @@ export default function App() {
     if (screen === 'TITLE' || !cloudSaveReady) return;
     try {
       // Локальний запис на пристрій залишається миттєвим і не звертається до Firebase.
-      persistLocalSave(gameState, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
+      persistLocalSave(gameState, cloudSaveFailed ? getLocalSaveCloudRevision(user.uid) : getCloudRevision(), user.uid);
       cloudSaveDirtyRef.current = true;
     } catch {
       // Ignore quota errors
     }
-  }, [gameState, screen]);
+  }, [gameState, screen, user.uid]);
 
   // Firebase sync: локальний запис миттєвий, хмара — при виході/згортанні
   // та резервно раз на 10 хвилин. Не надсилаємо запит після кожної зміни стану.
@@ -828,7 +832,7 @@ export default function App() {
             snapshot = mergeRecoveredSave(stateRef.current, remoteSave);
             stateRef.current = snapshot;
             setGameState(snapshot);
-            persistLocalSave(snapshot, getCloudRevision());
+            persistLocalSave(snapshot, getCloudRevision(), user.uid);
           }
           conflictRecoveryPendingRef.current =
             conflictRecoveryPendingRef.current || Boolean(readConflictSave(user.uid));
@@ -838,11 +842,11 @@ export default function App() {
         if (saved) {
           cloudWriteSucceeded = true;
           if (conflictRecoveryPendingRef.current) {
-            try { localStorage.removeItem('polissia_fishing_save_conflict_v1'); } catch { /* best effort */ }
+            try { localStorage.removeItem(getSaveKeys(user.uid).conflict); } catch { /* best effort */ }
             conflictRecoveryPendingRef.current = false;
           }
           if (stateRef.current === snapshot) {
-            persistLocalSave(snapshot, getCloudRevision());
+            persistLocalSave(snapshot, getCloudRevision(), user.uid);
             cloudSaveDirtyRef.current = false;
           }
           setHasCloudSave(true);
@@ -1127,10 +1131,10 @@ export default function App() {
       amberRawFinds: [...rawFinds, ...newPieces],
     };
     stateRef.current = next;
-    persistLocalSave(next, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
+    persistLocalSave(next, cloudSaveFailed ? getLocalSaveCloudRevision(user.uid) : getCloudRevision(), user.uid);
     cloudSaveDirtyRef.current = true;
     setGameState(next);
-  }, [cloudSaveFailed, getCloudRevision]);
+  }, [cloudSaveFailed, getCloudRevision, user.uid]);
 
   const handleExchangeAmberRaw = useCallback((fraction: import('./game/types').AmberFractionId, weightG: number): boolean => {
     const current = stateRef.current;
@@ -1653,12 +1657,12 @@ export default function App() {
       keepnet: current.keepnet.filter((entry) => entry.uid !== uid),
     };
     stateRef.current = nextState;
-    persistLocalSave(nextState, cloudSaveFailed ? getLocalSaveCloudRevision() : getCloudRevision());
+    persistLocalSave(nextState, cloudSaveFailed ? getLocalSaveCloudRevision(user.uid) : getCloudRevision(), user.uid);
     cloudSaveDirtyRef.current = true;
     setGameState(nextState);
     showToast(`${species?.name ?? 'Живність'} перероблено: +${quantity} · ${BAIT_MAP[recipe.baitId].name}`);
     return true;
-  }, [showToast, cloudSaveFailed, getCloudRevision]);
+  }, [showToast, cloudSaveFailed, getCloudRevision, user.uid]);
 
   const handleSellWildlife = useCallback((uid: string, finalPrice: number): boolean => {
     const current = stateRef.current;
@@ -2980,7 +2984,7 @@ export default function App() {
           onOpenInventory={openInventory}
           onSignOut={async () => {
             const snapshot = stateRef.current;
-            persistLocalSave(snapshot, getCloudRevision());
+            persistLocalSave(snapshot, getCloudRevision(), user.uid);
             const saved = await saveGame(snapshot);
             if (!saved) throw new Error('Не вдалося підтвердити хмарне збереження. Спробуй ще раз, щоб не ризикувати прогресом.');
             cloudSaveDirtyRef.current = false;
