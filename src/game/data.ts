@@ -4,6 +4,7 @@ import rokitneRiverPhoto from '../../Adjusting_camera_and_colors_3826b4b0_2K.jpg
 import snovydovychiPhoto from '../../Прибери._Катери_з_води_5ef0e18f_2K.jpg';
 import blazhovePhoto from '../../Creating_realistic_image_3f5cb8e8.jpg';
 import kysorychiPhoto from '../../Прибери_людей_з_води_94b850a0_2K.jpg';
+import floodedSquarePhoto from '../../Night_starry_sky_and_moon_8b15da40_2K.jpg';
 import {
   ALL_FAUNA_CATALOG,
   CRAYFISH_SPECIES as CRAYFISH_CAT,
@@ -91,6 +92,7 @@ const RAW_LOCATIONS: Record<LocationId, LocationDef> = {
     id: 'flooded_square',
     name: 'Затоплений сквер',
     regionLabel: 'Міська водойма в центрі Рокитного',
+    backdropPhotoUrl: floodedSquarePhoto,
     depthRangeM: [0.2, 1.5],
     waterType: 'lake',
     waterLabel: 'Міська затоплена водойма · стояча вода',
