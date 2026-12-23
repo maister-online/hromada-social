@@ -120,9 +120,10 @@ const PHOTO_WATER_SPECS: Record<string, PhotoWaterSpec> = {
   flooded_square: {
     natW: 1536,
     natH: 2752,
-    // Match the calibrated portrait-water projection used by Kysorychi.
+    // Calibrate the visible flooded-square water depth to the location's 15 m fishing range.
+    // Keep the traced shoreline polygon and near-bank limit unchanged.
     visualNearDist: 4.0,
-    visualFarDist: 30.0,
+    visualFarDist: 10.0,
     minWorldZ: -3.2,
     waterPolyUV: FLOODED_SQUARE_WATER_POLY_UV,
   },
