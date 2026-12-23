@@ -2,13 +2,14 @@ import { useMemo, useRef, useState } from 'react';
 
 type Point = { x: number; y: number };
 
-type Props = { imageUrl?: string };
+type Props = { imageUrl?: string; locationTitle?: string; filePrefix?: string };
 
-export default function BlazhoveWaterEditor({ imageUrl }: Props) {
+export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Блажове · Блакитний розлом', filePrefix = 'blazhove' }: Props) {
   const imageRef = useRef<HTMLImageElement>(null);
   const [points, setPoints] = useState<Point[]>([]);
   const [showHelp, setShowHelp] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [imageRatio, setImageRatio] = useState('768 / 1344');
 
   const polygon = useMemo(() => points.map(p => `${p.x.toFixed(5)},${p.y.toFixed(5)}`).join(' '), [points]);
 
@@ -31,7 +32,7 @@ export default function BlazhoveWaterEditor({ imageUrl }: Props) {
   }
 
   async function copyCoordinates() {
-    const result = `// Блажове · Блакитний розлом — межа водойми (нормалізовані координати 0..1)\nwaterPolyUV: [\n${points.map(p => `  [${p.x.toFixed(5)}, ${p.y.toFixed(5)}],`).join('\n')}\n],`;
+    const result = `// ${locationTitle} — межа водойми (нормалізовані координати 0..1)\nwaterPolyUV: [\n${points.map(p => `  [${p.x.toFixed(5)}, ${p.y.toFixed(5)}],`).join('\n')}\n],`;
     try {
       await navigator.clipboard.writeText(result);
       setCopied(true);
@@ -40,7 +41,7 @@ export default function BlazhoveWaterEditor({ imageUrl }: Props) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'blazhove-water-coordinates.txt';
+      a.download = `${filePrefix}-water-coordinates.txt`;
       a.click();
       URL.revokeObjectURL(url);
       setCopied(true);
@@ -51,7 +52,7 @@ export default function BlazhoveWaterEditor({ imageUrl }: Props) {
     <div className="fixed inset-0 z-[9999] flex flex-col bg-black text-white" style={{ touchAction: 'none' }}>
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/20 bg-[#101820] p-2">
         <div className="min-w-0">
-          <div className="text-sm font-bold">Редактор меж водойми · Блажове</div>
+          <div className="text-sm font-bold">Редактор меж водойми · {locationTitle}</div>
           <div className="text-xs text-white/70">Точок: {points.length} · Натискай по краю води</div>
         </div>
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setShowHelp(v => !v)}>Інструкція</button>
@@ -60,8 +61,8 @@ export default function BlazhoveWaterEditor({ imageUrl }: Props) {
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
         <div className="absolute inset-0 flex items-center justify-center" onPointerDown={addPoint}>
           {imageUrl ? (
-            <div className="relative max-h-full max-w-full" style={{ aspectRatio: '768 / 1344', height: '100%', width: 'auto' }}>
-              <img ref={imageRef} src={imageUrl} alt="Фото локації Блажове" draggable={false} className="h-full w-full pointer-events-none select-none" />
+            <div className="relative max-h-full max-w-full" style={{ aspectRatio: imageRatio, height: '100%', width: 'auto' }}>
+              <img ref={imageRef} src={imageUrl} alt={`Фото локації ${locationTitle}`} draggable={false} onLoad={event => setImageRatio(`${event.currentTarget.naturalWidth} / ${event.currentTarget.naturalHeight}`)} className="h-full w-full pointer-events-none select-none" />
               <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1 1" preserveAspectRatio="none">
                 {points.length > 1 && <polyline points={polygon} fill="rgba(0,190,255,.20)" stroke="#ffe45c" strokeWidth=".003" vectorEffect="non-scaling-stroke" />}
                 {points.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r=".009" fill="#ffdf38" stroke="#111" strokeWidth=".002" vectorEffect="non-scaling-stroke" /><text x={p.x + .012} y={p.y - .012} fill="white" stroke="#111" strokeWidth=".003" paintOrder="stroke" fontSize=".022">{i + 1}</text></g>)}
