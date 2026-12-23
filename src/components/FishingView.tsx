@@ -596,18 +596,31 @@ export const FishingView: React.FC<FishingViewProps> = ({
         : depthLayer === 'mid' ? 0.009 : 0.002;
     const lootChance = Math.min(
       0.14,
-      baseLootChance * (location.id === 'blazhove' && depthLayer === 'bottom'
-        ? 1.2
-        : location.waterType === 'anomaly_lake' ? 1.7 : location.anomalyActivity >= 55 ? 1.25 : 1)
+      baseLootChance * (
+        location.id === 'kysorychi' && depthLayer === 'bottom'
+          ? 1.6
+          : location.id === 'blazhove' && depthLayer === 'bottom'
+            ? 1.2
+            : location.waterType === 'anomaly_lake' ? 1.7 : location.anomalyActivity >= 55 ? 1.25 : 1
+      )
     );
     const anomalyLootIds = new Set([
       'loot_sunken_detector', 'loot_isotope_case', 'loot_blue_tear',
       'loot_safe', 'loot_chest', 'loot_radio', 'loot_documents', 'loot_artifact_moon',
     ]);
+    const isKysorychi = location.id === 'kysorychi';
     const lootPool = LOOT_ITEMS.filter((item) => {
       if (item.id.startsWith('md_')) return false;
+      // Kysorychi uses the existing relic/artifact catalogue as a dedicated
+      // swamp-recovery table; other locations keep their original restrictions.
+      if (isKysorychi && item.category !== 'relic' && item.category !== 'artifact') return false;
       if (item.minAnomalyReq > location.anomalyActivity) return false;
-      if (anomalyLootIds.has(item.id) && location.waterType !== 'anomaly_lake' && location.anomalyActivity < 60) return false;
+      if (
+        anomalyLootIds.has(item.id) &&
+        !isKysorychi &&
+        location.waterType !== 'anomaly_lake' &&
+        location.anomalyActivity < 60
+      ) return false;
       if (item.id === 'loot_amber' && !['river', 'swamp'].includes(location.waterType)) return false;
       if (item.id === 'loot_amber' && spot.depthNorm > 0.58) return false;
       return true;
