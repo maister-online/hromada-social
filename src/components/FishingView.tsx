@@ -307,7 +307,11 @@ export const FishingView: React.FC<FishingViewProps> = ({
   // Float tackle is a short-range setup; feeder/donka and spinning use their actual gear limits.
   const gearCastLimitM = Math.min(location.maxCastDistanceM + rigStats.totalCastBonusM, reel.lineCapacityM, line.lengthM);
   const floatCastLimitM = location.id === 'flooded_square' ? 15 : 6;
-  const maxCastM = rigStats.isFloatMode ? Math.min(floatCastLimitM, gearCastLimitM) : gearCastLimitM;
+  // The flooded-square cast visualizer uses a fixed 15 m scale; water validity
+  // remains governed by the existing polygon and shore-bound checks.
+  const maxCastM = rigStats.isFloatMode
+    ? (location.id === 'flooded_square' ? 15 : Math.min(floatCastLimitM, gearCastLimitM))
+    : gearCastLimitM;
   const keepnetCap =
     (KEEPNET_UPGRADES[gameState.keepnetLevel - 1]?.capacityKg ?? 15) +
     rigStats.keepnetBonusKg;
