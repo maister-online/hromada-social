@@ -590,6 +590,7 @@ export const FishingView: React.FC<FishingViewProps> = ({
             ? 'bottom'
             : 'mid';
 
+    const isFloodedSquare = location.id === 'flooded_square';
     const baseLootChance =
       depthLayer === 'bottom'
         ? isDeepSpot ? 0.075 : 0.028
@@ -611,7 +612,6 @@ export const FishingView: React.FC<FishingViewProps> = ({
       'loot_safe', 'loot_chest', 'loot_radio', 'loot_documents', 'loot_artifact_moon',
     ]);
     const isKysorychi = location.id === 'kysorychi';
-    const isFloodedSquare = location.id === 'flooded_square';
     const floodedSquareLootIds = new Set([
       'loot_coin', 'loot_metal_scrap', 'loot_pocket_watch', 'loot_brass_compass',
       'loot_horseshoe', 'loot_old_lure', 'loot_bottle', 'loot_tin_can',
