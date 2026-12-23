@@ -601,7 +601,9 @@ export const FishingView: React.FC<FishingViewProps> = ({
           ? 1.6
           : location.id === 'blazhove' && depthLayer === 'bottom'
             ? 1.2
-            : location.waterType === 'anomaly_lake' ? 1.7 : location.anomalyActivity >= 55 ? 1.25 : 1
+            : isFloodedSquare && depthLayer === 'bottom'
+              ? 1.35
+              : location.waterType === 'anomaly_lake' ? 1.7 : location.anomalyActivity >= 55 ? 1.25 : 1
       )
     );
     const anomalyLootIds = new Set([
@@ -609,10 +611,19 @@ export const FishingView: React.FC<FishingViewProps> = ({
       'loot_safe', 'loot_chest', 'loot_radio', 'loot_documents', 'loot_artifact_moon',
     ]);
     const isKysorychi = location.id === 'kysorychi';
+    const isFloodedSquare = location.id === 'flooded_square';
+    const floodedSquareLootIds = new Set([
+      'loot_coin', 'loot_metal_scrap', 'loot_pocket_watch', 'loot_brass_compass',
+      'loot_horseshoe', 'loot_old_lure', 'loot_bottle', 'loot_tin_can',
+      'loot_tire', 'loot_pot', 'loot_bucket', 'loot_chain', 'loot_bicycle',
+      'loot_phone', 'loot_knife', 'loot_keys', 'loot_fishing_net',
+      'loot_old_rod', 'loot_old_reel', 'loot_wallet', 'loot_ring', 'loot_dogtag',
+    ]);
     const lootPool = LOOT_ITEMS.filter((item) => {
       if (item.id.startsWith('md_')) return false;
-      // Kysorychi uses the existing relic/artifact catalogue as a dedicated
-      // swamp-recovery table; other locations keep their original restrictions.
+      // The flooded settlement center yields only plausible submerged urban finds.
+      // Kysorychi keeps its dedicated relic/artifact table.
+      if (isFloodedSquare && !floodedSquareLootIds.has(item.id)) return false;
       if (isKysorychi && item.category !== 'relic' && item.category !== 'artifact') return false;
       if (item.minAnomalyReq > location.anomalyActivity) return false;
       if (
