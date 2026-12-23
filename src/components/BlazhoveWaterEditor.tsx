@@ -2,11 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 
 type Point = { x: number; y: number };
 
-type Props = { imageUrl?: string; locationTitle?: string; filePrefix?: string };
+type Props = { imageUrl?: string; locationTitle?: string; filePrefix?: string; initialPoints?: Point[] };
 
-export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Блажове · Блакитний розлом', filePrefix = 'blazhove' }: Props) {
+export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Блажове · Блакитний розлом', filePrefix = 'blazhove', initialPoints = [] }: Props) {
   const imageRef = useRef<HTMLImageElement>(null);
-  const [points, setPoints] = useState<Point[]>([]);
+  const [points, setPoints] = useState<Point[]>(() => initialPoints.map(point => ({ ...point })));
   const [showHelp, setShowHelp] = useState(true);
   const [copied, setCopied] = useState(false);
   const [selectedPoint, setSelectedPoint] = useState<number | null>(null);
@@ -68,7 +68,7 @@ export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Бла�
         </div>
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setShowHelp(v => !v)}>Інструкція</button>
       </div>
-      {showHelp && <div className="shrink-0 bg-sky-950 px-3 py-2 text-xs leading-relaxed">Постав точки послідовно по межі води: почни з одного берега у верхній частині струмка, пройди весь лівий край донизу, потім правий край у зворотному напрямку й замкни контур. Торкайся саме межі вода/берег. Можна скасувати останню точку.</div>}
+      {showHelp && <div className="shrink-0 bg-sky-950 px-3 py-2 text-xs leading-relaxed">Перевір синю заливку: вона має покривати тільки воду, не берег і не будівлі. Торкнися краю, щоб додати точку; перетягни жовтий маркер, щоб уточнити контур. Початкові точки для цієї локації вже задані за фото — перевір і підправ їх.</div>}
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
         <div className="absolute inset-0 flex items-center justify-center" onPointerDown={addPoint}>
           {imageUrl ? (
@@ -86,6 +86,7 @@ export default function BlazhoveWaterEditor({ imageUrl, locationTitle = 'Бла�
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => { setPoints(p => p.slice(0, -1)); setSelectedPoint(null); }} disabled={!points.length}>Скасувати останню</button>
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => { if (selectedPoint !== null) setPoints(p => p.filter((_, i) => i !== selectedPoint)); setSelectedPoint(null); }} disabled={selectedPoint === null}>Видалити вибрану</button>
         <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints([])} disabled={!points.length}>Очистити</button>
+        <button className="rounded bg-white/15 px-3 py-2 text-sm" onClick={() => setPoints(initialPoints.map(point => ({ ...point })))} disabled={!initialPoints.length}>Відновити початковий контур</button>
         <button className="ml-auto rounded bg-sky-700 px-3 py-2 text-sm font-bold disabled:opacity-40" onClick={copyCoordinates} disabled={points.length < 6}>Зберегти координати</button>
         <span className="w-full text-xs text-white/70">{copied ? 'Координати скопійовано або завантажено у файл.' : selectedPoint !== null ? `Вибрана точка ${selectedPoint + 1}: перетягни маркер або видали його.` : 'Торкнися маркера, щоб вибрати й пересунути його. Потрібно щонайменше 6 точок.'}</span>
       </div>
