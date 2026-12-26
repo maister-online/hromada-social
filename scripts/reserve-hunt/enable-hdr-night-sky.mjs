@@ -32,7 +32,7 @@ if (!engine.includes('rogland_clear_night_1k.hdr')) {
   // Resolve it from Vite's configured base URL (the reserve app is hosted in a
   // nested GitHub Pages directory), not relative to src/game/engine.ts.
   const nightSkyUrl = new URL(
-    `${import.meta.env.BASE_URL}rogland_clear_night_1k.hdr`,
+    import.meta.env.BASE_URL + 'rogland_clear_night_1k.hdr',
     window.location.href,
   ).href;
   nightSkyLoader.load(
