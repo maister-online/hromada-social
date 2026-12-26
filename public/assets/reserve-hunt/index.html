@@ -11,8 +11,9 @@ try {
 // are loaded from the GLB supplied for this hunting location.
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+const { RGBELoader } = await import('three/addons/loaders/RGBELoader.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82918b);scene.fog=new THREE.FogExp2(0x788a83,.009);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
+const camera=new THREE.PerspectiveCamera(110,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
 const gltfLoader=new GLTFLoader();
 const weaponGltf=await new Promise((resolve,reject)=>gltfLoader.load('./crossbow_ue5_photo.glb',resolve,undefined,reject));
 const weaponRoot=weaponGltf.scene;
@@ -33,6 +34,16 @@ const boltCenter=boltBounds.getCenter(new THREE.Vector3());
 let boltReload=0;
 
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
+// Load the original 360-degree HDR night panorama as the visible sky.
+// The wider 110-degree camera view reveals much more of the horizon without
+// the severe fisheye distortion caused by extreme FOV values.
+const nightSkyUrl=new URL('../../rogland_clear_night_1k.hdr',window.location.href).href;
+new RGBELoader().load(nightSkyUrl,(nightSky)=>{
+  nightSky.mapping=THREE.EquirectangularReflectionMapping;
+  scene.background=nightSky;
+  scene.backgroundIntensity=0.55;
+  scene.fog=null;
+},undefined,(error)=>console.error('Не вдалося завантажити HDR-фото неба:',error));
 scene.add(new THREE.HemisphereLight(0xbac9c2,0x1b211b,1.25));const moon=new THREE.DirectionalLight(0xd8e0dc,1.35);moon.position.set(-65,100,40);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const mat=(c,r=.95,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const groundMat=mat(0x30372c),mud=mat(0x242820),stone=mat(0x555950),bark=mat(0x282b25),leaf=mat(0x17271f),leaf2=mat(0x26382b),roof=mat(0x252925),brick=mat(0x383b35),bone=mat(0xb4ad91),waterMat=new THREE.MeshStandardMaterial({color:0x142e30,roughness:.22,metalness:.28,transparent:true,opacity:.88});
