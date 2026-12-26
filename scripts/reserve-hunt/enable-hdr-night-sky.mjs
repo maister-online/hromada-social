@@ -16,7 +16,7 @@ if (!engine.includes("RGBELoader")) {
 if (!cameraFovPattern.test(engine)) {
   throw new Error('Reserve camera PerspectiveCamera anchor not found; refusing to publish a partial sky adjustment.');
 }
-engine = engine.replace(cameraFovPattern, 'new THREE.PerspectiveCamera(170');
+engine = engine.replace(cameraFovPattern, 'new THREE.PerspectiveCamera(64');
 
 const environmentAnchor = '  pmrem.dispose();';
 if (!engine.includes(environmentAnchor)) throw new Error('Reserve engine PMREM environment anchor not found.');
@@ -31,12 +31,12 @@ if (!engine.includes('rogland_clear_night_1k.hdr')) {
     (nightSky) => {
       nightSky.mapping = THREE.EquirectangularReflectionMapping;
       scene.background = nightSky;
-      scene.backgroundIntensity = 0.22;
+      scene.backgroundIntensity = 0.12;
       const nightPmrem = new THREE.PMREMGenerator(renderer);
       nightPmrem.compileEquirectangularShader();
       const nightEnvironment = nightPmrem.fromEquirectangular(nightSky).texture;
       scene.environment = nightEnvironment;
-      scene.environmentIntensity = 0.28;
+      scene.environmentIntensity = 0.18;
       nightPmrem.dispose();
       // Keep the HDR texture alive: scene.background still renders from it.
       console.info('Rogland clear night HDR sky loaded.');
