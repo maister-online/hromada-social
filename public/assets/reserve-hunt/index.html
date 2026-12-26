@@ -6,7 +6,22 @@
 </style></head><body><div id="hud"><div id="top"><div><div id="title">ЗАПОВІДНИК · ЗАБОРОНЕНА ПУЩА</div><div id="hint">Дослідження · Полювання · Небезпечна територія</div></div><button id="back">← До карти</button></div><div id="cross"></div><div id="bottom">WASD — рух · миша — огляд · ЛКМ — постріл · E — взаємодія</div><div id="joy"><div id="nub"></div></div><button id="fire">ВОГОНЬ</button><div id="notice"></div></div><div id="fade"></div><div id="fatal"></div>
 <script type="module">
 try {
-const THREE = await import('./three.module.js?v=reserve-fix-1');
+const engineUrl = new URL('./three.module.js?v=reserve-engine-2', document.baseURI);
+const engineResponse = await fetch(engineUrl, { cache: 'no-store' });
+if (!engineResponse.ok) {
+  throw new Error(`Three.js не завантажився: HTTP ${engineResponse.status} ${engineResponse.statusText} (${engineUrl.pathname})`);
+}
+const engineSource = await engineResponse.text();
+if (!engineSource.includes('export')) {
+  throw new Error('Файл Three.js завантажився, але його вміст не схожий на ES-модуль.');
+}
+const engineBlobUrl = URL.createObjectURL(new Blob([engineSource], { type: 'text/javascript' }));
+let THREE;
+try {
+  THREE = await import(engineBlobUrl);
+} finally {
+  URL.revokeObjectURL(engineBlobUrl);
+}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82918b);scene.fog=new THREE.FogExp2(0x788a83,.009);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
