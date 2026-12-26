@@ -794,6 +794,16 @@ export default function App() {
     };
   }, [screen, gameState.currentLocationId, muted, gameClubOpen]);
 
+  useEffect(() => {
+    const onReserveBack = (event: MessageEvent) => {
+      if (event.data?.type === 'reserve-hunt-back' && gameState.currentLocationId === 'rivnensky_reserve') {
+        setScreen('MAP');
+      }
+    };
+    window.addEventListener('message', onReserveBack);
+    return () => window.removeEventListener('message', onReserveBack);
+  }, [gameState.currentLocationId]);
+
   useEffect(() => () => {
     mapMusicRef.current?.pause();
     mapMusicRef.current = null;
@@ -964,7 +974,7 @@ export default function App() {
   const handleContinue = useCallback(() => {
     closeGamePanels();
     const loc = stateRef.current.currentLocationId;
-    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : loc === 'forgotten_chapel' ? 'CHAPEL_2D' : 'FISHING');
+    setScreen(loc === 'rokitne_bunker' ? 'BUNKER' : loc === 'rokitne_city' ? 'CITY' : loc === 'forgotten_chapel' ? 'CHAPEL_2D' : loc === 'rivnensky_reserve' ? 'RESERVE_HUNT' : 'FISHING');
   }, [closeGamePanels]);
 
   const openDestinationNow = useCallback(
@@ -986,7 +996,7 @@ export default function App() {
 
       if (target.is3D) {
         setShowRiverIntro(false);
-        setScreen('CHAPEL_2D');
+        setScreen(locId === 'rivnensky_reserve' ? 'RESERVE_HUNT' : 'CHAPEL_2D');
         if (isNew) showToast(`Відкрито локацію: ${target.name}!`);
       } else if (target.isCity) {
         setShowRiverIntro(false);
@@ -2856,6 +2866,16 @@ export default function App() {
           referrerPolicy="same-origin"
           ref={chapelGameFrameRef}
           onLoad={() => sendChapelGameSync()}
+        />
+      )}
+
+      {screen === 'RESERVE_HUNT' && gameState.currentLocationId === 'rivnensky_reserve' && (
+        <iframe
+          title="Заповідник — Заборонена пуща, 3D-полювання"
+          src={`${import.meta.env.BASE_URL}assets/reserve-hunt/index.html`}
+          className="fixed inset-0 z-[2] h-[100dvh] w-screen border-0 bg-[#080d0b]"
+          allow="autoplay; fullscreen"
+          referrerPolicy="same-origin"
         />
       )}
 
