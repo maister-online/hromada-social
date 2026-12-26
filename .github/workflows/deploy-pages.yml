@@ -116,6 +116,7 @@ jobs:
         run: |
           mkdir -p public/assets/reserve-hunt
           cp node_modules/three/build/three.module.js public/assets/reserve-hunt/three.module.js
+          cp node_modules/three/build/three.core.js public/assets/reserve-hunt/three.core.js
       - name: Build main game
         env:
           VITE_BUILD_ID: ${{ github.sha }}
@@ -123,7 +124,9 @@ jobs:
       - name: Verify Reserve Hunt Three.js runtime in Pages output
         run: |
           test -s dist/assets/reserve-hunt/three.module.js
-          node --input-type=module -e "import { readFileSync, statSync } from 'node:fs'; const p='dist/assets/reserve-hunt/three.module.js'; const source=readFileSync(p,'utf8'); if (!source.includes('export')) throw new Error('Three.js module content is invalid'); console.log('Reserve Hunt Three.js verified:', statSync(p).size, 'bytes');"
+          test -s dist/assets/reserve-hunt/three.core.js
+          grep -q "from './three.core.js'" dist/assets/reserve-hunt/three.module.js
+          node --input-type=module -e "import { statSync } from 'node:fs'; for (const p of ['dist/assets/reserve-hunt/three.module.js','dist/assets/reserve-hunt/three.core.js']) console.log('Reserve Hunt runtime verified:', p, statSync(p).size, 'bytes');"
       - name: Keep uploaded source artwork out of the public website
         run: rm -f dist/file_00000000b78081f488325b63912e7d1e.png
       - name: Install WebP encoder
