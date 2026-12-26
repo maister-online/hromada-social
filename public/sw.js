@@ -175,6 +175,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
 
+  // Three.js is fetched fresh by the reserve iframe; never serve a stale cached engine module.
+  if (url.pathname.endsWith('/assets/reserve-hunt/three.module.js')) return;
+
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
