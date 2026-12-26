@@ -4,23 +4,34 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d0b;color:#eee;font-family:Georgia,serif}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 5px #000}#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}#title{font-size:17px;letter-spacing:2px;color:#e4dfcc}#hint{font:12px Arial;color:#c9c9bd;margin-top:5px}button{pointer-events:auto;background:#111c18d9;border:1px solid #a5a58a88;color:#eee;border-radius:8px;padding:10px 13px;font-weight:bold}#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.8}#cross:before,#cross:after{content:"";position:absolute;background:#eee;box-shadow:0 0 4px #000}#cross:before{width:18px;height:1px;top:8px}#cross:after{height:18px;width:1px;left:8px}#bottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);text-align:center;font:12px Arial;color:#d7d4c8;white-space:nowrap}#joy{position:absolute;left:20px;bottom:35px;width:112px;height:112px;border:1px solid #d5d5c066;border-radius:50%;background:#17221c77;pointer-events:auto;touch-action:none}#nub{position:absolute;width:42px;height:42px;left:34px;top:34px;border-radius:50%;background:#d5d5c055;border:1px solid #ddd9}#fire{position:absolute;right:22px;bottom:48px;width:70px;height:70px;border-radius:50%;pointer-events:auto;background:#4a1c18bb;border-color:#c58b7b;font-size:12px}#notice{position:absolute;left:50%;top:67%;transform:translateX(-50%);padding:8px 12px;background:#07100ddd;border:1px solid #aaa6;border-radius:6px;font:13px Arial;opacity:0;transition:opacity .25s}#fade{position:fixed;inset:0;background:radial-gradient(ellipse,transparent 30%,#000b 100%);pointer-events:none}#fatal{display:none;position:fixed;z-index:20;left:12px;right:12px;top:76px;padding:14px;background:#260d0def;border:1px solid #d88;border-radius:8px;color:#fff;font:14px/1.45 Arial;white-space:pre-wrap}
 @media(hover:hover) and (pointer:fine){#joy,#fire{display:none}#bottom{bottom:18px}}
 </style></head><body><div id="hud"><div id="top"><div><div id="title">ЗАПОВІДНИК · ЗАБОРОНЕНА ПУЩА</div><div id="hint">Дослідження · Полювання · Небезпечна територія</div></div><button id="back">← До карти</button></div><div id="cross"></div><div id="bottom">WASD — рух · миша — огляд · ЛКМ — постріл · E — взаємодія</div><div id="joy"><div id="nub"></div></div><button id="fire">ВОГОНЬ</button><div id="notice"></div></div><div id="fade"></div><div id="fatal"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 try {
-// Load Three.js from its real Pages URL, not a Blob URL. Its relative
-// import of three.core.js must resolve against this hierarchical URL.
-const engineUrl = new URL('./three.module.js?v=reserve-engine-3', document.baseURI);
-const engineResponse = await fetch(engineUrl, { cache: 'no-store' });
-if (!engineResponse.ok) {
-  throw new Error(`Three.js не завантажився: HTTP ${engineResponse.status} ${engineResponse.statusText} (${engineUrl.pathname})`);
-}
-const coreUrl = new URL('./three.core.js?v=reserve-engine-3', document.baseURI);
-const coreResponse = await fetch(coreUrl, { cache: 'no-store' });
-if (!coreResponse.ok) {
-  throw new Error(`Залежність Three.js не завантажилась: HTTP ${coreResponse.status} ${coreResponse.statusText} (${coreUrl.pathname})`);
-}
-const THREE = await import('./three.module.js?v=reserve-engine-3');
+// Three.js + official GLTFLoader. The crossbow and its original Bolt_Arrow
+// are loaded from the GLB supplied for this hunting location.
+const THREE = await import('three');
+const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82918b);scene.fog=new THREE.FogExp2(0x788a83,.009);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
+const gltfLoader=new GLTFLoader();
+const weaponGltf=await new Promise((resolve,reject)=>gltfLoader.load('./crossbow_ue5_photo.glb',resolve,undefined,reject));
+const weaponRoot=weaponGltf.scene;
+weaponRoot.updateMatrixWorld(true);
+const weaponBounds=new THREE.Box3().setFromObject(weaponRoot);
+const weaponCenter=weaponBounds.getCenter(new THREE.Vector3());
+const weaponSize=weaponBounds.getSize(new THREE.Vector3());
+const weaponScale=.78/Math.max(weaponSize.x,weaponSize.y,weaponSize.z);
+weaponRoot.scale.setScalar(weaponScale);
+weaponRoot.position.set(.42-weaponCenter.x*weaponScale,-.34-weaponCenter.y*weaponScale,-.78-weaponCenter.z*weaponScale);
+camera.add(weaponRoot);
+const boltPrototype=weaponRoot.getObjectByName('Bolt_Arrow');
+if(!boltPrototype)throw new Error('У GLB арбалета не знайдено вузол Bolt_Arrow');
+const boltBounds=new THREE.Box3().setFromObject(boltPrototype);
+const boltSize=boltBounds.getSize(new THREE.Vector3());
+const boltAxis=boltSize.x>=boltSize.y&&boltSize.x>=boltSize.z?new THREE.Vector3(1,0,0):(boltSize.y>=boltSize.z?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,1));
+const boltCenter=boltBounds.getCenter(new THREE.Vector3());
+let boltReload=0;
+
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbac9c2,0x1b211b,1.25));const moon=new THREE.DirectionalLight(0xd8e0dc,1.35);moon.position.set(-65,100,40);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const mat=(c,r=.95,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -89,31 +100,37 @@ for(let i=0;i<2;i++)makeAnimal('deer',-125+rnd()*250,-125+rnd()*250);
 const keys={};let yaw=0,pitch=0,fireCooldown=0;const velocity=new THREE.Vector3();let touchMove={x:0,y:0};const notice=document.getElementById('notice');function say(s){notice.textContent=s;notice.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>notice.style.opacity=0,2300)}
 const ray=new THREE.Raycaster();const arrows=[];
 function makeArrow(){
- const g=new THREE.Group();
- const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.027,.035,1.05,8),mat(0x8b6338,.72));shaft.rotation.x=Math.PI/2;shaft.position.z=-.02;g.add(shaft);
- const tip=new THREE.Mesh(new THREE.ConeGeometry(.075,.23,8),mat(0xb9c0c1,.32,.72));tip.rotation.x=-Math.PI/2;tip.position.z=-.66;g.add(tip);
- const fletchMat=mat(0x8b2922,.8);
- for(let i=0;i<3;i++){const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,.012,.2),fletchMat);fin.position.set(0,0,-.43);fin.rotation.z=i*Math.PI/3;g.add(fin)}
- g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});return g;
+ const visual=boltPrototype.clone(true);
+ visual.position.set(0,0,0);
+ const bounds=new THREE.Box3().setFromObject(visual);
+ const center=bounds.getCenter(new THREE.Vector3());
+ visual.position.sub(center);
+ const projectile=new THREE.Group();projectile.add(visual);
+ projectile.scale.setScalar(weaponScale);
+ return projectile;
 }
 function shoot(){
- if(fireCooldown>0)return;fireCooldown=.42;
+ if(fireCooldown>0||boltReload>0)return;
+ fireCooldown=.55;boltReload=.82;boltPrototype.visible=false;
  ray.setFromCamera(new THREE.Vector2(0,0),camera);
  const hit=ray.intersectObjects(scene.children,true)[0];let hunted=null;
  if(hit){let node=hit.object;while(node&&node!==scene){if(node.userData?.huntable){hunted=node;break}node=node.parent}}
  const direction=ray.ray.direction.clone().normalize();
- const start=camera.position.clone().addScaledVector(direction,.85);
+ const start=camera.position.clone().addScaledVector(direction,1.05);
  const target=hit?hit.point.clone():start.clone().addScaledVector(direction,95);
- const arrow=makeArrow();arrow.position.copy(start);arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),direction);scene.add(arrow);
- arrows.push({mesh:arrow,velocity:direction.clone().multiplyScalar(82),life:0,max:hit?start.distanceTo(target)/82+0.2:1.25,target,hunted,stuck:false});
- say('Постріл!');
+ const arrow=makeArrow();
+ arrow.position.copy(start);
+ arrow.quaternion.setFromUnitVectors(boltAxis,direction);
+ scene.add(arrow);
+ arrows.push({mesh:arrow,velocity:direction.clone().multiplyScalar(82),life:0,max:hit?start.distanceTo(target)/82+.2:1.25,target,hunted,stuck:false});
+ say('Арбалет вистрілив!');
 }
 document.getElementById('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'){const p=camera.position;if(p.distanceTo(new THREE.Vector3(-28,0,7))<22)say('Ти біля маєтку. Заходь через головний вхід; кімнати відкриті для огляду.');else if(p.distanceTo(new THREE.Vector3(-91,0,-70))<27)say('Печера. Серед кісток є сліди невідомої істоти.');else if(p.distanceTo(new THREE.Vector3(73,0,-48))<40)say('Темне озеро. На протилежному березі щось рухається.')}});addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('click',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 const joy=document.getElementById('joy'),nub=document.getElementById('nub');let joyId=null;joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});function moveJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len);touchMove={x:dx/r.width*2,y:dy/r.height*2};nub.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'}function endJoy(){joyId=null;touchMove={x:0,y:0};nub.style.transform=''}joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 let lookId=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.006;pitch-=(e.clientY-lastY)*.006;pitch=Math.max(-1.35,Math.min(1.35,pitch));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});
 document.getElementById('back').onclick=()=>parent.postMessage({type:'reserve-hunt-back'},'*');
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);fireCooldown=Math.max(0,fireCooldown-dt);
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);fireCooldown=Math.max(0,fireCooldown-dt);boltReload=Math.max(0,boltReload-dt);if(boltReload===0&&!boltPrototype.visible)boltPrototype.visible=true;
  for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];if(a.stuck){a.life+=dt;if(a.life>3){scene.remove(a.mesh);a.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});arrows.splice(i,1)}continue}
  const step=a.velocity.clone().multiplyScalar(dt);a.mesh.position.add(step);a.velocity.y-=2.8*dt;a.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),a.velocity.clone().normalize());a.life+=dt;
  const reached=a.mesh.position.distanceTo(a.target)<Math.max(.75,step.length()+.12);
