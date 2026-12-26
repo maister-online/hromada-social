@@ -185,7 +185,7 @@ jobs:
           if (!source.includes(loaderImport)) {
             const threeImport = "import * as THREE from 'three';";
             if (!source.includes(threeImport)) throw new Error('Three.js import anchor missing in reserve engine');
-            source = source.replace(threeImport, threeImport + '\\n' + loaderImport);
+            source = source.replace(threeImport, threeImport + '\n' + loaderImport);
           }
           const projectileAnchor = 'const _centerNdc = new THREE.Vector2(0, 0);';
           if (!source.includes(projectileAnchor)) throw new Error('Projectile insertion anchor missing in reserve engine');
@@ -219,13 +219,13 @@ jobs:
               '  reserveArrowProjectiles.push({ mesh, velocity: direction.multiplyScalar(68), age: 0 });',
               '}',
               ''
-            ].join('\\n');
-            source = source.replace(projectileAnchor, projectileAnchor + '\\n' + projectileCode);
+            ].join('\n');
+            source = source.replace(projectileAnchor, projectileAnchor + '\n' + projectileCode);
           }
           const fireAnchor = '    ammo--;';
           if (!source.includes(fireAnchor)) throw new Error('Crossbow fire anchor missing in reserve engine');
           if (!source.includes('spawnReserveArrow();')) {
-            source = source.replace(fireAnchor, fireAnchor + '\\n    spawnReserveArrow();');
+            source = source.replace(fireAnchor, fireAnchor + '\n    spawnReserveArrow();');
           }
           const tickAnchor = '    elapsed += dt;';
           if (!source.includes(tickAnchor)) throw new Error('Reserve simulation tick anchor missing');
@@ -259,8 +259,8 @@ jobs:
               '        projectile.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), projectile.velocity.clone().normalize());',
               '      }',
               '    }'
-            ].join('\\n');
-            source = source.replace(tickAnchor, tickAnchor + '\\n' + tickCode);
+            ].join('\n');
+            source = source.replace(tickAnchor, tickAnchor + '\n' + tickCode);
           }
           writeFileSync(file, source);
           NODE
