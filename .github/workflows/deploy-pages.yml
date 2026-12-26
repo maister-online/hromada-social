@@ -174,6 +174,96 @@ jobs:
           }
           writeFileSync(file, source);
           NODE
+          # Add a real, frame-updated projectile using the Bolt_Arrow node
+          # embedded in the supplied crossbow GLB. The standalone reserve build
+          # is generated from this source archive on every Pages deployment.
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const file = 'src/game/engine.ts';
+          let source = readFileSync(file, 'utf8');
+          const loaderImport = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';";
+          if (!source.includes(loaderImport)) {
+            const threeImport = "import * as THREE from 'three';";
+            if (!source.includes(threeImport)) throw new Error('Three.js import anchor missing in reserve engine');
+            source = source.replace(threeImport, threeImport + '\\n' + loaderImport);
+          }
+          const projectileAnchor = 'const _centerNdc = new THREE.Vector2(0, 0);';
+          if (!source.includes(projectileAnchor)) throw new Error('Projectile insertion anchor missing in reserve engine');
+          if (!source.includes('reserveArrowProjectiles')) {
+            const projectileCode = [
+              '',
+              '// Physical crossbow bolt cloned from Bolt_Arrow inside crossbow_ue5_photo.glb.',
+              'type ReserveArrowProjectile = { mesh: THREE.Object3D; velocity: THREE.Vector3; age: number };',
+              'const reserveArrowProjectiles: ReserveArrowProjectile[] = [];',
+              'let reserveArrowTemplate: THREE.Object3D | null = null;',
+              'const reserveArrowLoader = new GLTFLoader();',
+              "const reserveArrowUrl = new URL(import.meta.env.BASE_URL + 'crossbow_ue5_photo.glb', window.location.href).href;",
+              'reserveArrowLoader.load(reserveArrowUrl, (gltf) => {',
+              "  const bolt = gltf.scene.getObjectByName('Bolt_Arrow');",
+              '  if (!bolt) { console.error("Bolt_Arrow node is missing in crossbow GLB"); return; }',
+              '  reserveArrowTemplate = bolt.clone(true);',
+              '}, undefined, (error) => console.error("Crossbow arrow asset failed to load:", error));',
+              'function spawnReserveArrow() {',
+              '  if (!reserveArrowTemplate) return;',
+              '  const mesh = reserveArrowTemplate.clone(true);',
+              '  const direction = camera.getWorldDirection(new THREE.Vector3()).normalize();',
+              '  const localBounds = new THREE.Box3().setFromObject(mesh);',
+              '  const localSize = localBounds.getSize(new THREE.Vector3());',
+              '  const localAxis = localSize.x >= localSize.y && localSize.x >= localSize.z',
+              '    ? new THREE.Vector3(1, 0, 0)',
+              '    : localSize.y >= localSize.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);',
+              '  mesh.quaternion.setFromUnitVectors(localAxis, direction);',
+              '  mesh.scale.multiplyScalar(0.42);',
+              '  rifle.muzzlePoint.getWorldPosition(mesh.position);',
+              '  scene.add(mesh);',
+              '  reserveArrowProjectiles.push({ mesh, velocity: direction.multiplyScalar(68), age: 0 });',
+              '}',
+              ''
+            ].join('\\n');
+            source = source.replace(projectileAnchor, projectileAnchor + '\\n' + projectileCode);
+          }
+          const fireAnchor = '    ammo--;';
+          if (!source.includes(fireAnchor)) throw new Error('Crossbow fire anchor missing in reserve engine');
+          if (!source.includes('spawnReserveArrow();')) {
+            source = source.replace(fireAnchor, fireAnchor + '\\n    spawnReserveArrow();');
+          }
+          const tickAnchor = '    elapsed += dt;';
+          if (!source.includes(tickAnchor)) throw new Error('Reserve simulation tick anchor missing');
+          if (!source.includes('reserveArrowProjectiles.length')) {
+            const tickCode = [
+              '    // Integrate visible arrow flight with gravity and stop at world blockers.',
+              '    for (let i = reserveArrowProjectiles.length - 1; i >= 0; i--) {',
+              '      const projectile = reserveArrowProjectiles[i];',
+              '      const previous = projectile.mesh.position.clone();',
+              '      projectile.age += dt;',
+              '      projectile.velocity.y -= 9.81 * dt;',
+              '      projectile.mesh.position.addScaledVector(projectile.velocity, dt);',
+              '      const segment = projectile.mesh.position.clone().sub(previous);',
+              '      const distance = segment.length();',
+              '      if (distance > 0) {',
+              '        _raycaster.set(previous, segment.normalize());',
+              '        _raycaster.far = distance + 0.12;',
+              '        const impacts = _raycaster.intersectObjects(allBulletBlockers, false);',
+              '        if (impacts.length) {',
+              '          projectile.mesh.position.copy(impacts[0].point);',
+              '          spawnBurst(impacts[0].point, 5, 0xaaa18b, 1.4, 0.45, 0.3);',
+              '          scene.remove(projectile.mesh);',
+              '          reserveArrowProjectiles.splice(i, 1);',
+              '          continue;',
+              '        }',
+              '      }',
+              '      if (projectile.age > 3.2 || projectile.mesh.position.y < -2) {',
+              '        scene.remove(projectile.mesh);',
+              '        reserveArrowProjectiles.splice(i, 1);',
+              '      } else {',
+              '        projectile.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), projectile.velocity.clone().normalize());',
+              '      }',
+              '    }'
+            ].join('\\n');
+            source = source.replace(tickAnchor, tickAnchor + '\\n' + tickCode);
+          }
+          writeFileSync(file, source);
+          NODE
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
