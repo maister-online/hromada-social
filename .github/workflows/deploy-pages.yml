@@ -112,6 +112,33 @@ jobs:
           npm run build
           # Keep the compiled app and its copied public assets; don't publish source or dependencies.
           rm -rf node_modules src public .aistudio .env.example .gitignore README.md bun.lock package.json tsconfig.json vite.config.ts index.html
+      - name: Inspect crossbow GLB rig and animation channels
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const path = 'public/assets/reserve-hunt/crossbow_ue5_photo.glb';
+          const b = readFileSync(path);
+          if (b.toString('ascii', 0, 4) !== 'glTF') throw new Error('Invalid GLB header');
+          let offset = 12, json = null;
+          while (offset + 8 <= b.length) {
+            const length = b.readUInt32LE(offset);
+            const type = b.readUInt32LE(offset + 4);
+            offset += 8;
+            if (type === 0x4e4f534a) { json = JSON.parse(b.toString('utf8', offset, offset + length).trim()); break; }
+            offset += length;
+          }
+          if (!json) throw new Error('GLB JSON chunk missing');
+          const nodes = json.nodes ?? [];
+          const animations = json.animations ?? [];
+          console.log('=== CROSSBOW GLB STRUCTURE ===');
+          console.log('Nodes:', nodes.length, 'Meshes:', (json.meshes ?? []).length, 'Skins:', (json.skins ?? []).length, 'Animations:', animations.length);
+          console.log('=== NAMED NODES (string/bow/bolt/arrow/limb/trigger) ===');
+          nodes.forEach((n, i) => { if (/string|bow|bolt|arrow|limb|trigger|cross/i.test(n.name ?? '')) console.log(i, n.name, 'mesh=', n.mesh ?? '-', 'skin=', n.skin ?? '-', 'children=', JSON.stringify(n.children ?? [])); });
+          console.log('=== SKINS / JOINTS ===');
+          (json.skins ?? []).forEach((s, i) => console.log(i, s.name ?? '(unnamed)', 'joints=', (s.joints ?? []).map(j => nodes[j]?.name ?? j)));
+          console.log('=== ANIMATION CHANNEL TARGETS ===');
+          animations.forEach((a, i) => console.log(i, a.name ?? '(unnamed)', (a.channels ?? []).map(c => ({node: nodes[c.target?.node]?.name ?? c.target?.node, path: c.target?.path}))));
+          NODE
       - name: Build new 3D Reserve Hunt location
         run: |
           archive='public/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
