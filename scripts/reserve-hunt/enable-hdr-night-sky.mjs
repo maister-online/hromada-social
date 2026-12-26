@@ -2,8 +2,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const enginePath = 'src/game/engine.ts';
 
-// Widen the first-person view so the HDR panorama shows more sky and horizon
-// at once. This changes camera coverage, not the HDR texture resolution.
+// Use a genuinely wide but still usable first-person field of view.
+// 110 degrees shows substantially more of the HDR horizon on a portrait phone
+// without the severe fisheye distortion caused by 170 degrees or invalid values
+// above 180. This changes camera coverage, not the HDR texture resolution.
 const cameraFovPattern = /new THREE\.PerspectiveCamera\(\s*\d+(?:\.\d+)?/;
 let engine = readFileSync(enginePath, 'utf8');
 
@@ -16,7 +18,7 @@ if (!engine.includes("RGBELoader")) {
 if (!cameraFovPattern.test(engine)) {
   throw new Error('Reserve camera PerspectiveCamera anchor not found; refusing to publish a partial sky adjustment.');
 }
-engine = engine.replace(cameraFovPattern, 'new THREE.PerspectiveCamera(64');
+engine = engine.replace(cameraFovPattern, 'new THREE.PerspectiveCamera(110');
 
 const environmentAnchor = '  pmrem.dispose();';
 if (!engine.includes(environmentAnchor)) throw new Error('Reserve engine PMREM environment anchor not found.');
