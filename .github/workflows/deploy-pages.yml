@@ -118,17 +118,23 @@ jobs:
           test -s "$archive"
           mkdir -p /tmp/reserve-hunt-import
           unzip -q "$archive" -d /tmp/reserve-hunt-import
-          echo '=== SOURCE FILES ==='
-          find /tmp/reserve-hunt-import -type f | sort | head -250
+          echo '=== SOURCE FILES (excluding generated logs) ==='
+          find /tmp/reserve-hunt-import -type f ! -path '*/.aistudio/*' ! -path '*/node_modules/*' | sort | head -180
           echo '=== PACKAGE JSON ==='
-          find /tmp/reserve-hunt-import -name package.json -maxdepth 4 -print
-          find /tmp/reserve-hunt-import -name package.json -maxdepth 4 -exec cat {} \;
-          echo '=== APP ENTRY FILES ==='
-          find /tmp/reserve-hunt-import -path '*/src/App.tsx' -o -path '*/src/main.tsx' -o -path '*/vite.config.ts'
-          echo '=== WEAPON VIEWMODEL ==='
-          find /tmp/reserve-hunt-import -name weaponViewmodel.ts -exec sed -n '1,260p' {} \;
+          cat /tmp/reserve-hunt-import/package.json
+          echo '=== VITE CONFIG ==='
+          cat /tmp/reserve-hunt-import/vite.config.ts
+          echo '=== APP ENTRY ==='
+          sed -n '1,240p' /tmp/reserve-hunt-import/src/App.tsx
+          sed -n '1,160p' /tmp/reserve-hunt-import/src/main.tsx
           echo '=== ENGINE INPUT / FIRE REFERENCES ==='
-          find /tmp/reserve-hunt-import -name engine.ts -exec grep -nEi 'shoot|fire|weapon|aim|reload|pointerlock|keydown|click|touch' {} \; | head -160
+          grep -nEi 'shoot|fire|weapon|aim|reload|pointerlock|keydown|click|touch|GLTFLoader' /tmp/reserve-hunt-import/src/game/engine.ts | head -220
+          echo '=== MODEL ASSETS ==='
+          find /tmp/reserve-hunt-import -type f \( -iname '*.glb' -o -iname '*.gltf' \) -printf '%p %s bytes\n' | head -100
+          echo '=== ENGINE SOURCE ==='
+          sed -n '1,240p' /tmp/reserve-hunt-import/src/game/engine.ts
+          echo '=== HTML ENTRY ==='
+          sed -n '1,160p' /tmp/reserve-hunt-import/index.html
       - name: Copy Three.js runtime for offline reserve scene
         run: |
           mkdir -p public/assets/reserve-hunt
