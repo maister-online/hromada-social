@@ -1,6 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const enginePath = 'src/game/engine.ts';
+
+// Widen the first-person view so the HDR panorama shows more sky and horizon
+// at once. This changes camera coverage, not the HDR texture resolution.
+const cameraFovPattern = /new THREE\\.PerspectiveCamera\\(\\s*\\d+(?:\\.\\d+)?/;
 let engine = readFileSync(enginePath, 'utf8');
 
 const importAnchor = "import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';";
@@ -9,7 +13,10 @@ if (!engine.includes("RGBELoader")) {
   engine = engine.replace(importAnchor, importAnchor + "\nimport { RGBELoader } from 'three/addons/loaders/RGBELoader.js';");
 }
 
-const environmentAnchor = '  pmrem.dispose();';
+if (!cameraFovPattern.test(engine)) {
+  throw new Error('Reserve camera PerspectiveCamera anchor not found; refusing to publish a partial sky adjustment.');
+}
+engine = engine.replace(cameraFovPattern, 'new THREE.PerspectiveCamera(100');\n\nconst environmentAnchor = '  pmrem.dispose();';
 if (!engine.includes(environmentAnchor)) throw new Error('Reserve engine PMREM environment anchor not found.');
 if (!engine.includes('rogland_clear_night_1k.hdr')) {
   engine = engine.replace(environmentAnchor, `${environmentAnchor}
@@ -22,7 +29,7 @@ if (!engine.includes('rogland_clear_night_1k.hdr')) {
     (nightSky) => {
       nightSky.mapping = THREE.EquirectangularReflectionMapping;
       scene.background = nightSky;
-      scene.backgroundIntensity = 0.34;
+      scene.backgroundIntensity = 0.22;
       const nightPmrem = new THREE.PMREMGenerator(renderer);
       nightPmrem.compileEquirectangularShader();
       const nightEnvironment = nightPmrem.fromEquirectangular(nightSky).texture;
