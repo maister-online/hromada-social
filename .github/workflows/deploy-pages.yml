@@ -112,6 +112,24 @@ jobs:
           npm run build
           # Keep the compiled app and its copied public assets; don't publish source or dependencies.
           rm -rf node_modules src public .aistudio .env.example .gitignore README.md bun.lock package.json tsconfig.json vite.config.ts index.html
+      - name: Inspect uploaded Reserve Hunt package before replacement
+        run: |
+          archive='public/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
+          test -s "$archive"
+          echo '=== ARCHIVE CONTENTS ==='
+          unzip -l "$archive"
+          rm -rf /tmp/reserve-hunt-import
+          mkdir -p /tmp/reserve-hunt-import
+          unzip -q "$archive" -d /tmp/reserve-hunt-import
+          echo '=== EXTRACTED FILES (path and size) ==='
+          find /tmp/reserve-hunt-import -type f -printf '%P %s bytes\\n' | sort | head -250
+          echo '=== ENTRY / ENGINE FILES ==='
+          find /tmp/reserve-hunt-import -type f \\( -iname 'index.html' -o -name 'package.json' -o -iname '*.glb' -o -iname '*.gltf' -o -iname '*.wasm' \\) -printf '%P %s bytes\\n' | sort
+          echo '=== HTML ENTRY PREVIEW ==='
+          while IFS= read -r file; do
+            echo "--- $file"
+            sed -n '1,180p' "$file"
+          done < <(find /tmp/reserve-hunt-import -type f -iname 'index.html' | sort | head -5)
       - name: Copy Three.js runtime for offline reserve scene
         run: |
           mkdir -p public/assets/reserve-hunt
