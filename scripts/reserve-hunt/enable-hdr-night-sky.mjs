@@ -29,7 +29,7 @@ if (!engine.includes('rogland_clear_night_1k.hdr')) {
       scene.environment = nightEnvironment;
       scene.environmentIntensity = 0.62;
       nightPmrem.dispose();
-      nightSky.dispose();
+      // Keep the HDR texture alive: scene.background still renders from it.
       console.info('Rogland clear night HDR sky loaded.');
     },
     undefined,
