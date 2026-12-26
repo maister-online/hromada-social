@@ -28,8 +28,15 @@ if (!engine.includes('rogland_clear_night_1k.hdr')) {
   // Real 360-degree HDR night sky: visible background plus physically based reflections.
   // The HDR file is copied into this location's public root by the Pages workflow.
   const nightSkyLoader = new RGBELoader();
+  // The HDR is copied into the imported project's public root by the workflow.
+  // Resolve it from Vite's configured base URL (the reserve app is hosted in a
+  // nested GitHub Pages directory), not relative to src/game/engine.ts.
+  const nightSkyUrl = new URL(
+    `${import.meta.env.BASE_URL}rogland_clear_night_1k.hdr`,
+    window.location.href,
+  ).href;
   nightSkyLoader.load(
-    new URL('../rogland_clear_night_1k.hdr', import.meta.url).href,
+    nightSkyUrl,
     (nightSky) => {
       nightSky.mapping = THREE.EquirectangularReflectionMapping;
       scene.background = nightSky;
