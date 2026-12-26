@@ -255,7 +255,7 @@ jobs:
               '    : localSize.y >= localSize.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);',
               '  mesh.quaternion.setFromUnitVectors(localAxis, direction);',
               '  mesh.scale.multiplyScalar(0.42);',
-              '  rifle.root.localToWorld(new THREE.Vector3(0.24, -0.24, -1.05)).copy(mesh.position);',
+              '  mesh.position.copy(rifle.root.localToWorld(new THREE.Vector3(0.24, -0.24, -1.05)));',
               '  mesh.position.addScaledVector(direction, 0.18);',
               '  scene.add(mesh);',
               '  reserveArrowProjectiles.push({ mesh, velocity: direction.multiplyScalar(68), age: 0, axis: localAxis.clone() });',
