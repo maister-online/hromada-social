@@ -1,0 +1,60 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const enginePath = 'src/game/engine.ts';
+let engine = readFileSync(enginePath, 'utf8');
+
+const importAnchor = "import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';";
+if (!engine.includes(importAnchor)) throw new Error('Reserve engine RoomEnvironment import anchor not found.');
+if (!engine.includes("RGBELoader")) {
+  engine = engine.replace(importAnchor, importAnchor + "\nimport { RGBELoader } from 'three/addons/loaders/RGBELoader.js';");
+}
+
+const environmentAnchor = '  pmrem.dispose();';
+if (!engine.includes(environmentAnchor)) throw new Error('Reserve engine PMREM environment anchor not found.');
+if (!engine.includes('rogland_clear_night_1k.hdr')) {
+  engine = engine.replace(environmentAnchor, `${environmentAnchor}
+
+  // Real 360-degree HDR night sky: visible background plus physically based reflections.
+  // The HDR file is copied into this location's public root by the Pages workflow.
+  const nightSkyLoader = new RGBELoader();
+  nightSkyLoader.load(
+    new URL('../rogland_clear_night_1k.hdr', import.meta.url).href,
+    (nightSky) => {
+      nightSky.mapping = THREE.EquirectangularReflectionMapping;
+      scene.background = nightSky;
+      scene.backgroundIntensity = 0.92;
+      const nightPmrem = new THREE.PMREMGenerator(renderer);
+      nightPmrem.compileEquirectangularShader();
+      const nightEnvironment = nightPmrem.fromEquirectangular(nightSky).texture;
+      scene.environment = nightEnvironment;
+      scene.environmentIntensity = 0.62;
+      nightPmrem.dispose();
+      nightSky.dispose();
+      console.info('Rogland clear night HDR sky loaded.');
+    },
+    undefined,
+    (error) => console.error('Could not load Rogland HDR night sky:', error),
+  );`);
+}
+
+// The procedural daytime/dusk dome would cover the HDR background. Hide only
+// the mesh(es) using the exact procedural sky material; keep trees and mist.
+const natureAnchor = '  scene.add(nature.group);';
+if (!engine.includes(natureAnchor)) throw new Error('Reserve nature group anchor not found.');
+if (!engine.includes('hideProceduralSkyForHdr')) {
+  engine = engine.replace(natureAnchor, `${natureAnchor}
+  const hideProceduralSkyForHdr = (root: THREE.Object3D) => {
+    root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (mesh.isMesh && mesh.material === nature.skyMat) mesh.visible = false;
+    });
+  };
+  hideProceduralSkyForHdr(nature.group);`);
+}
+
+const weatherAnchor = '    (scene.background as THREE.Color).setHex(cfg.fogColor);';
+if (!engine.includes(weatherAnchor)) throw new Error('Reserve weather background anchor not found.');
+engine = engine.replace(weatherAnchor, '    // Keep the loaded 360-degree HDR night sky; weather still controls fog and lighting.');
+
+writeFileSync(enginePath, engine);
+console.log('Rogland HDR night sky installed: 360-degree background, PMREM reflections, procedural sky hidden.');
