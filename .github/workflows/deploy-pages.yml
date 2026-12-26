@@ -193,7 +193,7 @@ jobs:
             const projectileCode = [
               '',
               '// Physical crossbow bolt cloned from Bolt_Arrow inside crossbow_ue5_photo.glb.',
-              'type ReserveArrowProjectile = { mesh: THREE.Object3D; velocity: THREE.Vector3; age: number };',
+              'type ReserveArrowProjectile = { mesh: THREE.Object3D; velocity: THREE.Vector3; age: number; axis: THREE.Vector3 };',
               'const reserveArrowProjectiles: ReserveArrowProjectile[] = [];',
               'let reserveArrowTemplate: THREE.Object3D | null = null;',
               'const reserveArrowLoader = new GLTFLoader();',
@@ -216,7 +216,7 @@ jobs:
               '  mesh.scale.multiplyScalar(0.42);',
               '  rifle.muzzlePoint.getWorldPosition(mesh.position);',
               '  scene.add(mesh);',
-              '  reserveArrowProjectiles.push({ mesh, velocity: direction.multiplyScalar(68), age: 0 });',
+              '  reserveArrowProjectiles.push({ mesh, velocity: direction.multiplyScalar(68), age: 0, axis: localAxis.clone() });',
               '}',
               ''
             ].join('\n');
@@ -256,7 +256,7 @@ jobs:
               '        scene.remove(projectile.mesh);',
               '        reserveArrowProjectiles.splice(i, 1);',
               '      } else {',
-              '        projectile.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), projectile.velocity.clone().normalize());',
+              '        projectile.mesh.quaternion.setFromUnitVectors(projectile.axis, projectile.velocity.clone().normalize());',
               '      }',
               '    }'
             ].join('\n');
