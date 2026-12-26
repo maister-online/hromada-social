@@ -128,6 +128,10 @@ jobs:
           find /tmp/reserve-hunt-import -type f | grep -Ei '\\.(glb|gltf|fbx|obj)$' | head -200 || true
           echo '=== ORIGINAL WEAPON SOURCE ==='
           sed -n '1,260p' /tmp/reserve-hunt-import/src/game/weaponViewmodel.ts
+          echo '=== ENGINE SHOOTING FLOW ==='
+          grep -n -C 12 -Ei 'fire|shoot|raycaster|muzzleFlash|reload|animal|hit' /tmp/reserve-hunt-import/src/game/engine.ts | head -520
+          echo '=== ENGINE SOURCE FIRST 520 LINES ==='
+          sed -n '1,520p' /tmp/reserve-hunt-import/src/game/engine.ts
           # Build the supplied standalone first-person hunting game for a relative
           # URL so it works inside the existing Reserve iframe on GitHub Pages.
           cd /tmp/reserve-hunt-import
