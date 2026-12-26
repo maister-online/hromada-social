@@ -6,7 +6,10 @@ let engine = readFileSync(enginePath, 'utf8');
 // The installer names the cloned GLB node differently across its generated source.
 // Select the clone whose variable or template name identifies it as the bolt/arrow.
 const cloneLines = [...engine.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*([^;\n]*\.clone\(true\))\s*;/g)];
-const cloneMatch = cloneLines.find((m) => /bolt|arrow|projectile/i.test(m[1] + ' ' + m[2]));
+// The installer clones the GLB node named Bolt_Arrow into a generic variable
+// (currently "visual") from the already-resolved projectile template.
+const cloneMatch = cloneLines.find((m) => /bolt|arrow|projectile/i.test(m[1] + ' ' + m[2]))
+  ?? cloneLines.find((m) => /template\.clone\(true\)/i.test(m[2]));
 if (!cloneMatch) {
   throw new Error('Crossbow bolt clone not found. Clone candidates: ' + cloneLines.map((m) => m[0]).join(' | '));
 }
@@ -26,4 +29,4 @@ if (!/9\.81/.test(engine)) throw new Error('Expected projectile gravity constant
 engine = engine.replace(/9\.81/g, '2.0'); // Reduce bolt drop at normal hunting distances.
 
 writeFileSync(enginePath, engine);
-console.log('Crossbow bolt upgraded: enlarged GLB arrow, sight-line convergence, flatter flight.');
+console.log('Crossbow bolt upgraded: GLB projectile clone enlarged, sight-line convergence, flatter flight.');
