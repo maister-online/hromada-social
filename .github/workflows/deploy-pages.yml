@@ -161,8 +161,8 @@ jobs:
               '    model.position.sub(center.multiplyScalar(scale));',
               '    crossbowMount.add(model);',
               "  }, undefined, (error) => console.error('Crossbow GLB failed to load:', error));"
-            ].join('\\n');
-            source = source.replace(anchor, anchor + '\\n' + injected);
+            ].join('\n');
+            source = source.replace(anchor, anchor + '\n' + injected);
           }
           writeFileSync(file, source);
           NODE
