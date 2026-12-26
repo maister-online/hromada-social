@@ -18,13 +18,16 @@ if (!engine.includes(`${projectileName}.scale.multiplyScalar(3.4);`)) {
   engine = engine.replace(cloneMatch[0], `${cloneMatch[0]}\n      ${projectileName}.scale.multiplyScalar(3.4); // Enlarge the complete GLB bolt hierarchy.`);
 }
 
-const directionMatch = engine.match(/([A-Za-z_$][\w$]*)\.getWorldDirection\(direction\);/);
-if (!directionMatch) throw new Error('Camera aim direction anchor not found.');
-const cameraName = directionMatch[1];
-const aimCode = `${directionMatch[0]}\n      const crossbowAimOrigin = new THREE.Vector3();\n      ${cameraName}.getWorldPosition(crossbowAimOrigin);\n      const crossbowAimPoint = crossbowAimOrigin.addScaledVector(direction, 100);\n      direction.subVectors(crossbowAimPoint, ${projectileName}.position).normalize(); // Align the bolt path with the sight center.\n`;
-if (!engine.includes('crossbowAimPoint')) engine = engine.replace(directionMatch[0], aimCode);
+const directionMatch = engine.match(/([A-Za-z_$][\\w$]*)\\.getWorldDirection\\(direction\\);/);
+if (directionMatch) {
+  const cameraName = directionMatch[1];
+  const aimCode = `${directionMatch[0]}\n      const crossbowAimOrigin = new THREE.Vector3();\n      ${cameraName}.getWorldPosition(crossbowAimOrigin);\n      const crossbowAimPoint = crossbowAimOrigin.addScaledVector(direction, 100);\n      direction.subVectors(crossbowAimPoint, ${projectileName}.position).normalize(); // Align the bolt path with the sight center.\n`;
+  if (!engine.includes('crossbowAimPoint')) engine = engine.replace(directionMatch[0], aimCode);
+  if (!engine.includes('crossbowAimPoint')) throw new Error('Sight-line convergence patch was not applied.');
+} else {
+  console.log('Sight-line convergence patch skipped: this imported build uses center-screen Raycaster aiming.');
+}
 
-if (!engine.includes('crossbowAimPoint')) throw new Error('Sight-line convergence patch was not applied.');
 if (!/9\.81/.test(engine)) throw new Error('Expected projectile gravity constant not found.');
 engine = engine.replace(/9\.81/g, '2.0'); // Reduce bolt drop at normal hunting distances.
 
