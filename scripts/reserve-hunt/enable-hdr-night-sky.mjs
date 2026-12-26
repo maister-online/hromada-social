@@ -52,6 +52,15 @@ if (!engine.includes('hideProceduralSkyForHdr')) {
   hideProceduralSkyForHdr(nature.group);`);
 }
 
+const fogAnchor = '  applyWeatherVisuals(weather);';
+if (!engine.includes(fogAnchor)) throw new Error('Initial weather setup anchor not found.');
+if (!engine.includes('scene.fog = null;')) {
+  engine = engine.replace(fogAnchor, `${fogAnchor}
+  // Clear atmospheric fog entirely: the HDR night horizon must remain crisp.
+  scene.fog = null;`);
+}
+
+// Weather changes may update the detached fog settings, but never reattach fog.
 const weatherAnchor = '    (scene.background as THREE.Color).setHex(cfg.fogColor);';
 if (!engine.includes(weatherAnchor)) throw new Error('Reserve weather background anchor not found.');
 engine = engine.replace(weatherAnchor, '    // Keep the loaded 360-degree HDR night sky; weather still controls fog and lighting.');
