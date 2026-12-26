@@ -354,6 +354,12 @@ jobs:
         env:
           VITE_BUILD_ID: ${{ github.sha }}
         run: npm run build
+      - name: Verify Reserve Hunt crossbow and projectile in Pages output
+        run: |
+          test -s dist/assets/reserve-hunt/index.html
+          test -s dist/assets/reserve-hunt/crossbow_ue5_photo.glb
+          grep -R -q 'crossbow_ue5_photo.glb' dist/assets/reserve-hunt/assets --include='*.js'
+          grep -R -q 'Bolt_Arrow' dist/assets/reserve-hunt/assets --include='*.js'
       - name: Verify Reserve Hunt Three.js runtime in Pages output
         run: |
           test -s dist/assets/reserve-hunt/three.module.js
