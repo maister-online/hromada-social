@@ -16,7 +16,9 @@ if (!engine.includes("RGBELoader")) {
 if (!cameraFovPattern.test(engine)) {
   throw new Error('Reserve camera PerspectiveCamera anchor not found; refusing to publish a partial sky adjustment.');
 }
-engine = engine.replace(cameraFovPattern, 'new THREE.PerspectiveCamera(100');\n\nconst environmentAnchor = '  pmrem.dispose();';
+engine = engine.replace(cameraFovPattern, 'new THREE.PerspectiveCamera(100');
+
+const environmentAnchor = '  pmrem.dispose();';
 if (!engine.includes(environmentAnchor)) throw new Error('Reserve engine PMREM environment anchor not found.');
 if (!engine.includes('rogland_clear_night_1k.hdr')) {
   engine = engine.replace(environmentAnchor, `${environmentAnchor}
