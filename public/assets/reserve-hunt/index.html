@@ -13,7 +13,10 @@ const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { RGBELoader } = await import('three/addons/loaders/RGBELoader.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080d);scene.fog=new THREE.FogExp2(0x788a83,.009);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+// Portrait phones need a wider vertical view so the panoramic sky is not cropped to a narrow strip.
+const getCameraFov=()=>isMobile&&innerHeight>innerWidth?110:74;
+const camera=new THREE.PerspectiveCamera(getCameraFov(),innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
 const gltfLoader=new GLTFLoader();
 const weaponGltf=await new Promise((resolve,reject)=>gltfLoader.load('./crossbow_ue5_photo.glb',resolve,undefined,reject));
 const weaponRoot=weaponGltf.scene;
@@ -33,7 +36,7 @@ const boltAxis=boltSize.x>=boltSize.y&&boltSize.x>=boltSize.z?new THREE.Vector3(
 const boltCenter=boltBounds.getCenter(new THREE.Vector3());
 let boltReload=0;
 
-const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 // Keep the existing HDR sky, but map a wider portion of the panorama
 // onto the sky dome so stars and other details appear smaller.
 // This changes the HDR image mapping itself, not the camera field of view.
@@ -42,8 +45,9 @@ new RGBELoader().load(nightSkyUrl,(nightSky)=>{
   nightSky.mapping=THREE.UVMapping;
   nightSky.wrapS=THREE.ClampToEdgeWrapping;
   nightSky.wrapT=THREE.ClampToEdgeWrapping;
-  nightSky.repeat.set(1.2,1.2);
-  nightSky.offset.set(-0.1,-0.1);
+  // Use the complete equirectangular HDR panorama once; cropping it with repeat+clamp enlarged the stars.
+  nightSky.repeat.set(1,1);
+  nightSky.offset.set(0,0);
   nightSky.needsUpdate=true;
   const skyDome=new THREE.Mesh(
     new THREE.SphereGeometry(500,64,32),
@@ -156,7 +160,7 @@ const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);
  if(reached||a.life>=a.max||a.mesh.position.y<.08){a.stuck=true;a.life=0;if(a.hunted&&a.hunted.visible){a.hunted.visible=false;a.hunted.userData.huntable=false;say('Влучання! Здобич: '+a.hunted.userData.label+' · знайдено трофей!')}else if(reached)say('Стріла влучила в ціль');}
  }
  camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);for(const animal of animals){if(!animal.visible)continue;animal.userData.phase+=dt*.45;const a=animal.userData.phase;animal.position.x=animal.userData.homeX+Math.sin(a)*8;animal.position.z=animal.userData.homeZ+Math.cos(a*.7)*7;animal.rotation.y=Math.atan2(Math.cos(a)*8,-Math.sin(a*.7)*5)}const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);move.addScaledVector(forward,-touchMove.y);move.addScaledVector(right,touchMove.x);if(move.lengthSq()>0){move.normalize().multiplyScalar(9*dt);camera.position.add(move)}camera.position.x=THREE.MathUtils.clamp(camera.position.x,-170,170);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-170,170);camera.position.y=2.0;renderer.render(scene,camera)}animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=getCameraFov();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const box=document.getElementById('fatal');box.style.display='block';box.textContent='Графічний контекст WebGL було втрачено. Перезавантаж локацію.';});
 } catch(error) { const box=document.getElementById('fatal');box.style.display='block';box.textContent='Не вдалося запустити 3D-сцену. Помилка: '+(error?.message||String(error))+'\nПеревіряємо завантаження графічного рушія та WebGL.'; console.error('Reserve 3D startup failed:',error); }
 </script></body></html>
