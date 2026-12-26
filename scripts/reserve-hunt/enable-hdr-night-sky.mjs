@@ -4,7 +4,7 @@ const enginePath = 'src/game/engine.ts';
 
 // Widen the first-person view so the HDR panorama shows more sky and horizon
 // at once. This changes camera coverage, not the HDR texture resolution.
-const cameraFovPattern = /new THREE\\.PerspectiveCamera\\(\\s*\\d+(?:\\.\\d+)?/;
+const cameraFovPattern = /new THREE\.PerspectiveCamera\(\s*\d+(?:\.\d+)?/;
 let engine = readFileSync(enginePath, 'utf8');
 
 const importAnchor = "import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';";
