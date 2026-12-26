@@ -22,12 +22,12 @@ if (!engine.includes('rogland_clear_night_1k.hdr')) {
     (nightSky) => {
       nightSky.mapping = THREE.EquirectangularReflectionMapping;
       scene.background = nightSky;
-      scene.backgroundIntensity = 0.92;
+      scene.backgroundIntensity = 0.34;
       const nightPmrem = new THREE.PMREMGenerator(renderer);
       nightPmrem.compileEquirectangularShader();
       const nightEnvironment = nightPmrem.fromEquirectangular(nightSky).texture;
       scene.environment = nightEnvironment;
-      scene.environmentIntensity = 0.62;
+      scene.environmentIntensity = 0.28;
       nightPmrem.dispose();
       // Keep the HDR texture alive: scene.background still renders from it.
       console.info('Rogland clear night HDR sky loaded.');
