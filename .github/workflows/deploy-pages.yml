@@ -123,8 +123,17 @@ jobs:
           unzip -q "$archive" -d /tmp/reserve-hunt-import
           echo '=== PROJECT FILES ==='
           find /tmp/reserve-hunt-import -type f | sort | head -250
-          echo '=== ENTRY / ENGINE FILES ==='
-          find /tmp/reserve-hunt-import -type f | grep -Ei '/(index\.html|package\.json)$|\.(glb|gltf|wasm)      - name: Copy Three.js runtime for offline reserve scene
+          echo '=== PACKAGE ==='
+          cat /tmp/reserve-hunt-import/package.json
+          echo '=== README ==='
+          if [ -f /tmp/reserve-hunt-import/README.md ]; then cat /tmp/reserve-hunt-import/README.md; fi
+          echo '=== APP ENTRY ==='
+          sed -n '1,240p' /tmp/reserve-hunt-import/src/App.tsx
+          echo '=== WEAPON VIEWMODEL ==='
+          sed -n '1,260p' /tmp/reserve-hunt-import/src/game/weaponViewmodel.ts
+          echo '=== ENGINE INPUT / FIRE REFERENCES ==='
+          grep -nEi 'shoot|fire|weapon|aim|reload|pointerlock|keydown|click|touch' /tmp/reserve-hunt-import/src/game/engine.ts | head -120
+      - name: Copy Three.js runtime for offline reserve scene
         run: |
           mkdir -p public/assets/reserve-hunt
           cp node_modules/three/build/three.module.js public/assets/reserve-hunt/three.module.js
