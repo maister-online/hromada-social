@@ -112,6 +112,10 @@ jobs:
           npm run build
           # Keep the compiled app and its copied public assets; don't publish source or dependencies.
           rm -rf node_modules src public .aistudio .env.example .gitignore README.md bun.lock package.json tsconfig.json vite.config.ts index.html
+      - name: Copy Three.js runtime for offline reserve scene
+        run: |
+          mkdir -p public/assets/reserve-hunt
+          cp node_modules/three/build/three.module.js public/assets/reserve-hunt/three.module.js
       - name: Build main game
         env:
           VITE_BUILD_ID: ${{ github.sha }}
