@@ -121,15 +121,62 @@ jobs:
           rm -rf /tmp/reserve-hunt-import
           mkdir -p /tmp/reserve-hunt-import
           unzip -q "$archive" -d /tmp/reserve-hunt-import
-          echo '=== EXTRACTED FILES (path and size) ==='
-          find /tmp/reserve-hunt-import -type f -printf '%P %s bytes\\n' | sort | head -250
+          echo '=== PROJECT FILES ==='
+          find /tmp/reserve-hunt-import -type f | sort | head -250
           echo '=== ENTRY / ENGINE FILES ==='
-          find /tmp/reserve-hunt-import -type f \\( -iname 'index.html' -o -name 'package.json' -o -iname '*.glb' -o -iname '*.gltf' -o -iname '*.wasm' \\) -printf '%P %s bytes\\n' | sort
-          echo '=== HTML ENTRY PREVIEW ==='
-          while IFS= read -r file; do
-            echo "--- $file"
-            sed -n '1,180p' "$file"
-          done < <(find /tmp/reserve-hunt-import -type f -iname 'index.html' | sort | head -5)
+          find /tmp/reserve-hunt-import -type f | grep -Ei '/(index\.html|package\.json)$|\.(glb|gltf|wasm)      - name: Copy Three.js runtime for offline reserve scene
+        run: |
+          mkdir -p public/assets/reserve-hunt
+          cp node_modules/three/build/three.module.js public/assets/reserve-hunt/three.module.js
+          cp node_modules/three/build/three.core.js public/assets/reserve-hunt/three.core.js
+      - name: Build main game
+        env:
+          VITE_BUILD_ID: ${{ github.sha }}
+        run: npm run build
+      - name: Verify Reserve Hunt Three.js runtime in Pages output
+        run: |
+          test -s dist/assets/reserve-hunt/three.module.js
+          test -s dist/assets/reserve-hunt/three.core.js
+          grep -q "from './three.core.js'" dist/assets/reserve-hunt/three.module.js
+          node --input-type=module -e "import { statSync } from 'node:fs'; for (const p of ['dist/assets/reserve-hunt/three.module.js','dist/assets/reserve-hunt/three.core.js']) console.log('Reserve Hunt runtime verified:', p, statSync(p).size, 'bytes');"
+      - name: Keep uploaded source artwork out of the public website
+        run: rm -f dist/file_00000000b78081f488325b63912e7d1e.png
+      - name: Install WebP encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+      - name: Convert published JPEG assets to WebP
+        run: node scripts/convert-dist-images-to-webp.mjs
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+ | sort
+          echo '=== PACKAGE ==='
+          cat /tmp/reserve-hunt-import/package.json
+          echo '=== README ==='
+          cat /tmp/reserve-hunt-import/README.md
+          echo '=== APP ENTRY ==='
+          sed -n '1,240p' /tmp/reserve-hunt-import/src/App.tsx
+          echo '=== WEAPON VIEWMODEL ==='
+          sed -n '1,260p' /tmp/reserve-hunt-import/src/game/weaponViewmodel.ts
+          echo '=== ENGINE INPUT / FIRE REFERENCES ==='
+          grep -nEi 'shoot|fire|weapon|aim|reload|pointerlock|keydown|click|touch' /tmp/reserve-hunt-import/src/game/engine.ts | head -120
       - name: Copy Three.js runtime for offline reserve scene
         run: |
           mkdir -p public/assets/reserve-hunt
