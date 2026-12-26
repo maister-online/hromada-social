@@ -125,7 +125,7 @@ jobs:
           echo '=== SHOOTING / PROJECTILE / RELOAD REFERENCES ==='
           grep -RniE 'crossbow|arrow|projectile|shoot|reload|fire|bolt' src --include='*.ts' --include='*.tsx' | head -220 || true
           echo '=== ORIGINAL 3D PROJECTILE ASSETS ==='
-          find /tmp/reserve-hunt-import -type f \\( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.fbx' -o -iname '*.obj' \\) -printf '%p %s bytes\\n' | head -200
+          find /tmp/reserve-hunt-import -type f | grep -Ei '\\.(glb|gltf|fbx|obj)$' | head -200 || true
           echo '=== ORIGINAL WEAPON SOURCE ==='
           sed -n '1,260p' /tmp/reserve-hunt-import/src/game/weaponViewmodel.ts
           # Build the supplied standalone first-person hunting game for a relative
