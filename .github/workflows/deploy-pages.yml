@@ -112,29 +112,34 @@ jobs:
           npm run build
           # Keep the compiled app and its copied public assets; don't publish source or dependencies.
           rm -rf node_modules src public .aistudio .env.example .gitignore README.md bun.lock package.json tsconfig.json vite.config.ts index.html
-      - name: Inspect Reserve Hunt source package
+      - name: Build new 3D Reserve Hunt location
         run: |
           archive='public/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
           test -s "$archive"
+          rm -rf /tmp/reserve-hunt-import
           mkdir -p /tmp/reserve-hunt-import
           unzip -q "$archive" -d /tmp/reserve-hunt-import
-          echo '=== SOURCE FILES (excluding generated logs) ==='
-          find /tmp/reserve-hunt-import -type f ! -path '*/.aistudio/*' ! -path '*/node_modules/*' | sort | head -180
-          echo '=== PACKAGE JSON ==='
-          cat /tmp/reserve-hunt-import/package.json
-          echo '=== VITE CONFIG ==='
-          cat /tmp/reserve-hunt-import/vite.config.ts
-          echo '=== APP ENTRY ==='
-          sed -n '1,240p' /tmp/reserve-hunt-import/src/App.tsx
-          sed -n '1,160p' /tmp/reserve-hunt-import/src/main.tsx
-          echo '=== ENGINE INPUT / FIRE REFERENCES ==='
-          grep -nEi 'shoot|fire|weapon|aim|reload|pointerlock|keydown|click|touch|GLTFLoader' /tmp/reserve-hunt-import/src/game/engine.ts | head -220
-          echo '=== MODEL ASSETS ==='
-          find /tmp/reserve-hunt-import -type f \( -iname '*.glb' -o -iname '*.gltf' \) -printf '%p %s bytes\n' | head -100
-          echo '=== ENGINE SOURCE ==='
-          sed -n '1,240p' /tmp/reserve-hunt-import/src/game/engine.ts
-          echo '=== HTML ENTRY ==='
-          sed -n '1,160p' /tmp/reserve-hunt-import/index.html
+          test -s /tmp/reserve-hunt-import/package.json
+          # Build the supplied standalone first-person hunting game for a relative
+          # URL so it works inside the existing Reserve iframe on GitHub Pages.
+          cd /tmp/reserve-hunt-import
+          npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
+          npm run lint
+          npm run build -- --base=./
+          test -s dist/index.html
+          # Publish only the built game, retaining the crossbow model supplied
+          # separately in the repository; the rest of the main game is untouched.
+          rm -rf "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app"
+          mkdir -p "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app"
+          cp -a dist/. "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app/"
+          test -s "$GITHUB_WORKSPACE/public/assets/reserve-hunt/crossbow_ue5_photo.glb"
+          echo 'Reserve Hunt standalone build ready:'
+          du -sh "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app"
+          find "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app" -maxdepth 2 -type f | head -80
+          echo '=== WEAPON VIEWMODEL SOURCE FOR CROSSBOW INTEGRATION ==='
+          sed -n '1,260p' src/game/weaponViewmodel.ts
+          echo '=== WEAPON ASSET REFERENCES ==='
+          grep -RniE 'GLTFLoader|crossbow|weaponViewmodel|createWeaponViewmodel' src/game src/components | head -120
       - name: Copy Three.js runtime for offline reserve scene
         run: |
           mkdir -p public/assets/reserve-hunt
