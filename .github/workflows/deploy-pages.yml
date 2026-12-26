@@ -171,6 +171,7 @@ jobs:
               '    const largest = Math.max(size.x, size.y, size.z) || 1;',
               '    const scale = 0.92 / largest;',
               '    model.scale.setScalar(scale);',
+              '    model.rotation.y = Math.PI;',
               '    model.position.sub(center.multiplyScalar(scale));',
               '    crossbowMount.add(model);',
               "  }, undefined, (error) => console.error('Crossbow GLB failed to load:', error));"
@@ -254,7 +255,7 @@ jobs:
               '    ? new THREE.Vector3(1, 0, 0)',
               '    : localSize.y >= localSize.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);',
               '  mesh.quaternion.setFromUnitVectors(localAxis, direction);',
-              '  mesh.scale.multiplyScalar(0.42);',
+              '  mesh.scale.multiplyScalar(0.82);',
               '  mesh.position.copy(rifle.root.localToWorld(new THREE.Vector3(0.24, -0.24, -1.05)));',
               '  mesh.position.addScaledVector(direction, 0.18);',
               '  scene.add(mesh);',
