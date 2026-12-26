@@ -129,13 +129,16 @@ jobs:
           test -s dist/index.html
           # Publish only the built game, retaining the crossbow model supplied
           # separately in the repository; the rest of the main game is untouched.
-          rm -rf "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app"
-          mkdir -p "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app"
-          cp -a dist/. "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app/"
-          test -s "$GITHUB_WORKSPACE/public/assets/reserve-hunt/crossbow_ue5_photo.glb"
+          reserve="$GITHUB_WORKSPACE/public/assets/reserve-hunt"
+          # Replace only the old reserve scene entry/assets. Preserve the ZIP,
+          # supplied crossbow GLB and the shared Three.js runtime files.
+          find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'three.module.js' ! -name 'three.core.js' -exec rm -rf {} +
+          cp -a dist/. "$reserve/"
+          test -s "$reserve/index.html"
+          test -s "$reserve/crossbow_ue5_photo.glb"
           echo 'Reserve Hunt standalone build ready:'
-          du -sh "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app"
-          find "$GITHUB_WORKSPACE/public/assets/reserve-hunt/app" -maxdepth 2 -type f | head -80
+          du -sh "$reserve"
+          find "$reserve" -maxdepth 2 -type f | head -80
           echo '=== WEAPON VIEWMODEL SOURCE FOR CROSSBOW INTEGRATION ==='
           sed -n '1,260p' src/game/weaponViewmodel.ts
           echo '=== WEAPON ASSET REFERENCES ==='
