@@ -133,7 +133,7 @@ jobs:
           const file = 'src/game/weaponViewmodel.ts';
           let source = readFileSync(file, 'utf8');
           if (!source.includes("from 'three/addons/loaders/GLTFLoader.js'")) {
-            source = source.replace("import * as THREE from 'three';", "import * as THREE from 'three';\\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';");
+            source = source.replace("import * as THREE from 'three';", "import * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';");
           }
           const anchor = '  root.add(gun);';
           if (!source.includes(anchor)) throw new Error('Weapon viewmodel anchor missing; refusing unsafe patch');
@@ -145,7 +145,7 @@ jobs:
           crossbowMount.position.set(0.24, -0.24, -0.82);
           root.add(crossbowMount);
           const crossbowLoader = new GLTFLoader();
-          const crossbowUrl = new URL(`${import.meta.env.BASE_URL}crossbow_ue5_photo.glb`, window.location.href).href;
+          const crossbowUrl = new URL(`\${import.meta.env.BASE_URL}crossbow_ue5_photo.glb`, window.location.href).href;
           crossbowLoader.load(crossbowUrl, (gltf) => {
             const model = gltf.scene;
             const bounds = new THREE.Box3().setFromObject(model);
