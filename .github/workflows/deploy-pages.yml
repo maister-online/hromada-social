@@ -139,6 +139,7 @@ jobs:
           mkdir -p public
           cp "$GITHUB_WORKSPACE/public/assets/reserve-hunt/crossbow_ue5_photo.glb" public/crossbow_ue5_photo.glb
           gzip -dc "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-crossbow-shot.mjs.gz" | node
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/shift-crossbow-left.mjs"
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
