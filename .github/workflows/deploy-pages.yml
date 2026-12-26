@@ -187,7 +187,7 @@ jobs:
             if (!source.includes(threeImport)) throw new Error('Three.js import anchor missing in reserve engine');
             source = source.replace(threeImport, threeImport + '\n' + loaderImport);
           }
-          const projectileAnchor = 'const _centerNdc = new THREE.Vector2(0, 0);';
+          const projectileAnchor = '  const rifle = createWeaponViewmodel(camera, tex);';
           if (!source.includes(projectileAnchor)) throw new Error('Projectile insertion anchor missing in reserve engine');
           if (!source.includes('reserveArrowProjectiles')) {
             const projectileCode = [
@@ -214,7 +214,7 @@ jobs:
               '    : localSize.y >= localSize.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);',
               '  mesh.quaternion.setFromUnitVectors(localAxis, direction);',
               '  mesh.scale.multiplyScalar(0.42);',
-              '  rifle.muzzlePoint.getWorldPosition(mesh.position);',
+              '  camera.getWorldPosition(mesh.position);',\n              '  mesh.position.addScaledVector(direction, 0.62);',
               '  scene.add(mesh);',
               '  reserveArrowProjectiles.push({ mesh, velocity: direction.multiplyScalar(68), age: 0, axis: localAxis.clone() });',
               '}',
