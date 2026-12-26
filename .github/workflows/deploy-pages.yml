@@ -144,6 +144,9 @@ jobs:
           import { readFileSync, writeFileSync } from 'node:fs';
           const file = 'src/game/weaponViewmodel.ts';
           let source = readFileSync(file, 'utf8');
+          if (!source.includes('boltArrow: THREE.Object3D | null')) {
+            source = source.replace('  root: THREE.Group;', '  root: THREE.Group;\n  boltArrow: THREE.Object3D | null;');
+          }
           if (!source.includes("from 'three/addons/loaders/GLTFLoader.js'")) {
             source = source.replace("import * as THREE from 'three';", "import * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';");
           }
@@ -153,6 +156,7 @@ jobs:
             const injected = [
               '  // Imported crossbow replaces the procedural rifle mesh.',
               '  gun.visible = false;',
+              '  let mountedBoltArrow: THREE.Object3D | null = null;',
               '  const crossbowMount = new THREE.Group();',
               '  crossbowMount.position.set(0.24, -0.24, -0.82);',
               '  root.add(crossbowMount);',
@@ -160,6 +164,7 @@ jobs:
               "  const crossbowUrl = new URL(import.meta.env.BASE_URL + 'crossbow_ue5_photo.glb', window.location.href).href;",
               '  crossbowLoader.load(crossbowUrl, (gltf) => {',
               '    const model = gltf.scene;',
+              "    mountedBoltArrow = model.getObjectByName('Bolt_Arrow') ?? null;",
               '    const bounds = new THREE.Box3().setFromObject(model);',
               '    const size = bounds.getSize(new THREE.Vector3());',
               '    const center = bounds.getCenter(new THREE.Vector3());',
@@ -171,6 +176,10 @@ jobs:
               "  }, undefined, (error) => console.error('Crossbow GLB failed to load:', error));"
             ].join('\n');
             source = source.replace(anchor, anchor + '\n' + injected);
+          }
+          const returnAnchor = '  return {\n    root,';
+          if (!source.includes('get boltArrow()') && source.includes(returnAnchor)) {
+            source = source.replace(returnAnchor, '  return {\n    get boltArrow() { return mountedBoltArrow; },\n    root,');
           }
           writeFileSync(file, source);
           NODE
@@ -195,6 +204,7 @@ jobs:
               '// Physical crossbow bolt cloned from Bolt_Arrow inside crossbow_ue5_photo.glb.',
               'type ReserveArrowProjectile = { mesh: THREE.Object3D; velocity: THREE.Vector3; age: number; axis: THREE.Vector3 };',
               'const reserveArrowProjectiles: ReserveArrowProjectile[] = [];',
+              'const reserveArrowBoltTimer = { value: 0 };',
               'const reserveHuntAnimals: THREE.Group[] = [];',
               'const reserveAnimalBody = new THREE.MeshStandardMaterial({ color: 0x665642, roughness: 0.96 });',
               'const reserveAnimalDark = new THREE.MeshStandardMaterial({ color: 0x292b27, roughness: 1 });',
@@ -207,7 +217,7 @@ jobs:
               '  body.scale.set(deer ? 1.55 : 1.25, 0.72, 0.72); body.position.y = 1.12; animal.add(body);',
               '  const head = new THREE.Mesh(new THREE.SphereGeometry(deer ? 0.34 : 0.38, 10, 8), deer ? reserveAnimalBody : reserveAnimalDark);',
               '  head.position.set(0.98, 1.55, 0); animal.add(head);',
-              '  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), reserveAnimalDark); muzzle.position.set(1.2, 1.42, 0); animal.add(muzzle);
+              '  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), reserveAnimalDark); muzzle.position.set(1.2, 1.42, 0); animal.add(muzzle);',
               '  for (const side of [-1, 1]) {',
               '    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 6), deer ? reserveAnimalBody : reserveAnimalDark); ear.position.set(0.9, 1.9, side * 0.22); animal.add(ear);',
               '    if (deer) { const antler = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.045, 0.72, 5), new THREE.MeshStandardMaterial({ color: 0xb2a184 })); antler.position.set(0.78, 2.08, side * 0.2); antler.rotation.z = -0.35; animal.add(antler); }',
@@ -217,11 +227,11 @@ jobs:
               '  animal.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });',
               '  scene.add(animal); reserveHuntAnimals.push(animal); return animal;',
               '}',
-              'addReserveAnimal("deer", SPAWN_POINT.x + 18, SPAWN_POINT.z - 24);
-              'addReserveAnimal("deer", SPAWN_POINT.x - 26, SPAWN_POINT.z - 42);
-              'addReserveAnimal("wolf", SPAWN_POINT.x + 34, SPAWN_POINT.z + 18);
-              'addReserveAnimal("wolf", SPAWN_POINT.x - 38, SPAWN_POINT.z + 26);
-              'addReserveAnimal("wolf", SPAWN_POINT.x + 4, SPAWN_POINT.z - 58);'
+              'addReserveAnimal("deer", SPAWN_POINT.x + 18, SPAWN_POINT.z - 24);',
+              'addReserveAnimal("deer", SPAWN_POINT.x - 26, SPAWN_POINT.z - 42);',
+              'addReserveAnimal("wolf", SPAWN_POINT.x + 34, SPAWN_POINT.z + 18);',
+              'addReserveAnimal("wolf", SPAWN_POINT.x - 38, SPAWN_POINT.z + 26);',
+              'addReserveAnimal("wolf", SPAWN_POINT.x + 4, SPAWN_POINT.z - 58);',
               'let reserveArrowTemplate: THREE.Object3D | null = null;',
               'const reserveArrowLoader = new GLTFLoader();',
               "const reserveArrowUrl = new URL(import.meta.env.BASE_URL + 'crossbow_ue5_photo.glb', window.location.href).href;",
@@ -245,8 +255,8 @@ jobs:
               '    : localSize.y >= localSize.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);',
               '  mesh.quaternion.setFromUnitVectors(localAxis, direction);',
               '  mesh.scale.multiplyScalar(0.42);',
-              '  camera.getWorldPosition(mesh.position);',
-              '  mesh.position.addScaledVector(direction, 0.62);',
+              '  rifle.root.localToWorld(new THREE.Vector3(0.24, -0.24, -1.05)).copy(mesh.position);',
+              '  mesh.position.addScaledVector(direction, 0.18);',
               '  scene.add(mesh);',
               '  reserveArrowProjectiles.push({ mesh, velocity: direction.multiplyScalar(68), age: 0, axis: localAxis.clone() });',
               '}',
@@ -257,12 +267,16 @@ jobs:
           const fireAnchor = '    ammo--;';
           if (!source.includes(fireAnchor)) throw new Error('Crossbow fire anchor missing in reserve engine');
           if (!source.includes('spawnReserveArrow();')) {
-            source = source.replace(fireAnchor, fireAnchor + '\n    spawnReserveArrow();');
+            source = source.replace(fireAnchor, fireAnchor + '\n    spawnReserveArrow();\n    if (rifle.boltArrow) rifle.boltArrow.visible = false;\n    reserveArrowBoltTimer.value = 0.72;');
           }
           const tickAnchor = '    elapsed += dt;';
           if (!source.includes(tickAnchor)) throw new Error('Reserve simulation tick anchor missing');
           if (!source.includes('reserveArrowProjectiles.length')) {
             const tickCode = [
+              '    if (reserveArrowBoltTimer.value > 0) {',
+              '      reserveArrowBoltTimer.value = Math.max(0, reserveArrowBoltTimer.value - dt);',
+              '      if (reserveArrowBoltTimer.value === 0 && rifle.boltArrow) rifle.boltArrow.visible = true;',
+              '    }',
               '    // Integrate visible arrow flight with gravity and stop at world blockers.',
               '    for (let i = reserveArrowProjectiles.length - 1; i >= 0; i--) {',
               '      const projectile = reserveArrowProjectiles[i];',
