@@ -1,4 +1,4 @@
-export type ScreenMode = 'TITLE' | 'MAP' | 'FISHING' | 'BUNKER' | 'HOME' | 'CITY' | 'DETECTOR' | 'AMBER_BANYKY' | 'CHAPEL_2D' | 'CHAPEL_3D';
+export type ScreenMode = 'TITLE' | 'MAP' | 'FISHING' | 'BUNKER' | 'HOME' | 'CITY' | 'DETECTOR' | 'AMBER_BANYKY' | 'CHAPEL_2D' | 'CHAPEL_3D' | 'RESERVE_HUNT';
 
 export type WaterType = 'river' | 'lake' | 'swamp' | 'anomaly_lake';
 
