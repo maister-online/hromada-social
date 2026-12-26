@@ -2872,7 +2872,8 @@ export default function App() {
       {screen === 'RESERVE_HUNT' && gameState.currentLocationId === 'rivnensky_reserve' && (
         <iframe
           title="Заповідник — Заборонена пуща, 3D-полювання"
-          src={`${import.meta.env.BASE_URL}assets/reserve-hunt/index.html`}
+          key={import.meta.env.VITE_BUILD_ID || 'dev'}
+          src={`${import.meta.env.BASE_URL}assets/reserve-hunt/index.html?v=${encodeURIComponent(import.meta.env.VITE_BUILD_ID || 'dev')}`}
           className="fixed inset-0 z-[2] h-[100dvh] w-screen border-0 bg-[#080d0b]"
           allow="autoplay; fullscreen"
           referrerPolicy="same-origin"
