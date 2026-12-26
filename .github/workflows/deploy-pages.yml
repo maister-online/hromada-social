@@ -112,6 +112,23 @@ jobs:
           npm run build
           # Keep the compiled app and its copied public assets; don't publish source or dependencies.
           rm -rf node_modules src public .aistudio .env.example .gitignore README.md bun.lock package.json tsconfig.json vite.config.ts index.html
+      - name: Inspect Reserve Hunt source package
+        run: |
+          archive='public/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
+          test -s "$archive"
+          mkdir -p /tmp/reserve-hunt-import
+          unzip -q "$archive" -d /tmp/reserve-hunt-import
+          echo '=== SOURCE FILES ==='
+          find /tmp/reserve-hunt-import -type f | sort | head -250
+          echo '=== PACKAGE JSON ==='
+          find /tmp/reserve-hunt-import -name package.json -maxdepth 4 -print
+          find /tmp/reserve-hunt-import -name package.json -maxdepth 4 -exec cat {} \;
+          echo '=== APP ENTRY FILES ==='
+          find /tmp/reserve-hunt-import -path '*/src/App.tsx' -o -path '*/src/main.tsx' -o -path '*/vite.config.ts'
+          echo '=== WEAPON VIEWMODEL ==='
+          find /tmp/reserve-hunt-import -name weaponViewmodel.ts -exec sed -n '1,260p' {} \;
+          echo '=== ENGINE INPUT / FIRE REFERENCES ==='
+          find /tmp/reserve-hunt-import -name engine.ts -exec grep -nEi 'shoot|fire|weapon|aim|reload|pointerlock|keydown|click|touch' {} \; | head -160
       - name: Copy Three.js runtime for offline reserve scene
         run: |
           mkdir -p public/assets/reserve-hunt
