@@ -14,6 +14,18 @@ const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82918b);scene.fog=new THREE.FogExp2(0x788a83,.009);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
 const gltfLoader=new GLTFLoader();
+const groundGltf=await new Promise((resolve,reject)=>gltfLoader.load('./brown_mud_leaves_01_1k.gltf',resolve,undefined,reject));
+let groundPbrMaterial=null;
+groundGltf.scene.traverse(object=>{if(object.isMesh&&!groundPbrMaterial)groundPbrMaterial=object.material.clone()});
+if(!groundPbrMaterial)throw new Error('У brown_mud_leaves_01_1k.gltf не знайдено матеріал ґрунту');
+for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap']){
+ const texture=groundPbrMaterial[key];
+ if(texture){texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(48,48);texture.needsUpdate=true;}
+}
+groundPbrMaterial.color.set(0xffffff);
+groundPbrMaterial.metalness=0;
+groundPbrMaterial.roughness=1;
+groundPbrMaterial.side=THREE.DoubleSide;
 const weaponGltf=await new Promise((resolve,reject)=>gltfLoader.load('./crossbow_ue5_photo.glb',resolve,undefined,reject));
 const weaponRoot=weaponGltf.scene;
 weaponRoot.updateMatrixWorld(true);
@@ -36,7 +48,7 @@ const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'hig
 scene.add(new THREE.HemisphereLight(0xbac9c2,0x1b211b,1.25));const moon=new THREE.DirectionalLight(0xd8e0dc,1.35);moon.position.set(-65,100,40);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const mat=(c,r=.95,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const groundMat=mat(0x30372c),mud=mat(0x242820),stone=mat(0x555950),bark=mat(0x282b25),leaf=mat(0x17271f),leaf2=mat(0x26382b),roof=mat(0x252925),brick=mat(0x383b35),bone=mat(0xb4ad91),waterMat=new THREE.MeshStandardMaterial({color:0x142e30,roughness:.22,metalness:.28,transparent:true,opacity:.88});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,80,80),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,80,80),groundPbrMaterial);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(parent,x,y,z,w,h,d,material,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.rotation.y=rot;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.48*s,8*s,8),bark);trunk.position.y=4*s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.ConeGeometry((3.1-i*.38)*s,5.4*s,8),i%2?leaf:leaf2);b.position.set(0,(7+i*1.65)*s,0);b.castShadow=true;g.add(b)}return g}
 let seed=8231;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
