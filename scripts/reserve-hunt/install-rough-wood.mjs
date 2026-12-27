@@ -7,7 +7,6 @@ const targets = [
   ['src/game/villageBuilder.ts', ['woodMat', 'darkBeamMat']],
   ['src/game/castleTrailBuilder.ts', ['woodMat', 'darkWoodMat']],
   ['src/game/landmarksBuilder.ts', ['woodMat']],
-  ['src/game/shoreWorldGen.ts', ['woodMat']],
 ];
 
 const loader = `
