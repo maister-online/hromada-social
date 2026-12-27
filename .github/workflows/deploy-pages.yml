@@ -189,6 +189,19 @@ jobs:
           find /tmp/broken-brick-package -maxdepth 3 -type f -printf '%P %s bytes\\n' | sort
           echo '=== BROKEN BRICK GLTF MATERIAL METADATA ==='
           sed -n '1,220p' /tmp/broken-brick-package/broken_brick_wall_1k.gltf
+          # Inspect all newly uploaded nature prop models before wiring them into the reserve scene.
+          for asset in dead_tree_trunk_02_1k grass_medium_02_1k namaqualand_boulder_03_1k stone_fire_pit_1k; do
+            package="/tmp/${asset}-package"
+            rm -rf "$package"
+            mkdir -p "$package"
+            unzip -oq "$GITHUB_WORKSPACE/${asset}.gltf.zip" -d "$package"
+            echo "=== ${asset} PACKAGE FILES ==="
+            find "$package" -maxdepth 3 -type f -printf '%P %s bytes\\n' | sort
+            model=$(find "$package" -maxdepth 2 -type f -name '*.gltf' | head -1)
+            test -s "$model"
+            echo "=== ${asset} GLTF METADATA ==="
+            sed -n '1,240p' "$model"
+          done
           # Install the version-controlled crossbow firing implementation into the imported reserve source.
           mkdir -p public
           # Extract only the three Pine Bark PBR maps from the uploaded material package.
