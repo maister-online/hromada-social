@@ -17,7 +17,7 @@ function replaceExactlyOnce(source, from, to, label) {
 // light to read terrain details without making the scene look like daytime.
 engine = replaceExactlyOnce(
   engine,
-  '  moonlit_night: {\n    fogColor: 0x1c2228,\n    fogDensity: 0.018,\n    skyTop: 0x0b1015,\n    skyMid: 0x171f26,\n    skyHorizon: 0x262f36,\n    cloudLight: 0x38424a,\n    cloudDark: 0x0e1217,\n    keyColor: 0x9aa8b4,\n    keyIntensity: 0.95,\n    hemiSky: 0x4a5864,\n    hemiGround: 0x121412,\n    hemiIntensity: 0.72,\n    exposure: 1.12,\n    wind: 0.75,\n    rain: 0.0,\n  },',
+  '  moonlit_night: {\n    fogColor: 0x35382f,\n    fogDensity: 0.009,\n    skyTop: 0x111713,\n    skyMid: 0x242b23,\n    skyHorizon: 0x555343,\n    cloudLight: 0x6c7063,\n    cloudDark: 0x1b211a,\n    keyColor: 0xc3c5b6,\n    keyIntensity: 0.82,\n    hemiSky: 0x788172,\n    hemiGround: 0x24241c,\n    hemiIntensity: 0.72,\n    exposure: 1.08,\n    wind: 0.75,\n    rain: 0.0,\n  },',
   '  moonlit_night: {\n    fogColor: 0x222a32,\n    fogDensity: 0.014,\n    skyTop: 0x10171e,\n    skyMid: 0x1b2630,\n    skyHorizon: 0x303b46,\n    cloudLight: 0x46515a,\n    cloudDark: 0x111820,\n    keyColor: 0xaab8c5,\n    keyIntensity: 0.78,\n    hemiSky: 0x53616d,\n    hemiGround: 0x171b1a,\n    hemiIntensity: 0.62,\n    exposure: 1.02,\n    wind: 0.75,\n    rain: 0.0,\n  },',
   'moonlit-night lighting preset'
 );
