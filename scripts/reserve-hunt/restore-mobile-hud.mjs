@@ -18,7 +18,7 @@ function replaceExactlyOnce(source, from, to, label) {
 engine = replaceExactlyOnce(
   engine,
   '  moonlit_night: {\n    fogColor: 0x25271f,\n    fogDensity: 0.010,\n    skyTop: 0x121712,\n    skyMid: 0x252c24,\n    skyHorizon: 0x4c5143,\n    cloudLight: 0x687064,\n    cloudDark: 0x1b211a,\n    keyColor: 0xd2cdb8,\n    keyIntensity: 0.90,\n    hemiSky: 0x8b907c,\n    hemiGround: 0x2c2a20,\n    hemiIntensity: 0.78,\n    exposure: 1.08,\n    wind: 0.75,\n    rain: 0.0,\n  },',
-  '  moonlit_night: {\n    fogColor: 0x222a32,\n    fogDensity: 0.014,\n    skyTop: 0x10171e,\n    skyMid: 0x1b2630,\n    skyHorizon: 0x303b46,\n    cloudLight: 0x46515a,\n    cloudDark: 0x111820,\n    keyColor: 0xaab8c5,\n    keyIntensity: 0.78,\n    hemiSky: 0x53616d,\n    hemiGround: 0x171b1a,\n    hemiIntensity: 0.62,\n    exposure: 1.02,\n    wind: 0.75,\n    rain: 0.0,\n  },',
+  '  moonlit_night: {\n    fogColor: 0x1c2228,\n    fogDensity: 0.018,\n    skyTop: 0x0b1015,\n    skyMid: 0x171f26,\n    skyHorizon: 0x262f36,\n    cloudLight: 0x38424a,\n    cloudDark: 0x0e1217,\n    keyColor: 0x9aa8b4,\n    keyIntensity: 0.95,\n    hemiSky: 0x4a5864,\n    hemiGround: 0x121412,\n    hemiIntensity: 0.72,\n    exposure: 1.12,\n    wind: 0.75,\n    rain: 0.0,\n  },',
   'moonlit-night lighting preset'
 );
 engine = replaceExactlyOnce(
