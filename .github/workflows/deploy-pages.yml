@@ -215,6 +215,67 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-pine-bark.mjs" .
           # Apply brick PBR only to the existing village cottage masonry walls; preserve stone manor and all other structures.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-broken-brick-walls.mjs" .
+          # Apply the supplied Rock Wall 10 PBR material to masonry surfaces only.
+          rockPackage=/tmp/rock-wall-10-package
+          rm -rf "$rockPackage"
+          mkdir -p "$rockPackage" public
+          unzip -oq "$GITHUB_WORKSPACE/rock_wall_10_1k.gltf.zip" -d "$rockPackage"
+          rockAlbedo=$(find "$rockPackage" -type f -iname '*diff*1k*.jpg' | head -1)
+          rockNormal=$(find "$rockPackage" -type f -iname '*nor_gl*1k*.jpg' | head -1)
+          rockArm=$(find "$rockPackage" -type f -iname '*arm*1k*.jpg' | head -1)
+          test -s "$rockAlbedo" && test -s "$rockNormal" && test -s "$rockArm"
+          cp "$rockAlbedo" public/
+          cp "$rockNormal" public/
+          cp "$rockArm" public/
+          node - "$rockAlbedo" "$rockNormal" "$rockArm" <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { basename, join } from 'node:path';
+          const [albedoPath, normalPath, armPath] = process.argv.slice(2);
+          const maps = {
+            albedo: './' + basename(albedoPath),
+            normal: './' + basename(normalPath),
+            arm: './' + basename(armPath),
+          };
+          const files = [
+            'src/game/manorBuilder.ts',
+            'src/game/villageBuilder.ts',
+            'src/game/castleTrailBuilder.ts',
+            'src/game/landmarksBuilder.ts',
+          ];
+          for (const file of files) {
+            let source = readFileSync(file, 'utf8');
+            if (!source.includes('map: tex.stoneMap')) {
+              console.log('No shared masonry stone material in ' + file + '; left unchanged.');
+              continue;
+            }
+            const fn = source.match(/export function [^{]+\{/);
+            if (!fn) throw new Error('Could not locate builder entry in ' + file);
+            const loader = `
+          // Rock Wall 10 PBR. Existing material color tints remain per-building.
+          const rockWallLoader = new THREE.TextureLoader();
+          const configureRockWallMap = (texture: THREE.Texture, colorMap = false) => {
+            texture.flipY = false;
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set(1.5, 1.5);
+            texture.anisotropy = 8;
+            if (colorMap) texture.colorSpace = THREE.SRGBColorSpace;
+            texture.needsUpdate = true;
+            return texture;
+          };
+          const rockWallAlbedo = configureRockWallMap(rockWallLoader.load('${maps.albedo}'), true);
+          const rockWallNormal = configureRockWallMap(rockWallLoader.load('${maps.normal}'));
+          const rockWallArm = configureRockWallMap(rockWallLoader.load('${maps.arm}'));
+          `;
+            source = source.slice(0, fn.index + fn[0].length) + loader + source.slice(fn.index + fn[0].length);
+            const before = source;
+            source = source.replace(/map: tex\.stoneMap,/g, 'map: rockWallAlbedo,');
+            source = source.replace(/bumpMap: tex\.stoneBump,/g, 'normalMap: rockWallNormal,\\n    normalScale: new THREE.Vector2(0.75, 0.75),\\n    roughnessMap: rockWallArm,');
+            if (source === before) throw new Error('Rock Wall 10 material patch did not apply in ' + file);
+            writeFileSync(file, source);
+            console.log('Rock Wall 10 PBR connected in ' + file + '; original per-building color tint retained.');
+          }
+          NODE
           # Keep the archive's original procedural sky; patch its real TypeScript sources before building.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" .
           # Restore the Reserve title screen, near-night preset and mobile touch HUD.
