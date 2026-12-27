@@ -133,10 +133,15 @@ if (!oldRockBlock.includes('rightBoulder') || !oldRockBlock.includes('leftBoulde
 manorSource = manorSource.slice(0, oldRockStart) + manorSource.slice(oldRockEnd);
 writeFileSync(manorFile, manorSource);
 
-// The Pages image optimizer publishes these model textures as WebP. Update the
-// glTF image URIs to the actual optimized filenames so materials are textured.
-for (const asset of reserveNatureAssets) {
-  const modelPath = join(root, 'public', asset.url.replace('./', ''));
+// The Pages image optimizer publishes these model textures as WebP.
+// Rewrite each model's relative image URI in the copied public GLTF files.
+for (const name of [
+  'dead_tree_trunk_02_1k',
+  'grass_medium_02_1k',
+  'namaqualand_boulder_03_1k',
+  'stone_fire_pit_1k',
+]) {
+  const modelPath = join(root, 'public/assets/reserve-hunt/nature', name, name + '.gltf');
   const gltf = JSON.parse(readFileSync(modelPath, 'utf8'));
   for (const image of gltf.images ?? []) {
     if (typeof image.uri === 'string' && image.uri.toLowerCase().endsWith('.jpg')) {
@@ -145,5 +150,4 @@ for (const asset of reserveNatureAssets) {
   }
   writeFileSync(modelPath, JSON.stringify(gltf, null, 2));
 }
-
 console.log('Installed original GLTF nature assets, increased grass/log density, moved boulders away from buildings, and removed the two old manor-front boulders.');
