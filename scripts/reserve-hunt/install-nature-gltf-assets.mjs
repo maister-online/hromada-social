@@ -93,8 +93,31 @@ const patch = `
             mesh.frustumCulled = true;
           }
         });
-        for (const spot of asset.positions) {
-          const instance = template.clone(true);
+        const isGrass = asset.url.includes('grass_medium_02_1k');
+        const grassVariants = isGrass ? template.children : [];
+        if (isGrass && grassVariants.length !== 5) {
+          throw new Error('Expected all five original grass variants, found ' + grassVariants.length);
+        }
+        // Scatter many individual clumps, cycling through the five distinct meshes
+        // supplied in the original GLTF instead of repeating the whole five-clump row.
+        const grassScatter = isGrass
+          ? Array.from({ length: 120 }, (_, index) => {
+              const angle = index * 2.399963229728653;
+              const radius = 22 + Math.sqrt((index + 0.5) / 120) * 32;
+              return {
+                x: Math.cos(angle) * radius,
+                z: Math.sin(angle) * radius,
+                scale: 0.78 + ((index * 17) % 58) / 100,
+                yaw: ((index * 47) % 360) * Math.PI / 180,
+              };
+            })
+          : [];
+        const placements = isGrass ? [...asset.positions, ...grassScatter] : asset.positions;
+        for (let index = 0; index < placements.length; index += 1) {
+          const spot = placements[index];
+          const instance = isGrass
+            ? grassVariants[index % grassVariants.length].clone(true)
+            : template.clone(true);
           instance.position.set(spot.x, groundHeightAt(spot.x, spot.z), spot.z);
           instance.rotation.y = spot.yaw;
           instance.scale.setScalar(spot.scale);
@@ -141,7 +164,7 @@ for (const name of [
   'namaqualand_boulder_03_1k',
   'stone_fire_pit_1k',
 ]) {
-  const modelPath = join(root, 'public/assets/reserve-hunt/nature', name, name + '.gltf');
+  const modelPath = join(root, 'public/nature', name, name + '.gltf');
   const gltf = JSON.parse(readFileSync(modelPath, 'utf8'));
   for (const image of gltf.images ?? []) {
     if (typeof image.uri === 'string' && image.uri.toLowerCase().endsWith('.jpg')) {
