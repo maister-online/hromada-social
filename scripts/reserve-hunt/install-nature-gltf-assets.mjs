@@ -108,6 +108,14 @@ const patch = `
 
 `;
 source = source.slice(0, at) + patch + source.slice(at);
+
+// Increase the existing mixed pine/oak forest population without changing its
+// validated terrain sampling, spacing rules, or collision generation.
+const treeLimit = 'treePositions.length < 235';
+if (!source.includes(treeLimit)) {
+  throw new Error('Could not locate the existing forest density limit.');
+}
+source = source.replace(treeLimit, 'treePositions.length < 300');
 writeFileSync(file, source);
 
 // Remove only the two old smooth-procedural boulders placed in front of the manor.
