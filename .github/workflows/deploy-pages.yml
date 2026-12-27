@@ -213,6 +213,16 @@ jobs:
           # Patch only the actual Rivne Reserve source terrain; preserve its heightfield and all world objects.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-brown-mud-ground.mjs" .
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-pine-bark.mjs" .
+          # Extract only the supplied Rough Wood 1K PBR maps for existing wooden structures.
+          mkdir -p /tmp/rough-wood-package
+          unzip -oq "$GITHUB_WORKSPACE/rough_wood_1k.gltf.zip" 'textures/rough_wood_diff_1k.jpg' 'textures/rough_wood_nor_gl_1k.jpg' 'textures/rough_wood_rough_1k.jpg' -d /tmp/rough-wood-package
+          test -s /tmp/rough-wood-package/textures/rough_wood_diff_1k.jpg
+          test -s /tmp/rough-wood-package/textures/rough_wood_nor_gl_1k.jpg
+          test -s /tmp/rough-wood-package/textures/rough_wood_rough_1k.jpg
+          cp /tmp/rough-wood-package/textures/rough_wood_diff_1k.jpg public/rough_wood_diff_1k.jpg
+          cp /tmp/rough-wood-package/textures/rough_wood_nor_gl_1k.jpg public/rough_wood_nor_gl_1k.jpg
+          cp /tmp/rough-wood-package/textures/rough_wood_rough_1k.jpg public/rough_wood_rough_1k.jpg
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-rough-wood.mjs" .
           # Apply brick PBR only to the existing village cottage masonry walls; preserve stone manor and all other structures.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-broken-brick-walls.mjs" .
           # Apply the supplied Rock Wall 10 PBR material to masonry surfaces only.
@@ -334,6 +344,9 @@ jobs:
           test -s dist/assets/reserve-hunt/pine_bark_diff_1k.jpg
           test -s dist/assets/reserve-hunt/pine_bark_nor_gl_1k.jpg
           test -s dist/assets/reserve-hunt/pine_bark_arm_1k.jpg
+          test -s dist/assets/reserve-hunt/rough_wood_diff_1k.jpg
+          test -s dist/assets/reserve-hunt/rough_wood_nor_gl_1k.jpg
+          test -s dist/assets/reserve-hunt/rough_wood_rough_1k.jpg
           test -s dist/assets/reserve-hunt/broken_brick_wall_diff_1k.jpg
           test -s dist/assets/reserve-hunt/broken_brick_wall_nor_gl_1k.jpg
           test -s dist/assets/reserve-hunt/broken_brick_wall_arm_1k.jpg
@@ -348,6 +361,9 @@ jobs:
           grep -R -q 'pine_bark_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
           grep -R -q 'pine_bark_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
           grep -R -q 'pine_bark_arm_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
+          grep -R -q 'rough_wood_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
+          grep -R -q 'rough_wood_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
+          grep -R -q 'rough_wood_rough_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
       - name: Verify Reserve Hunt Three.js runtime in Pages output
         run: |
           test -s dist/assets/reserve-hunt/three.module.js
