@@ -28,9 +28,13 @@ const patch = `
     {
       url: './nature/dead_tree_trunk_02_1k/dead_tree_trunk_02_1k.gltf',
       positions: [
-        { x: -17.5, z: -31.5, scale: 1.05, yaw: 0.35 },
-        { x: 23.5, z: -45.0, scale: 0.92, yaw: 2.1 },
-        { x: -39.0, z: 18.0, scale: 1.12, yaw: 4.0 },
+        { x: -34.0, z: -42.0, scale: 1.05, yaw: 0.35 },
+        { x: 36.0, z: -48.0, scale: 0.92, yaw: 2.1 },
+        { x: -46.0, z: 24.0, scale: 1.12, yaw: 4.0 },
+        { x: 47.0, z: 31.0, scale: 1.18, yaw: 1.4 },
+        { x: -22.0, z: 46.0, scale: 0.96, yaw: 3.4 },
+        { x: 18.0, z: -52.0, scale: 1.08, yaw: 5.1 },
+        { x: 52.0, z: -12.0, scale: 0.9, yaw: 2.7 },
       ],
     },
     {
@@ -46,19 +50,33 @@ const patch = `
         { x: 42.0, z: 10.0, scale: 1.5, yaw: 2.8 },
         { x: -12.0, z: 28.0, scale: 1.6, yaw: 3.8 },
         { x: 13.0, z: 31.0, scale: 1.5, yaw: 5.2 },
+        { x: -47.0, z: -24.0, scale: 1.8, yaw: 0.4 },
+        { x: 48.0, z: -30.0, scale: 1.7, yaw: 1.8 },
+        { x: -36.0, z: 42.0, scale: 1.9, yaw: 2.6 },
+        { x: 34.0, z: 45.0, scale: 1.7, yaw: 3.7 },
+        { x: -53.0, z: 2.0, scale: 1.6, yaw: 4.8 },
+        { x: 53.0, z: 5.0, scale: 1.8, yaw: 5.4 },
+        { x: -4.0, z: -48.0, scale: 1.7, yaw: 2.1 },
+        { x: 6.0, z: 50.0, scale: 1.6, yaw: 3.3 },
+        { x: -25.0, z: 50.0, scale: 1.8, yaw: 0.9 },
+        { x: 25.0, z: -50.0, scale: 1.7, yaw: 4.4 },
+        { x: -54.0, z: -12.0, scale: 1.6, yaw: 5.8 },
+        { x: 54.0, z: 25.0, scale: 1.8, yaw: 1.2 },
+        { x: -18.0, z: 45.0, scale: 1.5, yaw: 2.9 },
+        { x: 18.0, z: -44.0, scale: 1.6, yaw: 3.9 },
       ],
     },
     {
       url: './nature/namaqualand_boulder_03_1k/namaqualand_boulder_03_1k.gltf',
       positions: [
-        { x: 19.0, z: 25.0, scale: 1.0, yaw: 0.0 },
-        { x: -25.0, z: 14.0, scale: 0.82, yaw: 1.7 },
-        { x: 34.0, z: -22.0, scale: 1.15, yaw: 3.1 },
+        { x: 48.0, z: -42.0, scale: 1.0, yaw: 0.0 },
+        { x: -49.0, z: 43.0, scale: 0.82, yaw: 1.7 },
+        { x: 50.0, z: 39.0, scale: 1.15, yaw: 3.1 },
       ],
     },
     {
       url: './nature/stone_fire_pit_1k/stone_fire_pit_1k.gltf',
-      positions: [{ x: 16.5, z: 24.0, scale: 1.0, yaw: 0.0 }],
+      positions: [{ x: -36.0, z: 36.0, scale: 1.0, yaw: 0.0 }],
     },
   ];
 
@@ -91,4 +109,33 @@ const patch = `
 `;
 source = source.slice(0, at) + patch + source.slice(at);
 writeFileSync(file, source);
-console.log('Installed the four uploaded original GLTF models: dead trunk, grass, Namaqualand boulders and stone fire pit.');
+
+// Remove only the two old smooth-procedural boulders placed in front of the manor.
+const manorFile = join(root, 'src/game/manorBuilder.ts');
+let manorSource = readFileSync(manorFile, 'utf8');
+const oldRockStart = manorSource.indexOf('  // Smooth organically displaced foreground boulders');
+const oldRockEnd = manorSource.indexOf('  // Climbing ivy', oldRockStart);
+if (oldRockStart < 0 || oldRockEnd < 0 || oldRockEnd <= oldRockStart) {
+  throw new Error('Could not locate the old foreground boulders in manorBuilder.ts');
+}
+const oldRockBlock = manorSource.slice(oldRockStart, oldRockEnd);
+if (!oldRockBlock.includes('rightBoulder') || !oldRockBlock.includes('leftBoulder')) {
+  throw new Error('Old foreground boulder pair not found; refusing broad removal.');
+}
+manorSource = manorSource.slice(0, oldRockStart) + manorSource.slice(oldRockEnd);
+writeFileSync(manorFile, manorSource);
+
+// The Pages image optimizer publishes these model textures as WebP. Update the
+// glTF image URIs to the actual optimized filenames so materials are textured.
+for (const asset of reserveNatureAssets) {
+  const modelPath = join(root, 'public', asset.url.replace('./', ''));
+  const gltf = JSON.parse(readFileSync(modelPath, 'utf8'));
+  for (const image of gltf.images ?? []) {
+    if (typeof image.uri === 'string' && image.uri.toLowerCase().endsWith('.jpg')) {
+      image.uri = image.uri.replace(/\\.jpg$/i, '.webp');
+    }
+  }
+  writeFileSync(modelPath, JSON.stringify(gltf, null, 2));
+}
+
+console.log('Installed original GLTF nature assets, increased grass/log density, moved boulders away from buildings, and removed the two old manor-front boulders.');
