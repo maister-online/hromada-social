@@ -314,6 +314,18 @@ jobs:
           cp "$roofNormal" public/clay_roof_tiles_03_nor_gl_1k.jpg
           cp "$roofArm" public/clay_roof_tiles_03_arm_1k.jpg
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-clay-roof-tiles.mjs" .
+          # Stage complete original GLTF packages (mesh buffers + all PBR maps) without flattening their materials.
+          for asset in dead_tree_trunk_02_1k grass_medium_02_1k namaqualand_boulder_03_1k stone_fire_pit_1k; do
+            package="/tmp/${asset}-package"
+            rm -rf "$package"
+            mkdir -p "$package" "public/nature/${asset}"
+            unzip -oq "$GITHUB_WORKSPACE/${asset}.gltf.zip" -d "$package"
+            cp -a "$package/." "public/nature/${asset}/"
+            test -n "$(find "public/nature/${asset}" -maxdepth 1 -name '*.gltf' -type f -print -quit)"
+            test -n "$(find "public/nature/${asset}" -maxdepth 1 -name '*.bin' -type f -print -quit)"
+            test -d "public/nature/${asset}/textures"
+          done
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-nature-gltf-assets.mjs" .
           # Keep the archive's original procedural sky; patch its real TypeScript sources before building.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" .
           # Restore the Reserve title screen, near-night preset and mobile touch HUD.
