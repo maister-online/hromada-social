@@ -180,6 +180,15 @@ jobs:
           grep -RniE 'MeshStandardMaterial|MeshPhysicalMaterial|new THREE.Mesh|BoxGeometry|PlaneGeometry|ExtrudeGeometry|InstancedMesh' src/game --include='*.ts' | head -650 || true
           echo '=== NATURE BUILDER COMPLETE SOURCE ==='
           sed -n '1,900p' src/game/natureBuilder.ts
+          echo '=== BUILDING / WALL BUILDER SOURCES ==='
+          for f in src/game/manorBuilder.ts src/game/villageBuilder.ts src/game/castleTrailBuilder.ts src/game/landmarksBuilder.ts; do echo "=== $f ==="; sed -n '1,1100p' "$f"; done
+          echo '=== BROKEN BRICK PACKAGE CONTENTS ==='
+          unzip -l "$GITHUB_WORKSPACE/broken_brick_wall_1k.gltf.zip"
+          mkdir -p /tmp/broken-brick-package
+          unzip -oq "$GITHUB_WORKSPACE/broken_brick_wall_1k.gltf.zip" -d /tmp/broken-brick-package
+          find /tmp/broken-brick-package -maxdepth 3 -type f -printf '%P %s bytes\\n' | sort
+          echo '=== BROKEN BRICK GLTF MATERIAL METADATA ==='
+          sed -n '1,220p' /tmp/broken-brick-package/broken_brick_wall_1k.gltf
           # Install the version-controlled crossbow firing implementation into the imported reserve source.
           mkdir -p public
           # Extract only the three Pine Bark PBR maps from the uploaded material package.
