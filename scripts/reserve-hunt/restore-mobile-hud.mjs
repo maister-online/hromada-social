@@ -1,0 +1,159 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = process.argv[2] ?? '.';
+const enginePath = join(root, 'src/game/engine.ts');
+let engine = readFileSync(enginePath, 'utf8');
+
+function replaceExactlyOnce(source, from, to, label) {
+  const count = source.split(from).length - 1;
+  if (count !== 1) {
+    throw new Error('Expected exactly one ' + label + ', found ' + count + '; refusing an unsafe Reserve Hunt patch.');
+  }
+  return source.replace(from, to);
+}
+
+// Near-night lighting: deep blue sky and cool moonlight, with enough ambient
+// light to read terrain details without making the scene look like daytime.
+engine = replaceExactlyOnce(
+  engine,
+  '  moonlit_night: {\n    fogColor: 0x1c2228,\n    fogDensity: 0.018,\n    skyTop: 0x0b1015,\n    skyMid: 0x171f26,\n    skyHorizon: 0x262f36,\n    cloudLight: 0x38424a,\n    cloudDark: 0x0e1217,\n    keyColor: 0x9aa8b4,\n    keyIntensity: 0.95,\n    hemiSky: 0x4a5864,\n    hemiGround: 0x121412,\n    hemiIntensity: 0.72,\n    exposure: 1.12,\n    wind: 0.75,\n    rain: 0.0,\n  },',
+  '  moonlit_night: {\n    fogColor: 0x222a32,\n    fogDensity: 0.014,\n    skyTop: 0x10171e,\n    skyMid: 0x1b2630,\n    skyHorizon: 0x303b46,\n    cloudLight: 0x46515a,\n    cloudDark: 0x111820,\n    keyColor: 0xaab8c5,\n    keyIntensity: 0.78,\n    hemiSky: 0x53616d,\n    hemiGround: 0x171b1a,\n    hemiIntensity: 0.62,\n    exposure: 1.02,\n    wind: 0.75,\n    rain: 0.0,\n  },',
+  'moonlit-night lighting preset'
+);
+engine = replaceExactlyOnce(
+  engine,
+  "  let weather: WeatherMode = 'misty_dusk';",
+  "  let weather: WeatherMode = 'moonlit_night';",
+  'default weather selection'
+);
+
+// Always show the existing cinematic preview/title state before gameplay.
+engine = replaceExactlyOnce(
+  engine,
+  "  let state: GameState = initialAutostart ? 'playing' : 'title';",
+  "  let state: GameState = 'title';",
+  'automatic gameplay start state'
+);
+
+// Mobile taps are handled by explicit touch controls, never as accidental mouse shots.
+engine = replaceExactlyOnce(
+  engine,
+  "  const onMouseDown = (e: MouseEvent) => {\n    if (state !== 'playing') return;",
+  "  const onMouseDown = (e: MouseEvent) => {\n    if (state !== 'playing' || isTouchDevice) return;",
+  'desktop-only mouse firing handler'
+);
+
+const touchControls = [
+"  // MOBILE CONTROLS: left virtual joystick, right-side look drag and text action controls.",
+"  renderer.domElement.dataset.reserveHuntCanvas = 'true';",
+"  renderer.domElement.style.touchAction = 'none';",
+"  const reserveHudStyle = document.createElement('style');",
+"  reserveHudStyle.textContent = '",
+"    body:has(canvas[data-reserve-hunt-canvas=\"true\"])[data-state=\"playing\"] button:not([data-reserve-keep]) { display:none !important; }",
+"    [data-reserve-touch-controls] { position:fixed; inset:0; z-index:1200; pointer-events:none; user-select:none; -webkit-user-select:none; touch-action:none; font-family:system-ui,sans-serif; }",
+"    body[data-state=\"title\"] [data-reserve-touch-controls], body[data-state=\"paused\"] [data-reserve-touch-controls] { display:none; }",
+"    [data-reserve-joystick] { position:absolute; left:max(18px,env(safe-area-inset-left)); bottom:max(22px,env(safe-area-inset-bottom)); width:126px; height:126px; border-radius:50%; border:2px solid rgba(230,235,226,.42); background:rgba(10,18,19,.26); box-shadow:0 3px 16px rgba(0,0,0,.28); pointer-events:auto; touch-action:none; }",
+"    [data-reserve-joystick-knob] { position:absolute; left:50%; top:50%; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; border:2px solid rgba(255,255,255,.66); background:rgba(210,220,214,.34); box-shadow:0 2px 8px rgba(0,0,0,.35); pointer-events:none; }",
+"    [data-reserve-actions] { position:absolute; right:max(18px,env(safe-area-inset-right)); bottom:max(22px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:9px; pointer-events:none; }",
+"    [data-reserve-touch-control] { display:flex; align-items:center; justify-content:center; color:#f4f1e8; font-size:13px; font-weight:750; letter-spacing:.02em; border:1px solid rgba(235,239,229,.52); background:rgba(12,20,20,.66); box-shadow:0 3px 12px rgba(0,0,0,.38); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); pointer-events:auto; touch-action:none; -webkit-tap-highlight-color:transparent; }",
+"    [data-reserve-fire] { width:76px; height:76px; border-radius:50%; background:rgba(92,35,26,.78); border-color:rgba(255,205,170,.78); font-size:14px; }",
+"    [data-reserve-reload], [data-reserve-sprint] { min-width:82px; min-height:39px; border-radius:13px; padding:0 11px; }",
+"    [data-reserve-touch-control]:active { transform:scale(.96); background:rgba(42,54,49,.88); }",
+"    @media (max-height:500px) { [data-reserve-joystick] { width:104px; height:104px; } [data-reserve-joystick-knob] { width:42px; height:42px; margin:-21px 0 0 -21px; } [data-reserve-actions] { gap:5px; } [data-reserve-fire] { width:62px; height:62px; } [data-reserve-reload], [data-reserve-sprint] { min-height:32px; } }",
+"  ';",
+"  document.head.appendChild(reserveHudStyle);",
+"  const markReserveHudButtons = () => {",
+"    for (const button of Array.from(document.querySelectorAll('button'))) {",
+"      const svg = button.querySelector('svg');",
+"      const label = [button.getAttribute('aria-label') || '', button.getAttribute('title') || '', button.textContent || '', svg ? svg.getAttribute('class') || '' : '', svg ? svg.getAttribute('aria-label') || '' : '', svg ? svg.getAttribute('title') || '' : ''].join(' ').toLowerCase();",
+"      if (/flashlight|flash|ліхтар|фонар|приціл|прицел|scope|sight|aim|crosshair|target/.test(label)) button.setAttribute('data-reserve-keep', 'true');",
+"    }",
+"  };",
+"  markReserveHudButtons();",
+"  const reserveHudObserver = new MutationObserver(() => {",
+"    if (!renderer.domElement.isConnected) { reserveHudObserver.disconnect(); reserveHudStyle.remove(); return; }",
+"    markReserveHudButtons();",
+"  });",
+"  reserveHudObserver.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['aria-label','title','class'] });",
+"  if (isTouchDevice) {",
+"    const controls = document.createElement('div');",
+"    controls.setAttribute('data-reserve-touch-controls', 'true');",
+"    const joystick = document.createElement('div');",
+"    joystick.setAttribute('data-reserve-joystick', 'true');",
+"    joystick.setAttribute('aria-label', 'Сенсорний джойстик руху');",
+"    const knob = document.createElement('div');",
+"    knob.setAttribute('data-reserve-joystick-knob', 'true');",
+"    joystick.appendChild(knob);",
+"    controls.appendChild(joystick);",
+"    const actions = document.createElement('div');",
+"    actions.setAttribute('data-reserve-actions', 'true');",
+"    const makeAction = (label, ariaLabel, attribute) => {",
+"      const button = document.createElement('div');",
+"      button.setAttribute('role', 'button'); button.setAttribute('tabindex', '0');",
+"      button.setAttribute('aria-label', ariaLabel); button.setAttribute('data-reserve-touch-control', 'true');",
+"      button.setAttribute(attribute, 'true'); button.textContent = label; actions.appendChild(button); return button;",
+"    };",
+"    const fireButton = makeAction('Вогонь', 'Постріл', 'data-reserve-fire');",
+"    const reloadButton = makeAction('Зарядити', 'Перезарядити арбалет', 'data-reserve-reload');",
+"    const sprintButton = makeAction('Біг', 'Бігти', 'data-reserve-sprint');",
+"    controls.appendChild(actions); mountEl.appendChild(controls);",
+"    const activeKeys = new Set();",
+"    const updateJoystickKeys = (x, y) => {",
+"      const next = new Set();",
+"      if (y < -0.22) next.add('KeyW'); if (y > 0.22) next.add('KeyS');",
+"      if (x < -0.22) next.add('KeyA'); if (x > 0.22) next.add('KeyD');",
+"      for (const code of activeKeys) if (!next.has(code)) keys.delete(code);",
+"      for (const code of next) keys.add(code);",
+"      activeKeys.clear(); for (const code of next) activeKeys.add(code);",
+"    };",
+"    const resetJoystick = () => { updateJoystickKeys(0, 0); knob.style.transform = 'translate(0px,0px)'; };",
+"    const moveJoystick = (event) => {",
+"      const rect = joystick.getBoundingClientRect(); const radius = rect.width * 0.36;",
+"      const dx = event.clientX - (rect.left + rect.width / 2); const dy = event.clientY - (rect.top + rect.height / 2);",
+"      const distance = Math.hypot(dx, dy); const scale = distance > radius ? radius / distance : 1;",
+"      const x = dx * scale / radius; const y = dy * scale / radius;",
+"      knob.style.transform = 'translate(' + (dx * scale) + 'px,' + (dy * scale) + 'px)'; updateJoystickKeys(x, y);",
+"    };",
+"    joystick.addEventListener('pointerdown', (event) => { event.preventDefault(); joystick.setPointerCapture(event.pointerId); moveJoystick(event); });",
+"    joystick.addEventListener('pointermove', (event) => { if (joystick.hasPointerCapture(event.pointerId)) { event.preventDefault(); moveJoystick(event); } });",
+"    const endJoystick = (event) => { if (joystick.hasPointerCapture(event.pointerId)) joystick.releasePointerCapture(event.pointerId); resetJoystick(); };",
+"    joystick.addEventListener('pointerup', endJoystick); joystick.addEventListener('pointercancel', endJoystick); joystick.addEventListener('lostpointercapture', resetJoystick);",
+"    fireButton.addEventListener('pointerdown', (event) => { event.preventDefault(); if (state === 'playing') { audio.unlock(); triggerFire(); } });",
+"    reloadButton.addEventListener('pointerdown', (event) => { event.preventDefault(); if (state === 'playing') triggerReload(); });",
+"    sprintButton.addEventListener('pointerdown', (event) => { event.preventDefault(); sprinting = true; sprintButton.style.background = 'rgba(53,76,59,.9)'; });",
+"    const stopSprint = () => { sprinting = false; sprintButton.style.background = ''; };",
+"    sprintButton.addEventListener('pointerup', stopSprint); sprintButton.addEventListener('pointercancel', stopSprint); sprintButton.addEventListener('lostpointercapture', stopSprint);",
+"    let lookTouchId = null; let lastLookX = 0; let lastLookY = 0;",
+"    renderer.domElement.addEventListener('touchstart', (event) => {",
+"      const rect = renderer.domElement.getBoundingClientRect();",
+"      const touch = Array.from(event.changedTouches).find((item) => item.clientX > rect.left + rect.width * 0.38);",
+"      if (!touch || lookTouchId !== null) return; event.preventDefault(); lookTouchId = touch.identifier; lastLookX = touch.clientX; lastLookY = touch.clientY;",
+"    }, { passive:false });",
+"    renderer.domElement.addEventListener('touchmove', (event) => {",
+"      if (lookTouchId === null) return; const touch = Array.from(event.changedTouches).find((item) => item.identifier === lookTouchId);",
+"      if (!touch) return; event.preventDefault(); const dx = touch.clientX - lastLookX; const dy = touch.clientY - lastLookY;",
+"      lastLookX = touch.clientX; lastLookY = touch.clientY; yaw -= dx * 0.0032; pitch = THREE.MathUtils.clamp(pitch - dy * 0.0032, -1.25, 1.25);",
+"    }, { passive:false });",
+"    const endLookTouch = (event) => { if (lookTouchId !== null && Array.from(event.changedTouches).some((item) => item.identifier === lookTouchId)) lookTouchId = null; };",
+"    renderer.domElement.addEventListener('touchend', endLookTouch, { passive:true });",
+"    renderer.domElement.addEventListener('touchcancel', endLookTouch, { passive:true });",
+"  }"
+].join('\n');
+
+engine = replaceExactlyOnce(
+  engine,
+  "  renderer.domElement.addEventListener('contextmenu', onContextMenu);",
+  "  renderer.domElement.addEventListener('contextmenu', onContextMenu);\n" + touchControls,
+  'input listener insertion point'
+);
+
+if (!engine.includes("let weather: WeatherMode = 'moonlit_night';") ||
+    !engine.includes("let state: GameState = 'title';") ||
+    !engine.includes('data-reserve-touch-controls') ||
+    !engine.includes('reserveHudObserver')) {
+  throw new Error('Reserve night, title-screen, or touch-control patch verification failed.');
+}
+
+writeFileSync(enginePath, engine);
+console.log('Reserve Hunt updated: near-night moonlight, preview/title screen before Start, flashlight and sight HUD buttons retained, mobile joystick/look/fire/reload/sprint controls installed.');
