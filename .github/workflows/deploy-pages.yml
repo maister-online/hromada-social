@@ -276,6 +276,21 @@ jobs:
             console.log('Rock Wall 10 PBR connected in ' + file + '; original per-building color tint retained.');
           }
           NODE
+          # Install the supplied ceramic roof PBR maps on existing roof materials only.
+          roofPackage=/tmp/clay-roof-tiles-package
+          rm -rf "$roofPackage"
+          mkdir -p "$roofPackage" public
+          unzip -oq "$GITHUB_WORKSPACE/clay_roof_tiles_03_1k.gltf.zip" -d "$roofPackage"
+          echo '=== CLAY ROOF TILE PACKAGE CONTENTS ==='
+          find "$roofPackage" -type f -printf '%P %s bytes\\n' | sort
+          roofAlbedo=$(find "$roofPackage" -type f \\( -iname '*diff*1k*.jpg' -o -iname '*diff*1k*.png' \\) | head -1)
+          roofNormal=$(find "$roofPackage" -type f \\( -iname '*nor_gl*1k*.jpg' -o -iname '*nor_gl*1k*.png' \\) | head -1)
+          roofArm=$(find "$roofPackage" -type f \\( -iname '*arm*1k*.jpg' -o -iname '*arm*1k*.png' \\) | head -1)
+          test -s "$roofAlbedo" && test -s "$roofNormal" && test -s "$roofArm"
+          cp "$roofAlbedo" public/clay_roof_tiles_03_diff_1k.jpg
+          cp "$roofNormal" public/clay_roof_tiles_03_nor_gl_1k.jpg
+          cp "$roofArm" public/clay_roof_tiles_03_arm_1k.jpg
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-clay-roof-tiles.mjs" .
           # Keep the archive's original procedural sky; patch its real TypeScript sources before building.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" .
           # Restore the Reserve title screen, near-night preset and mobile touch HUD.
