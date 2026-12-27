@@ -39,12 +39,19 @@ const loader = `
 for (const [relativePath, materialNames] of targets) {
   const path = join(root, relativePath);
   let source = readFileSync(path, 'utf8');
-  const fn = source.match(/export function [^{]+\{/);
-  if (!fn) throw new Error(`Could not locate exported builder entry in ${relativePath}`);
   if (source.includes('roughWoodTextureLoader')) {
     throw new Error(`Rough Wood installer already appears in ${relativePath}; refusing a duplicate patch.`);
   }
-  source = source.slice(0, fn.index + fn[0].length) + loader + source.slice(fn.index + fn[0].length);
+  const materialPositions = materialNames.map((name) => {
+    const marker = `const ${name} = new THREE.MeshStandardMaterial({`;
+    const index = source.indexOf(marker);
+    if (index < 0 || source.indexOf(marker, index + marker.length) >= 0) {
+      throw new Error(`Expected exactly one ${name} material in ${relativePath}.`);
+    }
+    return index;
+  });
+  const firstMaterialPosition = Math.min(...materialPositions);
+  source = source.slice(0, firstMaterialPosition) + loader + source.slice(firstMaterialPosition);
 
   for (const name of materialNames) {
     const marker = `const ${name} = new THREE.MeshStandardMaterial({`;
