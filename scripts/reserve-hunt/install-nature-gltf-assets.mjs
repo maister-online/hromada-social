@@ -49,8 +49,12 @@ const patch = `
       ],
     },
     {
-      url: './nature/spinning_wheel_01_1k/spinning_wheel_01_1k.gltf',
-      positions: [{ x: 19.0, z: 25.0, scale: 1.0, yaw: 0.0 }],
+      url: './nature/namaqualand_boulder_03_1k/namaqualand_boulder_03_1k.gltf',
+      positions: [
+        { x: 19.0, z: 25.0, scale: 1.0, yaw: 0.0 },
+        { x: -25.0, z: 14.0, scale: 0.82, yaw: 1.7 },
+        { x: 34.0, z: -22.0, scale: 1.15, yaw: 3.1 },
+      ],
     },
     {
       url: './nature/stone_fire_pit_1k/stone_fire_pit_1k.gltf',
@@ -87,4 +91,4 @@ const patch = `
 `;
 source = source.slice(0, at) + patch + source.slice(at);
 writeFileSync(file, source);
-console.log('Installed original GLTF dead trunk, grass clumps, boulders and stone fire pit in Reserve Hunt nature scene.');
+console.log('Installed the four uploaded original GLTF models: dead trunk, grass, Namaqualand boulders and stone fire pit.');
