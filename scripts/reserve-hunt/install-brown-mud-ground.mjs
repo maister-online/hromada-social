@@ -73,7 +73,8 @@ nature = replaceExactlyOnce(
     roughness: 1.0,
     metalness: 0.0,
     vertexColors: true,
-    color: 0xffffff,
+    // Slight warm darkening for the reserve's nighttime scene; keep soil detail readable.
+    color: 0xd6cec4,
   });`,
   'original terrain material and color-buffer block'
 );
