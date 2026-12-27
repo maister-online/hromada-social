@@ -18,6 +18,14 @@ const groundGltf=await new Promise((resolve,reject)=>gltfLoader.load('./brown_mu
 let groundPbrMaterial=null;
 groundGltf.scene.traverse(object=>{if(object.isMesh&&!groundPbrMaterial)groundPbrMaterial=object.material.clone()});
 if(!groundPbrMaterial)throw new Error('У brown_mud_leaves_01_1k.gltf не знайдено матеріал ґрунту');
+const brickSource=await new Promise((resolve,reject)=>gltfLoader.load('./brick-assets/broken_brick_wall_1k.gltf',resolve,undefined,reject));
+let brickBaseMaterial=null;
+brickSource.scene.traverse(object=>{if(object.isMesh&&!brickBaseMaterial)brickBaseMaterial=object.material.clone()});
+if(!brickBaseMaterial)throw new Error('У broken_brick_wall_1k.gltf не знайдено матеріал цегли');
+brickBaseMaterial.side=THREE.DoubleSide;
+const redBrickA=brickBaseMaterial.clone();redBrickA.color.set(0xffd0c5);
+const redBrickB=brickBaseMaterial.clone();redBrickB.color.set(0xd99a8b);
+
 for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap']){
  const texture=groundPbrMaterial[key];
  if(texture){texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(48,48);texture.needsUpdate=true;}
@@ -50,6 +58,39 @@ const mat=(c,r=.95,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,met
 const groundMat=mat(0x30372c),mud=mat(0x242820),stone=mat(0x555950),bark=mat(0x282b25),leaf=mat(0x17271f),leaf2=mat(0x26382b),roof=mat(0x252925),brick=mat(0x383b35),bone=mat(0xb4ad91),waterMat=new THREE.MeshStandardMaterial({color:0x142e30,roughness:.22,metalness:.28,transparent:true,opacity:.88});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,80,80),groundPbrMaterial);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(parent,x,y,z,w,h,d,material,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.rotation.y=rot;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+// Two red broken-brick ruin variants. The manor remains stone and is untouched.
+function ruinedBrickWall(x,z,angle,variant=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=angle;scene.add(g);
+ const material=variant?redBrickB:redBrickA;
+ const courses=[
+  [{x:-4.5,h:1.25},{x:-2.8,h:1.8},{x:-1.1,h:1.45},{x:1.0,h:2.15},{x:3.0,h:1.65},{x:4.4,h:.95}],
+  [{x:-3.8,h:.65},{x:-2.0,h:1.0},{x:.1,h:.75},{x:2.2,h:1.15},{x:3.8,h:.6}]
+ ];
+ for(let row=0;row<2;row++){
+  for(const part of courses[row]){
+   const width=1.55+(rnd()-.5)*.18, height=.62+(rnd()-.5)*.08;
+   const y=row===0?Math.min(part.h,height*.5):Math.min(part.h,height*1.5);
+   const block=box(g,part.x,y,0,width,height,.48,material,(rnd()-.5)*.035);
+   block.rotation.z=(rnd()-.5)*.025;
+  }
+ }
+ // Broken, jagged end stones and scattered fallen bricks.
+ for(const end of [-1,1]){
+  const h=end===-1?1.15:2.05;
+  box(g,end*5,h/2,0,.5,h,.52,material,(rnd()-.5)*.06);
+  box(g,end*5.6,.18,.9,1.0,.32,.55,material,rnd()*.25);
+ }
+ for(let i=0;i<7;i++){
+  const debris=box(g,-4.5+rnd()*9,.16+rnd()*.13,.85+rnd()*.8,.72,.28,.42,material,rnd()*.8);
+  debris.rotation.x=(rnd()-.5)*.12;
+ }
+ return g;
+}
+ruinedBrickWall(68,34,-.18,0);
+ruinedBrickWall(88,12,.72,1);
+ruinedBrickWall(-76,26,-.48,1);
+ruinedBrickWall(-104,18,.22,0);
+
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.48*s,8*s,8),bark);trunk.position.y=4*s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.ConeGeometry((3.1-i*.38)*s,5.4*s,8),i%2?leaf:leaf2);b.position.set(0,(7+i*1.65)*s,0);b.castShadow=true;g.add(b)}return g}
 let seed=8231;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let i=0;i<100;i++){let x=(rnd()-.5)*330,z=(rnd()-.5)*330;if(Math.hypot(x,z-20)<38|| (x>35&&x<100&&z>-65&&z<5))continue;tree(x,z,.7+rnd()*.8)}
