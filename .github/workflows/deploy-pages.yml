@@ -403,6 +403,31 @@ jobs:
           sudo apt-get install -y webp
       - name: Convert published JPEG assets to WebP
         run: node scripts/convert-dist-images-to-webp.mjs
+      - name: Verify Reserve Hunt GLTF textures and model assets
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs';
+          import { join } from 'node:path';
+          const root = 'dist/assets/reserve-hunt/nature';
+          const assets = [
+            'dead_tree_trunk_02_1k',
+            'grass_medium_02_1k',
+            'namaqualand_boulder_03_1k',
+            'stone_fire_pit_1k',
+          ];
+          for (const name of assets) {
+            const dir = join(root, name);
+            const model = join(dir, name + '.gltf');
+            if (!existsSync(model)) throw new Error('Missing GLTF model: ' + model);
+            const gltf = JSON.parse(readFileSync(model, 'utf8'));
+            for (const image of gltf.images ?? []) {
+              if (!image.uri?.endsWith('.webp')) throw new Error(name + ' still references non-WebP texture: ' + image.uri);
+              if (!existsSync(join(dir, image.uri))) throw new Error('Missing texture for ' + name + ': ' + image.uri);
+            }
+            if (!existsSync(join(dir, gltf.buffers?.[0]?.uri ?? ''))) throw new Error('Missing mesh buffer for ' + name);
+            console.log('GLTF model and all WebP textures verified:', name);
+          }
+          NODE
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
