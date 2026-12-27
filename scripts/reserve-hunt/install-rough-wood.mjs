@@ -69,11 +69,11 @@ for (const [relativePath, materialNames] of targets) {
       ['roughnessMap', 'roughWoodRoughness'],
     ];
     for (const [property, value] of pbrProperties) {
-      const propertyPattern = new RegExp('(^\\\\s*)' + property + '\\\\s*:\\\\s*[^,\\\\n]+,?', 'm');
+      const propertyPattern = new RegExp('(^\\s*)' + property + '\\s*:\\s*[^,\\n]+,?', 'm');
       if (propertyPattern.test(materialBlock)) {
         materialBlock = materialBlock.replace(propertyPattern, (_, indent) => indent + property + ': ' + value + ',');
       } else {
-        materialBlock = materialBlock.replace(marker, marker + '\\\\n    ' + property + ': ' + value + ',');
+        materialBlock = materialBlock.replace(marker, marker + '\\n    ' + property + ': ' + value + ',');
       }
     }
     source = source.slice(0, materialStart) + materialBlock + source.slice(materialEnd + 3);
