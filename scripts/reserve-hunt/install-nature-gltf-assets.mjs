@@ -49,15 +49,8 @@ const patch = `
       ],
     },
     {
-      url: './nature/namaqualand_boulder_03_1k/namaqualand_boulder_03_1k.gltf',
-      positions: [
-        { x: -26.0, z: -17.0, scale: 1.15, yaw: 0.4 },
-        { x: 27.0, z: -22.0, scale: 1.25, yaw: 1.7 },
-        { x: -47.0, z: -4.0, scale: 1.05, yaw: 2.8 },
-        { x: 48.0, z: 18.0, scale: 1.35, yaw: 3.6 },
-        { x: -28.0, z: 35.0, scale: 1.2, yaw: 4.5 },
-        { x: 29.0, z: 42.0, scale: 1.1, yaw: 5.4 },
-      ],
+      url: './nature/spinning_wheel_01_1k/spinning_wheel_01_1k.gltf',
+      positions: [{ x: 19.0, z: 25.0, scale: 1.0, yaw: 0.0 }],
     },
     {
       url: './nature/stone_fire_pit_1k/stone_fire_pit_1k.gltf',
