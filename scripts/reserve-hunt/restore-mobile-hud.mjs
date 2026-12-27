@@ -17,7 +17,7 @@ function replaceExactlyOnce(source, from, to, label) {
 // Keep foliage, soil, stone, brick and timber colors readable without a blue cast.
 engine = replaceExactlyOnce(
   engine,
-  '  moonlit_night: {\n    fogColor: 0x25271f,\n    fogDensity: 0.010,\n    skyTop: 0x121712,\n    skyMid: 0x252c24,\n    skyHorizon: 0x4c5143,\n    cloudLight: 0x687064,\n    cloudDark: 0x1b211a,\n    keyColor: 0xd2cdb8,\n    keyIntensity: 0.90,\n    hemiSky: 0x8b907c,\n    hemiGround: 0x2c2a20,\n    hemiIntensity: 0.78,\n    exposure: 1.08,\n    wind: 0.75,\n    rain: 0.0,\n  },',
+  '  moonlit_night: {\n    fogColor: 0x35382f,\n    fogDensity: 0.009,\n    skyTop: 0x111713,\n    skyMid: 0x242b23,\n    skyHorizon: 0x555343,\n    cloudLight: 0x6c7063,\n    cloudDark: 0x1b211a,\n    keyColor: 0xc3c5b6,\n    keyIntensity: 0.82,\n    hemiSky: 0x788172,\n    hemiGround: 0x24241c,\n    hemiIntensity: 0.72,\n    exposure: 1.08,\n    wind: 0.75,\n    rain: 0.0,\n  },',
   '  moonlit_night: {\n    fogColor: 0x1c2228,\n    fogDensity: 0.018,\n    skyTop: 0x0b1015,\n    skyMid: 0x171f26,\n    skyHorizon: 0x262f36,\n    cloudLight: 0x38424a,\n    cloudDark: 0x0e1217,\n    keyColor: 0x9aa8b4,\n    keyIntensity: 0.95,\n    hemiSky: 0x4a5864,\n    hemiGround: 0x121412,\n    hemiIntensity: 0.72,\n    exposure: 1.12,\n    wind: 0.75,\n    rain: 0.0,\n  },',
   'moonlit-night lighting preset'
 );
