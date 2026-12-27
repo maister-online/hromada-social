@@ -190,7 +190,7 @@ jobs:
           echo '=== BROKEN BRICK GLTF MATERIAL METADATA ==='
           sed -n '1,220p' /tmp/broken-brick-package/broken_brick_wall_1k.gltf
           # Inspect all newly uploaded nature prop models before wiring them into the reserve scene.
-          for asset in spinning_wheel_01_1k grass_medium_02_1k dead_tree_trunk_02_1k stone_fire_pit_1k; do
+          for asset in namaqualand_boulder_03_1k grass_medium_02_1k dead_tree_trunk_02_1k stone_fire_pit_1k; do
             package="/tmp/${asset}-package"
             rm -rf "$package"
             mkdir -p "$package"
