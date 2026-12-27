@@ -197,6 +197,12 @@ jobs:
           cp /tmp/pine-bark-package/textures/pine_bark_diff_1k.jpg public/pine_bark_diff_1k.jpg
           cp /tmp/pine-bark-package/textures/pine_bark_nor_gl_1k.jpg public/pine_bark_nor_gl_1k.jpg
           cp /tmp/pine-bark-package/textures/pine_bark_arm_1k.jpg public/pine_bark_arm_1k.jpg
+          # Extract only the supplied Broken Brick Wall PBR maps for existing village wall meshes.
+          mkdir -p /tmp/broken-brick-package
+          unzip -oq "$GITHUB_WORKSPACE/broken_brick_wall_1k.gltf.zip" 'textures/broken_brick_wall_diff_1k.jpg' 'textures/broken_brick_wall_nor_gl_1k.jpg' 'textures/broken_brick_wall_arm_1k.jpg' -d /tmp/broken-brick-package
+          cp /tmp/broken-brick-package/textures/broken_brick_wall_diff_1k.jpg public/broken_brick_wall_diff_1k.jpg
+          cp /tmp/broken-brick-package/textures/broken_brick_wall_nor_gl_1k.jpg public/broken_brick_wall_nor_gl_1k.jpg
+          cp /tmp/broken-brick-package/textures/broken_brick_wall_arm_1k.jpg public/broken_brick_wall_arm_1k.jpg
           cp "$GITHUB_WORKSPACE/public/assets/reserve-hunt/crossbow_ue5_photo.glb" public/crossbow_ue5_photo.glb
           cp "$GITHUB_WORKSPACE/public/assets/reserve-hunt/textures/brown_mud_leaves_01_diff_1k.jpg" public/brown_mud_leaves_01_diff_1k.jpg
           cp "$GITHUB_WORKSPACE/public/assets/reserve-hunt/textures/brown_mud_leaves_01_nor_gl_1k.jpg" public/brown_mud_leaves_01_nor_gl_1k.jpg
@@ -207,6 +213,8 @@ jobs:
           # Patch only the actual Rivne Reserve source terrain; preserve its heightfield and all world objects.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-brown-mud-ground.mjs" .
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-pine-bark.mjs" .
+          # Apply brick PBR only to the existing village cottage masonry walls; preserve stone manor and all other structures.
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-broken-brick-walls.mjs" .
           # Keep the archive's original procedural sky; patch its real TypeScript sources before building.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" .
           # Restore the Reserve title screen, near-night preset and mobile touch HUD.
@@ -250,6 +258,12 @@ jobs:
           test -s dist/assets/reserve-hunt/pine_bark_diff_1k.jpg
           test -s dist/assets/reserve-hunt/pine_bark_nor_gl_1k.jpg
           test -s dist/assets/reserve-hunt/pine_bark_arm_1k.jpg
+          test -s dist/assets/reserve-hunt/broken_brick_wall_diff_1k.jpg
+          test -s dist/assets/reserve-hunt/broken_brick_wall_nor_gl_1k.jpg
+          test -s dist/assets/reserve-hunt/broken_brick_wall_arm_1k.jpg
+          grep -R -q 'broken_brick_wall_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
+          grep -R -q 'broken_brick_wall_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
+          grep -R -q 'broken_brick_wall_arm_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
           grep -R -q 'crossbow_ue5_photo.glb' dist/assets/reserve-hunt/assets --include='*.js'
           grep -R -q 'Bolt_Arrow' dist/assets/reserve-hunt/assets --include='*.js'
           grep -R -q 'brown_mud_leaves_01_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
