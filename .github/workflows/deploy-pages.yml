@@ -169,7 +169,7 @@ jobs:
           gzip -dc "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-crossbow-shot.mjs.gz" | node
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/shift-crossbow-left.mjs"
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/improve-crossbow-bolt.mjs"
-          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/enable-hdr-night-sky.mjs"
+          # Keep the reserve's original sky from the supplied source archive; do not inject the experimental HDR dome.
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
