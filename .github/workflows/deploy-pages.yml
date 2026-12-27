@@ -330,6 +330,7 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" .
           # Restore the Reserve title screen, near-night preset and mobile touch HUD.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/restore-mobile-hud.mjs" .
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/fix-crossbow-firing.mjs" .
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
