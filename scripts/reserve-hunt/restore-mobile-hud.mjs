@@ -32,7 +32,7 @@ engine = replaceExactlyOnce(
 engine = replaceExactlyOnce(
   engine,
   "  let state: GameState = initialAutostart ? 'playing' : 'title';",
-  "  let state: GameState = 'title';",
+  "  void initialAutostart; // The location always requires an explicit Start tap.\n  let state: GameState = 'title';",
   'automatic gameplay start state'
 );
 
