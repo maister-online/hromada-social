@@ -5,15 +5,15 @@ const root = process.argv[2] ?? '.';
 const villagePath = join(root, 'src/game/villageBuilder.ts');
 let village = readFileSync(villagePath, 'utf8');
 
-function replaceExactlyOnce(source, from, to, label) {
+function replaceExpectedCount(source, from, to, expected, label) {
   const count = source.split(from).length - 1;
-  if (count !== 1) {
-    throw new Error(`Expected exactly one ${label} block, found ${count}; refusing an unsafe brick-wall patch.`);
+  if (count !== expected) {
+    throw new Error(`Expected ${expected} ${label} blocks, found ${count}; refusing an unsafe brick-wall patch.`);
   }
-  return source.replace(from, to);
+  return source.split(from).join(to);
 }
 
-village = replaceExactlyOnce(
+village = replaceExpectedCount(
   village,
   `  const stoneMat = new THREE.MeshStandardMaterial({
     map: tex.stoneMap,
@@ -64,16 +64,17 @@ village = replaceExactlyOnce(
     metalness: 0.0,
     color: 0xffffff,
   });`,
+  1,
   'shared village stone material declaration'
 );
 
-for (const [from, to, label] of [
-  ['sideW, h1, wallT, stoneMat);', 'sideW, h1, wallT, brickMat);', 'front cottage brick wall'],
-  ['wallT, h1, d, stoneMat);', 'wallT, h1, d, brickMat);', 'side cottage brick wall'],
-  ['w, h1, wallT, stoneMat);', 'w, h1, wallT, brickMat);', 'back cottage brick wall'],
-  ['new THREE.BoxGeometry(w, h1, d), stoneMat)', 'new THREE.BoxGeometry(w, h1, d), brickMat)', 'closed cottage masonry shell'],
+for (const [from, to, expected, label] of [
+  ['sideW, h1, wallT, stoneMat);', 'sideW, h1, wallT, brickMat);', 2, 'front cottage brick wall'],
+  ['wallT, h1, d, stoneMat);', 'wallT, h1, d, brickMat);', 2, 'side cottage brick wall'],
+  ['w, h1, wallT, stoneMat);', 'w, h1, wallT, brickMat);', 1, 'back cottage brick wall'],
+  ['new THREE.BoxGeometry(w, h1, d), stoneMat)', 'new THREE.BoxGeometry(w, h1, d), brickMat)', 1, 'closed cottage masonry shell'],
 ]) {
-  village = replaceExactlyOnce(village, from, to, label);
+  village = replaceExpectedCount(village, from, to, expected, label);
 }
 
 const expectedWallUses = [
