@@ -141,6 +141,14 @@ jobs:
           NODE
       - name: Build new 3D Reserve Hunt location
         run: |
+          echo '=== PINE BARK PACKAGE CONTENTS ==='
+          unzip -l pine_bark_1k.gltf.zip | head -100
+          rm -rf /tmp/pine-bark-package
+          mkdir -p /tmp/pine-bark-package
+          unzip -oq pine_bark_1k.gltf.zip -d /tmp/pine-bark-package
+          find /tmp/pine-bark-package -type f -printf '%P %s bytes\\n' | head -100
+          echo '=== PINE BARK MATERIAL FILES ==='
+          grep -RniE 'bark|pine|baseColor|normalTexture|occlusionTexture|roughness|images|textures' /tmp/pine-bark-package --include='*.gltf' --include='*.json' | head -180 || true
           archive='public/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
           test -s "$archive"
           rm -rf /tmp/reserve-hunt-import
