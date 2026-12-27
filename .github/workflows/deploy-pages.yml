@@ -229,7 +229,7 @@ jobs:
           cp "$rockArm" public/
           node - "$rockAlbedo" "$rockNormal" "$rockArm" <<'NODE'
           import { readFileSync, writeFileSync } from 'node:fs';
-          import { basename, join } from 'node:path';
+          import { basename } from 'node:path';
           const [albedoPath, normalPath, armPath] = process.argv.slice(2);
           const maps = {
             albedo: './' + basename(albedoPath),
@@ -270,7 +270,7 @@ jobs:
             source = source.slice(0, fn.index + fn[0].length) + loader + source.slice(fn.index + fn[0].length);
             const before = source;
             source = source.replace(/map: tex\.stoneMap,/g, 'map: rockWallAlbedo,');
-            source = source.replace(/bumpMap: tex\.stoneBump,/g, 'normalMap: rockWallNormal,\\n    normalScale: new THREE.Vector2(0.75, 0.75),\\n    roughnessMap: rockWallArm,');
+            source = source.replace(/bumpMap: tex\.stoneBump,/g, 'normalMap: rockWallNormal,\n    normalScale: new THREE.Vector2(0.75, 0.75),\n    roughnessMap: rockWallArm,');
             if (source === before) throw new Error('Rock Wall 10 material patch did not apply in ' + file);
             writeFileSync(file, source);
             console.log('Rock Wall 10 PBR connected in ' + file + '; original per-building color tint retained.');
