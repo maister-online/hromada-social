@@ -86,13 +86,14 @@ function ruinedBrickWall(x,z,angle,variant=0){
  }
  return g;
 }
+
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.48*s,8*s,8),bark);trunk.position.y=4*s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.ConeGeometry((3.1-i*.38)*s,5.4*s,8),i%2?leaf:leaf2);b.position.set(0,(7+i*1.65)*s,0);b.castShadow=true;g.add(b)}return g}
+let seed=8231;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 ruinedBrickWall(68,34,-.18,0);
 ruinedBrickWall(88,12,.72,1);
 ruinedBrickWall(-76,26,-.48,1);
 ruinedBrickWall(-104,18,.22,0);
 
-function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.48*s,8*s,8),bark);trunk.position.y=4*s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.ConeGeometry((3.1-i*.38)*s,5.4*s,8),i%2?leaf:leaf2);b.position.set(0,(7+i*1.65)*s,0);b.castShadow=true;g.add(b)}return g}
-let seed=8231;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let i=0;i<100;i++){let x=(rnd()-.5)*330,z=(rnd()-.5)*330;if(Math.hypot(x,z-20)<38|| (x>35&&x<100&&z>-65&&z<5))continue;tree(x,z,.7+rnd()*.8)}
 // rocky rolling hummocks
 for(let i=0;i<35;i++){const x=(rnd()-.5)*300,z=(rnd()-.5)*300;if(Math.hypot(x,z-20)<45)continue;const o=new THREE.Mesh(new THREE.SphereGeometry(2+rnd()*5,7,5),i%3?groundMat:mud);o.scale.y=.22;o.position.set(x,.3,z);o.receiveShadow=true;scene.add(o)}
