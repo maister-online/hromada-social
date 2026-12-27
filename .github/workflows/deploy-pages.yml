@@ -172,6 +172,8 @@ jobs:
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
+          # Restore natural warm evening light and remove the pale artificial fog layers.
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" dist/index.html
           test -s dist/index.html
           # Publish only the built game, retaining the crossbow model supplied
           # separately in the repository; the rest of the main game is untouched.
