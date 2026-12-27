@@ -58,11 +58,25 @@ for (const [relativePath, materialNames] of targets) {
     if (count !== 1) {
       throw new Error(`Expected exactly one ${name} material in ${relativePath}; found ${count}.`);
     }
-    source = source.replace(marker, `${marker}
-    map: roughWoodAlbedo,
-    normalMap: roughWoodNormal,
-    normalScale: new THREE.Vector2(0.8, 0.8),
-    roughnessMap: roughWoodRoughness,`);
+    const materialStart = source.indexOf(marker);
+    const materialEnd = source.indexOf('});', materialStart);
+    if (materialEnd < 0) throw new Error(`Could not locate end of ${name} material in ${relativePath}`);
+    let materialBlock = source.slice(materialStart, materialEnd + 3);
+    const pbrProperties = [
+      ['map', 'roughWoodAlbedo'],
+      ['normalMap', 'roughWoodNormal'],
+      ['normalScale', 'new THREE.Vector2(0.8, 0.8)'],
+      ['roughnessMap', 'roughWoodRoughness'],
+    ];
+    for (const [property, value] of pbrProperties) {
+      const propertyPattern = new RegExp('(^\\\\s*)' + property + '\\\\s*:\\\\s*[^,\\\\n]+,?', 'm');
+      if (propertyPattern.test(materialBlock)) {
+        materialBlock = materialBlock.replace(propertyPattern, (_, indent) => indent + property + ': ' + value + ',');
+      } else {
+        materialBlock = materialBlock.replace(marker, marker + '\\\\n    ' + property + ': ' + value + ',');
+      }
+    }
+    source = source.slice(0, materialStart) + materialBlock + source.slice(materialEnd + 3);
   }
 
   if (!source.includes("roughWoodTextureLoader.load('./rough_wood_diff_1k.jpg')") ||
