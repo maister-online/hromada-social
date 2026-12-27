@@ -29,9 +29,15 @@ engine = replaceOnce(
 );
 engine = replaceOnce(
   engine,
+  '  let pendingCrossbowFire = false;',
+  '  let pendingCrossbowFire = false;\n  // Guaranteed fallback projectile: firing never depends on the GLB arrow finishing its load.\n  const fallbackCrossbowBolt = (() => {\n    const bolt = new THREE.Group();\n    const shaftMaterial = new THREE.MeshStandardMaterial({ color: 0x76502e, roughness: 0.78 });\n    const tipMaterial = new THREE.MeshStandardMaterial({ color: 0x9da3a5, metalness: 0.72, roughness: 0.34 });\n    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.38, 8), shaftMaterial);\n    shaft.rotation.x = Math.PI / 2;\n    bolt.add(shaft);\n    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.055, 8), tipMaterial);\n    tip.rotation.x = -Math.PI / 2;\n    tip.position.z = -0.215;\n    bolt.add(tip);\n    const fletchingMaterial = new THREE.MeshStandardMaterial({ color: 0x8b2924, roughness: 0.82 });\n    for (let index = 0; index < 3; index++) {\n      const feather = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.025, 0.07), fletchingMaterial);\n      feather.position.z = 0.145;\n      feather.rotation.z = index * (Math.PI * 2 / 3);\n      bolt.add(feather);\n    }\n    return bolt;\n  })();',
+  'fallback projectile independent of GLB loading'
+);
+engine = replaceOnce(
+  engine,
   '    const template = rifle.projectileTemplate;\n    if (!template) return; // Wait for the original GLB arrow; never consume a phantom bolt.',
-  '    const template = rifle.projectileTemplate;\n    if (!template) {\n      // A tap during GLB loading is queued instead of being silently discarded.\n      pendingCrossbowFire = true;\n      return;\n    }',
-  'queued fire while the supplied bolt loads'
+  '    const template = rifle.projectileTemplate ?? fallbackCrossbowBolt;',
+  'always-available fallback bolt'
 );
 engine = replaceOnce(
   engine,
@@ -53,8 +59,9 @@ engine = replaceOnce(
 );
 if (!engine.includes("fireButton.addEventListener('pointerdown'") ||
     !engine.includes("reserve-crossbow-ready") ||
-    !engine.includes('pendingCrossbowFire = true')) {
+    !engine.includes('fallbackCrossbowBolt') ||
+    !engine.includes('rifle.projectileTemplate ?? fallbackCrossbowBolt')) {
   throw new Error('Crossbow mobile/readiness patch verification failed.');
 }
 writeFileSync(enginePath, engine);
-console.log('Crossbow firing repaired: mobile pointer input, queued shot during GLB loading, and one real Bolt_Arrow per shot.');
+console.log('Crossbow firing repaired: mobile pointer input, supplied Bolt_Arrow when ready, and guaranteed physical fallback bolt.');
