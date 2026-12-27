@@ -1,0 +1,48 @@
+name: Inspect and extract broken brick assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "broken_brick_wall_1k.gltf.zip"
+      - ".github/workflows/inspect-brick-assets.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Inspect archive and extract assets
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/brick
+          mkdir -p /tmp/brick public/assets/reserve-hunt/brick-assets
+          unzip -q broken_brick_wall_1k.gltf.zip -d /tmp/brick
+          echo "=== ARCHIVE FILES ==="
+          find /tmp/brick -type f -printf '%P (%s bytes)\n' | sort
+          echo "=== GLTF MATERIALS ==="
+          python3 - <<'PY'
+          import json, pathlib
+          for p in pathlib.Path('/tmp/brick').rglob('*.gltf'):
+              d=json.loads(p.read_text())
+              print('\nFILE',p.name)
+              for i,m in enumerate(d.get('materials',[])):
+                  print('MATERIAL',i,m.get('name'),json.dumps(m.get('pbrMetallicRoughness',{}),ensure_ascii=False))
+              print('IMAGES',[(x.get('name'),x.get('uri')) for x in d.get('images',[])])
+          PY
+          cp -a /tmp/brick/. public/assets/reserve-hunt/brick-assets/
+          echo "=== EXTRACTED TARGET ==="
+          find public/assets/reserve-hunt/brick-assets -type f -printf '%P (%s bytes)\n' | sort
+      - name: Commit extracted brick assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/reserve-hunt/brick-assets
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract broken brick wall assets for reserve scene"
+            git push origin HEAD:main
+          fi
