@@ -157,6 +157,10 @@ jobs:
           test -s /tmp/reserve-hunt-import/package.json
           echo '=== RESERVE SOURCE FILES ==='
           find src -maxdepth 3 -type f | sort | head -160
+          echo '=== BRICK / WALL TARGET ANALYSIS ==='
+          grep -RniE 'brick|wall|stone|masonry|ruin|building|fortification|wallMat|brickMat' src --include='*.ts' --include='*.tsx' | head -360 || true
+          echo '=== BUILDER MATERIAL DECLARATIONS ==='
+          grep -RniE 'MeshStandardMaterial|MeshPhysicalMaterial|new THREE.Mesh|BoxGeometry|PlaneGeometry|ExtrudeGeometry' src/game --include='*.ts' | head -420 || true
           echo '=== SHOOTING / PROJECTILE / RELOAD REFERENCES ==='
           grep -RniE 'crossbow|arrow|projectile|shoot|reload|fire|bolt' src --include='*.ts' --include='*.tsx' | head -220 || true
           echo '=== ORIGINAL 3D PROJECTILE ASSETS ==='
