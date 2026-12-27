@@ -1,48 +1,100 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const path = process.argv[2] ?? 'dist/index.html';
-let html = readFileSync(path, 'utf8');
+const root = process.argv[2] ?? '.';
+const enginePath = join(root, 'src/game/engine.ts');
+const naturePath = join(root, 'src/game/natureBuilder.ts');
+let engine = readFileSync(enginePath, 'utf8');
+let nature = readFileSync(naturePath, 'utf8');
 
-function replaceExactlyOnce(from, to, label) {
-  const count = html.split(from).length - 1;
+function replaceExactlyOnce(source, from, to, label) {
+  const count = source.split(from).length - 1;
   if (count !== 1) {
-    throw new Error(`Expected exactly one ${label} block, found ${count}; refusing an unsafe atmosphere patch.`);
+    throw new Error(`Expected exactly one ${label} source block, found ${count}; refusing an unsafe atmosphere patch.`);
   }
-  html = html.replace(from, to);
+  return source.replace(from, to);
 }
 
-replaceExactlyOnce(
-  'const scene=new THREE.Scene();scene.background=new THREE.Color(0x82918b);scene.fog=new THREE.FogExp2(0x788a83,.009);',
-  'const scene=new THREE.Scene();scene.background=new THREE.Color(0xb7a18a);scene.fog=new THREE.FogExp2(0xb7a18a,.0022);',
-  'scene sky and distance fog'
+// Tune the actual default misty-dusk preset used by the imported game.
+engine = replaceExactlyOnce(
+  engine,
+  `  misty_dusk: {
+    fogColor: 0x4e5658,
+    fogDensity: 0.0115,
+    skyTop: 0x333c42,
+    skyMid: 0x525c61,
+    skyHorizon: 0x7c8384,
+    cloudLight: 0x8e9698,
+    cloudDark: 0x2d3338,
+    keyColor: 0xdce2e6,
+    keyIntensity: 1.55,
+    hemiSky: 0x8c969c,
+    hemiGround: 0x272822,
+    hemiIntensity: 1.05,
+    exposure: 1.08,
+    wind: 0.9,
+    rain: 0.0,
+  },`,
+  `  misty_dusk: {
+    fogColor: 0x77776c,
+    fogDensity: 0.0052,
+    skyTop: 0x626d73,
+    skyMid: 0x92958b,
+    skyHorizon: 0xc49a78,
+    cloudLight: 0xa99b87,
+    cloudDark: 0x59615e,
+    keyColor: 0xffc18b,
+    keyIntensity: 1.42,
+    hemiSky: 0xb6a38b,
+    hemiGround: 0x3b3b2e,
+    hemiIntensity: 1.08,
+    exposure: 1.08,
+    wind: 0.9,
+    rain: 0.0,
+  },`,
+  'default misty-dusk lighting and distance fog'
 );
 
-replaceExactlyOnce(
-  'scene.add(new THREE.HemisphereLight(0xbac9c2,0x1b211b,1.25));const moon=new THREE.DirectionalLight(0xd8e0dc,1.35);moon.position.set(-65,100,40);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);',
-  'scene.add(new THREE.HemisphereLight(0xd8c3a2,0x4b503c,1.35));const eveningSun=new THREE.DirectionalLight(0xffc18b,1.75);eveningSun.position.set(-65,70,40);eveningSun.castShadow=true;eveningSun.shadow.mapSize.set(1024,1024);scene.add(eveningSun);',
-  'moon lighting'
+nature = replaceExactlyOnce(
+  nature,
+  `      uTopColor: { value: new THREE.Color(0x333c42) },
+      uMidColor: { value: new THREE.Color(0x525d62) },
+      uHorizonColor: { value: new THREE.Color(0x7c8484) },
+      uCloudColor: { value: new THREE.Color(0x8e9698) },
+      uCloudDark: { value: new THREE.Color(0x2e353a) },`,
+  `      uTopColor: { value: new THREE.Color(0x626d73) },
+      uMidColor: { value: new THREE.Color(0x92958b) },
+      uHorizonColor: { value: new THREE.Color(0xc49a78) },
+      uCloudColor: { value: new THREE.Color(0xa99b87) },
+      uCloudDark: { value: new THREE.Color(0x59615e) },`,
+  'procedural sky gradient and cloud palette'
 );
 
-replaceExactlyOnce(
-  'const groundMat=mat(0x30372c),mud=mat(0x242820),stone=mat(0x555950),bark=mat(0x282b25),leaf=mat(0x17271f),leaf2=mat(0x26382b),roof=mat(0x252925),brick=mat(0x383b35),bone=mat(0xb4ad91),waterMat=',
-  'const groundMat=mat(0x48503a),mud=mat(0x514334),stone=mat(0x6a695d),bark=mat(0x493b2d),leaf=mat(0x354c32),leaf2=mat(0x50603a),roof=mat(0x45463c),brick=mat(0x595044),bone=mat(0xb4ad91),waterMat=',
-  'dark environment material palette'
+nature = replaceExactlyOnce(
+  nature,
+  `  const fogMat = new THREE.MeshBasicMaterial({
+    map: tex.fogCloudMap,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    color: 0x9aa2a4,
+  });`,
+  `  const fogMat = new THREE.MeshBasicMaterial({
+    map: tex.fogCloudMap,
+    transparent: true,
+    opacity: 0.045,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    color: 0x77776c,
+  });`,
+  'pale low-ground mist material'
 );
 
-replaceExactlyOnce(
-  '// low drifting fog layers\nconst fogMat=new THREE.MeshBasicMaterial({color:0xc1cbc5,transparent:true,opacity:.075,depthWrite:false});\nfor(let i=0;i<8;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(70,12),fogMat);f.rotation.x=-Math.PI/2;f.position.set((rnd()-.5)*220,.6+rnd()*2,(rnd()-.5)*220);scene.add(f)}\n',
-  '// Removed the eight pale ground-level fog planes that washed out the scene.\n',
-  'white drifting fog planes'
-);
-
-replaceExactlyOnce(
-  '#fade{position:fixed;inset:0;background:radial-gradient(ellipse,transparent 30%,#000b 100%);pointer-events:none}',
-  '#fade{display:none}',
-  'dark night vignette'
-);
-
-if (html.includes('fogMat') || html.includes('new THREE.FogExp2(0x788a83,.009)') || html.includes('const moon=new THREE.DirectionalLight')) {
-  throw new Error('Old night/fog settings remain after the atmosphere patch.');
+if (engine.includes('fogDensity: 0.0115') || nature.includes('opacity: 0.24')) {
+  throw new Error('Old heavy dusk fog settings remain after the source patch.');
 }
-writeFileSync(path, html);
-console.log('Reserve atmosphere updated: warm natural evening, softer distance haze, no pale ground fog planes or night vignette.');
+
+writeFileSync(enginePath, engine);
+writeFileSync(naturePath, nature);
+console.log('Reserve atmosphere source patched: warm natural dusk, visible horizon, reduced distance fog and 81% less ground-mist opacity; original procedural sky retained, no HDR dome added.');
