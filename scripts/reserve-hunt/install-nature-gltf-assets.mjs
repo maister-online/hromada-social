@@ -168,7 +168,7 @@ for (const name of [
   const gltf = JSON.parse(readFileSync(modelPath, 'utf8'));
   for (const image of gltf.images ?? []) {
     if (typeof image.uri === 'string' && image.uri.toLowerCase().endsWith('.jpg')) {
-      image.uri = image.uri.replace(/\\.jpg$/i, '.webp');
+      image.uri = image.uri.replace(/\.jpg$/i, '.webp');
     }
   }
   writeFileSync(modelPath, JSON.stringify(gltf, null, 2));
