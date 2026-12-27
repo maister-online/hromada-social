@@ -168,12 +168,11 @@ jobs:
           gzip -dc "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-crossbow-shot.mjs.gz" | node
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/shift-crossbow-left.mjs"
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/improve-crossbow-bolt.mjs"
-          # Keep the reserve's original sky from the supplied source archive; do not inject the experimental HDR dome.
+          # Keep the archive's original procedural sky; patch its real TypeScript sources before building.
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" .
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
-          # Restore natural warm evening light and remove the pale artificial fog layers.
-          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" dist/index.html
           test -s dist/index.html
           # Publish only the built game, retaining the crossbow model supplied
           # separately in the repository; the rest of the main game is untouched.
