@@ -173,6 +173,8 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/improve-crossbow-bolt.mjs"
           # Patch only the actual Rivne Reserve source terrain; preserve its heightfield and all world objects.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-brown-mud-ground.mjs" .
+          echo '=== TREE MATERIAL SOURCE DIAGNOSTICS ==='
+          grep -n -C 10 -Ei 'tree|trunk|bark|wood|foliage|leaf|MeshStandardMaterial|MeshLambertMaterial' src/game/natureBuilder.ts | head -520 || true
           # Keep the archive's original procedural sky; patch its real TypeScript sources before building.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/adjust-evening-atmosphere.mjs" .
           # Restore the Reserve title screen, near-night preset and mobile touch HUD.
