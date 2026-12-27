@@ -32,11 +32,11 @@ nature = replaceExactlyOnce(
   // Normalize the old dark vertex palette to a subtle neutral tint so it does
   // not multiply the new albedo into near-black; path/shore/rock variation remains.
   for (let i = 0; i < posAttr.count; i++) {
-    const tint = THREE.MathUtils.clamp(0.78 + new THREE.Color(
-      colors[i * 3],
-      colors[i * 3 + 1],
-      colors[i * 3 + 2],
-    ).getLuminance() * 0.9, 0.78, 1.0);
+    const luminance =
+      colors[i * 3] * 0.2126 +
+      colors[i * 3 + 1] * 0.7152 +
+      colors[i * 3 + 2] * 0.0722;
+    const tint = THREE.MathUtils.clamp(0.78 + luminance * 0.9, 0.78, 1.0);
     colors[i * 3] = tint;
     colors[i * 3 + 1] = tint;
     colors[i * 3 + 2] = tint;
