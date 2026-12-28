@@ -369,7 +369,7 @@ jobs:
           # Keep the tracked standalone scene page before cleanup removes it.
           # The ZIP build output does not contain the latest zombie integration.
           cp "$reserve/index.html" /tmp/reserve-hunt-index-with-zombies.html
-          find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'zombie.glb' ! -path "$reserve/zombies" ! -name 'three.module.js' ! -name 'three.core.js' -exec rm -rf {} +
+          find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'zombie.glb' ! -path "$reserve/zombies" ! -name 'three.module.js' ! -name 'three.core.js' ! -name 'brown_mud_leaves_01_1k.gltf' ! -name 'brown_mud_leaves_01.bin' ! -path "$reserve/textures" ! -path "$reserve/brick-assets" -exec rm -rf {} +
           cp -a dist/. "$reserve/"
           cp /tmp/reserve-hunt-index-with-zombies.html "$reserve/index.html"
           # Publish a standalone interactive viewer for the exact supplied hunter GLB.
@@ -448,6 +448,16 @@ jobs:
             'three.core.js',
             'three-addons/loaders/GLTFLoader.js',
             'three-addons/utils/SkeletonUtils.js',
+            'brown_mud_leaves_01_1k.gltf',
+            'brown_mud_leaves_01.bin',
+            'textures/brown_mud_leaves_01_diff_1k.jpg',
+            'textures/brown_mud_leaves_01_nor_gl_1k.jpg',
+            'textures/brown_mud_leaves_01_arm_1k.jpg',
+            'brick-assets/broken_brick_wall_1k.gltf',
+            'brick-assets/broken_brick_wall.bin',
+            'brick-assets/textures/broken_brick_wall_diff_1k.jpg',
+            'brick-assets/textures/broken_brick_wall_nor_gl_1k.jpg',
+            'brick-assets/textures/broken_brick_wall_arm_1k.jpg',
             'zombies/zombie.glb',
           ];
           for (const relative of requiredFiles) {
