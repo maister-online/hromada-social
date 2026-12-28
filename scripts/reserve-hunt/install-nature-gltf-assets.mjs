@@ -85,15 +85,16 @@ const patch = `
       asset.url,
       (gltf) => {
         const template = gltf.scene;
+        const isGrass = asset.url.includes('grass_medium_02_1k');
         template.traverse((object) => {
           if ((object as THREE.Mesh).isMesh) {
             const mesh = object as THREE.Mesh;
-            mesh.castShadow = castShadows;
-            mesh.receiveShadow = true;
+            // Grass is decorative: avoid rendering a separate shadow for every clump.
+            mesh.castShadow = isGrass ? false : castShadows;
+            mesh.receiveShadow = !isGrass;
             mesh.frustumCulled = true;
           }
         });
-        const isGrass = asset.url.includes('grass_medium_02_1k');
         const grassVariants = isGrass ? template.children : [];
         if (isGrass && grassVariants.length !== 5) {
           throw new Error('Expected all five original grass variants, found ' + grassVariants.length);
@@ -101,9 +102,9 @@ const patch = `
         // Scatter many individual clumps, cycling through the five distinct meshes
         // supplied in the original GLTF instead of repeating the whole five-clump row.
         const grassScatter = isGrass
-          ? Array.from({ length: 120 }, (_, index) => {
+          ? Array.from({ length: 48 }, (_, index) => {
               const angle = index * 2.399963229728653;
-              const radius = 22 + Math.sqrt((index + 0.5) / 120) * 32;
+              const radius = 22 + Math.sqrt((index + 0.5) / 48) * 32;
               return {
                 x: Math.cos(angle) * radius,
                 z: Math.sin(angle) * radius,
@@ -132,13 +133,6 @@ const patch = `
 `;
 source = source.slice(0, at) + patch + source.slice(at);
 
-// Increase the existing mixed pine/oak forest population without changing its
-// validated terrain sampling, spacing rules, or collision generation.
-const treeLimit = 'treePositions.length < 235';
-if (!source.includes(treeLimit)) {
-  throw new Error('Could not locate the existing forest density limit.');
-}
-source = source.replace(treeLimit, 'treePositions.length < 300');
 writeFileSync(file, source);
 
 // Remove only the two old smooth-procedural boulders placed in front of the manor.
@@ -173,4 +167,4 @@ for (const name of [
   }
   writeFileSync(modelPath, JSON.stringify(gltf, null, 2));
 }
-console.log('Installed original GLTF nature assets, increased grass/log density, moved boulders away from buildings, and removed the two old manor-front boulders.');
+console.log('Installed original GLTF nature assets with mobile-friendly grass density and shadows, moved boulders away from buildings, and removed the two old manor-front boulders.');
