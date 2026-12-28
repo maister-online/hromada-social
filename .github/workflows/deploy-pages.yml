@@ -147,12 +147,12 @@ jobs:
           test -s "$archive"
           echo '=== SKELETON ZIP FILE LIST ==='
           unzip -Z1 "$archive" | tee /tmp/skeleton-archive-files.txt
-          if grep -Eq '(^/|(^|/)\\.\\.(/|$))' /tmp/skeleton-archive-files.txt; then echo 'Unsafe archive path detected'; exit 1; fi
+          if grep -Eq '(^/|(^|/)\.\.(/|$))' /tmp/skeleton-archive-files.txt; then echo 'Unsafe archive path detected'; exit 1; fi
           rm -rf /tmp/skeleton-archive-inspect
           mkdir -p /tmp/skeleton-archive-inspect
           unzip -q "$archive" -d /tmp/skeleton-archive-inspect
           echo '=== EXTRACTED FILES / SIZES ==='
-          find /tmp/skeleton-archive-inspect -type f -printf '%P %s bytes\\n' | sort
+          find /tmp/skeleton-archive-inspect -type f -printf '%P %s bytes\n' | sort
           echo '=== MODEL RIG / ANIMATION INSPECTION ==='
           node --input-type=module <<'NODE'
           import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -161,13 +161,13 @@ jobs:
           const files=[];
           function walk(dir){for(const n of readdirSync(dir)){const p=join(dir,n);if(statSync(p).isDirectory())walk(p);else files.push(p);}}
           walk(root);
-          const models=files.filter(p=>/\\.(glb|gltf|fbx|obj|dae|blend)$/i.test(p));
+          const models=files.filter(p=>/\.(glb|gltf|fbx|obj|dae|blend)$/i.test(p));
           console.log('MODEL_COUNT',models.length);
           for(const path of models){
             console.log('MODEL',relative(root,path),'BYTES',statSync(path).size);
-            if(/\\.glb$/i.test(path)){
+            if(/\.glb$/i.test(path)){
               const b=readFileSync(path);
-              if(b.toString('ascii',0,4)!=='glTF'){console.log('INVALID_GL B_HEADER');continue;}
+              if(b.toString('ascii',0,4)!=='glTF'){console.log('INVALID_GLB_HEADER');continue;}
               let off=12,j=null;
               while(off+8<=b.length){const len=b.readUInt32LE(off),type=b.readUInt32LE(off+4);off+=8;if(type===0x4e4f534a){j=JSON.parse(b.toString('utf8',off,off+len).trim());break;}off+=len;}
               if(!j){console.log('NO_GLTF_JSON');continue;}
@@ -176,7 +176,7 @@ jobs:
               console.log('SKINS',JSON.stringify(skins.map(s=>({name:s.name??null,joints:(s.joints??[]).map(i=>nodes[i]?.name??i),skeleton:s.skeleton??null}))));
               console.log('ANIMATIONS',JSON.stringify(anims.map(a=>({name:a.name??null,samplers:(a.samplers??[]).length,channels:(a.channels??[]).map(c=>({node:nodes[c.target?.node]?.name??c.target?.node,path:c.target?.path}))}))));
               console.log('NAMED_NODES',JSON.stringify(nodes.map((n,i)=>({i,name:n.name,mesh:n.mesh,skin:n.skin,children:n.children})).filter(n=>n.name)));
-            } else if(/\\.gltf$/i.test(path)) {
+            } else if(/\.gltf$/i.test(path)) {
               const j=JSON.parse(readFileSync(path,'utf8'));const nodes=j.nodes??[];
               console.log('GLTF_COUNTS',JSON.stringify({nodes:nodes.length,meshes:(j.meshes??[]).length,skins:(j.skins??[]).length,animations:(j.animations??[]).length}));
               console.log('GLTF_SKINS',JSON.stringify((j.skins??[]).map(s=>({name:s.name??null,joints:(s.joints??[]).map(i=>nodes[i]?.name??i)}))));
