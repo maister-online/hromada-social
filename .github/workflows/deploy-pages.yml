@@ -446,7 +446,7 @@ jobs:
           const requiredFiles = [
             'three.module.js',
             'three.core.js',
-            'three-addons/GLTFLoader.js',
+            'three-addons/loaders/GLTFLoader.js',
             'three-addons/utils/SkeletonUtils.js',
             'zombies/zombie.glb',
           ];
