@@ -353,6 +353,13 @@ jobs:
           npm run lint
           npm run build -- --base=./
           test -s dist/index.html
+          # Verify the final mobile bundle, not only the TypeScript before minification.
+          bundle=$(find dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)
+          test -n "$bundle"
+          grep -q 'multiplyScalar(28)' "$bundle"
+          grep -q 'reserve-crossbow-ready' "$bundle"
+          grep -q 'Рух персонажа — торкнися будь-де на екрані' "$bundle"
+          grep -Eq 'velocity: [A-Za-z_$][A-Za-z0-9_$]*\.clone\(\)\.multiplyScalar\(28\)' src/game/engine.ts
           # Publish only the built game, retaining the crossbow model supplied
           # separately in the repository; the rest of the main game is untouched.
           reserve="$GITHUB_WORKSPACE/public/assets/reserve-hunt"
