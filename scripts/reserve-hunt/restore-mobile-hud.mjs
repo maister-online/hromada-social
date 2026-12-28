@@ -5,7 +5,7 @@ const root = process.argv[2] ?? '.';
 const enginePath = join(root, 'src/game/engine.ts');
 const htmlPath = join(root, 'index.html');
 let reserveHtml = readFileSync(htmlPath, 'utf8');
-reserveHtml = reserveHtml.replace(/Заборонена пуща/gi, 'Заповідник «Рівненський»').replace(/ЗАПОВІДНИК\s*[·—-]\s*ЗАБОРОНЕНА ПУЩА/gi, 'ЗАПОВІДНИНИК · РІВНЕНСЬКИЙ');
+reserveHtml = reserveHtml.replace(/Заборонена пуща/gi, 'Заповідник «Рівненський»').replace(/ЗАПОВІДНИК\s*[·—-]\s*ЗАБОРОНЕНА ПУЩА/gi, 'ЗАПОВІДНИК · РІВНЕНСЬКИЙ');
 writeFileSync(htmlPath, reserveHtml);
 let engine = readFileSync(enginePath, 'utf8');
 
