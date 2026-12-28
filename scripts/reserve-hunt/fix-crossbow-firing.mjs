@@ -21,8 +21,15 @@ weapon = replaceOnce(
 writeFileSync(weaponPath, weapon);
 
 let engine = readFileSync(enginePath, 'utf8');
-engine = replaceOnce(engine, '  const MAG_SIZE = 5;', '  const MAG_SIZE = 1;', 'single-bolt crossbow magazine');
-engine = replaceOnce(engine, '        ammo += take;\n        reserveAmmo -= take;', '        ammo += take;\n        reserveAmmo -= take;\n        if (rifle.boltArrow) rifle.boltArrow.visible = true;', 'restore mounted bolt after automatic reload');
+if (engine.includes('  const MAG_SIZE = 5;')) {
+  engine = replaceOnce(engine, '  const MAG_SIZE = 5;', '  const MAG_SIZE = 1;', 'single-bolt crossbow magazine');
+} else if (!engine.includes('  const MAG_SIZE = 1;')) {
+  throw new Error('Crossbow magazine size is neither the expected default nor the one-bolt setting.');
+}
+const reloadAmmoAnchor = '        ammo += take;\\n        reserveAmmo -= take;';
+if (engine.includes(reloadAmmoAnchor) && !engine.includes('if (rifle.boltArrow) rifle.boltArrow.visible = true;')) {
+  engine = replaceOnce(engine, reloadAmmoAnchor, reloadAmmoAnchor + '\\n        if (rifle.boltArrow) rifle.boltArrow.visible = true;', 'restore mounted bolt after automatic reload');
+}
 engine = replaceOnce(
   engine,
   '  const crossbowProjectiles: CrossbowProjectile[] = [];',
