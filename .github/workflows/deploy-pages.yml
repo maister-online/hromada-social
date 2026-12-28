@@ -238,6 +238,8 @@ jobs:
           cp /tmp/rough-wood-package/textures/rough_wood_nor_gl_1k.jpg public/rough_wood_nor_gl_1k.jpg
           cp /tmp/rough-wood-package/textures/rough_wood_rough_1k.jpg public/rough_wood_rough_1k.jpg
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-rough-wood.mjs" .
+          # Replace the four crucified oak trees with monumental crosses using Rough Wood PBR.
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/replace-crucified-grove-with-wood-crosses.mjs" .
           # Apply brick PBR only to the existing village cottage masonry walls; preserve stone manor and all other structures.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-broken-brick-walls.mjs" .
           # Apply the supplied Rock Wall 10 PBR material to masonry surfaces only.
@@ -367,7 +369,10 @@ jobs:
           # supplied crossbow GLB and the shared Three.js runtime files.
           find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'three.module.js' ! -name 'three.core.js' -exec rm -rf {} +
           cp -a dist/. "$reserve/"
+          # Publish a standalone interactive viewer for the exact supplied hunter GLB.
+          cp "$GITHUB_WORKSPACE/scripts/reserve-hunt/hunter-preview.html" "$reserve/hunter-preview.html"
           test -s "$reserve/index.html"
+          test -s "$reserve/hunter-preview.html"
           test -s "$reserve/crossbow_ue5_photo.glb"
           echo 'Reserve Hunt standalone build ready:'
           du -sh "$reserve"
@@ -388,6 +393,9 @@ jobs:
       - name: Verify Reserve Hunt crossbow and projectile in Pages output
         run: |
           test -s dist/assets/reserve-hunt/index.html
+          test -s dist/assets/reserve-hunt/hunter-preview.html
+          test -s dist/assets/treasure_hunter_rigged.glb
+          grep -q "../treasure_hunter_rigged.glb" dist/assets/reserve-hunt/hunter-preview.html
           test -s dist/assets/reserve-hunt/crossbow_ue5_photo.glb
           test -s dist/assets/reserve-hunt/brown_mud_leaves_01_diff_1k.jpg
           test -s dist/assets/reserve-hunt/brown_mud_leaves_01_nor_gl_1k.jpg
