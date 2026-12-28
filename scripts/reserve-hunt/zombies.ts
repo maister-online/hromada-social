@@ -27,7 +27,7 @@ export class ZombieSystem {
   private readonly _direction = new THREE.Vector3();
 
   constructor(private readonly scene: THREE.Scene, private readonly colliders: ColliderBox[]) {
-    const modelUrl = new URL('../zombies/zombie.glb', import.meta.url).href;
+    const modelUrl = new URL('./zombies/zombie.glb', document.baseURI).href;
     this.loader.load(modelUrl, (gltf) => {
       const model = gltf.scene;
       const bounds = new THREE.Box3().setFromObject(model);
