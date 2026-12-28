@@ -138,10 +138,16 @@ self.addEventListener('install', (event) => {
           }),
         );
       } else {
-        console.warn('Reserve offline pack is incomplete:', cachedFiles, '/', manifest.files.length);
+        const incompleteError = new Error('Reserve offline pack is incomplete: ' + cachedFiles + '/' + manifest.files.length + ' files.');
+        console.warn(incompleteError.message);
+        // Do not activate a partial update over a working offline pack. The
+        // previous worker and its complete cache remain available for retry.
+        if (self.registration.active) throw incompleteError;
       }
     } catch (error) {
       console.warn('Reserve offline pre-cache skipped; assets will cache on demand:', error);
+      // On updates, keep the previous active worker/cache if the new pack fails.
+      if (self.registration.active) throw error;
     }
 
     // Deliberately do not call skipWaiting(): an update must not replace the
@@ -336,7 +342,6 @@ self.addEventListener('fetch', (event) => {
       // behaves like least-recently-used. The Reserve pack has its own manifest.
       if (!isReserveAsset) {
         event.waitUntil((async () => {
-          await cache.delete(cacheKey);
           await cache.put(cacheKey, cached.clone());
         })().catch(() => undefined));
       }

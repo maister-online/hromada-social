@@ -41,7 +41,7 @@ engine = replaceOnce(
 );
 
 // Keep the projectile slow enough to remain visible on a phone and nearly flat toward the sight.
-const speedPattern = /(velocity:\s*[^,\n]*?\.multiplyScalar\()\s*[\d.]+(\s*\))/;
+const speedPattern = /(velocity:\s*[A-Za-z_$][\w$]*\.clone\(\)\.multiplyScalar\()\s*[^)]+(\s*\))/;
 const speedMatch = engine.match(speedPattern);
 if (!speedMatch) {
   const candidates = engine.split('\n').filter((line) => /velocity:/.test(line) && /multiplyScalar/.test(line));
