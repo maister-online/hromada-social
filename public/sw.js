@@ -87,7 +87,8 @@ self.addEventListener('install', (event) => {
       for (let offset = 0; offset < manifest.files.length; offset += 4) {
         const batch = manifest.files.slice(offset, offset + 4);
         const results = await Promise.allSettled(batch.map(async (file) => {
-          if (typeof file.url !== 'string' || !Number.isFinite(file.bytes) || file.bytes <= 0) {
+          if (typeof file.url !== 'string' || !Number.isFinite(file.bytes) || file.bytes <= 0
+            || typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(file.sha256)) {
             throw new Error('Invalid Reserve offline manifest entry');
           }
           const assetUrl = new URL(file.url, self.registration.scope);
@@ -97,7 +98,7 @@ self.addEventListener('install', (event) => {
           }
           const request = new Request(assetUrl.href);
           let response = await reserveCache.match(request, { ignoreSearch: true, ignoreVary: true });
-          if (response && await getAssetSize(response) !== file.bytes) {
+          if (response && (await getAssetSize(response) !== file.bytes || await getAssetSha256(response) !== file.sha256)) {
             await reserveCache.delete(request);
             response = undefined;
           }
@@ -105,7 +106,8 @@ self.addEventListener('install', (event) => {
             for (const previousName of previousReserveCaches) {
               const previousCache = await caches.open(previousName);
               const previousResponse = await previousCache.match(request, { ignoreSearch: true, ignoreVary: true });
-              if (!previousResponse || await getAssetSize(previousResponse) !== file.bytes) continue;
+              if (!previousResponse || await getAssetSize(previousResponse) !== file.bytes
+                || await getAssetSha256(previousResponse) !== file.sha256) continue;
               response = previousResponse;
               await reserveCache.put(request, previousResponse.clone());
               break;
@@ -114,6 +116,9 @@ self.addEventListener('install', (event) => {
           if (!response) {
             response = await fetch(assetUrl.href, { cache: 'no-store' });
             if (!response.ok || response.type === 'opaque') throw new Error('Could not download ' + file.url);
+            if (await getAssetSize(response) !== file.bytes || await getAssetSha256(response) !== file.sha256) {
+              throw new Error('Reserve asset failed size/hash verification: ' + file.url);
+            }
             await reserveCache.put(request, response.clone());
           }
           return file.bytes;
@@ -215,6 +220,12 @@ async function getAssetSize(response) {
   } catch {
     return 0;
   }
+}
+
+async function getAssetSha256(response) {
+  const bytes = await response.clone().arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
 }
 
 async function rememberAsset(request, response) {
