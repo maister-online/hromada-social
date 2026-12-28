@@ -182,6 +182,10 @@ jobs:
               console.log('GLTF_COUNTS',JSON.stringify({nodes:nodes.length,meshes:(j.meshes??[]).length,skins:(j.skins??[]).length,animations:(j.animations??[]).length}));
               console.log('GLTF_SKINS',JSON.stringify((j.skins??[]).map(s=>({name:s.name??null,joints:(s.joints??[]).map(i=>nodes[i]?.name??i)}))));
               console.log('GLTF_ANIMATIONS',JSON.stringify((j.animations??[]).map(a=>({name:a.name??null,channels:(a.channels??[]).map(c=>({node:nodes[c.target?.node]?.name??c.target?.node,path:c.target?.path}))}))));
+              console.log('GLTF_NODES',JSON.stringify(nodes.map((n,i)=>({i,name:n.name??null,mesh:n.mesh??null,children:n.children??[]}))));
+              console.log('GLTF_MESHES',JSON.stringify((j.meshes??[]).map((m,i)=>({i,name:m.name??null,primitives:(m.primitives??[]).length,weights:m.weights??null}))));
+              console.log('GLTF_MATERIALS',JSON.stringify((j.materials??[]).map((m,i)=>({i,name:m.name??null,pbr:m.pbrMetallicRoughness??null}))));
+              console.log('GLTF_ACCESSORS',JSON.stringify((j.accessors??[]).map((a,i)=>({i,type:a.type,count:a.count,min:a.min,max:a.max,componentType:a.componentType}))));
             }
           }
           NODE
@@ -432,6 +436,15 @@ jobs:
           sed -n '1,260p' src/game/weaponViewmodel.ts
           echo '=== WEAPON ASSET REFERENCES ==='
           grep -RniE 'GLTFLoader|crossbow|weaponViewmodel|createWeaponViewmodel' src/game src/components | head -120
+      - name: Upload Reserve Hunt source for enemy integration analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: reserve-hunt-source-inspection
+          path: |
+            /tmp/reserve-hunt-import/src/
+            /tmp/reserve-hunt-import/package.json
+            /tmp/reserve-hunt-import/index.html
+          if-no-files-found: error
       - name: Copy Three.js runtime for offline reserve scene
         run: |
           mkdir -p public/assets/reserve-hunt
