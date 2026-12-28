@@ -51,31 +51,21 @@ engine = replaceOnce(
   "    fireButton.addEventListener('pointerdown', (event) => { event.preventDefault(); event.stopPropagation(); if (state === 'playing') { audio.unlock(); triggerFire(); } });",
   'mobile fire pointer handler'
 );
-// Find the real arrow-spawn function installed immediately after triggerFire.
-// Do not accept a build that only plays a sound and flashes the crossbow.
-const projectileHelper = engine.match(/const\s+([A-Za-z_$][\w$]*)\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,1800}const template = rifle\.projectileTemplate \?\? fallbackCrossbowBolt;/);
-if (!projectileHelper) throw new Error('Physical crossbow projectile helper was not found; refusing a sound-only firing build.');
-const projectileHelperName = projectileHelper[1];
-const fireStart = engine.indexOf('  const triggerFire = () => {');
-const fireEnd = engine.indexOf('\n  };', fireStart);
-if (fireStart < 0 || fireEnd < 0) throw new Error('Could not isolate triggerFire for projectile wiring.');
-let fireBody = engine.slice(fireStart, fireEnd);
-if (!fireBody.includes(projectileHelperName + '();')) {
-  const ammoAnchor = '    ammo--;';
-  if (fireBody.split(ammoAnchor).length - 1 !== 1) throw new Error('Expected one ammo decrement inside triggerFire.');
-  fireBody = fireBody.replace(ammoAnchor, ammoAnchor + '\n    ' + projectileHelperName + '();');
-  engine = engine.slice(0, fireStart) + fireBody + engine.slice(fireEnd);
-}
-// The crossbow carries one loaded arrow. Reload the next arrow automatically after spawning this one.
+// The installer replaces triggerFire itself with the full physical Bolt_Arrow spawn,
+// swept-collision and projectile-physics flow. Start the next one-arrow reload after that shot.
 const reloadFireStart = engine.indexOf('  const triggerFire = () => {');
 const reloadFireEnd = engine.indexOf('\n  };', reloadFireStart);
+if (reloadFireStart < 0 || reloadFireEnd < 0) throw new Error('Could not isolate the complete crossbow triggerFire function.');
 const reloadFireBody = engine.slice(reloadFireStart, reloadFireEnd);
+if (!reloadFireBody.includes('crossbowProjectiles.push({') || !reloadFireBody.includes('projectileMesh')) {
+  throw new Error('triggerFire does not create a physical arrow; refusing to build a sound-only crossbow.');
+}
 if (!reloadFireBody.includes('Automatically load the next arrow')) {
-  engine = engine.slice(0, reloadFireEnd) + '\n    ammo = 0;\n    triggerReload(); // Automatically load the next arrow after every shot.' + engine.slice(reloadFireEnd);
+  engine = engine.slice(0, reloadFireEnd) + '\n    triggerReload(); // Automatically load the next arrow after every shot.' + engine.slice(reloadFireEnd);
 }
 
 if (!engine.includes("fireButton.addEventListener('pointerdown'") ||
-    !engine.includes(projectileHelperName + '();') ||
+    !engine.includes('crossbowProjectiles.push({') ||
     !engine.includes('Automatically load the next arrow') ||
     !engine.includes("reserve-crossbow-ready") ||
     !engine.includes('fallbackCrossbowBolt') ||
