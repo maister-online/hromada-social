@@ -435,6 +435,39 @@ jobs:
         run: |
           rm -f 'dist/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
           test ! -e 'dist/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
+      - name: Build Reserve Hunt offline asset manifest
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdirSync, statSync, writeFileSync } from 'node:fs';
+          import { join, relative, sep } from 'node:path';
+          const root = 'dist/assets/reserve-hunt';
+          const maxBytes = 48 * 1024 * 1024;
+          const files = [];
+          function walk(dir) {
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+              const path = join(dir, entry.name);
+              if (entry.isDirectory()) walk(path);
+              else if (entry.isFile() && entry.name !== 'offline-manifest.json' && entry.name !== 'index.html') {
+                files.push({
+                  url: 'assets/reserve-hunt/' + relative(root, path).split(sep).join('/'),
+                  bytes: statSync(path).size,
+                });
+              }
+            }
+          }
+          walk(root);
+          const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0);
+          if (!files.length) throw new Error('Reserve offline pack is empty');
+          if (totalBytes > maxBytes) {
+            throw new Error('Reserve offline pack is too large: ' + totalBytes + ' bytes; limit is ' + maxBytes);
+          }
+          writeFileSync(join(root, 'offline-manifest.json'), JSON.stringify({
+            version: 1,
+            totalBytes,
+            files,
+          }));
+          console.log('Reserve offline pack manifest:', files.length, 'files,', totalBytes, 'bytes');
+          NODE
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
