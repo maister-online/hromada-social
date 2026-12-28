@@ -21,7 +21,7 @@ engine = replaceExactlyOnce(
 
 // Replace the fixed joystick hit area with first-finger movement and second-finger camera look.
 const oldStart = engine.indexOf('    const resetJoystick = () => {');
-const oldEndMarker = "    joystick.addEventListener('lostpointercapture', resetJoystick);";
+const oldEndMarker = "joystick.addEventListener('lostpointercapture', resetJoystick);";
 const oldEnd = engine.indexOf(oldEndMarker, oldStart);
 if (oldStart < 0 || oldEnd < 0) throw new Error('Could not find the old fixed joystick handlers.');
 const newHandlers = [
