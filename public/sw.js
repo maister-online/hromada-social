@@ -295,7 +295,17 @@ self.addEventListener('fetch', (event) => {
           return fresh;
         }
         const cached = await cache.match(cacheKey);
-        if (cached) return cached;
+        if (cached) {
+      // Refresh insertion order on normal media hits so the 100-entry budget
+      // behaves like least-recently-used instead of evicting frequently used files.
+      if (!isReserveAsset) {
+        event.waitUntil((async () => {
+          await cache.delete(cacheKey);
+          await cache.put(cacheKey, cached.clone());
+        })().catch(() => undefined));
+      }
+      return cached;
+    }
         return fresh;
       } catch {
         const cached = await cache.match(cacheKey);

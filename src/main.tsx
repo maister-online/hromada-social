@@ -80,6 +80,16 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       updateViaCache: 'none',
     }).then(async (registration) => {
       activeRegistration = registration;
+      // Ask Chromium to protect the offline game cache from automatic storage-pressure eviction.
+      // This is best-effort: browsers may deny persistence, but normal caching still works.
+      try {
+        if (navigator.storage?.persist) {
+          const persistentStorage = await navigator.storage.persist();
+          console.info('Offline game storage persistence:', persistentStorage ? 'granted' : 'not granted');
+        }
+      } catch (error) {
+        console.warn('Offline storage persistence request failed:', error);
+      }
 
       // Check immediately, and explicitly ask the browser to compare the worker
       // script now instead of waiting for its next scheduled update check.
