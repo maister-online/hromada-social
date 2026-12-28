@@ -41,7 +41,7 @@ engine = replaceOnce(
 );
 
 // Keep the projectile slow enough to remain visible on a phone and nearly flat toward the sight.
-const speedPattern = /velocity:\\s*_projectileDirection\\.clone\\(\\)\\.multiplyScalar\\(\\s*72\\s*\\)/;
+const speedPattern = /velocity:\s*_projectileDirection\.clone\(\)\.multiplyScalar\(\s*72\s*\)/;
 if (!speedPattern.test(engine)) throw new Error('Expected 72 m/s crossbow projectile speed was not found.');
 engine = engine.replace(speedPattern, 'velocity: _projectileDirection.clone().multiplyScalar(34)');
 const gravityPattern = 'projectile.velocity.y -= 2 * dt;';
