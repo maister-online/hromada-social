@@ -53,7 +53,7 @@ engine = replaceOnce(
 );
 // Find the real arrow-spawn function installed immediately after triggerFire.
 // Do not accept a build that only plays a sound and flashes the crossbow.
-const projectileHelper = engine.match(/const\s+([A-Za-z_$][\w$]*)\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,300}const template = rifle\.projectileTemplate \?\? fallbackCrossbowBolt;/);
+const projectileHelper = engine.match(/const\s+([A-Za-z_$][\w$]*)\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,1800}const template = rifle\.projectileTemplate \?\? fallbackCrossbowBolt;/);
 if (!projectileHelper) throw new Error('Physical crossbow projectile helper was not found; refusing a sound-only firing build.');
 const projectileHelperName = projectileHelper[1];
 const fireStart = engine.indexOf('  const triggerFire = () => {');
