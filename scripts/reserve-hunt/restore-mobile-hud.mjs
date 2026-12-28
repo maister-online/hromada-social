@@ -22,9 +22,23 @@ function replaceExactlyOnce(source, from, to, label) {
 engine = replaceExactlyOnce(
   engine,
   '  moonlit_night: {\n    fogColor: 0x1c2228,\n    fogDensity: 0.018,\n    skyTop: 0x0b1015,\n    skyMid: 0x171f26,\n    skyHorizon: 0x262f36,\n    cloudLight: 0x38424a,\n    cloudDark: 0x0e1217,\n    keyColor: 0x9aa8b4,\n    keyIntensity: 0.95,\n    hemiSky: 0x4a5864,\n    hemiGround: 0x121412,\n    hemiIntensity: 0.72,\n    exposure: 1.12,\n    wind: 0.75,\n    rain: 0.0,\n  },',
-  '  moonlit_night: {\n    fogColor: 0x424447,\n    fogDensity: 0.009,\n    skyTop: 0x171c20,\n    skyMid: 0x30383b,\n    skyHorizon: 0x62645e,\n    cloudLight: 0x85877f,\n    cloudDark: 0x22272a,\n    keyColor: 0xc6cbd0,\n    keyIntensity: 0.82,\n    hemiSky: 0x87939a,\n    hemiGround: 0x292923,\n    hemiIntensity: 0.72,\n    exposure: 1.08,\n    wind: 0.75,\n    rain: 0.0,\n  },',
+  '  moonlit_night: {\n    fogColor: 0x424447,\n    fogDensity: 0.009,\n    skyTop: 0x171c20,\n    skyMid: 0x30383b,\n    skyHorizon: 0x62645e,\n    cloudLight: 0x85877f,\n    cloudDark: 0x22272a,\n    keyColor: 0xc6cbd0,\n    keyIntensity: 0.38,\n    hemiSky: 0x707a80,\n    hemiGround: 0x20201b,\n    hemiIntensity: 0.24,\n    exposure: 0.84,\n    wind: 0.75,\n    rain: 0.0,\n  },',
   'moonlit-night lighting preset'
 );
+// Reduce the fixed side fill and room-probe reflections as well as the weather lights.
+engine = replaceExactlyOnce(
+  engine,
+  '  const rimLight = new THREE.DirectionalLight(0x9ca4a8, 0.52);',
+  '  const rimLight = new THREE.DirectionalLight(0x9ca4a8, 0.12);',
+  'nighttime side fill light'
+);
+engine = replaceExactlyOnce(
+  engine,
+  '  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;',
+  '  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;\n  scene.environmentIntensity = 0.14; // Keep every PBR texture in subdued moonlight.',
+  'nighttime PBR environment intensity'
+);
+
 engine = replaceExactlyOnce(
   engine,
   "  let weather: WeatherMode = 'misty_dusk';",
@@ -159,7 +173,8 @@ engine = replaceExactlyOnce(
   'input listener insertion point'
 );
 
-if (!engine.includes("let weather: WeatherMode = 'moonlit_night';") ||
+if (!engine.includes('keyIntensity: 0.38') || !engine.includes('hemiIntensity: 0.24') || !engine.includes('exposure: 0.84') || !engine.includes('scene.environmentIntensity = 0.14') || !engine.includes('new THREE.DirectionalLight(0x9ca4a8, 0.12)') ||
+    !engine.includes("let weather: WeatherMode = 'moonlit_night';") ||
     !engine.includes("let state: GameState = 'title';") ||
     !engine.includes('data-reserve-touch-controls') ||
     !engine.includes('reserveHudObserver')) {
