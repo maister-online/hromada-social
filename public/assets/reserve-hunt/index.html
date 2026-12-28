@@ -201,7 +201,6 @@ function makeZombie(x,z,index){
 }
 makeZombie(-6,82,0);
 makeZombie(7,70,1);
-say('Небезпека поруч: у лісі два зомбі.');
 function damageZombie(z){
  if(!z?.visible||!z.userData.huntable||z.userData.hp<=0)return;
  z.userData.hp=Math.max(0,z.userData.hp-1);
@@ -219,6 +218,7 @@ function damageZombie(z){
 let gameElapsed=0;
 // hunter movement and interactions
 const keys={};let yaw=0,pitch=0,fireCooldown=0;const velocity=new THREE.Vector3();let touchMove={x:0,y:0};const notice=document.getElementById('notice');function say(s){notice.textContent=s;notice.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>notice.style.opacity=0,2300)}
+say('Небезпека поруч: у лісі два зомбі.');
 const ray=new THREE.Raycaster();const arrows=[];
 function makeArrow(){
  const visual=boltPrototype.clone(true);

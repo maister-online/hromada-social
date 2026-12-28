@@ -367,10 +367,11 @@ jobs:
           # Replace only the old reserve scene entry/assets. Preserve the ZIP,
           # supplied crossbow GLB and the shared Three.js runtime files.
           find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'zombie.glb' ! -path "$reserve/zombies" ! -name 'three.module.js' ! -name 'three.core.js' -exec rm -rf {} +
+          # Keep the tracked standalone scene page: the ZIP build output does not
+          # contain the latest zombie integration and would overwrite this page.
+          cp "$reserve/index.html" /tmp/reserve-hunt-index-with-zombies.html
           cp -a dist/. "$reserve/"
-          # Patch the real ZIP-built game output after compilation, so the zombie
-          # integration is not overwritten by the next Reserve Hunt build.
-          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-zombie-integration.mjs" "$reserve/index.html"
+          cp /tmp/reserve-hunt-index-with-zombies.html "$reserve/index.html"
           # Publish a standalone interactive viewer for the exact supplied hunter GLB.
           cp "$GITHUB_WORKSPACE/scripts/reserve-hunt/hunter-preview.html" "$reserve/hunter-preview.html"
           test -s "$reserve/index.html"
