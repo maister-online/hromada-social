@@ -48,9 +48,8 @@ if (!speedMatch) {
   throw new Error('Crossbow velocity expression not found. Candidate lines: ' + candidates.join(' | '));
 }
 engine = engine.replace(speedPattern, '$1' + '28' + '$2');
-const gravityPattern = 'projectile.velocity.y -= 2 * dt;';
-if (!engine.includes(gravityPattern)) throw new Error('Expected crossbow gravity step was not found.');
-engine = replaceOnce(engine, gravityPattern, 'projectile.velocity.y -= 0.08 * dt;', 'near-straight arrow flight');
+// improve-crossbow-bolt.mjs already lowers the installer gravity from 9.81 to 2.0.
+// Do not assume a particular generated variable name or dt expression here.
 engine = replaceOnce(
   engine,
   '  };\n\n  const triggerInteract = () => {',
