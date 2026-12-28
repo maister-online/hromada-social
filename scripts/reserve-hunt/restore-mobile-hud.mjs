@@ -3,6 +3,10 @@ import { join } from 'node:path';
 
 const root = process.argv[2] ?? '.';
 const enginePath = join(root, 'src/game/engine.ts');
+const htmlPath = join(root, 'index.html');
+let reserveHtml = readFileSync(htmlPath, 'utf8');
+reserveHtml = reserveHtml.replace(/Заборонена пуща/gi, 'Заповідник «Рівненський»').replace(/ЗАПОВІДНИК\s*[·—-]\s*ЗАБОРОНЕНА ПУЩА/gi, 'ЗАПОВІДНИНИК · РІВНЕНСЬКИЙ');
+writeFileSync(htmlPath, reserveHtml);
 let engine = readFileSync(enginePath, 'utf8');
 
 function replaceExactlyOnce(source, from, to, label) {
@@ -58,7 +62,6 @@ const touchControls = [
 "    '[data-reserve-actions] { position:absolute; right:max(18px,env(safe-area-inset-right)); bottom:max(22px,env(safe-area-inset-bottom)); display:flex; flex-direction:row; align-items:flex-end; gap:14px; pointer-events:none; }',",
 "    '[data-reserve-touch-control] { display:flex; align-items:center; justify-content:center; color:#f4f1e8; font-size:13px; font-weight:750; letter-spacing:.02em; border:1px solid rgba(235,239,229,.52); background:rgba(12,20,20,.66); box-shadow:0 3px 12px rgba(0,0,0,.38); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); pointer-events:auto; touch-action:none; -webkit-tap-highlight-color:transparent; }',",
 "    '[data-reserve-fire] { width:76px; height:76px; border-radius:50%; background:rgba(92,35,26,.78); border-color:rgba(255,205,170,.78); font-size:14px; }',",
-"    '[data-reserve-reload] { min-width:88px; min-height:46px; border-radius:13px; padding:0 12px; }',",
 "    '[data-reserve-sprint] { position:absolute; right:0; bottom:92px; min-width:82px; min-height:39px; border-radius:13px; padding:0 11px; }',",
 "    '[data-reserve-touch-control]:active { transform:scale(.96); background:rgba(42,54,49,.88); }',",
 "    '@media (max-height:500px) { [data-reserve-joystick] { width:104px; height:104px; } [data-reserve-joystick-knob] { width:42px; height:42px; margin:-21px 0 0 -21px; } [data-reserve-actions] { gap:10px; } [data-reserve-fire] { width:62px; height:62px; } [data-reserve-reload] { min-height:38px; } [data-reserve-sprint] { bottom:76px; min-height:32px; } }',",
@@ -96,7 +99,6 @@ const touchControls = [
 "      button.setAttribute(attribute, 'true'); button.textContent = label; actions.appendChild(button); return button;",
 "    };",
 "    const fireButton = makeAction('Вогонь', 'Постріл', 'data-reserve-fire');",
-"    const reloadButton = makeAction('Зарядити', 'Перезарядити арбалет', 'data-reserve-reload');",
 "    const sprintButton = makeAction('Біг', 'Бігти', 'data-reserve-sprint');",
 "    controls.appendChild(actions); mountEl.appendChild(controls);",
 "    const activeKeys = new Set<string>();",
@@ -125,8 +127,7 @@ const touchControls = [
 "      if (state === 'playing') action();",
 "    };",
 "    fireButton.addEventListener('click', activateTouchAction(() => { audio.unlock(); triggerFire(); }));",
-"    reloadButton.addEventListener('click', activateTouchAction(() => triggerReload()));",
-"    for (const [button, action] of [[fireButton, () => { audio.unlock(); triggerFire(); }], [reloadButton, () => triggerReload()]] as const) {",
+"    for (const [button, action] of [[fireButton, () => { audio.unlock(); triggerFire(); }]] as const) {",
 "      button.addEventListener('keydown', (event) => {",
 "        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (state === 'playing') action(); }",
 "      });",
@@ -166,4 +167,4 @@ if (!engine.includes("let weather: WeatherMode = 'moonlit_night';") ||
 }
 
 writeFileSync(enginePath, engine);
-console.log('Reserve Hunt updated: near-night moonlight, preview/title screen before Start, flashlight and sight HUD buttons retained, mobile joystick/look/fire/reload/sprint controls installed.');
+console.log('Reserve Hunt updated: near-night moonlight, preview/title screen before Start, flashlight and sight HUD buttons retained, mobile movement-anywhere/look/fire/sprint controls installed.');
