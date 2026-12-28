@@ -59,7 +59,7 @@ engine = replaceOnce(
 engine = replaceOnce(
   engine,
   "    fireButton.addEventListener('click', activateTouchAction(() => { audio.unlock(); triggerFire(); }));",
-  "    let lastFireInputAt = -Infinity;\n    const fireFromTouch = (event: Event) => { event.preventDefault(); event.stopPropagation(); const now = performance.now(); if (now - lastFireInputAt < 350) return; lastFireInputAt = now; if (state === 'playing') { audio.unlock(); triggerFire(); } };\n    // Android WebView compatibility: accept native touch, Pointer Events, and click, but count one tap once.\n    fireButton.addEventListener('touchstart', fireFromTouch, { passive: false });\n    fireButton.addEventListener('pointerdown', fireFromTouch);\n    fireButton.addEventListener('click', fireFromTouch);",
+  "    let lastFireInputAt = -Infinity;\n    const fireFromPointer = (event: PointerEvent) => { event.preventDefault(); event.stopPropagation(); const now = performance.now(); if (now - lastFireInputAt < 420) return; lastFireInputAt = now; if (state === 'playing') { audio.unlock(); triggerFire(); } };\n    // One native Pointer Event path for Android touch and desktop pen/mouse.\n    fireButton.addEventListener('pointerdown', fireFromPointer, { passive: false });\n    // Keyboard activation remains available; ignore the synthetic click after a pointer tap.\n    fireButton.addEventListener('click', (event: MouseEvent) => { event.preventDefault(); event.stopPropagation(); if (performance.now() - lastFireInputAt < 420) return; lastFireInputAt = performance.now(); if (state === 'playing') { audio.unlock(); triggerFire(); } });",
   'mobile fire pointer and click fallback handlers'
 );
 // The installer replaces triggerFire itself with the full physical Bolt_Arrow spawn,
