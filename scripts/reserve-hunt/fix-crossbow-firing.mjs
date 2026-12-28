@@ -59,7 +59,7 @@ engine = replaceOnce(
 engine = replaceOnce(
   engine,
   "    fireButton.addEventListener('click', activateTouchAction(() => { audio.unlock(); triggerFire(); }));",
-  "    let lastFirePointerAt = 0;\\n    fireButton.addEventListener('pointerdown', (event) => { event.preventDefault(); event.stopPropagation(); lastFirePointerAt = performance.now(); if (state === 'playing') { audio.unlock(); triggerFire(); } });\\n    // Some Android WebViews suppress pointerdown on custom controls; click is the reliable fallback.\\n    fireButton.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); if (performance.now() - lastFirePointerAt < 350) return; if (state === 'playing') { audio.unlock(); triggerFire(); } });",
+  "    let lastFirePointerAt = 0;\n    fireButton.addEventListener('pointerdown', (event) => { event.preventDefault(); event.stopPropagation(); lastFirePointerAt = performance.now(); if (state === 'playing') { audio.unlock(); triggerFire(); } });\n    // Some Android WebViews suppress pointerdown on custom controls; click is the reliable fallback.\n    fireButton.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); if (performance.now() - lastFirePointerAt < 350) return; if (state === 'playing') { audio.unlock(); triggerFire(); } });",
   'mobile fire pointer and click fallback handlers'
 );
 // The installer replaces triggerFire itself with the full physical Bolt_Arrow spawn,
