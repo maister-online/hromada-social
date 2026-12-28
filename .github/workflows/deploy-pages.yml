@@ -447,6 +447,13 @@ jobs:
           sed -n '1,260p' src/game/weaponViewmodel.ts
           echo '=== WEAPON ASSET REFERENCES ==='
           grep -RniE 'GLTFLoader|crossbow|weaponViewmodel|createWeaponViewmodel' src/game src/components | head -120
+      - name: Upload skeleton mesh geometry atlas
+        uses: actions/upload-artifact@v4
+        with:
+          name: skeleton-mesh-geometry-atlas
+          path: /tmp/skeleton-mesh-atlas.svg
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload Reserve Hunt source for enemy integration analysis
         uses: actions/upload-artifact@v4
         with:
