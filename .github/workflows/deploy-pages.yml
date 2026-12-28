@@ -454,7 +454,8 @@ jobs:
       - name: Build Reserve Hunt offline asset manifest
         run: |
           node --input-type=module <<'NODE'
-          import { readdirSync, statSync, writeFileSync } from 'node:fs';
+          import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
           import { join, relative, sep } from 'node:path';
           const root = 'dist/assets/reserve-hunt';
           const maxBytes = 48 * 1024 * 1024;
@@ -467,6 +468,7 @@ jobs:
                 files.push({
                   url: 'assets/reserve-hunt/' + relative(root, path).split(sep).join('/'),
                   bytes: statSync(path).size,
+                  sha256: createHash('sha256').update(readFileSync(path)).digest('hex'),
                 });
               }
             }
