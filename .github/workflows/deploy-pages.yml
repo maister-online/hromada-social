@@ -440,35 +440,68 @@ jobs:
           grep -R -q 'rough_wood_rough_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
       - name: Verify Reserve Hunt Three.js runtime and zombie model in Pages output
         run: |
-          reserve=dist/assets/reserve-hunt
-          test -s "$reserve/three.module.js"
-          test -s "$reserve/three.core.js"
-          test -s "$reserve/three-addons/GLTFLoader.js"
-          test -s "$reserve/three-addons/SkeletonUtils.js"
-          test -s "$reserve/zombies/zombie.glb"
-          grep -q "from './three.core.js'" "$reserve/three.module.js"
-          grep -q '"three":"./three.module.js"' "$reserve/index.html"
-          grep -q '"three/addons/":"./three-addons/"' "$reserve/index.html"
           node --input-type=module <<'NODE'
-          import { readFileSync, statSync } from 'node:fs';
-          const path = 'dist/assets/reserve-hunt/zombies/zombie.glb';
-          const data = readFileSync(path);
+          import { readFileSync, statSync, existsSync } from 'node:fs';
+          const root = 'dist/assets/reserve-hunt';
+          const requiredFiles = [
+            'three.module.js',
+            'three.core.js',
+            'three-addons/GLTFLoader.js',
+            'three-addons/utils/SkeletonUtils.js',
+            'zombies/zombie.glb',
+          ];
+          for (const relative of requiredFiles) {
+            const path = root + '/' + relative;
+            if (!existsSync(path) || statSync(path).size === 0) throw new Error('Missing final Pages asset: ' + path);
+            console.log('Pages asset present:', relative, statSync(path).size, 'bytes');
+          }
+          const html = readFileSync(root + '/index.html', 'utf8');
+          if (!html.includes('makeZombie(-6,82,0)') || !html.includes('makeZombie(7,70,1)')) {
+            throw new Error('The final Reserve Hunt page does not contain both zombie spawns');
+          }
+          if (!html.includes('Walk_InPlace') || !html.includes('Run_InPlace')) {
+            throw new Error('The final Reserve Hunt page is missing in-place zombie locomotion');
+          }
+          const importMapMatch = html.match(/<script type="importmap">([\\s\\S]*?)<\\/script>/);
+          if (!importMapMatch) throw new Error('Reserve Hunt import map is missing');
+          const imports = JSON.parse(importMapMatch[1]).imports ?? {};
+          if (imports.three !== './three.module.js') throw new Error('Reserve Hunt does not use local Three.js');
+          if (imports['three/addons/'] !== './three-addons/') throw new Error('Reserve Hunt does not use local Three.js addons');
+          const threeModule = readFileSync(root + '/three.module.js', 'utf8');
+          const relativeThreeImports = [...threeModule.matchAll(/from\\s+['"](.+?)['"]/g)].map(match => match[1]).filter(path => path.startsWith('./'));
+          for (const relative of relativeThreeImports) {
+            if (!existsSync(root + '/' + relative)) throw new Error('Missing local Three.js dependency: ' + relative);
+          }
+          const modelPath = root + '/zombies/zombie.glb';
+          const data = readFileSync(modelPath);
           if (data.toString('ascii', 0, 4) !== 'glTF') throw new Error('Zombie asset is not a GLB file');
           if (data.readUInt32LE(4) !== 2) throw new Error('Zombie GLB version is not 2');
-          if (data.readUInt32LE(8) !== data.length) throw new Error('Zombie GLB length header does not match file size');
-          const jsonLength = data.readUInt32LE(12);
-          const jsonText = data.toString('utf8', 20, 20 + jsonLength).replace(String.fromCharCode(0xFEFF), '').replaceAll(String.fromCharCode(0), '').trim();
-          const gltf = JSON.parse(jsonText);
+          if (data.readUInt32LE(8) !== data.length) throw new Error('Zombie GLB header length differs from actual file size');
+          let offset = 12;
+          let gltf = null;
+          while (offset + 8 <= data.length) {
+            const chunkLength = data.readUInt32LE(offset);
+            const chunkType = data.readUInt32LE(offset + 4);
+            offset += 8;
+            if (chunkType === 0x4e4f534a) {
+              const jsonText = data.toString('utf8', offset, offset + chunkLength)
+                .replace(String.fromCharCode(0xFEFF), '')
+                .replaceAll(String.fromCharCode(0), '')
+                .trim();
+              gltf = JSON.parse(jsonText);
+              break;
+            }
+            offset += chunkLength;
+          }
+          if (!gltf) throw new Error('Zombie GLB JSON chunk was not found');
           const joints = gltf.skins?.reduce((sum, skin) => sum + (skin.joints?.length ?? 0), 0) ?? 0;
           const animations = new Set((gltf.animations ?? []).map(clip => clip.name));
           for (const clip of ['Idle', 'Walk_InPlace', 'Run_InPlace', 'Attack', 'FallingForward']) {
             if (!animations.has(clip)) throw new Error('Zombie GLB is missing animation: ' + clip);
           }
           if (!joints || !(gltf.meshes?.length)) throw new Error('Zombie GLB has no skinned mesh or joints');
-          for (const file of ['three.module.js', 'three.core.js', 'three-addons/GLTFLoader.js', 'three-addons/SkeletonUtils.js']) {
-            console.log('Reserve runtime verified:', file, statSync('dist/assets/reserve-hunt/' + file).size, 'bytes');
-          }
-          console.log('Zombie GLB verified:', statSync(path).size, 'bytes;', joints, 'joints;', animations.size, 'animations');
+          console.log('Zombie model verified:', data.length, 'bytes;', joints, 'joints;', animations.size, 'animations');
+          console.log('Final Reserve Hunt HTML, local Three.js runtime, and zombie GLB are consistent.');
           NODE
       - name: Keep uploaded source artwork out of the public website
         run: rm -f dist/file_00000000b78081f488325b63912e7d1e.png
