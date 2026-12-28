@@ -59,7 +59,7 @@ const oldHit = [
 '        }',
 ].join('\n');
 const newHit = [
-'        const enemyRoots = skeletonEnemies.filter((e) => e.state !== "hanging" && e.state !== "dead").map((e) => e.root);',
+'        const enemyRoots = skeletonEnemies.filter((e) => e.state !== "dead").map((e) => e.root);',
 '        const enemyHits = enemyRoots.length ? _raycaster.intersectObjects(enemyRoots, true) : [];',
 '        const blockers = _raycaster.intersectObjects(allBulletBlockers, true);',
 '        if (enemyHits.length && (!blockers.length || enemyHits[0].distance <= blockers[0].distance)) {',
