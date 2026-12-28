@@ -429,6 +429,10 @@ jobs:
             console.log('GLTF model and all WebP textures verified:', name);
           }
           NODE
+      - name: Exclude Reserve Hunt source archive from published Pages output
+        run: |
+          rm -f 'dist/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
+          test ! -e 'dist/assets/reserve-hunt/дике-полісся-—-заповідник-«рівненський».zip'
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
