@@ -11,7 +11,7 @@ function rep(s, a, b, label) { if (!s.includes(a)) throw new Error('Missing anch
 e = rep(e, "import * as THREE from 'three';\n", "import * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n", 'loader import');
 l = rep(l, '  flickerLights: THREE.PointLight[];\n}', '  flickerLights: THREE.PointLight[];\n  enemyAnchors: Array<{ x: number; y: number; z: number; yaw: number; scale: number }>;\n}', 'landmark type');
 l = rep(l, '  return { group, colliders, floorZones, bulletBlockers, waterUniforms, flickerLights };', '  return { group, colliders, floorZones, bulletBlockers, waterUniforms, flickerLights, enemyAnchors: crossSpots.map((s) => ({ x: s.x, y: groundHeightAt(s.x, s.z), z: s.z, yaw: s.yaw, scale: s.scale })) };', 'landmark anchors');
-const types = "type SkeletonEnemyState = 'hanging' | 'falling' | 'rising' | 'chasing' | 'dead';\ninterface SkeletonEnemy { root: THREE.Group; anchor: { x: number; y: number; z: number; yaw: number; scale: number }; state: SkeletonEnemyState; hp: number; triggered: boolean; wakeAt: number; phase: number; attack: number; startY: number; hangingY: number; }\n";
+const types = "type SkeletonEnemyState = 'hanging' | 'falling' | 'rising' | 'chasing' | 'dead';\ninterface SkeletonEnemy { root: THREE.Group; pose: THREE.Group; anchor: { x: number; y: number; z: number; yaw: number; scale: number }; state: SkeletonEnemyState; hp: number; triggered: boolean; wakeAt: number; phase: number; attack: number; startY: number; hangingY: number; groundY: number; fallDirection: number; }\n";
 e = rep(e, 'interface CrossbowProjectile {\n', types + 'interface CrossbowProjectile {\n', 'enemy types');
 const setup = [
 '  // Imported GLTF has no skin/animation clips; procedural whole-model motion is used.',
@@ -21,8 +21,8 @@ const setup = [
 '  skeletonLoader.load(skeletonModelUrl, (gltf) => {',
 '    const bounds = new THREE.Box3().setFromObject(gltf.scene); const center = bounds.getCenter(new THREE.Vector3()); skeletonModelHeight = bounds.max.z - bounds.min.z;',
 '    for (const anchor of landmarks.enemyAnchors.slice(0, 2)) {',
-'      const modelScale = anchor.scale * 0.48; const modelHeight = bounds.max.z - bounds.min.z; const bodyCenterZ = (bounds.min.z + bounds.max.z) * 0.5;\n      const root = new THREE.Group(); root.position.set(anchor.x, anchor.y + 5.28 * anchor.scale - (4.9 - bodyCenterZ) * modelScale, anchor.z); root.rotation.y = anchor.yaw; root.scale.setScalar(modelScale);',
-'      const upright = new THREE.Group(); upright.rotation.x = -Math.PI / 2;',
+'      const modelScale = anchor.scale * 0.48; const modelHeight = bounds.max.z - bounds.min.z; const bodyCenterZ = (bounds.min.z + bounds.max.z) * 0.5;\n      const root = new THREE.Group(); const hangingY = anchor.y + 5.28 * anchor.scale; const groundY = anchor.y + modelHeight * modelScale * 0.5; root.position.set(anchor.x, anchor.y + 5.28 * anchor.scale, anchor.z); root.rotation.y = anchor.yaw; root.scale.setScalar(modelScale);',
+'      const pose = new THREE.Group(); const upright = new THREE.Group(); upright.rotation.x = -Math.PI / 2;',
 '      const model = gltf.scene.clone(true); model.position.set(-center.x, -center.y, -bodyCenterZ);',
 '      // Source meshes are independent but unskinned. Add geometry-centred joint pivots.',
 '      const rig = { arms: [] as THREE.Group[], forearms: [] as THREE.Group[], hands: [] as THREE.Group[], thighs: [] as THREE.Group[], shins: [] as THREE.Group[], torso: null as THREE.Group | null, head: null as THREE.Group | null, pelvis: null as THREE.Group | null };',
@@ -40,8 +40,8 @@ const setup = [
 '        else if (partSets.shins.includes(nodeId)) rig.shins.push(pivot); else if (nodeId === 14 || nodeId === 16) rig.torso = pivot;',
 '        else if (nodeId === 11) rig.head = pivot; else if (nodeId === 12 || nodeId === 15) rig.pelvis = pivot;',
 '      }',
-'      upright.add(model); root.add(upright); scene.add(root); root.userData.skeletonRig = rig;',
-'      skeletonEnemies.push({ root, anchor, state: "hanging", hp: 2, triggered: false, wakeAt: 0, phase: 0, attack: 0, startY: root.position.y, hangingY: root.position.y });',
+'      upright.add(model); pose.add(upright); root.add(pose); scene.add(root); root.userData.skeletonRig = rig;',
+'      const enemy = { root, pose, anchor, state: "hanging" as SkeletonEnemyState, hp: 2, triggered: false, wakeAt: 0, phase: 0, attack: 0, startY: hangingY, hangingY, groundY, fallDirection: 1 }; skeletonEnemies.push(enemy);',
 '    }',
 '    console.info("[Reserve Hunt] Imported skeletons loaded: " + skeletonEnemies.length);',
 '  }, undefined, (error) => console.error("[Reserve Hunt] Skeleton model load failed", error));',
@@ -79,9 +79,9 @@ const ai = [
 '      if (enemy.state === "dead") continue;',
 '      const d = Math.hypot(enemy.anchor.x - px, enemy.anchor.z - pz);',
 '      if (!enemy.triggered && d <= 10) { enemy.triggered = true; enemy.wakeAt = Math.max(elapsed, wakeQueueTail); wakeQueueTail = enemy.wakeAt + 1.15; }',
-'      if (enemy.state === "hanging" && enemy.triggered && elapsed >= enemy.wakeAt) { enemy.state = "falling"; enemy.phase = 0; enemy.startY = enemy.root.position.y; }',
-'      if (enemy.state === "falling") { enemy.phase += dt; const t = THREE.MathUtils.clamp(enemy.phase / 1.05, 0, 1); enemy.root.position.y = THREE.MathUtils.lerp(enemy.startY, enemy.anchor.y + skeletonModelHeight * enemy.root.scale.x * 0.5, t); enemy.root.rotation.x = THREE.MathUtils.lerp(0, Math.PI * 0.48, t); if (t >= 1) { enemy.state = "rising"; enemy.phase = 0; } }',
-'      else if (enemy.state === "rising") { enemy.phase += dt; const t = THREE.MathUtils.clamp(enemy.phase / 0.85, 0, 1); enemy.root.position.y = enemy.anchor.y + skeletonModelHeight * enemy.root.scale.x * 0.5; enemy.root.rotation.x = THREE.MathUtils.lerp(Math.PI * 0.48, 0, t); if (t >= 1) enemy.state = "chasing"; }',
+'      if (enemy.state === "hanging" && enemy.triggered && elapsed >= enemy.wakeAt) { enemy.state = "falling"; enemy.phase = 0; enemy.startY = enemy.root.position.y; const dx = px - enemy.root.position.x, dz = pz - enemy.root.position.z; enemy.fallDirection = dx * Math.sin(enemy.anchor.yaw) + dz * Math.cos(enemy.anchor.yaw) >= 0 ? 1 : -1; }',
+'      if (enemy.state === "falling") { enemy.phase += dt; const t = THREE.MathUtils.clamp(enemy.phase / 1.05, 0, 1); enemy.root.position.y = THREE.MathUtils.lerp(enemy.startY, enemy.groundY, t); enemy.pose.rotation.x = enemy.fallDirection * Math.sin(t * Math.PI / 2) * (Math.PI / 2); if (t >= 1) { enemy.state = "rising"; enemy.phase = 0; } }',
+'      else if (enemy.state === "rising") { enemy.phase += dt; const t = THREE.MathUtils.clamp(enemy.phase / 0.85, 0, 1); enemy.root.position.y = enemy.groundY; enemy.pose.rotation.x = enemy.fallDirection * (1 - t) * (Math.PI / 2); if (t >= 1) enemy.state = "chasing"; }',
 '      else if (enemy.state === "chasing") {',
 '        const dx = px - enemy.root.position.x, dz = pz - enemy.root.position.z, dist = Math.hypot(dx, dz); enemy.attack = Math.max(0, enemy.attack - dt);',
 '        const rig = enemy.root.userData.skeletonRig; const walking = dist > 1.35;',
@@ -96,7 +96,7 @@ const ai = [
 '          if (rig.head) rig.head.rotation.x = Math.sin(elapsed * 2.8) * 0.045;',
 '          if (rig.pelvis) rig.pelvis.rotation.x = -stride * 0.18;',
 '        }',
-'        if (walking) { const step = Math.min(dist - 1.1, 1.8 * dt); enemy.root.position.x += dx / Math.max(dist, 0.001) * step; enemy.root.position.z += dz / Math.max(dist, 0.001) * step; enemy.root.position.y = groundHeightAt(enemy.root.position.x, enemy.root.position.z) + skeletonModelHeight * enemy.root.scale.x * 0.5; enemy.root.rotation.y = Math.atan2(dx, dz); }',
+'        if (walking) { const step = Math.min(dist - 1.1, 1.8 * dt); enemy.root.position.x += dx / Math.max(dist, 0.001) * step; enemy.root.position.z += dz / Math.max(dist, 0.001) * step; enemy.root.position.y = groundHeightAt(enemy.root.position.x, enemy.root.position.z) + skeletonModelHeight * enemy.root.scale.x * 0.5; enemy.groundY = enemy.root.position.y; enemy.root.rotation.y = Math.atan2(dx, dz); }',
 '        else if (enemy.attack <= 0) { if (rig) { for (const joint of rig.arms) joint.rotation.x = -0.95; for (const joint of rig.forearms) joint.rotation.x = -0.65; } health = Math.max(0, health - 8); enemy.attack = 1.25; pushHudSnapshot(); }',
 '      }',
 '    }',
@@ -105,7 +105,7 @@ e = rep(e, '    // Update ground fog, god-rays & rain particles\n', ai + '    //
 const reset = [
 '    health = 100;',
 '    wakeQueueTail = elapsed;',
-'    for (const enemy of skeletonEnemies) { enemy.state = "hanging"; enemy.hp = 2; enemy.triggered = false; enemy.wakeAt = 0; enemy.phase = 0; enemy.attack = 0; enemy.root.visible = true; enemy.root.position.set(enemy.anchor.x, enemy.hangingY, enemy.anchor.z); enemy.root.rotation.set(0, enemy.anchor.yaw, 0); }',
+'    for (const enemy of skeletonEnemies) { enemy.state = "hanging"; enemy.hp = 2; enemy.triggered = false; enemy.wakeAt = 0; enemy.phase = 0; enemy.attack = 0; enemy.fallDirection = 1; enemy.pose.rotation.set(0, 0, 0); enemy.root.visible = true; enemy.root.position.set(enemy.anchor.x, enemy.hangingY, enemy.anchor.z); enemy.root.rotation.set(0, enemy.anchor.yaw, 0); }',
 ].join('\n');
 e = rep(e, '    health = 100;\n', reset, 'restart reset');
 writeFileSync(lp, l); writeFileSync(ep, e);
