@@ -5,7 +5,7 @@ let e = readFileSync(ep, 'utf8'), l = readFileSync(lp, 'utf8');
 // Build a visual atlas of the exact imported mesh geometry before attempting to rig it.
 const workspace = process.env.GITHUB_WORKSPACE;
 if (workspace) {
-  execFileSync('python3', [workspace + '/scripts/reserve-hunt/inspect-skeleton-mesh-atlas.py', workspace + '/public/skeleton-model/scene.gltf', '/tmp/reserve-hunt-import/src/skeleton-mesh-atlas.svg'], { stdio: 'inherit' });
+  execFileSync('python3', [workspace + '/scripts/reserve-hunt/inspect-skeleton-mesh-atlas.py', process.cwd() + '/public/skeleton-model/scene.gltf', '/tmp/skeleton-mesh-atlas.svg'], { stdio: 'inherit' });
 }
 function rep(s, a, b, label) { if (!s.includes(a)) throw new Error('Missing anchor: ' + label); return s.replace(a, b); }
 e = rep(e, "import * as THREE from 'three';\n", "import * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n", 'loader import');
