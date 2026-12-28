@@ -133,9 +133,11 @@ self.addEventListener('message', (event) => {
 // update and compete with the current interface styles.
 function isReusableMediaAsset(url) {
   const pathname = new URL(url).pathname;
-  return /\.(?:webp|png|jpe?g|svg|glb|gltf|bin|mp3|mp4|webm)$/i.test(pathname);
+  // Reserve assets are managed as one versioned offline pack, not copied into
+  // the general-purpose media cache during an app update.
+  if (pathname.includes('/assets/reserve-hunt/')) return false;
+  return /\\.(?:webp|png|jpe?g|svg|glb|gltf|bin|mp3|mp4|webm)$/i.test(pathname);
 }
-
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
