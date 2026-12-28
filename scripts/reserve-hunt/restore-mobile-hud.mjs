@@ -87,8 +87,8 @@ const touchControls = [
 "      const svg = button.querySelector('svg');",
 "      const label = [button.getAttribute('aria-label') || '', button.getAttribute('title') || '', button.textContent || '', svg ? svg.getAttribute('class') || '' : '', svg ? svg.getAttribute('aria-label') || '' : '', svg ? svg.getAttribute('title') || '' : ''].join(' ').toLowerCase();",
 "      if (/zoom|приблиз|наблиз|збільш|увелич|прицілити/.test(label)) { button.setAttribute('data-reserve-keep', 'true'); button.setAttribute('data-reserve-zoom', 'true'); }",
-      else if (/flashlight|flash|ліхтар|фонар/.test(label)) { /* handled as one canonical bottom-dock control below */ }
-      else if (/приціл|прицел|scope|sight|aim|crosshair|target/.test(label)) button.setAttribute('data-reserve-keep', 'true');
+"      else if (/flashlight|flash|ліхтар|фонар/.test(label)) { /* handled as one canonical bottom-dock control below */ }",
+"      else if (/приціл|прицел|scope|sight|aim|crosshair|target/.test(label)) button.setAttribute('data-reserve-keep', 'true');",
 "    }",
 "  };",
 "    const flashlightButtons = Array.from(document.querySelectorAll('button')).filter((button) => {",
