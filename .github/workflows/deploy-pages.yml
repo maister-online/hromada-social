@@ -337,6 +337,11 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/restore-mobile-hud.mjs" .
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/fix-crossbow-firing.mjs" .
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/enable-anywhere-touch-movement.mjs" .
+          # Integrate zombies only into the imported standalone project; preserve existing zone geometry.
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-zombies.mjs" . "$GITHUB_WORKSPACE/public/assets/reserve-hunt/zombies/zombie.glb" "$GITHUB_WORKSPACE/scripts/reserve-hunt/zombies.ts"
+          test -s public/zombies/zombie.glb
+          grep -q "new ZombieSystem(scene, allColliders)" src/game/engine.ts
+          grep -q "FallingForward" src/game/zombies.ts
           # Fail the build if the arrow path, automatic reload, or touch controls are missing.
           grep -q 'crossbowAimPoint' src/game/engine.ts
           grep -q 'crossbowProjectiles.push' src/game/engine.ts
@@ -355,6 +360,8 @@ jobs:
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
+          test -s dist/zombies/zombie.glb
+          grep -R -q "zombie.glb" dist/assets --include="*.js"
           test -s dist/index.html
           # Verify the final mobile bundle, not only the TypeScript before minification.
           bundle=$(find dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)
@@ -370,6 +377,7 @@ jobs:
           cp -a dist/. "$reserve/app/"
           test -s "$reserve/index.html"
           test -s "$reserve/app/index.html"
+          test -s "$reserve/app/zombies/zombie.glb"
           test -s "$reserve/crossbow_ue5_photo.glb"
           test -s "$reserve/zombies/zombie.glb"
           # Publish the GLB preview separately without replacing the zone entry.
