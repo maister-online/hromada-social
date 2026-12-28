@@ -456,7 +456,7 @@ jobs:
           if (data.readUInt32LE(4) !== 2) throw new Error('Zombie GLB version is not 2');
           if (data.readUInt32LE(8) !== data.length) throw new Error('Zombie GLB length header does not match file size');
           const jsonLength = data.readUInt32LE(12);
-          const jsonText = data.toString('utf8', 20, 20 + jsonLength).replace(/^\\uFEFF/, '').replace(/\\0+$/, '').trim();
+          const jsonText = data.toString('utf8', 20, 20 + jsonLength).replace(String.fromCharCode(0xFEFF), '').replaceAll(String.fromCharCode(0), '').trim();
           const gltf = JSON.parse(jsonText);
           const joints = gltf.skins?.reduce((sum, skin) => sum + (skin.joints?.length ?? 0), 0) ?? 0;
           const animations = new Set((gltf.animations ?? []).map(clip => clip.name));
