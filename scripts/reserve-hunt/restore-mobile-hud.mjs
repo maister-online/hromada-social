@@ -91,7 +91,7 @@ const touchControls = [
 "      if (/move|movement|рух|джойстик|joystick|вперед|назад|ліворуч|праворуч|переміщ/.test(label)) { button.removeAttribute('data-reserve-keep'); button.style.setProperty('display', 'none', 'important'); button.setAttribute('data-reserve-duplicate-movement-hidden', 'true'); continue; }",
 "      if (/приціл|прицел|scope|sight|aim|crosshair|target/.test(label)) button.setAttribute('data-reserve-keep', 'true');",
 "    }",
-"    const flashlightButtons = Array.from(document.querySelectorAll('button[data-reserve-flashlight-candidate="true"]'));",
+"    const flashlightButtons = Array.from(document.querySelectorAll('button[data-reserve-flashlight-candidate=true]'));",
 "    flashlightButtons.forEach((button, index) => {",
 "      if (index === 0) { button.setAttribute('data-reserve-keep', 'true'); button.setAttribute('data-reserve-flashlight', 'true'); }",
 "      else { button.removeAttribute('data-reserve-keep'); button.style.setProperty('display', 'none', 'important'); button.setAttribute('data-reserve-duplicate-hidden', 'true'); }",
