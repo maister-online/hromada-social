@@ -3,6 +3,8 @@ const requestedVersion = new URL(self.location.href).searchParams.get('v') || 'd
 const CACHE_VERSION = requestedVersion.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'dev';
 const SHELL_CACHE = CACHE_PREFIX + 'shell-' + CACHE_VERSION;
 const ASSET_CACHE = CACHE_PREFIX + 'assets-' + CACHE_VERSION;
+const RESERVE_CACHE = CACHE_PREFIX + 'reserve-' + CACHE_VERSION;
+const MAX_RESERVE_PACK_BYTES = 48 * 1024 * 1024;
 const BASE_PATH = new URL(self.registration.scope).pathname;
 
 // Keep offline storage useful without allowing large media files to fill the device.
@@ -51,6 +53,69 @@ self.addEventListener('install', (event) => {
         // The app can fetch this asset normally after startup.
       }
     }));
+
+    // Pre-cache the embedded Reserve document under its exact build URL.
+    const reserveDocumentUrl = new URL('assets/reserve-hunt/index.html', self.registration.scope);
+    reserveDocumentUrl.searchParams.set('v', requestedVersion);
+    try {
+      const reserveDocument = await fetch(reserveDocumentUrl.href, { cache: 'no-store' });
+      if (reserveDocument.ok) {
+        const shellCache = await caches.open(SHELL_CACHE);
+        await shellCache.put(new Request(reserveDocumentUrl.href), reserveDocument.clone());
+      }
+    } catch {
+      // The main game can still install; the iframe can retry on first visit.
+    }
+
+    // Pre-cache the complete 3D location into its own versioned cache.
+    try {
+      const manifestUrl = new URL('assets/reserve-hunt/offline-manifest.json', self.registration.scope);
+      const manifestResponse = await fetch(manifestUrl.href, { cache: 'no-store' });
+      if (!manifestResponse.ok) throw new Error('Reserve offline manifest unavailable');
+      const manifest = await manifestResponse.json();
+      if (!Array.isArray(manifest.files) || !Number.isFinite(manifest.totalBytes)
+        || manifest.totalBytes > MAX_RESERVE_PACK_BYTES) {
+        throw new Error('Reserve offline pack exceeds its configured storage budget');
+      }
+      const reserveCache = await caches.open(RESERVE_CACHE);
+      let cachedBytes = 0;
+      let cachedFiles = 0;
+      for (let offset = 0; offset < manifest.files.length; offset += 4) {
+        const batch = manifest.files.slice(offset, offset + 4);
+        const results = await Promise.allSettled(batch.map(async (file) => {
+          if (typeof file.url !== 'string' || !Number.isFinite(file.bytes) || file.bytes <= 0) {
+            throw new Error('Invalid Reserve offline manifest entry');
+          }
+          const assetUrl = new URL(file.url, self.registration.scope);
+          const reservePath = new URL('assets/reserve-hunt/', self.registration.scope).pathname;
+          if (assetUrl.origin !== self.location.origin || !assetUrl.pathname.startsWith(reservePath)) {
+            throw new Error('Reserve offline manifest contains an external asset');
+          }
+          const response = await fetch(assetUrl.href, { cache: 'no-store' });
+          if (!response.ok || response.type === 'opaque') throw new Error('Could not download ' + file.url);
+          await reserveCache.put(new Request(assetUrl.href), response.clone());
+          return file.bytes;
+        }));
+        for (const result of results) {
+          if (result.status === 'fulfilled') {
+            cachedBytes += result.value;
+            cachedFiles += 1;
+          }
+        }
+      }
+      if (cachedFiles === manifest.files.length && cachedBytes === manifest.totalBytes) {
+        await reserveCache.put(
+          new Request(new URL('assets/reserve-hunt/offline-pack-complete', self.registration.scope).href),
+          new Response(JSON.stringify({ files: cachedFiles, bytes: cachedBytes }), {
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      } else {
+        console.warn('Reserve offline pack is incomplete:', cachedFiles, '/', manifest.files.length);
+      }
+    } catch (error) {
+      console.warn('Reserve offline pre-cache skipped; assets will cache on demand:', error);
+    }
 
     // Deliberately do not call skipWaiting(): an update must not replace the
     // worker underneath an active game session. It activates after old tabs close.
@@ -106,7 +171,7 @@ self.addEventListener('activate', (event) => {
     }
 
     await Promise.all(names
-      .filter((name) => name.startsWith(CACHE_PREFIX) && name !== SHELL_CACHE && name !== ASSET_CACHE)
+      .filter((name) => name.startsWith(CACHE_PREFIX) && name !== SHELL_CACHE && name !== ASSET_CACHE && name !== RESERVE_CACHE)
       .map((name) => caches.delete(name)));
     await self.clients.claim();
   })());
@@ -215,6 +280,7 @@ self.addEventListener('fetch', (event) => {
   // safely and large videos should be streamed instead of filling offline storage.
   if (request.headers.has('range') || request.destination === 'video') return;
 
+  const isReserveAsset = url.pathname.includes('/assets/reserve-hunt/');
   const isStaticAsset = ['script', 'style', 'image', 'font', 'audio'].includes(request.destination)
     || /\.(?:js|css|webp|png|jpe?g|svg|glb|gltf|bin|mp3|woff2?)$/i.test(url.pathname);
   if (!isStaticAsset) return;
@@ -228,14 +294,15 @@ self.addEventListener('fetch', (event) => {
     : request;
 
   event.respondWith((async () => {
-    const cache = await caches.open(ASSET_CACHE);
+    const cache = await caches.open(isReserveAsset ? RESERVE_CACHE : ASSET_CACHE);
     const cached = await cache.match(cacheKey, { ignoreSearch: true, ignoreVary: true });
     if (cached) return cached;
 
     const response = await fetch(request);
-    // Cache writes continue after the response is returned; waitUntil keeps the
-    // service worker alive until the downloaded photo has actually been stored.
-    event.waitUntil(rememberAsset(cacheKey, response).catch(() => undefined));
+    if (isReserveAsset && response.ok && response.type !== 'opaque') {
+      event.waitUntil(cache.put(cacheKey, response.clone()).catch(() => undefined));
+    } else {
+      event.waitUntil(rememberAsset(cacheKey, response).catch(() => undefined));
+    }
     return response;
-  })());
-});
+  })());});
