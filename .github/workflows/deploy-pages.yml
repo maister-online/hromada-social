@@ -391,11 +391,13 @@ jobs:
             /tmp/reserve-hunt-import/package.json
             /tmp/reserve-hunt-import/index.html
           if-no-files-found: error
-      - name: Copy Three.js runtime for offline reserve scene
+      - name: Copy Three.js runtime and loaders for offline reserve scene
         run: |
-          mkdir -p public/assets/reserve-hunt
+          mkdir -p public/assets/reserve-hunt/three-addons
           cp node_modules/three/build/three.module.js public/assets/reserve-hunt/three.module.js
           cp node_modules/three/build/three.core.js public/assets/reserve-hunt/three.core.js
+          cp node_modules/three/examples/jsm/loaders/GLTFLoader.js public/assets/reserve-hunt/three-addons/GLTFLoader.js
+          cp node_modules/three/examples/jsm/utils/SkeletonUtils.js public/assets/reserve-hunt/three-addons/SkeletonUtils.js
       - name: Build main game
         env:
           VITE_BUILD_ID: ${{ github.sha }}
@@ -433,12 +435,37 @@ jobs:
           grep -R -q 'rough_wood_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
           grep -R -q 'rough_wood_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
           grep -R -q 'rough_wood_rough_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-      - name: Verify Reserve Hunt Three.js runtime in Pages output
+      - name: Verify Reserve Hunt Three.js runtime and zombie model in Pages output
         run: |
-          test -s dist/assets/reserve-hunt/three.module.js
-          test -s dist/assets/reserve-hunt/three.core.js
-          grep -q "from './three.core.js'" dist/assets/reserve-hunt/three.module.js
-          node --input-type=module -e "import { statSync } from 'node:fs'; for (const p of ['dist/assets/reserve-hunt/three.module.js','dist/assets/reserve-hunt/three.core.js']) console.log('Reserve Hunt runtime verified:', p, statSync(p).size, 'bytes');"
+          reserve=dist/assets/reserve-hunt
+          test -s "$reserve/three.module.js"
+          test -s "$reserve/three.core.js"
+          test -s "$reserve/three-addons/GLTFLoader.js"
+          test -s "$reserve/three-addons/SkeletonUtils.js"
+          test -s "$reserve/zombies/zombie.glb"
+          grep -q "from './three.core.js'" "$reserve/three.module.js"
+          grep -q '"three":"./three.module.js"' "$reserve/index.html"
+          grep -q '"three/addons/":"./three-addons/"' "$reserve/index.html"
+          node --input-type=module <<'NODE'
+          import { readFileSync, statSync } from 'node:fs';
+          const path = 'dist/assets/reserve-hunt/zombies/zombie.glb';
+          const data = readFileSync(path);
+          if (data.toString('ascii', 0, 4) !== 'glTF') throw new Error('Zombie asset is not a GLB file');
+          if (data.readUInt32LE(4) !== 2) throw new Error('Zombie GLB version is not 2');
+          if (data.readUInt32LE(8) !== data.length) throw new Error('Zombie GLB length header does not match file size');
+          const jsonLength = data.readUInt32LE(12);
+          const gltf = JSON.parse(data.toString('utf8', 20, 20 + jsonLength).trim());
+          const joints = gltf.skins?.reduce((sum, skin) => sum + (skin.joints?.length ?? 0), 0) ?? 0;
+          const animations = new Set((gltf.animations ?? []).map(clip => clip.name));
+          for (const clip of ['Idle', 'Walk_InPlace', 'Run_InPlace', 'Attack', 'FallingForward']) {
+            if (!animations.has(clip)) throw new Error('Zombie GLB is missing animation: ' + clip);
+          }
+          if (!joints || !(gltf.meshes?.length)) throw new Error('Zombie GLB has no skinned mesh or joints');
+          for (const file of ['three.module.js', 'three.core.js', 'three-addons/GLTFLoader.js', 'three-addons/SkeletonUtils.js']) {
+            console.log('Reserve runtime verified:', file, statSync('dist/assets/reserve-hunt/' + file).size, 'bytes');
+          }
+          console.log('Zombie GLB verified:', statSync(path).size, 'bytes;', joints, 'joints;', animations.size, 'animations');
+          NODE
       - name: Keep uploaded source artwork out of the public website
         run: rm -f dist/file_00000000b78081f488325b63912e7d1e.png
       - name: Install WebP encoder
