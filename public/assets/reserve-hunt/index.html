@@ -4,103 +4,22 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d0b;color:#eee;font-family:Georgia,serif}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 5px #000}#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}#title{font-size:17px;letter-spacing:2px;color:#e4dfcc}#hint{font:12px Arial;color:#c9c9bd;margin-top:5px}button{pointer-events:auto;background:#111c18d9;border:1px solid #a5a58a88;color:#eee;border-radius:8px;padding:10px 13px;font-weight:bold}#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.8}#cross:before,#cross:after{content:"";position:absolute;background:#eee;box-shadow:0 0 4px #000}#cross:before{width:18px;height:1px;top:8px}#cross:after{height:18px;width:1px;left:8px}#bottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);text-align:center;font:12px Arial;color:#d7d4c8;white-space:nowrap}#joy{position:absolute;left:20px;bottom:35px;width:112px;height:112px;border:1px solid #d5d5c066;border-radius:50%;background:#17221c77;pointer-events:auto;touch-action:none}#nub{position:absolute;width:42px;height:42px;left:34px;top:34px;border-radius:50%;background:#d5d5c055;border:1px solid #ddd9}#fire{position:absolute;right:22px;bottom:48px;width:70px;height:70px;border-radius:50%;pointer-events:auto;background:#4a1c18bb;border-color:#c58b7b;font-size:12px}#notice{position:absolute;left:50%;top:67%;transform:translateX(-50%);padding:8px 12px;background:#07100ddd;border:1px solid #aaa6;border-radius:6px;font:13px Arial;opacity:0;transition:opacity .25s}#fade{position:fixed;inset:0;background:radial-gradient(ellipse,transparent 30%,#000b 100%);pointer-events:none}#fatal{display:none;position:fixed;z-index:20;left:12px;right:12px;top:76px;padding:14px;background:#260d0def;border:1px solid #d88;border-radius:8px;color:#fff;font:14px/1.45 Arial;white-space:pre-wrap}
 @media(hover:hover) and (pointer:fine){#joy,#fire{display:none}#bottom{bottom:18px}}
 </style></head><body><div id="hud"><div id="top"><div><div id="title">ЗАПОВІДНИК · ЗАБОРОНЕНА ПУЩА</div><div id="hint">Дослідження · Полювання · Небезпечна територія</div></div><button id="back">← До карти</button></div><div id="cross"></div><div id="bottom">WASD — рух · миша — огляд · ЛКМ — постріл · E — взаємодія</div><div id="joy"><div id="nub"></div></div><button id="fire">ВОГОНЬ</button><div id="notice"></div></div><div id="fade"></div><div id="fatal"></div>
-<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./three-addons/"}}</script>
 <script type="module">
 try {
-// Three.js + official GLTFLoader. The crossbow and its original Bolt_Arrow
-// are loaded from the GLB supplied for this hunting location.
-const THREE = await import('three');
-const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-const { clone: cloneSkinnedModel } = await import('three/addons/utils/SkeletonUtils.js');
+const THREE = await import('./three.module.js?v=reserve-fix-1');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82918b);scene.fog=new THREE.FogExp2(0x788a83,.009);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
-const gltfLoader=new GLTFLoader();
-const groundGltf=await new Promise((resolve,reject)=>gltfLoader.load('./brown_mud_leaves_01_1k.gltf',resolve,undefined,reject));
-let groundPbrMaterial=null;
-groundGltf.scene.traverse(object=>{if(object.isMesh&&!groundPbrMaterial)groundPbrMaterial=object.material.clone()});
-if(!groundPbrMaterial)throw new Error('У brown_mud_leaves_01_1k.gltf не знайдено матеріал ґрунту');
-const brickSource=await new Promise((resolve,reject)=>gltfLoader.load('./brick-assets/broken_brick_wall_1k.gltf',resolve,undefined,reject));
-let brickBaseMaterial=null;
-brickSource.scene.traverse(object=>{if(object.isMesh&&!brickBaseMaterial)brickBaseMaterial=object.material.clone()});
-if(!brickBaseMaterial)throw new Error('У broken_brick_wall_1k.gltf не знайдено матеріал цегли');
-brickBaseMaterial.side=THREE.DoubleSide;
-const redBrickA=brickBaseMaterial.clone();redBrickA.color.set(0xffd0c5);
-const redBrickB=brickBaseMaterial.clone();redBrickB.color.set(0xd99a8b);
-
-for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap']){
- const texture=groundPbrMaterial[key];
- if(texture){texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(48,48);texture.needsUpdate=true;}
-}
-groundPbrMaterial.color.set(0xffffff);
-groundPbrMaterial.metalness=0;
-groundPbrMaterial.roughness=1;
-groundPbrMaterial.side=THREE.DoubleSide;
-const weaponGltf=await new Promise((resolve,reject)=>gltfLoader.load('./crossbow_ue5_photo.glb',resolve,undefined,reject));
-const weaponRoot=weaponGltf.scene;
-weaponRoot.updateMatrixWorld(true);
-const weaponBounds=new THREE.Box3().setFromObject(weaponRoot);
-const weaponCenter=weaponBounds.getCenter(new THREE.Vector3());
-const weaponSize=weaponBounds.getSize(new THREE.Vector3());
-const weaponScale=.78/Math.max(weaponSize.x,weaponSize.y,weaponSize.z);
-weaponRoot.scale.setScalar(weaponScale);
-weaponRoot.position.set(.42-weaponCenter.x*weaponScale,-.34-weaponCenter.y*weaponScale,-.78-weaponCenter.z*weaponScale);
-camera.add(weaponRoot);
-const boltPrototype=weaponRoot.getObjectByName('Bolt_Arrow');
-if(!boltPrototype)throw new Error('У GLB арбалета не знайдено вузол Bolt_Arrow');
-const boltBounds=new THREE.Box3().setFromObject(boltPrototype);
-const boltSize=boltBounds.getSize(new THREE.Vector3());
-const boltAxis=boltSize.x>=boltSize.y&&boltSize.x>=boltSize.z?new THREE.Vector3(1,0,0):(boltSize.y>=boltSize.z?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,1));
-const boltCenter=boltBounds.getCenter(new THREE.Vector3());
-let boltReload=0;
-
-// Detect touch/mobile devices before renderer setup. Without this declaration,
-// the ReferenceError on `isMobile` aborts startup before the scene is rendered.
-const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.matchMedia('(pointer: coarse)').matches;
-const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbac9c2,0x1b211b,1.25));const moon=new THREE.DirectionalLight(0xd8e0dc,1.35);moon.position.set(-65,100,40);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const mat=(c,r=.95,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const groundMat=mat(0x30372c),mud=mat(0x242820),stone=mat(0x555950),bark=mat(0x282b25),leaf=mat(0x17271f),leaf2=mat(0x26382b),roof=mat(0x252925),brick=mat(0x383b35),bone=mat(0xb4ad91),waterMat=new THREE.MeshStandardMaterial({color:0x142e30,roughness:.22,metalness:.28,transparent:true,opacity:.88});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,80,80),groundPbrMaterial);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const groundMat=mat(0x30372c),mud=mat(0x242820),stone=mat(0x555950),bark=mat(0x282b25),leaf=mat(0x17271f),leaf2=mat(0x26382b),roof=mat(0x252925),brick=mat(0x383b35),waterMat=new THREE.MeshStandardMaterial({color:0x142e30,roughness:.22,metalness:.28,transparent:true,opacity:.88});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,80,80),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(parent,x,y,z,w,h,d,material,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.rotation.y=rot;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-// Two red broken-brick ruin variants. The manor remains stone and is untouched.
-function ruinedBrickWall(x,z,angle,variant=0){
- const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=angle;scene.add(g);
- const material=variant?redBrickB:redBrickA;
- const courses=[
-  [{x:-4.5,h:1.25},{x:-2.8,h:1.8},{x:-1.1,h:1.45},{x:1.0,h:2.15},{x:3.0,h:1.65},{x:4.4,h:.95}],
-  [{x:-3.8,h:.65},{x:-2.0,h:1.0},{x:.1,h:.75},{x:2.2,h:1.15},{x:3.8,h:.6}]
- ];
- for(let row=0;row<2;row++){
-  for(const part of courses[row]){
-   const width=1.55+(rnd()-.5)*.18, height=.62+(rnd()-.5)*.08;
-   const y=row===0?Math.min(part.h,height*.5):Math.min(part.h,height*1.5);
-   const block=box(g,part.x,y,0,width,height,.48,material,(rnd()-.5)*.035);
-   block.rotation.z=(rnd()-.5)*.025;
-  }
- }
- // Broken, jagged end stones and scattered fallen bricks.
- for(const end of [-1,1]){
-  const h=end===-1?1.15:2.05;
-  box(g,end*5,h/2,0,.5,h,.52,material,(rnd()-.5)*.06);
-  box(g,end*5.6,.18,.9,1.0,.32,.55,material,rnd()*.25);
- }
- for(let i=0;i<7;i++){
-  const debris=box(g,-4.5+rnd()*9,.16+rnd()*.13,.85+rnd()*.8,.72,.28,.42,material,rnd()*.8);
-  debris.rotation.x=(rnd()-.5)*.12;
- }
- return g;
-}
-
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.48*s,8*s,8),bark);trunk.position.y=4*s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.ConeGeometry((3.1-i*.38)*s,5.4*s,8),i%2?leaf:leaf2);b.position.set(0,(7+i*1.65)*s,0);b.castShadow=true;g.add(b)}return g}
 let seed=8231;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-ruinedBrickWall(68,34,-.18,0);
-ruinedBrickWall(88,12,.72,1);
-ruinedBrickWall(-76,26,-.48,1);
-ruinedBrickWall(-104,18,.22,0);
-
-for(let i=0;i<100;i++){let x=(rnd()-.5)*330,z=(rnd()-.5)*330;if(Math.hypot(x,z-20)<38||Math.hypot(x+6,z-82)<17||Math.hypot(x-7,z-70)<17||(x>35&&x<100&&z>-65&&z<5))continue;tree(x,z,.7+rnd()*.8)}
+for(let i=0;i<100;i++){let x=(rnd()-.5)*330,z=(rnd()-.5)*330;if(Math.hypot(x,z-20)<38|| (x>35&&x<100&&z>-65&&z<5))continue;tree(x,z,.7+rnd()*.8)}
 // rocky rolling hummocks
-for(let i=0;i<35;i++){const x=(rnd()-.5)*300,z=(rnd()-.5)*300;if(Math.hypot(x,z-20)<45||Math.hypot(x+6,z-82)<17||Math.hypot(x-7,z-70)<17)continue;const o=new THREE.Mesh(new THREE.SphereGeometry(2+rnd()*5,7,5),i%3?groundMat:mud);o.scale.y=.22;o.position.set(x,.3,z);o.receiveShadow=true;scene.add(o)}
+for(let i=0;i<35;i++){const x=(rnd()-.5)*300,z=(rnd()-.5)*300;if(Math.hypot(x,z-20)<45)continue;const o=new THREE.Mesh(new THREE.SphereGeometry(2+rnd()*5,7,5),i%3?groundMat:mud);o.scale.y=.22;o.position.set(x,.3,z);o.receiveShadow=true;scene.add(o)}
 // lake and reed-fringed bank
 const lake=new THREE.Mesh(new THREE.CircleGeometry(31,64),waterMat);lake.rotation.x=-Math.PI/2;lake.position.set(73,.12,-48);scene.add(lake);
 const shore=new THREE.Mesh(new THREE.RingGeometry(31,37,64),mud);shore.rotation.x=-Math.PI/2;shore.position.set(73,.08,-48);scene.add(shore);
@@ -121,13 +40,6 @@ for(const x of [-9,9]){const glow=new THREE.PointLight(0xffb75c,1.8,13);glow.pos
 for(let i=0;i<4;i++)box(house,0,.18+i*.04,9+i*1.2,7,.35,1.2,stone);
 // graveyard
 for(let i=0;i<16;i++){const x=32+(rnd()-.5)*42,z=18+(rnd()-.5)*38;const h=1.2+rnd()*.8;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const head=new THREE.Mesh(new THREE.BoxGeometry(.9,h,.25),stone);head.position.y=h/2;head.rotation.z=(rnd()-.5)*.12;g.add(head);if(i%3===0){box(g,0,h*.72,0,.18,.75,.3,stone);box(g,0,h*.8,0,.9,.16,.3,stone)}box(g,0,.12,.35,1.2,.22,1.7,mud)}
-// cave mound with skulls and scattered bones
-const mound=new THREE.Mesh(new THREE.SphereGeometry(17,24,14),mud);mound.scale.set(1.45,.62,1);mound.position.set(-91,4,-70);scene.add(mound);
-const cave=new THREE.Mesh(new THREE.CircleGeometry(6,24),mat(0x050706));cave.position.set(-91,3,-53);cave.rotation.x=0;scene.add(cave);
-for(let i=0;i<20;i++){const x=-111+rnd()*40,z=-89+rnd()*32;const skull=new THREE.Mesh(new THREE.SphereGeometry(.35+rnd()*.2,8,7),bone);skull.scale.set(1,.8,.8);skull.position.set(x,.55,z);scene.add(skull);for(let j=0;j<2;j++){const eye=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),mat(0x090b09));eye.position.set(x+(j?-.13:.13),.62,z+.28);scene.add(eye)}}
-// twisted dead trees, suspended skeletal effigies
-function deadTree(x,z){const t=new THREE.Group();t.position.set(x,0,z);scene.add(t);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.65,10,7),bark);tr.position.y=5;t.add(tr);for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.08,.18,5,5),bark);b.position.set((i%2?1:-1)*1.5,6+i*.35,0);b.rotation.z=(i%2?-.8:.8);t.add(b)}}
-for(let i=0;i<5;i++){const x=-145+i*65,z=42+(i%2)*17;deadTree(x,z)}
 // broken watchtower and ritual stones
 for(let i=0;i<4;i++){const x=115+i*4,z=55;box(scene,x,4,z,.35,8,.35,bark);box(scene,x,7,z,4,.3,.3,bark)}
 for(let i=0;i<9;i++){const a=i*Math.PI*2/9;const p=new THREE.Mesh(new THREE.BoxGeometry(1,3,1),stone);p.position.set(115+Math.cos(a)*9,1.5,55+Math.sin(a)*9);scene.add(p)}
@@ -153,141 +65,15 @@ function makeAnimal(kind,x,z){
 }
 for(let i=0;i<3;i++)makeAnimal('wolf',-115+rnd()*230,-120+rnd()*240);
 for(let i=0;i<2;i++)makeAnimal('deer',-125+rnd()*250,-125+rnd()*250);
-
-// Two animated zombies spawn in the clear forest approach directly ahead of the player.
-// Keep the original rigged GLB and use its in-place locomotion clips so AI movement
-// is applied exactly once (the non-in-place clips also translate the root bone).
-const zombieGltf=await new Promise((resolve,reject)=>gltfLoader.load('./zombies/zombie.glb',resolve,undefined,reject));
-const zombieSkinnedMeshes=[];
-zombieGltf.scene.traverse(o=>{if(o.isSkinnedMesh)zombieSkinnedMeshes.push(o)});
-const zombieClipNames=new Set(zombieGltf.animations.map(clip=>clip.name));
-for(const required of ['Idle','Walk_InPlace','Run_InPlace','Attack','FallingForward']){
- if(!zombieClipNames.has(required))throw new Error('У моделі зомбі відсутня потрібна анімація: '+required);
-}
-if(!zombieSkinnedMeshes.length)throw new Error('У zombie.glb не знайдено скелетованих мешів');
-const zombies=[];
-const zombieRoutes=[
- [new THREE.Vector3(-6,0,88),new THREE.Vector3(-12,0,88),new THREE.Vector3(-12,0,76),new THREE.Vector3(0,0,76),new THREE.Vector3(0,0,88)],
- [new THREE.Vector3(7,0,76),new THREE.Vector3(13,0,76),new THREE.Vector3(13,0,64),new THREE.Vector3(1,0,64),new THREE.Vector3(1,0,76)]
-];
-const zombieVisionRay=new THREE.Raycaster();
-function playZombie(z,name,onceOnly=false){
- const next=z.userData.actions.get(name);
- if(!next){console.error('Zombie animation not found:',name);return false;}
- if(z.userData.active===next)return true;
- if(z.userData.active)z.userData.active.fadeOut(.18);
- next.reset();next.enabled=true;next.clampWhenFinished=onceOnly;
- next.setLoop(onceOnly?THREE.LoopOnce:THREE.LoopRepeat,onceOnly?1:Infinity);
- next.fadeIn(.18).play();z.userData.active=next;return true;
-}
-function makeZombie(x,z,index){
- const root=cloneSkinnedModel(zombieGltf.scene);
- root.updateMatrixWorld(true);
- const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
- if(!Number.isFinite(size.y)||size.y<.05)throw new Error('Некоректна висота 3D-моделі зомбі: '+size.y);
- const scale=1.82/size.y;
- root.scale.setScalar(scale);
- root.position.set(x-center.x*scale,-bounds.min.y*scale,z-center.z*scale);
- root.rotation.y=0;
- root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material)o.material.side=THREE.DoubleSide;}});
- root.userData.huntable=true;root.userData.label='Зомбі';root.userData.hp=10;root.userData.maxHp=10;
- root.userData.state='roam';root.userData.routeIndex=0;root.userData.route=zombieRoutes[index];
- root.userData.attackUntil=0;root.userData.lastHitAt=0;root.userData.visionRange=28;
- root.userData.actions=new Map();
- const mixer=new THREE.AnimationMixer(root);root.userData.mixer=mixer;
- for(const clip of zombieGltf.animations)root.userData.actions.set(clip.name,mixer.clipAction(clip));
- root.userData.active=null;root.userData.phase=index*.8;
- scene.add(root);playZombie(root,'Idle');zombies.push(root);return root;
-}
-makeZombie(-6,82,0);
-makeZombie(7,70,1);
-function damageZombie(z){
- if(!z?.visible||!z.userData.huntable||z.userData.hp<=0)return;
- z.userData.hp=Math.max(0,z.userData.hp-1);
- z.userData.lastHitAt=gameElapsed;
- if(z.userData.hp===0){
-  z.userData.huntable=false;z.userData.state='dead';
-  playZombie(z,'FallingForward',true);
-  say('Зомбі знищений · 10/10 влучань');
-  return;
- }
- z.userData.state='chase';z.userData.stateUntil=0;
- playZombie(z,'Run_InPlace');
- say('Влучання в зомбі · залишилось пострілів: '+z.userData.hp);
-}
-let gameElapsed=0;
 // hunter movement and interactions
 const keys={};let yaw=0,pitch=0,fireCooldown=0;const velocity=new THREE.Vector3();let touchMove={x:0,y:0};const notice=document.getElementById('notice');function say(s){notice.textContent=s;notice.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>notice.style.opacity=0,2300)}
-say('Небезпека поруч: у лісі два зомбі.');
-const ray=new THREE.Raycaster();const arrows=[];
-function makeArrow(){
- const visual=boltPrototype.clone(true);
- visual.position.set(0,0,0);
- const bounds=new THREE.Box3().setFromObject(visual);
- const center=bounds.getCenter(new THREE.Vector3());
- visual.position.sub(center);
- const projectile=new THREE.Group();projectile.add(visual);
- projectile.scale.setScalar(weaponScale);
- return projectile;
-}
-function shoot(){
- if(fireCooldown>0||boltReload>0)return;
- fireCooldown=.55;boltReload=.82;boltPrototype.visible=false;
- ray.setFromCamera(new THREE.Vector2(0,0),camera);
- const intersections=ray.intersectObjects(scene.children,true);let hit=intersections[0]||null,hunted=null;
- for(const candidate of intersections){let node=candidate.object;while(node&&node!==scene){if(node.userData?.huntable){if(node.userData.state!=='dead'){hunted=node;hit=candidate;}break}node=node.parent;}if(hunted)break;}
- const direction=ray.ray.direction.clone().normalize();
- const start=camera.position.clone().addScaledVector(direction,1.05);
- const target=hit?hit.point.clone():start.clone().addScaledVector(direction,95);
- const arrow=makeArrow();
- arrow.position.copy(start);
- arrow.quaternion.setFromUnitVectors(boltAxis,direction);
- scene.add(arrow);
- arrows.push({mesh:arrow,velocity:direction.clone().multiplyScalar(82),life:0,max:hit?start.distanceTo(target)/82+.2:1.25,target,hunted,stuck:false});
- say('Арбалет вистрілив!');
-}
+const ray=new THREE.Raycaster();function shoot(){if(fireCooldown>0)return;fireCooldown=.28;ray.setFromCamera(new THREE.Vector2(0,0),camera);const hit=ray.intersectObjects(scene.children,true)[0];let hunted=null;if(hit){let node=hit.object;while(node&&node!==scene){if(node.userData?.huntable){hunted=node;break}node=node.parent}}const start=camera.position.clone(),end=hit?hit.point:start.clone().add(ray.ray.direction.clone().multiplyScalar(95));const geom=new THREE.BufferGeometry().setFromPoints([start,end]);const line=new THREE.Line(geom,new THREE.LineBasicMaterial({color:0xffd99a,transparent:true,opacity:.9}));scene.add(line);setTimeout(()=>{scene.remove(line);geom.dispose()},90);if(hunted){hunted.visible=false;hunted.userData.huntable=false;say('Здобич: '+hunted.userData.label+' · знайдено трофей!')}else say('Постріл у темряву…')}
 document.getElementById('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'){const p=camera.position;if(p.distanceTo(new THREE.Vector3(-28,0,7))<22)say('Ти біля маєтку. Заходь через головний вхід; кімнати відкриті для огляду.');else if(p.distanceTo(new THREE.Vector3(-91,0,-70))<27)say('Печера. Серед кісток є сліди невідомої істоти.');else if(p.distanceTo(new THREE.Vector3(73,0,-48))<40)say('Темне озеро. На протилежному березі щось рухається.')}});addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('click',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 const joy=document.getElementById('joy'),nub=document.getElementById('nub');let joyId=null;joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});function moveJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len);touchMove={x:dx/r.width*2,y:dy/r.height*2};nub.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'}function endJoy(){joyId=null;touchMove={x:0,y:0};nub.style.transform=''}joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 let lookId=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.006;pitch-=(e.clientY-lastY)*.006;pitch=Math.max(-1.35,Math.min(1.35,pitch));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});
 document.getElementById('back').onclick=()=>parent.postMessage({type:'reserve-hunt-back'},'*');
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);gameElapsed+=dt;fireCooldown=Math.max(0,fireCooldown-dt);boltReload=Math.max(0,boltReload-dt);if(boltReload===0&&!boltPrototype.visible)boltPrototype.visible=true;
- for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];if(a.stuck){a.life+=dt;if(a.life>3){scene.remove(a.mesh);a.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});arrows.splice(i,1)}continue}
- const step=a.velocity.clone().multiplyScalar(dt);a.mesh.position.add(step);a.velocity.y-=2.8*dt;a.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),a.velocity.clone().normalize());a.life+=dt;
- const reached=a.mesh.position.distanceTo(a.target)<Math.max(.75,step.length()+.12);
- if(reached||a.life>=a.max||a.mesh.position.y<.08){a.stuck=true;a.life=0;if(a.hunted&&a.hunted.visible){if(a.hunted.userData.hp!==undefined)damageZombie(a.hunted);else{a.hunted.visible=false;a.hunted.userData.huntable=false;say('Влучання! Здобич: '+a.hunted.userData.label+' · знайдено трофей!')}}else if(reached)say('Стріла влучила в ціль');}
- }
- camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
- for(const z of zombies){
-  z.userData.mixer.update(dt);
-  if(z.userData.state==='dead')continue;
-  const p=z.position,player=camera.position,dx=player.x-p.x,dz=player.z-p.z,dist=Math.hypot(dx,dz);
-  // Vision requires the player to be in front of the zombie and not hidden
-  // behind the manor walls or other scenery.
-  const facing=new THREE.Vector3(Math.sin(z.rotation.y),0,Math.cos(z.rotation.y));
-  const toPlayer=new THREE.Vector3(dx,0,dz).normalize();
-  const inView=dist<z.userData.visionRange&&facing.dot(toPlayer)>.12;
-  let seesPlayer=false;
-  if(inView){
-   const eye=p.clone().add(new THREE.Vector3(0,1.55,0));
-   const target=player.clone().add(new THREE.Vector3(0,-.25,0));
-   const rayDir=target.sub(eye),rayDist=rayDir.length();rayDir.normalize();
-   zombieVisionRay.set(eye,rayDir);zombieVisionRay.far=rayDist;
-   const blockers=zombieVisionRay.intersectObjects(scene.children,true).filter(h=>{let n=h.object;while(n&&n!==scene){if(n===z)return false;n=n.parent;}return true;});
-   seesPlayer=!blockers.length||blockers[0].distance>=rayDist-.45;
-  }
-  if(z.userData.state==='roam'&&seesPlayer){z.userData.state='chase';playZombie(z,'Run_InPlace');say('Зомбі помітив тебе!');}
-  if(z.userData.state==='roam'){
-   const route=z.userData.route,target=route[z.userData.routeIndex];
-   const vx=target.x-p.x,vz=target.z-p.z,vl=Math.hypot(vx,vz);
-   if(vl<1.1){z.userData.routeIndex=(z.userData.routeIndex+1)%route.length;playZombie(z,'Idle');}
-   else{p.x+=vx/vl*.8*dt;p.z+=vz/vl*.8*dt;z.rotation.y=Math.atan2(vx,vz);if(z.userData.active?.getClip?.().name!=='Walk_InPlace')playZombie(z,'Walk_InPlace');}
-  }else if(z.userData.state==='chase'||z.userData.state==='attack'){
-   if(dist>2.0){z.userData.state='chase';p.x+=dx/Math.max(dist,.001)*2.35*dt;p.z+=dz/Math.max(dist,.001)*2.35*dt;z.rotation.y=Math.atan2(dx,dz);if(z.userData.active?.getClip?.().name!=='Run_InPlace')playZombie(z,'Run_InPlace');}
-   else{z.userData.state='attack';z.rotation.y=Math.atan2(dx,dz);if(gameElapsed>=z.userData.attackUntil){playZombie(z,'Attack');z.userData.attackUntil=gameElapsed+2.4;say('Зомбі атакує! Відійди на відстань.');}}
-  }
- }
- for(const animal of animals){if(!animal.visible)continue;animal.userData.phase+=dt*.45;const a=animal.userData.phase;animal.position.x=animal.userData.homeX+Math.sin(a)*8;animal.position.z=animal.userData.homeZ+Math.cos(a*.7)*7;animal.rotation.y=Math.atan2(Math.cos(a)*8,-Math.sin(a*.7)*5)}const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);move.addScaledVector(forward,-touchMove.y);move.addScaledVector(right,touchMove.x);if(move.lengthSq()>0){move.normalize().multiplyScalar(9*dt);camera.position.add(move)}camera.position.x=THREE.MathUtils.clamp(camera.position.x,-170,170);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-170,170);camera.position.y=2.0;renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);fireCooldown=Math.max(0,fireCooldown-dt);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);for(const animal of animals){if(!animal.visible)continue;animal.userData.phase+=dt*.45;const a=animal.userData.phase;animal.position.x=animal.userData.homeX+Math.sin(a)*8;animal.position.z=animal.userData.homeZ+Math.cos(a*.7)*7;animal.rotation.y=Math.atan2(Math.cos(a)*8,-Math.sin(a*.7)*5)}const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);move.addScaledVector(forward,-touchMove.y);move.addScaledVector(right,touchMove.x);if(move.lengthSq()>0){move.normalize().multiplyScalar(9*dt);camera.position.add(move)}camera.position.x=THREE.MathUtils.clamp(camera.position.x,-170,170);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-170,170);camera.position.y=2.0;renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const box=document.getElementById('fatal');box.style.display='block';box.textContent='Графічний контекст WebGL було втрачено. Перезавантаж локацію.';});
 } catch(error) { const box=document.getElementById('fatal');box.style.display='block';box.textContent='Не вдалося запустити 3D-сцену. Помилка: '+(error?.message||String(error))+'\nПеревіряємо завантаження графічного рушія та WebGL.'; console.error('Reserve 3D startup failed:',error); }
