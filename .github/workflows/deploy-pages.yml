@@ -368,6 +368,9 @@ jobs:
           # supplied crossbow GLB and the shared Three.js runtime files.
           find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'zombie.glb' ! -path "$reserve/zombies" ! -name 'three.module.js' ! -name 'three.core.js' -exec rm -rf {} +
           cp -a dist/. "$reserve/"
+          # Patch the real ZIP-built game output after compilation, so the zombie
+          # integration is not overwritten by the next Reserve Hunt build.
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-zombie-integration.mjs" "$reserve/index.html"
           # Publish a standalone interactive viewer for the exact supplied hunter GLB.
           cp "$GITHUB_WORKSPACE/scripts/reserve-hunt/hunter-preview.html" "$reserve/hunter-preview.html"
           test -s "$reserve/index.html"
@@ -396,8 +399,7 @@ jobs:
           mkdir -p public/assets/reserve-hunt/three-addons
           cp node_modules/three/build/three.module.js public/assets/reserve-hunt/three.module.js
           cp node_modules/three/build/three.core.js public/assets/reserve-hunt/three.core.js
-          cp node_modules/three/examples/jsm/loaders/GLTFLoader.js public/assets/reserve-hunt/three-addons/GLTFLoader.js
-          cp node_modules/three/examples/jsm/utils/SkeletonUtils.js public/assets/reserve-hunt/three-addons/SkeletonUtils.js
+          cp -a node_modules/three/examples/jsm/. public/assets/reserve-hunt/three-addons/
       - name: Build main game
         env:
           VITE_BUILD_ID: ${{ github.sha }}
@@ -454,7 +456,8 @@ jobs:
           if (data.readUInt32LE(4) !== 2) throw new Error('Zombie GLB version is not 2');
           if (data.readUInt32LE(8) !== data.length) throw new Error('Zombie GLB length header does not match file size');
           const jsonLength = data.readUInt32LE(12);
-          const gltf = JSON.parse(data.toString('utf8', 20, 20 + jsonLength).trim());
+          const jsonText = data.toString('utf8', 20, 20 + jsonLength).replace(/^\\uFEFF/, '').replace(/\\0+$/, '').trim();
+          const gltf = JSON.parse(jsonText);
           const joints = gltf.skins?.reduce((sum, skin) => sum + (skin.joints?.length ?? 0), 0) ?? 0;
           const animations = new Set((gltf.animations ?? []).map(clip => clip.name));
           for (const clip of ['Idle', 'Walk_InPlace', 'Run_InPlace', 'Attack', 'FallingForward']) {
