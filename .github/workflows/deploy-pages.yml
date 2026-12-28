@@ -522,7 +522,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync, existsSync } from 'node:fs';
           import { join } from 'node:path';
-          const root = 'dist/assets/reserve-hunt/nature';
+          const root = 'dist/assets/reserve-hunt/app/nature';
           const assets = [
             'dead_tree_trunk_02_1k',
             'grass_medium_02_1k',
