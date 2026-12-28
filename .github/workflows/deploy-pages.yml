@@ -333,6 +333,15 @@ jobs:
           # Restore the Reserve title screen, near-night preset and mobile touch HUD.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/restore-mobile-hud.mjs" .
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/fix-crossbow-firing.mjs" .
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/enable-anywhere-touch-movement.mjs" .
+          # Fail the build if the arrow path, automatic reload, or touch controls are missing.
+          grep -q 'crossbowAimPoint' src/game/engine.ts
+          grep -q 'Automatically load the next arrow' src/game/engine.ts
+          grep -q 'movementPointerId' src/game/engine.ts
+          grep -q 'lookPointerId' src/game/engine.ts
+          ! grep -q 'data-reserve-reload' src/game/engine.ts
+          ! grep -q 'reloadButton' src/game/engine.ts
+          grep -q 'Заповідник «Рівненський»' index.html
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
