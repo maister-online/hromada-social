@@ -23,7 +23,8 @@ jobs:
       # Build trigger: regenerate and publish the v4 round icon set on every main push.
       - name: Generate round standard and Android maskable app icons
         run: |
-          command -v convert >/dev/null 2>&1 || { echo 'ImageMagick convert is required on the GitHub runner'; exit 1; }
+          sudo apt-get install -y imagemagick
+          command -v convert >/dev/null 2>&1
           test -s public/file_00000000b78081f488325b63912e7d1e.png
           identify public/file_00000000b78081f488325b63912e7d1e.png
           # Crop the supplied artwork to a square, then apply a true circular alpha mask.
