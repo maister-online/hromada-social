@@ -181,7 +181,8 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const shellUrl = new URL(BASE_PATH, self.location.origin).href;
-      const isAppShell = url.pathname === BASE_PATH || url.pathname === BASE_PATH.replace(/\\/$/, '');
+      const normalizedBasePath = BASE_PATH.endsWith('/') ? BASE_PATH.slice(0, -1) : BASE_PATH;
+      const isAppShell = url.pathname === BASE_PATH || url.pathname === normalizedBasePath;
       const cache = await caches.open(SHELL_CACHE);
       const cacheKey = isAppShell ? new Request(shellUrl) : request;
 
