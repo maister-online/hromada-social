@@ -51,6 +51,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: TypeScript check
         run: npm run typecheck
+      - name: Check service worker JavaScript syntax
+        run: node --check public/sw.js
       - name: Install and build Durak game for GitHub Pages
         working-directory: public/games/durak/source
         run: |
