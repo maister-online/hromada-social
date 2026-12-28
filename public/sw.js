@@ -175,8 +175,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
 
-  // Three.js is fetched fresh by the reserve iframe; never serve a stale cached engine module.
-  if (/\/assets\/reserve-hunt\/three\.(?:module|core)\.js$/.test(url.pathname)) return;
+  // Three.js is cached with the current build's versioned asset cache.
+  // A new VITE_BUILD_ID creates a fresh cache, so old engine modules are not reused.
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
