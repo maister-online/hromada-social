@@ -53,25 +53,25 @@ engine = replaceOnce(
 );
 // Find the real arrow-spawn function installed immediately after triggerFire.
 // Do not accept a build that only plays a sound and flashes the crossbow.
-const projectileHelper = engine.match(/const\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*\\(\\)\\s*=>\\s*\\{[\\s\\S]{0,300}const template = rifle\\.projectileTemplate \\?\\? fallbackCrossbowBolt;/);
+const projectileHelper = engine.match(/const\s+([A-Za-z_$][\w$]*)\s*=\s*\(\)\s*=>\s*\{[\s\S]{0,300}const template = rifle\.projectileTemplate \?\? fallbackCrossbowBolt;/);
 if (!projectileHelper) throw new Error('Physical crossbow projectile helper was not found; refusing a sound-only firing build.');
 const projectileHelperName = projectileHelper[1];
 const fireStart = engine.indexOf('  const triggerFire = () => {');
-const fireEnd = engine.indexOf('\\n  };', fireStart);
+const fireEnd = engine.indexOf('\n  };', fireStart);
 if (fireStart < 0 || fireEnd < 0) throw new Error('Could not isolate triggerFire for projectile wiring.');
 let fireBody = engine.slice(fireStart, fireEnd);
 if (!fireBody.includes(projectileHelperName + '();')) {
   const ammoAnchor = '    ammo--;';
   if (fireBody.split(ammoAnchor).length - 1 !== 1) throw new Error('Expected one ammo decrement inside triggerFire.');
-  fireBody = fireBody.replace(ammoAnchor, ammoAnchor + '\\n    ' + projectileHelperName + '();');
+  fireBody = fireBody.replace(ammoAnchor, ammoAnchor + '\n    ' + projectileHelperName + '();');
   engine = engine.slice(0, fireStart) + fireBody + engine.slice(fireEnd);
 }
 // The crossbow carries one loaded arrow. Reload the next arrow automatically after spawning this one.
 const reloadFireStart = engine.indexOf('  const triggerFire = () => {');
-const reloadFireEnd = engine.indexOf('\\n  };', reloadFireStart);
+const reloadFireEnd = engine.indexOf('\n  };', reloadFireStart);
 const reloadFireBody = engine.slice(reloadFireStart, reloadFireEnd);
 if (!reloadFireBody.includes('Automatically load the next arrow')) {
-  engine = engine.slice(0, reloadFireEnd) + '\\n    ammo = 0;\\n    triggerReload(); // Automatically load the next arrow after every shot.' + engine.slice(reloadFireEnd);
+  engine = engine.slice(0, reloadFireEnd) + '\n    ammo = 0;\n    triggerReload(); // Automatically load the next arrow after every shot.' + engine.slice(reloadFireEnd);
 }
 
 if (!engine.includes("fireButton.addEventListener('pointerdown'") ||
