@@ -53,6 +53,9 @@ const boltAxis=boltSize.x>=boltSize.y&&boltSize.x>=boltSize.z?new THREE.Vector3(
 const boltCenter=boltBounds.getCenter(new THREE.Vector3());
 let boltReload=0;
 
+// Detect touch/mobile devices before renderer setup. Without this declaration,
+// the ReferenceError on `isMobile` aborts startup before the scene is rendered.
+const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.matchMedia('(pointer: coarse)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xbac9c2,0x1b211b,1.25));const moon=new THREE.DirectionalLight(0xd8e0dc,1.35);moon.position.set(-65,100,40);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const mat=(c,r=.95,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
