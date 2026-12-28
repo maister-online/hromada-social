@@ -75,7 +75,8 @@ if (!reloadFireBody.includes('Automatically load the next arrow')) {
   engine = engine.slice(0, reloadFireEnd) + '\n    triggerReload(); // Automatically load the next arrow after every shot.' + engine.slice(reloadFireEnd);
 }
 
-if (!engine.includes("fireButton.addEventListener('pointerdown'") ||\n    !engine.includes("fireButton.addEventListener('click'") ||
+if (!engine.includes("fireButton.addEventListener('pointerdown'") ||
+    !engine.includes("fireButton.addEventListener('click'") ||
     !engine.includes('crossbowProjectiles.push({') ||
     !engine.includes('Automatically load the next arrow') ||
     !engine.includes("reserve-crossbow-ready") ||
