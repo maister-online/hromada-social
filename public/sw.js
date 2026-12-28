@@ -295,17 +295,7 @@ self.addEventListener('fetch', (event) => {
           return fresh;
         }
         const cached = await cache.match(cacheKey);
-        if (cached) {
-      // Refresh insertion order on normal media hits so the 100-entry budget
-      // behaves like least-recently-used instead of evicting frequently used files.
-      if (!isReserveAsset) {
-        event.waitUntil((async () => {
-          await cache.delete(cacheKey);
-          await cache.put(cacheKey, cached.clone());
-        })().catch(() => undefined));
-      }
-      return cached;
-    }
+        if (cached) return cached;
         return fresh;
       } catch {
         const cached = await cache.match(cacheKey);
@@ -341,7 +331,17 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(isReserveAsset ? RESERVE_CACHE : ASSET_CACHE);
     const cached = await cache.match(cacheKey, { ignoreSearch: true, ignoreVary: true });
-    if (cached) return cached;
+    if (cached) {
+      // Refresh insertion order for normal media hits so the 100-entry budget
+      // behaves like least-recently-used. The Reserve pack has its own manifest.
+      if (!isReserveAsset) {
+        event.waitUntil((async () => {
+          await cache.delete(cacheKey);
+          await cache.put(cacheKey, cached.clone());
+        })().catch(() => undefined));
+      }
+      return cached;
+    }
 
     const response = await fetch(request);
     if (isReserveAsset && response.ok && response.type !== 'opaque') {
