@@ -296,6 +296,11 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-rough-wood.mjs" .
           # Replace the four crucified oak trees with monumental crosses using Rough Wood PBR.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/replace-crucified-grove-with-wood-crosses.mjs" .
+          # Extract the exact uploaded skeleton model into the standalone game's public assets.
+          mkdir -p public/skeleton-model
+          unzip -oq "$GITHUB_WORKSPACE/public/assets/reserve-hunt/skeletons/skeleton.zip" 'scene.gltf' 'scene.bin' 'license.txt' -d public/skeleton-model
+          test -s public/skeleton-model/scene.gltf && test -s public/skeleton-model/scene.bin
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-skeleton-enemies.mjs"
           # Apply brick PBR only to the existing village cottage masonry walls; preserve stone manor and all other structures.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-broken-brick-walls.mjs" .
           # Apply the supplied Rock Wall 10 PBR material to masonry surfaces only.
@@ -411,6 +416,11 @@ jobs:
           npm run lint
           npm run build -- --base=./
           test -s dist/index.html
+          test -s dist/skeleton-model/scene.gltf
+          test -s dist/skeleton-model/scene.bin
+          grep -q 'skeletonEnemies' src/game/engine.ts
+          grep -q 'GLTFLoader' src/game/engine.ts
+          grep -q 'enemyAnchors' src/game/landmarksBuilder.ts
           # Verify the final mobile bundle, not only the TypeScript before minification.
           bundle=$(find dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)
           test -n "$bundle"
