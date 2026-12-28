@@ -21,7 +21,7 @@ const setup = [
 '  skeletonLoader.load(skeletonModelUrl, (gltf) => {',
 '    const bounds = new THREE.Box3().setFromObject(gltf.scene); const center = bounds.getCenter(new THREE.Vector3()); skeletonModelHeight = bounds.max.z - bounds.min.z;',
 '    for (const anchor of landmarks.enemyAnchors.slice(0, 2)) {',
-'      const modelScale = anchor.scale * 0.48; const modelHeight = bounds.max.z - bounds.min.z; const bodyCenterZ = (bounds.min.z + bounds.max.z) * 0.5;\n      const root = new THREE.Group(); const hangingY = anchor.y + 5.28 * anchor.scale; const groundY = anchor.y + modelHeight * modelScale * 0.5; root.position.set(anchor.x, anchor.y + 5.28 * anchor.scale, anchor.z); root.rotation.y = anchor.yaw; root.scale.setScalar(modelScale);',
+'      const modelScale = anchor.scale * 0.48; const modelHeight = bounds.max.z - bounds.min.z; const bodyCenterZ = (bounds.min.z + bounds.max.z) * 0.5;\n      const root = new THREE.Group(); const hangingY = anchor.y + 5.28 * anchor.scale - (4.9 - bodyCenterZ) * modelScale; const groundY = anchor.y + modelHeight * modelScale * 0.5; root.position.set(anchor.x, hangingY, anchor.z); root.rotation.y = anchor.yaw; root.scale.setScalar(modelScale);',
 '      const pose = new THREE.Group(); const upright = new THREE.Group(); upright.rotation.x = -Math.PI / 2;',
 '      const model = gltf.scene.clone(true); model.position.set(-center.x, -center.y, -bodyCenterZ);',
 '      // Source meshes are independent but unskinned. Add geometry-centred joint pivots.',
