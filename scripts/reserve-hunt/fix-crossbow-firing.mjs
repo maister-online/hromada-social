@@ -36,9 +36,17 @@ engine = replaceOnce(
 engine = replaceOnce(
   engine,
   '    const template = rifle.projectileTemplate;\n    if (!template) return; // Wait for the original GLB arrow; never consume a phantom bolt.',
-  '    const template = rifle.projectileTemplate ?? fallbackCrossbowBolt;',
-  'always-available fallback bolt'
+  '    const template = fallbackCrossbowBolt; // Use a deterministic visible arrow; do not depend on GLB child transforms.',
+  'deterministic fallback arrow independent of GLB transforms'
 );
+
+// Keep the projectile slow enough to remain visible on a phone and nearly flat toward the sight.
+const speedPattern = /velocity:\\s*_projectileDirection\\.clone\\(\\)\\.multiplyScalar\\(\\s*72\\s*\\)/;
+if (!speedPattern.test(engine)) throw new Error('Expected 72 m/s crossbow projectile speed was not found.');
+engine = engine.replace(speedPattern, 'velocity: _projectileDirection.clone().multiplyScalar(34)');
+const gravityPattern = 'projectile.velocity.y -= 2 * dt;';
+if (!engine.includes(gravityPattern)) throw new Error('Expected crossbow gravity step was not found.');
+engine = replaceOnce(engine, gravityPattern, 'projectile.velocity.y -= 0.08 * dt;', 'near-straight arrow flight');
 engine = replaceOnce(
   engine,
   '  };\n\n  const triggerInteract = () => {',
@@ -69,8 +77,8 @@ if (!engine.includes("fireButton.addEventListener('pointerdown'") ||
     !engine.includes('Automatically load the next arrow') ||
     !engine.includes("reserve-crossbow-ready") ||
     !engine.includes('fallbackCrossbowBolt') ||
-    !engine.includes('rifle.projectileTemplate ?? fallbackCrossbowBolt')) {
+    !engine.includes('const template = fallbackCrossbowBolt;')) {
   throw new Error('Crossbow mobile/readiness patch verification failed.');
 }
 writeFileSync(enginePath, engine);
-console.log('Crossbow firing repaired: mobile pointer input, supplied Bolt_Arrow when ready, and guaranteed physical fallback bolt.');
+console.log('Crossbow firing repaired: deterministic visible arrow, sight-aligned flight, mobile pointer input, and automatic reload.');
