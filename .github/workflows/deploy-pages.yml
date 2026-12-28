@@ -469,13 +469,10 @@ jobs:
           if (!html.includes('three.module.js')) {
             throw new Error('The preserved Reserve Hunt page does not reference local Three.js');
           }
-          const importMapStart = html.indexOf('<script type="importmap">');
-          const importMapEnd = html.indexOf('</script>', importMapStart);
-          if (importMapStart < 0 || importMapEnd < 0) throw new Error('Reserve Hunt import map is missing');
-          const importMapText = html.slice(importMapStart + '<script type="importmap">'.length, importMapEnd);
-          const imports = JSON.parse(importMapText).imports ?? {};
-          if (imports.three !== './three.module.js') throw new Error('Reserve Hunt does not use local Three.js');
-          if (imports['three/addons/'] !== './three-addons/') throw new Error('Reserve Hunt does not use local Three.js addons');
+          // Legacy zone loads Three.js directly; it does not use an import map.
+          if (!html.includes("import('./three.module.js")) {
+            throw new Error('Reserve Hunt does not dynamically import its local Three.js runtime');
+          }
           const threeModule = readFileSync(root + '/three.module.js', 'utf8');
           if (!threeModule.includes('./three.core.js')) throw new Error('Three.js module is missing its local core import');
           const modelPath = root + '/zombies/zombie.glb';
