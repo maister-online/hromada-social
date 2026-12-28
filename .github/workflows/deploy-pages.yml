@@ -143,6 +143,7 @@ jobs:
           NODE
       - name: Inspect uploaded skeleton archive (temporary, non-published)
         run: |
+          exec > >(tee /tmp/skeleton-inspection.txt) 2>&1
           archive='public/assets/reserve-hunt/skeletons/skeleton.zip'
           test -s "$archive"
           echo '=== SKELETON ZIP FILE LIST ==='
@@ -184,6 +185,13 @@ jobs:
             }
           }
           NODE
+          cat /tmp/skeleton-inspection.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload skeleton inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: skeleton-model-inspection
+          path: /tmp/skeleton-inspection.txt
+          if-no-files-found: error
       - name: Build new 3D Reserve Hunt location
         run: |
           echo '=== PINE BARK PACKAGE CONTENTS ==='
