@@ -21,6 +21,8 @@ weapon = replaceOnce(
 writeFileSync(weaponPath, weapon);
 
 let engine = readFileSync(enginePath, 'utf8');
+engine = replaceOnce(engine, '  const MAG_SIZE = 5;', '  const MAG_SIZE = 1;', 'single-bolt crossbow magazine');
+engine = replaceOnce(engine, '        ammo += take;\n        reserveAmmo -= take;', '        ammo += take;\n        reserveAmmo -= take;\n        if (rifle.boltArrow) rifle.boltArrow.visible = true;', 'restore mounted bolt after automatic reload');
 engine = replaceOnce(
   engine,
   '  const crossbowProjectiles: CrossbowProjectile[] = [];',
@@ -81,7 +83,9 @@ if (!engine.includes("fireButton.addEventListener('pointerdown'") ||
     !engine.includes('Automatically load the next arrow') ||
     !engine.includes("reserve-crossbow-ready") ||
     !engine.includes('fallbackCrossbowBolt') ||
-    !engine.includes('const template = fallbackCrossbowBolt;')) {
+    !engine.includes('const template = fallbackCrossbowBolt;') ||
+    !engine.includes('const MAG_SIZE = 1;') ||
+    !engine.includes('if (rifle.boltArrow) rifle.boltArrow.visible = true;')) {
   throw new Error('Crossbow mobile/readiness patch verification failed.');
 }
 writeFileSync(enginePath, engine);
