@@ -11,6 +11,7 @@ try {
 // are loaded from the GLB supplied for this hunting location.
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+const { clone: cloneSkinnedModel } = await import('three/addons/utils/SkeletonUtils.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82918b);scene.fog=new THREE.FogExp2(0x788a83,.009);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,650);camera.position.set(0,2,105);
 const gltfLoader=new GLTFLoader();
@@ -150,6 +151,53 @@ function makeAnimal(kind,x,z){
 }
 for(let i=0;i<3;i++)makeAnimal('wolf',-115+rnd()*230,-120+rnd()*240);
 for(let i=0;i<2;i++)makeAnimal('deer',-125+rnd()*250,-125+rnd()*250);
+
+// Two animated zombies patrol the cemetery. The supplied GLB contains a
+// 56-joint skin and ten clips; SkeletonUtils preserves its skinned meshes.
+const zombieGltf=await new Promise((resolve,reject)=>gltfLoader.load('./zombies/zombie.glb',resolve,undefined,reject));
+const zombies=[];
+const zombieGraveRoute=[new THREE.Vector3(38,0,10),new THREE.Vector3(62,0,28),new THREE.Vector3(48,0,42),new THREE.Vector3(31,0,30)];
+function playZombie(z,name,onceOnly=false){
+ const next=z.userData.actions.get(name);if(!next)return;
+ if(z.userData.active===next)return;
+ if(z.userData.active)z.userData.active.fadeOut(.18);
+ next.reset();next.enabled=true;next.clampWhenFinished=onceOnly;
+ next.setLoop(onceOnly?THREE.LoopOnce:THREE.LoopRepeat,onceOnly?1:Infinity);
+ next.fadeIn(.18).play();z.userData.active=next;
+}
+function makeZombie(x,z,index){
+ const root=cloneSkinnedModel(zombieGltf.scene);
+ const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const scale=1.82/Math.max(size.y,.001);
+ root.scale.setScalar(scale);
+ root.position.set(x-center.x*scale,-bounds.min.y*scale,z-center.z*scale);
+ root.rotation.y=Math.PI;
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.side=THREE.DoubleSide;}});
+ root.userData.huntable=true;root.userData.label='Зомбі';root.userData.hp=10;root.userData.maxHp=10;
+ root.userData.state='roam';root.userData.routeIndex=index%zombieGraveRoute.length;
+ root.userData.stateUntil=0;root.userData.attackUntil=0;root.userData.lastHitAt=0;
+ root.userData.actions=new Map();
+ const mixer=new THREE.AnimationMixer(root);root.userData.mixer=mixer;
+ for(const clip of zombieGltf.animations)root.userData.actions.set(clip.name,mixer.clipAction(clip));
+ root.userData.active=null;root.userData.phase=index*.8;root.userData.roamUntil=0;
+ scene.add(root);playZombie(root,'Idle');zombies.push(root);return root;
+}
+makeZombie(38,10,0);makeZombie(62,28,1);
+function damageZombie(z){
+ if(!z?.visible||!z.userData.huntable||z.userData.hp<=0)return;
+ z.userData.hp=Math.max(0,z.userData.hp-1);
+ z.userData.lastHitAt=gameElapsed;
+ if(z.userData.hp===0){
+  z.userData.huntable=false;z.userData.state='dead';
+  playZombie(z,'FallingForward',true);
+  say('Зомбі знищений · 10/10 влучань');
+  return;
+ }
+ z.userData.state='stagger';z.userData.stateUntil=gameElapsed+.62;
+ playZombie(z,'FallingBack',true);
+ say('Влучання в зомбі · залишилось пострілів: '+z.userData.hp);
+}
+let gameElapsed=0;
 // hunter movement and interactions
 const keys={};let yaw=0,pitch=0,fireCooldown=0;const velocity=new THREE.Vector3();let touchMove={x:0,y:0};const notice=document.getElementById('notice');function say(s){notice.textContent=s;notice.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>notice.style.opacity=0,2300)}
 const ray=new THREE.Raycaster();const arrows=[];
@@ -167,8 +215,8 @@ function shoot(){
  if(fireCooldown>0||boltReload>0)return;
  fireCooldown=.55;boltReload=.82;boltPrototype.visible=false;
  ray.setFromCamera(new THREE.Vector2(0,0),camera);
- const hit=ray.intersectObjects(scene.children,true)[0];let hunted=null;
- if(hit){let node=hit.object;while(node&&node!==scene){if(node.userData?.huntable){hunted=node;break}node=node.parent}}
+ const intersections=ray.intersectObjects(scene.children,true);let hit=intersections[0]||null,hunted=null;
+ for(const candidate of intersections){let node=candidate.object;while(node&&node!==scene){if(node.userData?.huntable){if(node.userData.state!=='dead'){hunted=node;hit=candidate;}break}node=node.parent;}if(hunted)break;}
  const direction=ray.ray.direction.clone().normalize();
  const start=camera.position.clone().addScaledVector(direction,1.05);
  const target=hit?hit.point.clone():start.clone().addScaledVector(direction,95);
@@ -184,13 +232,37 @@ renderer.domElement.addEventListener('click',()=>{if(matchMedia('(hover:hover) a
 const joy=document.getElementById('joy'),nub=document.getElementById('nub');let joyId=null;joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});function moveJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len);touchMove={x:dx/r.width*2,y:dy/r.height*2};nub.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'}function endJoy(){joyId=null;touchMove={x:0,y:0};nub.style.transform=''}joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 let lookId=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.006;pitch-=(e.clientY-lastY)*.006;pitch=Math.max(-1.35,Math.min(1.35,pitch));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});
 document.getElementById('back').onclick=()=>parent.postMessage({type:'reserve-hunt-back'},'*');
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);fireCooldown=Math.max(0,fireCooldown-dt);boltReload=Math.max(0,boltReload-dt);if(boltReload===0&&!boltPrototype.visible)boltPrototype.visible=true;
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);gameElapsed+=dt;fireCooldown=Math.max(0,fireCooldown-dt);boltReload=Math.max(0,boltReload-dt);if(boltReload===0&&!boltPrototype.visible)boltPrototype.visible=true;
  for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];if(a.stuck){a.life+=dt;if(a.life>3){scene.remove(a.mesh);a.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});arrows.splice(i,1)}continue}
  const step=a.velocity.clone().multiplyScalar(dt);a.mesh.position.add(step);a.velocity.y-=2.8*dt;a.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),a.velocity.clone().normalize());a.life+=dt;
  const reached=a.mesh.position.distanceTo(a.target)<Math.max(.75,step.length()+.12);
- if(reached||a.life>=a.max||a.mesh.position.y<.08){a.stuck=true;a.life=0;if(a.hunted&&a.hunted.visible){a.hunted.visible=false;a.hunted.userData.huntable=false;say('Влучання! Здобич: '+a.hunted.userData.label+' · знайдено трофей!')}else if(reached)say('Стріла влучила в ціль');}
+ if(reached||a.life>=a.max||a.mesh.position.y<.08){a.stuck=true;a.life=0;if(a.hunted&&a.hunted.visible){if(a.hunted.userData.hp!==undefined)damageZombie(a.hunted);else{a.hunted.visible=false;a.hunted.userData.huntable=false;say('Влучання! Здобич: '+a.hunted.userData.label+' · знайдено трофей!')}}else if(reached)say('Стріла влучила в ціль');}
  }
- camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);for(const animal of animals){if(!animal.visible)continue;animal.userData.phase+=dt*.45;const a=animal.userData.phase;animal.position.x=animal.userData.homeX+Math.sin(a)*8;animal.position.z=animal.userData.homeZ+Math.cos(a*.7)*7;animal.rotation.y=Math.atan2(Math.cos(a)*8,-Math.sin(a*.7)*5)}const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);move.addScaledVector(forward,-touchMove.y);move.addScaledVector(right,touchMove.x);if(move.lengthSq()>0){move.normalize().multiplyScalar(9*dt);camera.position.add(move)}camera.position.x=THREE.MathUtils.clamp(camera.position.x,-170,170);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-170,170);camera.position.y=2.0;renderer.render(scene,camera)}animate();
+ camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
+ for(const z of zombies){
+  z.userData.mixer.update(dt);
+  if(z.userData.state==='dead')continue;
+  const p=z.position,player=camera.position,dx=player.x-p.x,dz=player.z-p.z,dist=Math.hypot(dx,dz);
+  if(z.userData.state==='stagger'&&gameElapsed>=z.userData.stateUntil){z.userData.state='flee';z.userData.stateUntil=gameElapsed+3.4;playZombie(z,'Run');}
+  if(z.userData.state==='flee'){
+   const inv=Math.max(dist,.001),fx=-dx/inv,fz=-dz/inv;p.x+=fx*4.8*dt;p.z+=fz*4.8*dt;z.rotation.y=Math.atan2(fx,fz);
+   if(gameElapsed>=z.userData.stateUntil){z.userData.state='circle';z.userData.stateUntil=gameElapsed+1.8;playZombie(z,'Run');}
+  }else if(z.userData.state==='circle'){
+   const side=z.userData.routeIndex%2?1:-1,inv=Math.max(dist,.001),tx=player.x+(dx/inv)*5+(-dz/inv)*side*5,tz=player.z+(dz/inv)*5+(dx/inv)*side*5;
+   const vx=tx-p.x,vz=tz-p.z,vl=Math.max(Math.hypot(vx,vz),.001);p.x+=vx/vl*3.2*dt;p.z+=vz/vl*3.2*dt;z.rotation.y=Math.atan2(vx,vz);
+   if(gameElapsed>=z.userData.stateUntil){z.userData.state='chase';playZombie(z,'Run');}
+  }else if(dist<19){
+   if(dist>2.15){z.userData.state='chase';p.x+=dx/dist*2.65*dt;p.z+=dz/dist*2.65*dt;z.rotation.y=Math.atan2(dx,dz);if(z.userData.active?.getClip?.().name!=='Run')playZombie(z,'Run');}
+   else{z.userData.state='attack';z.rotation.y=Math.atan2(dx,dz);if(gameElapsed>=z.userData.attackUntil){playZombie(z,'Attack');z.userData.attackUntil=gameElapsed+2.4;say('Зомбі атакує! Відійди на відстань.');}}
+  }else{
+   if(z.userData.state!=='roam'){z.userData.state='roam';playZombie(z,'Walk');}
+   const target=zombieGraveRoute[z.userData.routeIndex];
+   const vx=target.x-p.x,vz=target.z-p.z,vl=Math.hypot(vx,vz);
+   if(vl<1.3){z.userData.routeIndex=(z.userData.routeIndex+1)%zombieGraveRoute.length;playZombie(z,'Idle');}
+   else{p.x+=vx/vl*1.05*dt;p.z+=vz/vl*1.05*dt;z.rotation.y=Math.atan2(vx,vz);if(z.userData.active?.getClip?.().name!=='Walk')playZombie(z,'Walk');}
+  }
+ }
+ for(const animal of animals){if(!animal.visible)continue;animal.userData.phase+=dt*.45;const a=animal.userData.phase;animal.position.x=animal.userData.homeX+Math.sin(a)*8;animal.position.z=animal.userData.homeZ+Math.cos(a*.7)*7;animal.rotation.y=Math.atan2(Math.cos(a)*8,-Math.sin(a*.7)*5)}const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);move.addScaledVector(forward,-touchMove.y);move.addScaledVector(right,touchMove.x);if(move.lengthSq()>0){move.normalize().multiplyScalar(9*dt);camera.position.add(move)}camera.position.x=THREE.MathUtils.clamp(camera.position.x,-170,170);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-170,170);camera.position.y=2.0;renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const box=document.getElementById('fatal');box.style.display='block';box.textContent='Графічний контекст WebGL було втрачено. Перезавантаж локацію.';});
 } catch(error) { const box=document.getElementById('fatal');box.style.display='block';box.textContent='Не вдалося запустити 3D-сцену. Помилка: '+(error?.message||String(error))+'\nПеревіряємо завантаження графічного рушія та WebGL.'; console.error('Reserve 3D startup failed:',error); }
