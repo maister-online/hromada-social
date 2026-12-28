@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111711">
+<title>Персонаж мисливця — Дике Полісся</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111711;color:#f2eee4;font-family:Georgia,serif}canvas{display:block}
+#panel{position:fixed;z-index:2;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
+#title{font-size:18px;letter-spacing:1px;text-shadow:0 2px 8px #000}#sub{font:12px Arial,sans-serif;color:#d3d0c5;margin-top:5px;text-shadow:0 2px 6px #000}
+#controls{position:fixed;z-index:2;left:12px;right:12px;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+button{border:1px solid #a79a78;background:#1b241ddd;color:#f5f0e5;border-radius:7px;padding:9px 12px;font:12px Arial,sans-serif}
+#status{position:fixed;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 16px;background:#111d;color:#fff;border:1px solid #887b60;border-radius:8px;font:13px Arial,sans-serif}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="panel"><div><div id="title">ПЕРСОНАЖ МИСЛИВЦЯ</div><div id="sub">3D-модель із ригом та анімаціями · перетягни для обертання · масштаб — жестом</div></div><button id="back" style="pointer-events:auto">← Назад</button></div>
+<div id="status">Завантаження 3D-персонажа…</div>
+<div id="controls">
+<button data-animation="Idle">Стоїть</button><button data-animation="Walk">Йде</button><button data-animation="Search">Шукає</button><button data-animation="WalkSearch">Йде й шукає</button><button data-animation="Detect">Виявляє знахідку</button><button data-animation="Dig">Копає</button><button data-animation="FindTreasure">Знаходить скарб</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const status=document.getElementById('status');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x222b25);
+scene.fog=new THREE.Fog(0x222b25,14,34);
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);
+camera.position.set(4.2,2.6,8.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9d8d0,0x27231c,2.0));
+const key=new THREE.DirectionalLight(0xffe2bd,3.1);key.position.set(4,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const fill=new THREE.DirectionalLight(0x9bb7c2,1.25);fill.position.set(-5,4,-4);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3.8,64),new THREE.MeshStandardMaterial({color:0x353d34,roughness:.96}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(8,16,0x68715e,0x424b40);grid.position.y=-.025;scene.add(grid);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.25,0);controls.enableDamping=true;controls.minDistance=3.2;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*.49;
+let mixer=null,actions=new Map(),active=null;
+const loader=new GLTFLoader();
+loader.load('../treasure_hunter_rigged.glb',gltf=>{
+ const model=gltf.scene;
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ const center=bounds.getCenter(new THREE.Vector3());
+ const scale=2.65/Math.max(size.y,.001);
+ model.scale.setScalar(scale);
+ model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;}}});
+ scene.add(model);
+ const scaledBounds=new THREE.Box3().setFromObject(model);
+ const height=scaledBounds.max.y-scaledBounds.min.y;
+ controls.target.set(0,height*.48,0);
+ camera.position.set(height*1.45,height*.95,height*2.65);
+ controls.update();
+ mixer=new THREE.AnimationMixer(model);
+ for(const clip of gltf.animations){const action=mixer.clipAction(clip);actions.set(clip.name,action);}
+ const idle=actions.get('Idle')||actions.values().next().value;
+ if(idle){idle.reset().fadeIn(.2).play();active=idle;}
+ status.style.display='none';
+ document.querySelectorAll('[data-animation]').forEach(btn=>{btn.disabled=!actions.has(btn.dataset.animation);btn.style.opacity=btn.disabled?'.4':'1';});
+},undefined,error=>{status.textContent='Не вдалося завантажити модель мисливця: '+(error?.message||'помилка файлу');});
+document.querySelectorAll('[data-animation]').forEach(btn=>btn.addEventListener('click',()=>{
+ const next=actions.get(btn.dataset.animation);if(!next)return;
+ if(active&&active!==next)active.fadeOut(.2);
+ next.reset().fadeIn(.2).play();active=next;
+}));
+document.getElementById('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='../../';});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);controls.update();renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>
