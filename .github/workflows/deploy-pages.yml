@@ -366,15 +366,15 @@ jobs:
           reserve="$GITHUB_WORKSPACE/public/assets/reserve-hunt"
           # Replace only the old reserve scene entry/assets. Preserve the ZIP,
           # supplied crossbow GLB and the shared Three.js runtime files.
-          find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'zombie.glb' ! -name 'three.module.js' ! -name 'three.core.js' -exec rm -rf {} +
+          find "$reserve" -mindepth 1 -maxdepth 1 ! -name 'дике-полісся-—-заповідник-«рівненський».zip' ! -name 'crossbow_ue5_photo.glb' ! -name 'zombie.glb' ! -path "$reserve/zombies" ! -name 'three.module.js' ! -name 'three.core.js' -exec rm -rf {} +
           cp -a dist/. "$reserve/"
           # Publish a standalone interactive viewer for the exact supplied hunter GLB.
           cp "$GITHUB_WORKSPACE/scripts/reserve-hunt/hunter-preview.html" "$reserve/hunter-preview.html"
           test -s "$reserve/index.html"
           test -s "$reserve/hunter-preview.html"
           test -s "$reserve/crossbow_ue5_photo.glb"
-          test -s "$reserve/zombie.glb"
-          echo 'Animated zombie GLB preserved in published Reserve Hunt assets'
+          test -s "$reserve/zombies/zombie.glb"
+          echo 'Animated zombie GLB preserved at zombies/zombie.glb in published Reserve Hunt assets'
           echo 'Reserve Hunt standalone build ready:'
           du -sh "$reserve"
           find "$reserve" -maxdepth 2 -type f | head -80
