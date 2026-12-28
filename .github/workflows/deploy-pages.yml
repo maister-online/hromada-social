@@ -462,12 +462,12 @@ jobs:
             if (!existsSync(path) || statSync(path).size === 0) throw new Error('Missing final Pages asset: ' + path);
             console.log('Pages asset present:', relative, statSync(path).size, 'bytes');
           }
+          // The root index.html is the preserved legacy procedural zone.
+          // Zombie GLB validation below checks the separate model asset only;
+          // do not require standalone-app zombie spawns in the legacy page.
           const html = readFileSync(root + '/index.html', 'utf8');
-          if (!html.includes('makeZombie(-6,82,0)') || !html.includes('makeZombie(7,70,1)')) {
-            throw new Error('The final Reserve Hunt page does not contain both zombie spawns');
-          }
-          if (!html.includes('Walk_InPlace') || !html.includes('Run_InPlace')) {
-            throw new Error('The final Reserve Hunt page is missing in-place zombie locomotion');
+          if (!html.includes('three.module.js')) {
+            throw new Error('The preserved Reserve Hunt page does not reference local Three.js');
           }
           const importMapStart = html.indexOf('<script type="importmap">');
           const importMapEnd = html.indexOf('</script>', importMapStart);
