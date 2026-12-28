@@ -336,6 +336,7 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/enable-anywhere-touch-movement.mjs" .
           # Fail the build if the arrow path, automatic reload, or touch controls are missing.
           grep -q 'crossbowAimPoint' src/game/engine.ts
+          grep -q 'crossbowProjectiles.push' src/game/engine.ts
           grep -q 'Automatically load the next arrow' src/game/engine.ts
           grep -q 'movementPointerId' src/game/engine.ts
           grep -q 'lookPointerId' src/game/engine.ts
