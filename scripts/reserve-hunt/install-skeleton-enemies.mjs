@@ -1,0 +1,79 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const ep = 'src/game/engine.ts', lp = 'src/game/landmarksBuilder.ts';
+let e = readFileSync(ep, 'utf8'), l = readFileSync(lp, 'utf8');
+function rep(s, a, b, label) { if (!s.includes(a)) throw new Error('Missing anchor: ' + label); return s.replace(a, b); }
+e = rep(e, "import * as THREE from 'three';\n", "import * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n", 'loader import');
+l = rep(l, '  flickerLights: THREE.PointLight[];\n}', '  flickerLights: THREE.PointLight[];\n  enemyAnchors: Array<{ x: number; y: number; z: number; yaw: number; scale: number }>;\n}', 'landmark type');
+l = rep(l, '  return { group, colliders, floorZones, bulletBlockers, waterUniforms, flickerLights };', '  return { group, colliders, floorZones, bulletBlockers, waterUniforms, flickerLights, enemyAnchors: crossSpots.map((s) => ({ x: s.x, y: groundHeightAt(s.x, s.z), z: s.z, yaw: s.yaw, scale: s.scale })) };', 'landmark anchors');
+const types = "type SkeletonEnemyState = 'hanging' | 'falling' | 'rising' | 'chasing' | 'dead';\ninterface SkeletonEnemy { root: THREE.Group; anchor: { x: number; y: number; z: number; yaw: number; scale: number }; state: SkeletonEnemyState; hp: number; triggered: boolean; wakeAt: number; phase: number; attack: number; startY: number; }\n";
+e = rep(e, 'interface CrossbowProjectile {\n', types + 'interface CrossbowProjectile {\n', 'enemy types');
+const setup = [
+'  // Imported GLTF has no skin/animation clips; procedural whole-model motion is used.',
+'  const skeletonEnemies: SkeletonEnemy[] = []; let wakeQueueTail = 0;',
+'  const skeletonLoader = new GLTFLoader();',
+'  const skeletonModelUrl = import.meta.env.BASE_URL + "assets/reserve-hunt/skeleton-model/scene.gltf";',
+'  skeletonLoader.load(skeletonModelUrl, (gltf) => {',
+'    const bounds = new THREE.Box3().setFromObject(gltf.scene); const center = bounds.getCenter(new THREE.Vector3());',
+'    for (const anchor of landmarks.enemyAnchors) {',
+'      const root = new THREE.Group(); root.position.set(anchor.x, anchor.y + 0.72, anchor.z); root.rotation.y = anchor.yaw; root.scale.setScalar(anchor.scale * 0.78);',
+'      const upright = new THREE.Group(); upright.rotation.x = -Math.PI / 2;',
+'      const model = gltf.scene.clone(true); model.position.set(-center.x, -center.y, -bounds.min.z);',
+'      model.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });',
+'      upright.add(model); root.add(upright); scene.add(root);',
+'      skeletonEnemies.push({ root, anchor, state: "hanging", hp: 2, triggered: false, wakeAt: 0, phase: 0, attack: 0, startY: root.position.y });',
+'    }',
+'    console.info("[Reserve Hunt] Imported skeletons loaded: " + skeletonEnemies.length);',
+'  }, undefined, (error) => console.error("[Reserve Hunt] Skeleton model load failed", error));',
+].join('\n') + '\n';
+e = rep(e, '  let eyeHeight = 1.68;\n', setup + '  let eyeHeight = 1.68;\n', 'player setup');
+const oldHit = [
+'        const hits = _raycaster.intersectObjects(allBulletBlockers, true);',
+'        if (hits.length > 0) {',
+'          projectile.mesh.position.copy(hits[0].point);',
+'          projectile.stuck = true;',
+'          projectile.age = 0;',
+'          projectile.velocity.set(0, 0, 0);',
+'          spawnBurst(hits[0].point, 5, 0xaaa18b, 1.3, 0.42, 0.28);',
+'          impacted = true;',
+'        }',
+].join('\n');
+const newHit = [
+'        const enemyRoots = skeletonEnemies.filter((e) => e.state !== "hanging" && e.state !== "dead").map((e) => e.root);',
+'        const enemyHits = enemyRoots.length ? _raycaster.intersectObjects(enemyRoots, true) : [];',
+'        const blockers = _raycaster.intersectObjects(allBulletBlockers, true);',
+'        if (enemyHits.length && (!blockers.length || enemyHits[0].distance <= blockers[0].distance)) {',
+'          const hit = enemyHits[0];',
+'          const enemy = skeletonEnemies.find((candidate) => { let n: THREE.Object3D | null = hit.object; while (n) { if (n === candidate.root) return true; n = n.parent; } return false; });',
+'          if (enemy && enemy.state !== "dead") { enemy.hp--; if (enemy.hp <= 0) { enemy.state = "dead"; enemy.root.visible = false; } spawnBurst(hit.point, 7, enemy.hp <= 0 ? 0x8b2924 : 0xc4b99f, 1.25, 0.5, 0.32); }',
+'          projectile.mesh.position.copy(hit.point); projectile.stuck = true; projectile.age = 0; projectile.velocity.set(0, 0, 0); impacted = true;',
+'        } else if (blockers.length) {',
+'          projectile.mesh.position.copy(blockers[0].point); projectile.stuck = true; projectile.age = 0; projectile.velocity.set(0, 0, 0);',
+'          spawnBurst(blockers[0].point, 5, 0xaaa18b, 1.3, 0.42, 0.28); impacted = true;',
+'        }',
+].join('\n');
+e = rep(e, oldHit, newHit, 'projectile collision');
+const ai = [
+'    // 10 m awakening trigger; sequential fall, rise, pursuit and close-range attacks.',
+'    for (const enemy of skeletonEnemies) {',
+'      if (enemy.state === "dead") continue;',
+'      const d = Math.hypot(enemy.anchor.x - px, enemy.anchor.z - pz);',
+'      if (!enemy.triggered && d <= 10) { enemy.triggered = true; enemy.wakeAt = Math.max(elapsed, wakeQueueTail); wakeQueueTail = enemy.wakeAt + 1.15; }',
+'      if (enemy.state === "hanging" && enemy.triggered && elapsed >= enemy.wakeAt) { enemy.state = "falling"; enemy.phase = 0; enemy.startY = enemy.root.position.y; }',
+'      if (enemy.state === "falling") { enemy.phase += dt; const t = THREE.MathUtils.clamp(enemy.phase / 1.05, 0, 1); enemy.root.position.y = THREE.MathUtils.lerp(enemy.startY, enemy.anchor.y, t); enemy.root.rotation.z = THREE.MathUtils.lerp(0, Math.PI * 0.48, t); if (t >= 1) { enemy.state = "rising"; enemy.phase = 0; } }',
+'      else if (enemy.state === "rising") { enemy.phase += dt; const t = THREE.MathUtils.clamp(enemy.phase / 0.85, 0, 1); enemy.root.position.y = enemy.anchor.y; enemy.root.rotation.z = THREE.MathUtils.lerp(Math.PI * 0.48, 0, t); if (t >= 1) enemy.state = "chasing"; }',
+'      else if (enemy.state === "chasing") {',
+'        const dx = px - enemy.root.position.x, dz = pz - enemy.root.position.z, dist = Math.hypot(dx, dz); enemy.attack = Math.max(0, enemy.attack - dt);',
+'        if (dist > 1.35) { const step = Math.min(dist - 1.1, 1.8 * dt); enemy.root.position.x += dx / Math.max(dist, 0.001) * step; enemy.root.position.z += dz / Math.max(dist, 0.001) * step; enemy.root.position.y = groundHeightAt(enemy.root.position.x, enemy.root.position.z) + Math.sin(elapsed * 8 + enemy.anchor.x) * 0.035; enemy.root.rotation.y = Math.atan2(dx, dz); }',
+'        else if (enemy.attack <= 0) { health = Math.max(0, health - 8); enemy.attack = 1.25; pushHudSnapshot(); }',
+'      }',
+'    }',
+].join('\n') + '\n\n';
+e = rep(e, '    // Update ground fog, god-rays & rain particles\n', ai + '    // Update ground fog, god-rays & rain particles\n', 'enemy simulation');
+const reset = [
+'    health = 100;',
+'    wakeQueueTail = elapsed;',
+'    for (const enemy of skeletonEnemies) { enemy.state = "hanging"; enemy.hp = 2; enemy.triggered = false; enemy.wakeAt = 0; enemy.phase = 0; enemy.attack = 0; enemy.root.visible = true; enemy.root.position.set(enemy.anchor.x, enemy.anchor.y + 0.72, enemy.anchor.z); enemy.root.rotation.set(0, enemy.anchor.yaw, 0); }',
+].join('\n');
+e = rep(e, '    health = 100;\n', reset, 'restart reset');
+writeFileSync(lp, l); writeFileSync(ep, e);
+console.log('Skeleton enemy integration installed.');
