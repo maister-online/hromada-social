@@ -68,7 +68,7 @@ self.addEventListener('message', (event) => {
 // update and compete with the current interface styles.
 function isReusableMediaAsset(url) {
   const pathname = new URL(url).pathname;
-  return /\.(?:webp|png|jpe?g|svg|glb|gltf|mp3|mp4|webm)$/i.test(pathname);
+  return /\.(?:webp|png|jpe?g|svg|glb|gltf|bin|mp3|mp4|webm)$/i.test(pathname);
 }
 
 self.addEventListener('activate', (event) => {
@@ -180,21 +180,31 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
+      const shellUrl = new URL(BASE_PATH, self.location.origin).href;
+      const isAppShell = url.pathname === BASE_PATH || url.pathname === BASE_PATH.replace(/\\/$/, '');
+      const cache = await caches.open(SHELL_CACHE);
+      const cacheKey = isAppShell ? new Request(shellUrl) : request;
+
       try {
         const fresh = await fetch(request, { cache: 'no-store' });
         if (fresh.ok) {
-          const cache = await caches.open(SHELL_CACHE);
-          await cache.put(BASE_PATH, fresh.clone());
+          // Keep the app shell and embedded location documents under distinct
+          // request keys. An iframe must never overwrite the root HTML cache.
+          await cache.put(cacheKey, fresh.clone());
           return fresh;
         }
-        const cached = await caches.match(BASE_PATH);
-        return cached || fresh;
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+        return fresh;
       } catch {
-        const cached = await caches.match(BASE_PATH);
-        return cached || new Response('Гра ще не була завантажена на цьому пристрої. Підключись до інтернету та відкрий її один раз.', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        });
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+        return new Response(
+          isAppShell
+            ? 'Гра ще не була завантажена на цьому пристрої. Підключись до інтернету та відкрий її один раз.'
+            : 'Ця 3D-локація ще не збережена для офлайн-режиму. Відкрий її один раз із підключенням до інтернету.',
+          { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+        );
       }
     })());
     return;
@@ -205,7 +215,7 @@ self.addEventListener('fetch', (event) => {
   if (request.headers.has('range') || request.destination === 'video') return;
 
   const isStaticAsset = ['script', 'style', 'image', 'font', 'audio'].includes(request.destination)
-    || /\.(?:js|css|webp|png|jpe?g|svg|glb|gltf|mp3|woff2?)$/i.test(url.pathname);
+    || /\.(?:js|css|webp|png|jpe?g|svg|glb|gltf|bin|mp3|woff2?)$/i.test(url.pathname);
   if (!isStaticAsset) return;
 
   const isImageAsset = request.destination === 'image'
