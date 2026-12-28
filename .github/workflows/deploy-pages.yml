@@ -343,6 +343,12 @@ jobs:
           ! grep -q 'data-reserve-reload' src/game/engine.ts
           ! grep -q 'reloadButton' src/game/engine.ts
           grep -q 'Заповідник «Рівненський»' index.html
+          # Ensure the night lighting darkens every PBR surface without a blue/green color cast.
+          grep -q 'keyIntensity: 0.38' src/game/engine.ts
+          grep -q 'hemiIntensity: 0.24' src/game/engine.ts
+          grep -q 'exposure: 0.84' src/game/engine.ts
+          grep -q 'scene.environmentIntensity = 0.14' src/game/engine.ts
+          grep -q 'new THREE.DirectionalLight(0x9ca4a8, 0.12)' src/game/engine.ts
           npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
           npm run lint
           npm run build -- --base=./
