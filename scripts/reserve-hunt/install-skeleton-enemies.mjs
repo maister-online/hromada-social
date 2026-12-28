@@ -11,7 +11,7 @@ const setup = [
 '  // Imported GLTF has no skin/animation clips; procedural whole-model motion is used.',
 '  const skeletonEnemies: SkeletonEnemy[] = []; let wakeQueueTail = 0;',
 '  const skeletonLoader = new GLTFLoader();',
-'  const skeletonModelUrl = import.meta.env.BASE_URL + "assets/reserve-hunt/skeleton-model/scene.gltf";',
+'  const skeletonModelUrl = import.meta.env.BASE_URL + "skeleton-model/scene.gltf";',
 '  skeletonLoader.load(skeletonModelUrl, (gltf) => {',
 '    const bounds = new THREE.Box3().setFromObject(gltf.scene); const center = bounds.getCenter(new THREE.Vector3());',
 '    for (const anchor of landmarks.enemyAnchors) {',
