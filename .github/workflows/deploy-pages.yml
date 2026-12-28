@@ -404,37 +404,37 @@ jobs:
         run: npm run build
       - name: Verify Reserve Hunt crossbow and projectile in Pages output
         run: |
-          test -s dist/assets/reserve-hunt/index.html
+          test -s dist/assets/reserve-hunt/app/index.html
           test -s dist/assets/reserve-hunt/hunter-preview.html
           test -s dist/assets/treasure_hunter_rigged.glb
           grep -q "../treasure_hunter_rigged.glb" dist/assets/reserve-hunt/hunter-preview.html
-          test -s dist/assets/reserve-hunt/crossbow_ue5_photo.glb
-          test -s dist/assets/reserve-hunt/brown_mud_leaves_01_diff_1k.jpg
-          test -s dist/assets/reserve-hunt/brown_mud_leaves_01_nor_gl_1k.jpg
-          test -s dist/assets/reserve-hunt/brown_mud_leaves_01_arm_1k.jpg
-          test -s dist/assets/reserve-hunt/pine_bark_diff_1k.jpg
-          test -s dist/assets/reserve-hunt/pine_bark_nor_gl_1k.jpg
-          test -s dist/assets/reserve-hunt/pine_bark_arm_1k.jpg
-          test -s dist/assets/reserve-hunt/rough_wood_diff_1k.jpg
-          test -s dist/assets/reserve-hunt/rough_wood_nor_gl_1k.jpg
-          test -s dist/assets/reserve-hunt/rough_wood_rough_1k.jpg
-          test -s dist/assets/reserve-hunt/broken_brick_wall_diff_1k.jpg
-          test -s dist/assets/reserve-hunt/broken_brick_wall_nor_gl_1k.jpg
-          test -s dist/assets/reserve-hunt/broken_brick_wall_arm_1k.jpg
-          grep -R -q 'broken_brick_wall_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'broken_brick_wall_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'broken_brick_wall_arm_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'crossbow_ue5_photo.glb' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'Bolt_Arrow' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'brown_mud_leaves_01_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'brown_mud_leaves_01_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'brown_mud_leaves_01_arm_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'pine_bark_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'pine_bark_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'pine_bark_arm_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'rough_wood_diff_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'rough_wood_nor_gl_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
-          grep -R -q 'rough_wood_rough_1k.jpg' dist/assets/reserve-hunt/assets --include='*.js'
+          test -s dist/assets/reserve-hunt/app/crossbow_ue5_photo.glb
+          test -s dist/assets/reserve-hunt/app/brown_mud_leaves_01_diff_1k.jpg
+          test -s dist/assets/reserve-hunt/app/brown_mud_leaves_01_nor_gl_1k.jpg
+          test -s dist/assets/reserve-hunt/app/brown_mud_leaves_01_arm_1k.jpg
+          test -s dist/assets/reserve-hunt/app/pine_bark_diff_1k.jpg
+          test -s dist/assets/reserve-hunt/app/pine_bark_nor_gl_1k.jpg
+          test -s dist/assets/reserve-hunt/app/pine_bark_arm_1k.jpg
+          test -s dist/assets/reserve-hunt/app/rough_wood_diff_1k.jpg
+          test -s dist/assets/reserve-hunt/app/rough_wood_nor_gl_1k.jpg
+          test -s dist/assets/reserve-hunt/app/rough_wood_rough_1k.jpg
+          test -s dist/assets/reserve-hunt/app/broken_brick_wall_diff_1k.jpg
+          test -s dist/assets/reserve-hunt/app/broken_brick_wall_nor_gl_1k.jpg
+          test -s dist/assets/reserve-hunt/app/broken_brick_wall_arm_1k.jpg
+          grep -R -q 'broken_brick_wall_diff_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'broken_brick_wall_nor_gl_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'broken_brick_wall_arm_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'crossbow_ue5_photo.glb' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'Bolt_Arrow' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'brown_mud_leaves_01_diff_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'brown_mud_leaves_01_nor_gl_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'brown_mud_leaves_01_arm_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'pine_bark_diff_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'pine_bark_nor_gl_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'pine_bark_arm_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'rough_wood_diff_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'rough_wood_nor_gl_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
+          grep -R -q 'rough_wood_rough_1k.jpg' dist/assets/reserve-hunt/app/assets --include='*.js'
       - name: Verify Reserve Hunt Three.js runtime and zombie model in Pages output
         run: |
           node --input-type=module <<'NODE'
