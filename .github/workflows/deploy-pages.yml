@@ -142,61 +142,6 @@ jobs:
           console.log('=== ANIMATION CHANNEL TARGETS ===');
           animations.forEach((a, i) => console.log(i, a.name ?? '(unnamed)', (a.channels ?? []).map(c => ({node: nodes[c.target?.node]?.name ?? c.target?.node, path: c.target?.path}))));
           NODE
-      - name: Inspect uploaded skeleton archive (temporary, non-published)
-        run: |
-          exec > >(tee /tmp/skeleton-inspection.txt) 2>&1
-          archive='public/assets/reserve-hunt/skeletons/skeleton.zip'
-          test -s "$archive"
-          echo '=== SKELETON ZIP FILE LIST ==='
-          unzip -Z1 "$archive" | tee /tmp/skeleton-archive-files.txt
-          if grep -Eq '(^/|(^|/)\.\.(/|$))' /tmp/skeleton-archive-files.txt; then echo 'Unsafe archive path detected'; exit 1; fi
-          rm -rf /tmp/skeleton-archive-inspect
-          mkdir -p /tmp/skeleton-archive-inspect
-          unzip -q "$archive" -d /tmp/skeleton-archive-inspect
-          echo '=== EXTRACTED FILES / SIZES ==='
-          find /tmp/skeleton-archive-inspect -type f -printf '%P %s bytes\n' | sort
-          echo '=== MODEL RIG / ANIMATION INSPECTION ==='
-          node --input-type=module <<'NODE'
-          import { readFileSync, readdirSync, statSync } from 'node:fs';
-          import { join, relative } from 'node:path';
-          const root='/tmp/skeleton-archive-inspect';
-          const files=[];
-          function walk(dir){for(const n of readdirSync(dir)){const p=join(dir,n);if(statSync(p).isDirectory())walk(p);else files.push(p);}}
-          walk(root);
-          const models=files.filter(p=>/\.(glb|gltf|fbx|obj|dae|blend)$/i.test(p));
-          console.log('MODEL_COUNT',models.length);
-          for(const path of models){
-            console.log('MODEL',relative(root,path),'BYTES',statSync(path).size);
-            if(/\.glb$/i.test(path)){
-              const b=readFileSync(path);
-              if(b.toString('ascii',0,4)!=='glTF'){console.log('INVALID_GLB_HEADER');continue;}
-              let off=12,j=null;
-              while(off+8<=b.length){const len=b.readUInt32LE(off),type=b.readUInt32LE(off+4);off+=8;if(type===0x4e4f534a){j=JSON.parse(b.toString('utf8',off,off+len).trim());break;}off+=len;}
-              if(!j){console.log('NO_GLTF_JSON');continue;}
-              const nodes=j.nodes??[], skins=j.skins??[], anims=j.animations??[];
-              console.log('GLB_COUNTS',JSON.stringify({nodes:nodes.length,meshes:(j.meshes??[]).length,skins:skins.length,animations:anims.length}));
-              console.log('SKINS',JSON.stringify(skins.map(s=>({name:s.name??null,joints:(s.joints??[]).map(i=>nodes[i]?.name??i),skeleton:s.skeleton??null}))));
-              console.log('ANIMATIONS',JSON.stringify(anims.map(a=>({name:a.name??null,samplers:(a.samplers??[]).length,channels:(a.channels??[]).map(c=>({node:nodes[c.target?.node]?.name??c.target?.node,path:c.target?.path}))}))));
-              console.log('NAMED_NODES',JSON.stringify(nodes.map((n,i)=>({i,name:n.name,mesh:n.mesh,skin:n.skin,children:n.children})).filter(n=>n.name)));
-            } else if(/\.gltf$/i.test(path)) {
-              const j=JSON.parse(readFileSync(path,'utf8'));const nodes=j.nodes??[];
-              console.log('GLTF_COUNTS',JSON.stringify({nodes:nodes.length,meshes:(j.meshes??[]).length,skins:(j.skins??[]).length,animations:(j.animations??[]).length}));
-              console.log('GLTF_SKINS',JSON.stringify((j.skins??[]).map(s=>({name:s.name??null,joints:(s.joints??[]).map(i=>nodes[i]?.name??i)}))));
-              console.log('GLTF_ANIMATIONS',JSON.stringify((j.animations??[]).map(a=>({name:a.name??null,channels:(a.channels??[]).map(c=>({node:nodes[c.target?.node]?.name??c.target?.node,path:c.target?.path}))}))));
-              console.log('GLTF_NODES',JSON.stringify(nodes.map((n,i)=>({i,name:n.name??null,mesh:n.mesh??null,children:n.children??[]}))));
-              console.log('GLTF_MESHES',JSON.stringify((j.meshes??[]).map((m,i)=>({i,name:m.name??null,primitives:(m.primitives??[]).length,weights:m.weights??null}))));
-              console.log('GLTF_MATERIALS',JSON.stringify((j.materials??[]).map((m,i)=>({i,name:m.name??null,pbr:m.pbrMetallicRoughness??null}))));
-              console.log('GLTF_ACCESSORS',JSON.stringify((j.accessors??[]).map((a,i)=>({i,type:a.type,count:a.count,min:a.min,max:a.max,componentType:a.componentType}))));
-            }
-          }
-          NODE
-          cat /tmp/skeleton-inspection.txt >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload skeleton inspection report
-        uses: actions/upload-artifact@v4
-        with:
-          name: skeleton-model-inspection
-          path: /tmp/skeleton-inspection.txt
-          if-no-files-found: error
       - name: Build new 3D Reserve Hunt location
         run: |
           echo '=== PINE BARK PACKAGE CONTENTS ==='
@@ -296,11 +241,6 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-rough-wood.mjs" .
           # Replace the four crucified oak trees with monumental crosses using Rough Wood PBR.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/replace-crucified-grove-with-wood-crosses.mjs" .
-          # Extract the exact uploaded skeleton model into the standalone game's public assets.
-          mkdir -p public/skeleton-model
-          unzip -oq "$GITHUB_WORKSPACE/public/assets/reserve-hunt/skeletons/skeleton.zip" 'scene.gltf' 'scene.bin' 'license.txt' -d public/skeleton-model
-          test -s public/skeleton-model/scene.gltf && test -s public/skeleton-model/scene.bin
-          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-skeleton-enemies.mjs"
           # Apply brick PBR only to the existing village cottage masonry walls; preserve stone manor and all other structures.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-broken-brick-walls.mjs" .
           # Apply the supplied Rock Wall 10 PBR material to masonry surfaces only.
@@ -416,11 +356,6 @@ jobs:
           npm run lint
           npm run build -- --base=./
           test -s dist/index.html
-          test -s dist/skeleton-model/scene.gltf
-          test -s dist/skeleton-model/scene.bin
-          grep -q 'skeletonEnemies' src/game/engine.ts
-          grep -q 'GLTFLoader' src/game/engine.ts
-          grep -q 'enemyAnchors' src/game/landmarksBuilder.ts
           # Verify the final mobile bundle, not only the TypeScript before minification.
           bundle=$(find dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)
           test -n "$bundle"
@@ -447,13 +382,6 @@ jobs:
           sed -n '1,260p' src/game/weaponViewmodel.ts
           echo '=== WEAPON ASSET REFERENCES ==='
           grep -RniE 'GLTFLoader|crossbow|weaponViewmodel|createWeaponViewmodel' src/game src/components | head -120
-      - name: Upload skeleton mesh geometry atlas
-        uses: actions/upload-artifact@v4
-        with:
-          name: skeleton-mesh-geometry-atlas
-          path: /tmp/skeleton-mesh-atlas.svg
-          if-no-files-found: error
-          retention-days: 14
       - name: Upload Reserve Hunt source for enemy integration analysis
         uses: actions/upload-artifact@v4
         with:
