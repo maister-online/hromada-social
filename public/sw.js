@@ -78,6 +78,10 @@ self.addEventListener('install', (event) => {
         throw new Error('Reserve offline pack exceeds its configured storage budget');
       }
       const reserveCache = await caches.open(RESERVE_CACHE);
+      // Reuse unchanged Reserve files from the previous app version before downloading.
+      const previousReserveCaches = (await caches.keys()).filter((name) =>
+        name.startsWith(CACHE_PREFIX + 'reserve-') && name !== RESERVE_CACHE
+      );
       let cachedBytes = 0;
       let cachedFiles = 0;
       for (let offset = 0; offset < manifest.files.length; offset += 4) {
@@ -91,9 +95,27 @@ self.addEventListener('install', (event) => {
           if (assetUrl.origin !== self.location.origin || !assetUrl.pathname.startsWith(reservePath)) {
             throw new Error('Reserve offline manifest contains an external asset');
           }
-          const response = await fetch(assetUrl.href, { cache: 'no-store' });
-          if (!response.ok || response.type === 'opaque') throw new Error('Could not download ' + file.url);
-          await reserveCache.put(new Request(assetUrl.href), response.clone());
+          const request = new Request(assetUrl.href);
+          let response = await reserveCache.match(request, { ignoreSearch: true, ignoreVary: true });
+          if (response && await getAssetSize(response) !== file.bytes) {
+            await reserveCache.delete(request);
+            response = undefined;
+          }
+          if (!response) {
+            for (const previousName of previousReserveCaches) {
+              const previousCache = await caches.open(previousName);
+              const previousResponse = await previousCache.match(request, { ignoreSearch: true, ignoreVary: true });
+              if (!previousResponse || await getAssetSize(previousResponse) !== file.bytes) continue;
+              response = previousResponse;
+              await reserveCache.put(request, previousResponse.clone());
+              break;
+            }
+          }
+          if (!response) {
+            response = await fetch(assetUrl.href, { cache: 'no-store' });
+            if (!response.ok || response.type === 'opaque') throw new Error('Could not download ' + file.url);
+            await reserveCache.put(request, response.clone());
+          }
           return file.bytes;
         }));
         for (const result of results) {
@@ -136,7 +158,7 @@ function isReusableMediaAsset(url) {
   // Reserve assets are managed as one versioned offline pack, not copied into
   // the general-purpose media cache during an app update.
   if (pathname.includes('/assets/reserve-hunt/')) return false;
-  return /\\.(?:webp|png|jpe?g|svg|glb|gltf|bin|mp3|mp4|webm)$/i.test(pathname);
+  return /\.(?:webp|png|jpe?g|svg|glb|gltf|bin|mp3|mp4|webm)$/i.test(pathname);
 }
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
