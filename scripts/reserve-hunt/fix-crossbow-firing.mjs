@@ -41,9 +41,13 @@ engine = replaceOnce(
 );
 
 // Keep the projectile slow enough to remain visible on a phone and nearly flat toward the sight.
-const speedPattern = /velocity:\s*([A-Za-z_$][\w$]*)\.clone\(\)\.multiplyScalar\(\s*72\s*\)/;
-if (!speedPattern.test(engine)) throw new Error('Expected crossbow projectile velocity (72 m/s) was not found in the generated source.');
-engine = engine.replace(speedPattern, (_match, direction) => `velocity: ${direction}.clone().multiplyScalar(28)`);
+const speedPattern = /(velocity:\s*[^,\n]*?\.multiplyScalar\()\s*[\d.]+(\s*\))/;
+const speedMatch = engine.match(speedPattern);
+if (!speedMatch) {
+  const candidates = engine.split('\n').filter((line) => /velocity:/.test(line) && /multiplyScalar/.test(line));
+  throw new Error('Crossbow velocity expression not found. Candidate lines: ' + candidates.join(' | '));
+}
+engine = engine.replace(speedPattern, '$1' + '28' + '$2');
 const gravityPattern = 'projectile.velocity.y -= 2 * dt;';
 if (!engine.includes(gravityPattern)) throw new Error('Expected crossbow gravity step was not found.');
 engine = replaceOnce(engine, gravityPattern, 'projectile.velocity.y -= 0.08 * dt;', 'near-straight arrow flight');
