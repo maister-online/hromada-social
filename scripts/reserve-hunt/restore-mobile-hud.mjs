@@ -5,7 +5,7 @@ const root = process.argv[2] ?? '.';
 const enginePath = join(root, 'src/game/engine.ts');
 const htmlPath = join(root, 'index.html');
 let reserveHtml = readFileSync(htmlPath, 'utf8');
-reserveHtml = reserveHtml.replace(/Заборонена пуща/gi, 'Заповідник «Рівненський»').replace(/ЗАПОВІДНИК\s*[·—-]\s*ЗАБОРОНЕНА ПУЩА/gi, 'ЗАПОВІДНИК · РІВНЕНСЬКИЙ');
+reserveHtml = reserveHtml.replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>Заповідник «Рівненський»</title>').replace(/(<div id="title">)[\\s\\S]*?(<\\/div>)/i, '$1ЗАПОВІДНИК · РІВНЕНСЬКИЙ$2').replace(/Заборонена пуща/gi, 'Заповідник «Рівненський»');
 writeFileSync(htmlPath, reserveHtml);
 let engine = readFileSync(enginePath, 'utf8');
 
@@ -64,7 +64,7 @@ const touchControls = [
 "    '[data-reserve-fire] { width:76px; height:76px; border-radius:50%; background:rgba(92,35,26,.78); border-color:rgba(255,205,170,.78); font-size:14px; }',",
 "    '[data-reserve-sprint] { position:absolute; right:0; bottom:92px; min-width:82px; min-height:39px; border-radius:13px; padding:0 11px; }',",
 "    '[data-reserve-touch-control]:active { transform:scale(.96); background:rgba(42,54,49,.88); }',",
-"    '@media (max-height:500px) { [data-reserve-joystick] { width:104px; height:104px; } [data-reserve-joystick-knob] { width:42px; height:42px; margin:-21px 0 0 -21px; } [data-reserve-actions] { gap:10px; } [data-reserve-fire] { width:62px; height:62px; } [data-reserve-reload] { min-height:38px; } [data-reserve-sprint] { bottom:76px; min-height:32px; } }',",
+"    '@media (max-height:500px) { [data-reserve-joystick] { width:104px; height:104px; } [data-reserve-joystick-knob] { width:42px; height:42px; margin:-21px 0 0 -21px; } [data-reserve-actions] { gap:10px; } [data-reserve-fire] { width:62px; height:62px; } [data-reserve-sprint] { bottom:76px; min-height:32px; } }',",
 "  ].join('\\n');",
 "  document.head.appendChild(reserveHudStyle);",
 "  const markReserveHudButtons = () => {",
