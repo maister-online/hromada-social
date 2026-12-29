@@ -339,6 +339,9 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/enable-anywhere-touch-movement.mjs" .
           # Integrate zombies only into the imported standalone project; preserve existing zone geometry.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-zombies.mjs" . "$GITHUB_WORKSPACE/public/assets/reserve-hunt/zombies/zombie.glb" "$GITHUB_WORKSPACE/scripts/reserve-hunt/zombies.ts"
+          # Install the uploaded crossbow shot audio and connect it to the real firing action.
+          cp "$GITHUB_WORKSPACE/public/assets/reserve-hunt/zvuki_luka__strel_i_arbaleta_-_zvuk_streli_(z3.fm).mp3" public/crossbow-shot.mp3
+          node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-crossbow-audio.mjs" .
           test -s public/zombies/zombie.glb
           grep -q "new ZombieSystem(scene, allColliders)" src/game/engine.ts
           grep -q "FallingForward" src/game/zombies.ts
