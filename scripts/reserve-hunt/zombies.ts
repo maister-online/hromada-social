@@ -22,7 +22,7 @@ interface ZombieActor {
 
 const TOTAL_ZOMBIES = 15;
 const NOTICE_DISTANCE = 24;
-const ATTACK_DISTANCE = 1.72;
+const ATTACK_DISTANCE = 1.95;
 
 /** Fifteen one-life zombies are distributed over the existing reserve without changing its layout. */
 export class ZombieSystem {
@@ -35,6 +35,7 @@ export class ZombieSystem {
   private readonly loader = new GLTFLoader();
   private readonly direction = new THREE.Vector3();
   private readonly attackAudio = new Audio(new URL('./zombies/zombie-attack.mp3', document.baseURI).href);
+  private audioUnlocked = false;
 
   constructor(private readonly scene: THREE.Scene, private readonly colliders: ColliderBox[]) {
     const modelUrl = new URL('./zombies/zombie.glb', document.baseURI).href;
@@ -149,6 +150,21 @@ export class ZombieSystem {
     console.info(`[Reserve Hunt] Spawned ${this.actors.length} one-life zombies.`);
   }
 
+  /** Unlock the HTML audio element during the game's start-button gesture on mobile browsers. */
+  unlockAudio() {
+    if (this.audioUnlocked) return;
+    this.attackAudio.muted = true;
+    void this.attackAudio.play().then(() => {
+      this.attackAudio.pause();
+      this.attackAudio.currentTime = 0;
+      this.attackAudio.muted = false;
+      this.audioUnlocked = true;
+    }).catch((error) => {
+      this.attackAudio.muted = false;
+      console.warn('[Reserve Hunt] Zombie audio unlock was blocked:', error);
+    });
+  }
+
   update(dt: number, playerX: number, playerY: number, playerZ: number, active: boolean, onAttack: (damage: number) => void) {
     if (!active || !this.template || this.loadFailed) return;
     void playerY;
@@ -186,15 +202,15 @@ export class ZombieSystem {
             actor.attackApplied = false;
           }
           actor.attackTime += dt;
-          if (!actor.attackApplied && actor.attackTime >= 0.48) {
+          if (!actor.attackApplied && actor.attackTime >= 0.62) {
             actor.attackApplied = true;
-            actor.attackCooldown = 1.55;
+            actor.attackCooldown = 2.15;
             if (this.playerHitCooldown <= 0) {
-              this.playerHitCooldown = 1.15;
-              onAttack(50);
+              this.playerHitCooldown = 1.35;
+              onAttack(25);
             }
           }
-          if (actor.attackTime >= 1.15) this.setState(actor, 'idle');
+          if (actor.attackTime >= 1.35) this.setState(actor, 'idle');
         } else {
           this.setState(actor, 'idle');
         }
@@ -238,7 +254,7 @@ export class ZombieSystem {
         this.setState(actor, 'walk');
       }
       // A slow, heavy zombie should close distance without outrunning the player.
-      const speed = actor.alerted ? 2.65 : 1.15;
+      const speed = actor.alerted ? 1.65 : 0.85;
       const y = groundHeightAt(actor.root.position.x, actor.root.position.z);
       const nx = actor.root.position.x + this.direction.x * speed * dt;
       const nz = actor.root.position.z + this.direction.z * speed * dt;
