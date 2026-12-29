@@ -30,7 +30,7 @@ engine = replaceOnce(engine,
 engine = replaceOnce(engine, "    if (state === 'paused') return;", "    if (state !== 'playing') return;", 'freeze player after death');
 engine = replaceOnce(engine,
   "    audio.unlock();\n    state = 'playing';",
-  "    audio.unlock();\n    health = 100;\n    zombieSystem.reset();\n    state = 'playing';", 'reset health and zombie wave on new game');
+  "    audio.unlock();\n    zombieSystem.unlockAudio();\n    health = 100;\n    zombieSystem.reset();\n    state = 'playing';", 'reset health and zombie wave on new game');
 engine = replaceOnce(engine,
   '      audio.dispose();\n      tex.dispose();',
   '      zombieSystem.dispose();\n      audio.dispose();\n      tex.dispose();', 'engine cleanup');
