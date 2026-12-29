@@ -34,12 +34,12 @@ export class ZombieSystem {
   private playerHitCooldown = 0;
   private readonly loader = new GLTFLoader();
   private readonly direction = new THREE.Vector3();
-  private readonly attackAudio = new Audio(new URL('./zombie-attack.mp3', document.baseURI).href);
-  private attackSoundCooldown = 0;
+  private readonly attackAudio = new Audio(new URL('./zombies/zombie-attack.mp3', document.baseURI).href);
 
   constructor(private readonly scene: THREE.Scene, private readonly colliders: ColliderBox[]) {
     const modelUrl = new URL('./zombies/zombie.glb', document.baseURI).href;
     this.attackAudio.preload = 'auto';
+    this.attackAudio.loop = true;
     this.attackAudio.volume = 0;
     this.loader.load(modelUrl, (gltf) => {
       const model = gltf.scene;
@@ -154,7 +154,6 @@ export class ZombieSystem {
     void playerY;
     this.initialize(playerX, playerZ);
     this.playerHitCooldown = Math.max(0, this.playerHitCooldown - dt);
-    this.attackSoundCooldown = Math.max(0, this.attackSoundCooldown - dt);
 
     for (let i = this.actors.length - 1; i >= 0; i--) {
       const actor = this.actors[i];
@@ -176,7 +175,6 @@ export class ZombieSystem {
 
       if (distance <= NOTICE_DISTANCE && !actor.alerted) {
         actor.alerted = true;
-        this.attackSoundCooldown = 0;
       }
       if (actor.alerted && distance > 0.001) actor.root.rotation.y = Math.atan2(dx, dz);
 
@@ -239,7 +237,8 @@ export class ZombieSystem {
         actor.root.rotation.y = Math.atan2(pdx, pdz);
         this.setState(actor, 'walk');
       }
-      const speed = actor.alerted ? 8.2 : 1.35;
+      // A slow, heavy zombie should close distance without outrunning the player.
+      const speed = actor.alerted ? 2.65 : 1.15;
       const y = groundHeightAt(actor.root.position.x, actor.root.position.z);
       const nx = actor.root.position.x + this.direction.x * speed * dt;
       const nz = actor.root.position.z + this.direction.z * speed * dt;
@@ -266,16 +265,14 @@ export class ZombieSystem {
     if (nearestThreat <= NOTICE_DISTANCE) {
       const proximity = 1 - THREE.MathUtils.clamp(nearestThreat / NOTICE_DISTANCE, 0, 1);
       this.attackAudio.volume = THREE.MathUtils.clamp(0.06 + proximity * 0.78, 0, 0.84);
-      if (this.attackSoundCooldown <= 0 && this.attackAudio.paused) {
+      if (this.attackAudio.paused) {
         this.attackAudio.currentTime = 0;
         void this.attackAudio.play().catch((error) => console.warn('[Reserve Hunt] Zombie attack audio could not play:', error));
-        this.attackSoundCooldown = 3.4;
       }
     } else {
       this.attackAudio.pause();
       this.attackAudio.currentTime = 0;
       this.attackAudio.volume = 0;
-      this.attackSoundCooldown = 0;
     }
   }
 
@@ -312,7 +309,6 @@ export class ZombieSystem {
     this.playerHitCooldown = 0;
     this.attackAudio.pause();
     this.attackAudio.currentTime = 0;
-    this.attackSoundCooldown = 0;
     this.initialized = false;
   }
 
