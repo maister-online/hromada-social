@@ -22,7 +22,6 @@ interface ZombieActor {
 
 const TOTAL_ZOMBIES = 15;
 const NOTICE_DISTANCE = 24;
-const FORGET_DISTANCE = 30;
 const ATTACK_DISTANCE = 1.72;
 
 /** Fifteen one-life zombies are distributed over the existing reserve without changing its layout. */
@@ -203,9 +202,12 @@ export class ZombieSystem {
       } else {
         // Unalerted zombies roam the reserve rather than standing idle.
         actor.patrolWait = Math.max(0, actor.patrolWait - dt);
-        if (!actor.patrolTarget || actor.patrolWait <= 0 ||
+        if (actor.patrolTarget &&
             Math.hypot(actor.patrolTarget.x - actor.root.position.x, actor.patrolTarget.z - actor.root.position.z) < 1.1) {
           actor.patrolTarget = null;
+          actor.patrolWait = 1 + Math.random() * 2;
+        }
+        if (!actor.patrolTarget && actor.patrolWait <= 0) {
           for (let attempt = 0; attempt < 18; attempt++) {
             const angle = Math.random() * Math.PI * 2;
             const radius = 7 + Math.random() * 17;
@@ -217,7 +219,7 @@ export class ZombieSystem {
               actor.patrolTarget = new THREE.Vector3(tx, ty, tz); break;
             }
           }
-          actor.patrolWait = actor.patrolTarget ? 0 : 1 + Math.random() * 2;
+          if (!actor.patrolTarget) actor.patrolWait = 1 + Math.random() * 2;
         }
         if (!actor.patrolTarget) {
           this.setState(actor, 'idle');
