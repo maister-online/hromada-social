@@ -29,6 +29,7 @@ export class ZombieSystem {
   private clips: THREE.AnimationClip[] = [];
   private loadFailed = false;
   private initialized = false;
+  private playerHitCooldown = 0;
   private readonly loader = new GLTFLoader();
   private readonly direction = new THREE.Vector3();
 
@@ -143,6 +144,7 @@ export class ZombieSystem {
     if (!active || !this.template || this.loadFailed) return;
     void playerY;
     this.initialize(playerX, playerZ);
+    this.playerHitCooldown = Math.max(0, this.playerHitCooldown - dt);
 
     for (let i = this.actors.length - 1; i >= 0; i--) {
       const actor = this.actors[i];
@@ -175,7 +177,10 @@ export class ZombieSystem {
           if (!actor.attackApplied && actor.attackTime >= 0.48) {
             actor.attackApplied = true;
             actor.attackCooldown = 1.55;
-            onAttack(8);
+            if (this.playerHitCooldown <= 0) {
+              this.playerHitCooldown = 1.15;
+              onAttack(5);
+            }
           }
           if (actor.attackTime >= 1.15) this.setState(actor, 'idle');
         } else {
@@ -241,6 +246,7 @@ export class ZombieSystem {
       this.scene.remove(actor.root);
     }
     this.actors.length = 0;
+    this.playerHitCooldown = 0;
     this.initialized = false;
   }
 
