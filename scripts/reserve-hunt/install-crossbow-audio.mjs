@@ -13,7 +13,7 @@ if (engine.includes('crossbowShotAudio')) {
 if (engine.split(audioAnchor).length !== 2) throw new Error('Could not uniquely locate ReserveAudio initialization.');
 if (engine.split(shotAnchor).length !== 2) throw new Error('Could not uniquely locate the actual crossbow firing event.');
 engine = engine.replace(audioAnchor, audioAnchor + `
-  const crossbowShotAudio = new Audio(new URL('../crossbow-shot.mp3', window.location.href).href);
+  const crossbowShotAudio = new Audio(new URL('./crossbow-shot.mp3', window.location.href).href);
   crossbowShotAudio.preload = 'auto';
 `);
 engine = engine.replace(shotAnchor, `    crossbowShotAudio.currentTime = 0;
