@@ -13,18 +13,24 @@ interface ZombieActor {
   state: ZombieState;
   attackCooldown: number;
   attackTime: number;
+  attackApplied: boolean;
   deadTime: number;
 }
 
-/** Animated zombie encounter. It uses existing terrain/colliders and never edits the world layout. */
+const TOTAL_ZOMBIES = 15;
+const NOTICE_DISTANCE = 24;
+const FORGET_DISTANCE = 30;
+const ATTACK_DISTANCE = 1.72;
+
+/** Fifteen one-life zombies are distributed over the existing reserve without changing its layout. */
 export class ZombieSystem {
   private readonly actors: ZombieActor[] = [];
   private template: THREE.Object3D | null = null;
   private clips: THREE.AnimationClip[] = [];
   private loadFailed = false;
-  private spawnTimer = 0;
+  private initialized = false;
   private readonly loader = new GLTFLoader();
-  private readonly _direction = new THREE.Vector3();
+  private readonly direction = new THREE.Vector3();
 
   constructor(private readonly scene: THREE.Scene, private readonly colliders: ColliderBox[]) {
     const modelUrl = new URL('./zombies/zombie.glb', document.baseURI).href;
@@ -51,20 +57,28 @@ export class ZombieSystem {
   }
 
   private play(actor: ZombieActor, preferred: string, once = false) {
+    const patterns: Record<string, RegExp> = {
+      Idle: /idle/i,
+      Walk_InPlace: /walk/i,
+      Run_InPlace: /run/i,
+      Attack: /attack/i,
+      FallingForward: /fall|death/i,
+    };
     const clip = this.clips.find((item) => item.name === preferred)
-      ?? (preferred === 'walk' ? this.clips.find((item) => /walk|run/i.test(item.name)) : undefined)
+      ?? this.clips.find((item) => patterns[preferred]?.test(item.name))
       ?? this.clips.find((item) => /idle/i.test(item.name))
       ?? this.clips[0];
     if (!clip || (actor.state === 'dead' && !once)) return;
     const next = actor.actions.get(clip.name);
     if (!next) return;
     for (const action of actor.actions.values()) {
-      if (action !== next && action.isRunning()) action.fadeOut(0.18);
+      if (action !== next && action.isRunning()) action.fadeOut(0.2);
     }
     next.reset();
+    next.enabled = true;
     next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
     next.clampWhenFinished = once;
-    next.fadeIn(0.18).play();
+    next.fadeIn(0.2).play();
   }
 
   private setState(actor: ZombieActor, state: ZombieState) {
@@ -78,13 +92,14 @@ export class ZombieSystem {
     this.play(actor, clip, state === 'attack' || state === 'dead');
   }
 
-  private findSpawn(playerX: number, playerZ: number): THREE.Vector3 | null {
-    for (let attempt = 0; attempt < 36; attempt++) {
+  private findSpawn(playerX: number, playerZ: number, placed: THREE.Vector3[]): THREE.Vector3 | null {
+    for (let attempt = 0; attempt < 1600; attempt++) {
       const angle = Math.random() * Math.PI * 2;
-      const distance = 22 + Math.random() * 12;
-      const x = playerX + Math.cos(angle) * distance;
-      const z = playerZ + Math.sin(angle) * distance;
-      if (Math.hypot(x, z + 12) > WORLD_PLAY_RADIUS - 8 || isInsideLakeWater(x, z, 1.1)) continue;
+      const radius = Math.sqrt(Math.random()) * (WORLD_PLAY_RADIUS - 14);
+      const x = Math.cos(angle) * radius;
+      const z = -12 + Math.sin(angle) * radius;
+      if (Math.hypot(x - playerX, z - playerZ) < 38 || isInsideLakeWater(x, z, 1.25)) continue;
+      if (placed.some((point) => Math.hypot(point.x - x, point.z - z) < 13)) continue;
       const y = groundHeightAt(x, z);
       const resolved = resolveCircleColliders(x, y, z, 0.48, 1.78, this.colliders);
       if (Math.hypot(resolved.x - x, resolved.z - z) > 0.3) continue;
@@ -93,36 +108,41 @@ export class ZombieSystem {
     return null;
   }
 
-  private spawn(playerX: number, playerZ: number) {
-    if (!this.template || this.actors.filter((actor) => actor.state !== 'dead').length >= 3) return;
-    const position = this.findSpawn(playerX, playerZ);
-    if (!position) return;
-    const root = cloneSkeleton(this.template);
-    root.position.copy(position);
-    root.visible = true;
-    const mixer = new THREE.AnimationMixer(root);
-    const actions = new Map<string, THREE.AnimationAction>();
-    for (const clip of this.clips) actions.set(clip.name, mixer.clipAction(clip));
-    const actor: ZombieActor = {
-      root, mixer, actions, state: 'idle',
-      attackCooldown: 0.8 + Math.random(), attackTime: 0, deadTime: 0,
-    };
-    this.actors.push(actor);
-    this.scene.add(root);
-    this.play(actor, 'Idle');
+  private initialize(playerX: number, playerZ: number) {
+    if (this.initialized || !this.template) return;
+    this.initialized = true;
+    const placed: THREE.Vector3[] = [];
+    for (let index = 0; index < TOTAL_ZOMBIES; index++) {
+      const position = this.findSpawn(playerX, playerZ, placed);
+      if (!position) {
+        console.warn(`[Reserve Hunt] Could place ${placed.length}/${TOTAL_ZOMBIES} zombies on valid ground.`);
+        break;
+      }
+      placed.push(position);
+      const root = cloneSkeleton(this.template);
+      root.position.copy(position);
+      root.visible = true;
+      const mixer = new THREE.AnimationMixer(root);
+      const actions = new Map<string, THREE.AnimationAction>();
+      for (const clip of this.clips) actions.set(clip.name, mixer.clipAction(clip));
+      const actor: ZombieActor = {
+        root, mixer, actions, state: 'idle',
+        attackCooldown: 1.2 + Math.random() * 1.5,
+        attackTime: 0,
+        attackApplied: false,
+        deadTime: 0,
+      };
+      this.actors.push(actor);
+      this.scene.add(root);
+      this.play(actor, 'Idle');
+    }
+    console.info(`[Reserve Hunt] Spawned ${this.actors.length} one-life zombies.`);
   }
 
   update(dt: number, playerX: number, playerY: number, playerZ: number, active: boolean, onAttack: (damage: number) => void) {
     if (!active || !this.template || this.loadFailed) return;
     void playerY;
-    const alive = this.actors.filter((actor) => actor.state !== 'dead').length;
-    if (alive < 2) {
-      this.spawnTimer -= dt;
-      if (this.spawnTimer <= 0) {
-        this.spawn(playerX, playerZ);
-        this.spawnTimer = alive === 0 ? 1.5 : 7;
-      }
-    }
+    this.initialize(playerX, playerZ);
 
     for (let i = this.actors.length - 1; i >= 0; i--) {
       const actor = this.actors[i];
@@ -136,53 +156,58 @@ export class ZombieSystem {
         }
         continue;
       }
+
       actor.attackCooldown = Math.max(0, actor.attackCooldown - dt);
       const dx = playerX - actor.root.position.x;
       const dz = playerZ - actor.root.position.z;
       const distance = Math.hypot(dx, dz);
-      if (distance > 0.001) actor.root.rotation.y = Math.atan2(dx, dz);
 
-      if (distance <= 1.62) {
-        if (actor.state !== 'attack') {
-          this.setState(actor, 'attack');
-          actor.attackTime = 0;
-        }
-        actor.attackTime += dt;
-        if (actor.attackTime >= 0.42 && actor.attackCooldown <= 0) {
-          actor.attackCooldown = 1.45;
-          onAttack(8);
-        }
-        if (actor.attackTime > 1.05) {
-          actor.attackTime = 0;
-          this.setState(actor, 'walk');
+      if (distance > 0.001 && distance <= FORGET_DISTANCE) actor.root.rotation.y = Math.atan2(dx, dz);
+
+      if (distance <= ATTACK_DISTANCE) {
+        if (actor.attackCooldown <= 0) {
+          if (actor.state !== 'attack') {
+            this.setState(actor, 'attack');
+            actor.attackTime = 0;
+            actor.attackApplied = false;
+          }
+          actor.attackTime += dt;
+          if (!actor.attackApplied && actor.attackTime >= 0.48) {
+            actor.attackApplied = true;
+            actor.attackCooldown = 1.55;
+            onAttack(8);
+          }
+          if (actor.attackTime >= 1.15) this.setState(actor, 'idle');
+        } else {
+          this.setState(actor, 'idle');
         }
         continue;
       }
 
-      if (distance < 42) {
-        const running = distance > 9;
-        this.setState(actor, running ? 'run' : 'walk');
-        this._direction.set(dx, 0, dz).normalize();
-        const speed = running ? 2.25 : 1.45;
-        const y = groundHeightAt(actor.root.position.x, actor.root.position.z);
-        const nx = actor.root.position.x + this._direction.x * speed * dt;
-        const nz = actor.root.position.z + this._direction.z * speed * dt;
-        if (isInsideLakeWater(nx, nz)) continue;
-        let resolved = resolveCircleColliders(nx, y, nz, 0.43, 1.78, this.colliders);
-        if (Math.hypot(resolved.x - nx, resolved.z - nz) > 0.18) {
-          const axis = new THREE.Vector3(0, 1, 0);
-          const sideA = this._direction.clone().applyAxisAngle(axis, 0.85);
-          const sideB = this._direction.clone().applyAxisAngle(axis, -0.85);
-          const a = resolveCircleColliders(actor.root.position.x + sideA.x * speed * dt, y, actor.root.position.z + sideA.z * speed * dt, 0.43, 1.78, this.colliders);
-          const b = resolveCircleColliders(actor.root.position.x + sideB.x * speed * dt, y, actor.root.position.z + sideB.z * speed * dt, 0.43, 1.78, this.colliders);
-          resolved = Math.hypot(playerX - a.x, playerZ - a.z) < Math.hypot(playerX - b.x, playerZ - b.z) ? a : b;
-        }
-        actor.root.position.x = resolved.x;
-        actor.root.position.z = resolved.z;
-        actor.root.position.y = groundHeightAt(resolved.x, resolved.z);
-      } else {
+      if (distance > FORGET_DISTANCE || distance > NOTICE_DISTANCE) {
         this.setState(actor, 'idle');
+        continue;
       }
+
+      const running = distance > 11;
+      this.setState(actor, running ? 'run' : 'walk');
+      this.direction.set(dx, 0, dz).normalize();
+      const speed = running ? 2.0 : 1.05;
+      const y = groundHeightAt(actor.root.position.x, actor.root.position.z);
+      const nx = actor.root.position.x + this.direction.x * speed * dt;
+      const nz = actor.root.position.z + this.direction.z * speed * dt;
+      if (isInsideLakeWater(nx, nz)) continue;
+      let resolved = resolveCircleColliders(nx, y, nz, 0.43, 1.78, this.colliders);
+      if (Math.hypot(resolved.x - nx, resolved.z - nz) > 0.18) {
+        const sideA = this.direction.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.85);
+        const sideB = this.direction.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.85);
+        const a = resolveCircleColliders(actor.root.position.x + sideA.x * speed * dt, y, actor.root.position.z + sideA.z * speed * dt, 0.43, 1.78, this.colliders);
+        const b = resolveCircleColliders(actor.root.position.x + sideB.x * speed * dt, y, actor.root.position.z + sideB.z * speed * dt, 0.43, 1.78, this.colliders);
+        resolved = Math.hypot(playerX - a.x, playerZ - a.z) < Math.hypot(playerX - b.x, playerZ - b.z) ? a : b;
+      }
+      actor.root.position.x = resolved.x;
+      actor.root.position.z = resolved.z;
+      actor.root.position.y = groundHeightAt(resolved.x, resolved.z);
     }
   }
 
@@ -208,6 +233,15 @@ export class ZombieSystem {
       }
     }
     return false;
+  }
+
+  reset() {
+    for (const actor of this.actors) {
+      actor.mixer.stopAllAction();
+      this.scene.remove(actor.root);
+    }
+    this.actors.length = 0;
+    this.initialized = false;
   }
 
   dispose() {
