@@ -15,6 +15,9 @@ interface ZombieActor {
   attackTime: number;
   attackApplied: boolean;
   deadTime: number;
+  patrolTarget: THREE.Vector3 | null;
+  patrolWait: number;
+  alerted: boolean;
 }
 
 const TOTAL_ZOMBIES = 15;
@@ -132,6 +135,9 @@ export class ZombieSystem {
         attackTime: 0,
         attackApplied: false,
         deadTime: 0,
+        patrolTarget: null,
+        patrolWait: Math.random() * 2,
+        alerted: false,
       };
       this.actors.push(actor);
       this.scene.add(root);
@@ -164,7 +170,8 @@ export class ZombieSystem {
       const dz = playerZ - actor.root.position.z;
       const distance = Math.hypot(dx, dz);
 
-      if (distance > 0.001 && distance <= FORGET_DISTANCE) actor.root.rotation.y = Math.atan2(dx, dz);
+      if (distance <= NOTICE_DISTANCE) actor.alerted = true;
+      if (actor.alerted && distance > 0.001) actor.root.rotation.y = Math.atan2(dx, dz);
 
       if (distance <= ATTACK_DISTANCE) {
         if (actor.attackCooldown <= 0) {
@@ -179,7 +186,7 @@ export class ZombieSystem {
             actor.attackCooldown = 1.55;
             if (this.playerHitCooldown <= 0) {
               this.playerHitCooldown = 1.15;
-              onAttack(5);
+              onAttack(50);
             }
           }
           if (actor.attackTime >= 1.15) this.setState(actor, 'idle');
@@ -189,15 +196,40 @@ export class ZombieSystem {
         continue;
       }
 
-      if (distance > FORGET_DISTANCE || distance > NOTICE_DISTANCE) {
-        this.setState(actor, 'idle');
-        continue;
+      // Once spotted, a zombie keeps sprinting until it reaches attack range.
+      if (actor.alerted) {
+        this.setState(actor, 'run');
+        this.direction.set(dx, 0, dz).normalize();
+      } else {
+        // Unalerted zombies roam the reserve rather than standing idle.
+        actor.patrolWait = Math.max(0, actor.patrolWait - dt);
+        if (!actor.patrolTarget || actor.patrolWait <= 0 ||
+            Math.hypot(actor.patrolTarget.x - actor.root.position.x, actor.patrolTarget.z - actor.root.position.z) < 1.1) {
+          actor.patrolTarget = null;
+          for (let attempt = 0; attempt < 18; attempt++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 7 + Math.random() * 17;
+            const tx = THREE.MathUtils.clamp(actor.root.position.x + Math.cos(angle) * radius, -WORLD_PLAY_RADIUS + 8, WORLD_PLAY_RADIUS - 8);
+            const tz = THREE.MathUtils.clamp(actor.root.position.z + Math.sin(angle) * radius, -WORLD_PLAY_RADIUS + 8, WORLD_PLAY_RADIUS - 8);
+            const ty = groundHeightAt(tx, tz);
+            const target = resolveCircleColliders(tx, ty, tz, 0.43, 1.78, this.colliders);
+            if (!isInsideLakeWater(tx, tz, 1.2) && Math.hypot(target.x - tx, target.z - tz) < 0.3) {
+              actor.patrolTarget = new THREE.Vector3(tx, ty, tz); break;
+            }
+          }
+          actor.patrolWait = actor.patrolTarget ? 0 : 1 + Math.random() * 2;
+        }
+        if (!actor.patrolTarget) {
+          this.setState(actor, 'idle');
+          continue;
+        }
+        const pdx = actor.patrolTarget.x - actor.root.position.x;
+        const pdz = actor.patrolTarget.z - actor.root.position.z;
+        this.direction.set(pdx, 0, pdz).normalize();
+        actor.root.rotation.y = Math.atan2(pdx, pdz);
+        this.setState(actor, 'walk');
       }
-
-      const running = distance > 11;
-      this.setState(actor, running ? 'run' : 'walk');
-      this.direction.set(dx, 0, dz).normalize();
-      const speed = running ? 2.0 : 1.05;
+      const speed = actor.alerted ? 8.2 : 1.35;
       const y = groundHeightAt(actor.root.position.x, actor.root.position.z);
       const nx = actor.root.position.x + this.direction.x * speed * dt;
       const nz = actor.root.position.z + this.direction.z * speed * dt;
