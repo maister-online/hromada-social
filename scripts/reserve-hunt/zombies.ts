@@ -34,9 +34,13 @@ export class ZombieSystem {
   private playerHitCooldown = 0;
   private readonly loader = new GLTFLoader();
   private readonly direction = new THREE.Vector3();
+  private readonly attackAudio = new Audio(new URL('./zombie-attack.mp3', document.baseURI).href);
+  private attackSoundCooldown = 0;
 
   constructor(private readonly scene: THREE.Scene, private readonly colliders: ColliderBox[]) {
     const modelUrl = new URL('./zombies/zombie.glb', document.baseURI).href;
+    this.attackAudio.preload = 'auto';
+    this.attackAudio.volume = 0;
     this.loader.load(modelUrl, (gltf) => {
       const model = gltf.scene;
       const bounds = new THREE.Box3().setFromObject(model);
@@ -150,6 +154,7 @@ export class ZombieSystem {
     void playerY;
     this.initialize(playerX, playerZ);
     this.playerHitCooldown = Math.max(0, this.playerHitCooldown - dt);
+    this.attackSoundCooldown = Math.max(0, this.attackSoundCooldown - dt);
 
     for (let i = this.actors.length - 1; i >= 0; i--) {
       const actor = this.actors[i];
@@ -169,7 +174,10 @@ export class ZombieSystem {
       const dz = playerZ - actor.root.position.z;
       const distance = Math.hypot(dx, dz);
 
-      if (distance <= NOTICE_DISTANCE) actor.alerted = true;
+      if (distance <= NOTICE_DISTANCE && !actor.alerted) {
+        actor.alerted = true;
+        this.attackSoundCooldown = 0;
+      }
       if (actor.alerted && distance > 0.001) actor.root.rotation.y = Math.atan2(dx, dz);
 
       if (distance <= ATTACK_DISTANCE) {
@@ -248,6 +256,27 @@ export class ZombieSystem {
       actor.root.position.z = resolved.z;
       actor.root.position.y = groundHeightAt(resolved.x, resolved.z);
     }
+
+    // One shared growl avoids 15 overlapping audio streams; volume follows the nearest alerted zombie.
+    let nearestThreat = Infinity;
+    for (const actor of this.actors) {
+      if (actor.state === 'dead' || !actor.alerted) continue;
+      nearestThreat = Math.min(nearestThreat, Math.hypot(playerX - actor.root.position.x, playerZ - actor.root.position.z));
+    }
+    if (nearestThreat <= NOTICE_DISTANCE) {
+      const proximity = 1 - THREE.MathUtils.clamp(nearestThreat / NOTICE_DISTANCE, 0, 1);
+      this.attackAudio.volume = THREE.MathUtils.clamp(0.06 + proximity * 0.78, 0, 0.84);
+      if (this.attackSoundCooldown <= 0 && this.attackAudio.paused) {
+        this.attackAudio.currentTime = 0;
+        void this.attackAudio.play().catch((error) => console.warn('[Reserve Hunt] Zombie attack audio could not play:', error));
+        this.attackSoundCooldown = 3.4;
+      }
+    } else {
+      this.attackAudio.pause();
+      this.attackAudio.currentTime = 0;
+      this.attackAudio.volume = 0;
+      this.attackSoundCooldown = 0;
+    }
   }
 
   intersect(raycaster: THREE.Raycaster): THREE.Intersection | null {
@@ -281,6 +310,9 @@ export class ZombieSystem {
     }
     this.actors.length = 0;
     this.playerHitCooldown = 0;
+    this.attackAudio.pause();
+    this.attackAudio.currentTime = 0;
+    this.attackSoundCooldown = 0;
     this.initialized = false;
   }
 
@@ -290,6 +322,9 @@ export class ZombieSystem {
       this.scene.remove(actor.root);
     }
     this.actors.length = 0;
+    this.attackAudio.pause();
+    this.attackAudio.removeAttribute('src');
+    this.attackAudio.load();
     this.template = null;
   }
 }
