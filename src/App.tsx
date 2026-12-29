@@ -3091,7 +3091,18 @@ export default function App() {
             <p className="mt-1 text-4xl font-black tabular-nums text-white">
               {Math.floor((hospitalTreatmentEndsAt - hospitalNow) / 3600000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 3600000) / 60000).toString().padStart(2,'0')}:{Math.floor(((hospitalTreatmentEndsAt - hospitalNow) % 60000) / 1000).toString().padStart(2,'0')}
             </p>
-            <p className="mt-3 text-xs leading-relaxed text-white/75">Лікування триває за реальним часом, навіть коли ти виходиш із гри. Поки таймер не завершиться, персонаж не може переходити до інших локацій або виконувати ігрові дії.</p>
+            <p className="mt-3 text-xs leading-relaxed text-white/75">Тимчасовий режим: ти можеш одразу залишити лікарню та продовжити гру.</p>
+            <button
+              type="button"
+              onClick={() => {
+                try { localStorage.removeItem(hospitalTimerKey); } catch { /* storage may be unavailable */ }
+                setHospitalTreatmentEndsAt(0);
+                setHospitalNow(Date.now());
+              }}
+              className="mt-5 w-full rounded-xl border border-emerald-300/60 bg-emerald-800 px-5 py-3 text-base font-black text-white shadow-lg active:scale-[.98]"
+            >
+              Вийти з лікарні
+            </button>
           </div>
         </section>
       )}
