@@ -16,7 +16,7 @@ engine = engine.replace(audioAnchor, audioAnchor + `
   const crossbowShotAudio = new Audio(new URL('./crossbow-shot.mp3', window.location.href).href);
   crossbowShotAudio.preload = 'auto';
 `);
-engine = engine.replace('    const inside = isInsideManorBounds(px, pz, py) || isInsideCaveBounds(px, pz);\\n', '');
+engine = engine.replace('    const inside = isInsideManorBounds(px, pz, py) || isInsideCaveBounds(px, pz);\n', '');
 engine = engine.replace(shotAnchor, `    crossbowShotAudio.currentTime = 0;
     void crossbowShotAudio.play().catch((error) => console.warn('[Reserve Hunt] Crossbow shot audio failed:', error));`);
 writeFileSync(enginePath, engine);
