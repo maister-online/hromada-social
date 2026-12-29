@@ -339,10 +339,16 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/enable-anywhere-touch-movement.mjs" .
           # Integrate zombies only into the imported standalone project; preserve existing zone geometry.
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-zombies.mjs" . "$GITHUB_WORKSPACE/public/assets/reserve-hunt/zombies/zombie.glb" "$GITHUB_WORKSPACE/scripts/reserve-hunt/zombies.ts"
+          # Install the uploaded zombie attack sound beside the generated zombie model.
+          mkdir -p public/zombies
+          cp "$GITHUB_WORKSPACE/public/assets/reserve-hunt/freesound_community-zombie-attack-6419.mp3" public/zombies/zombie-attack.mp3
+          test -s public/zombies/zombie-attack.mp3
           # Install the uploaded crossbow shot audio and connect it to the real firing action.
           cp "$GITHUB_WORKSPACE/public/assets/reserve-hunt/zvuki_luka__strel_i_arbaleta_-_zvuk_streli_(z3.fm).mp3" public/crossbow-shot.mp3
           node "$GITHUB_WORKSPACE/scripts/reserve-hunt/install-crossbow-audio.mjs" .
           test -s public/zombies/zombie.glb
+          test -s public/zombies/zombie-attack.mp3
+          grep -q "zombie-attack.mp3" src/game/zombies.ts
           grep -q "new ZombieSystem(scene, allColliders)" src/game/engine.ts
           grep -q "FallingForward" src/game/zombies.ts
           # Fail the build if the arrow path, automatic reload, or touch controls are missing.
@@ -364,6 +370,7 @@ jobs:
           npm run lint
           npm run build -- --base=./
           test -s dist/zombies/zombie.glb
+          test -s dist/zombies/zombie-attack.mp3
           grep -R -q "zombie.glb" dist/assets --include="*.js"
           test -s dist/index.html
           # Verify the final mobile bundle, not only the TypeScript before minification.
@@ -381,6 +388,7 @@ jobs:
           test -s "$reserve/index.html"
           test -s "$reserve/app/index.html"
           test -s "$reserve/app/zombies/zombie.glb"
+          test -s "$reserve/app/zombies/zombie-attack.mp3"
           test -s "$reserve/crossbow_ue5_photo.glb"
           test -s "$reserve/zombies/zombie.glb"
           # Publish the GLB preview separately without replacing the zone entry.
