@@ -799,6 +799,11 @@ export default function App() {
       if (event.data?.type === 'reserve-hunt-back' && gameState.currentLocationId === 'rivnensky_reserve') {
         setScreen('MAP');
       }
+      if (event.data?.type === 'reserve-hunt-hospitalize' && gameState.currentLocationId === 'rivnensky_reserve') {
+        window.dispatchEvent(new Event('polissia:hospitalization-requested'));
+        setGameState((current) => ({ ...current, currentLocationId: 'rokitne_city' }));
+        setScreen('MAP');
+      }
     };
     window.addEventListener('message', onReserveBack);
     return () => window.removeEventListener('message', onReserveBack);
