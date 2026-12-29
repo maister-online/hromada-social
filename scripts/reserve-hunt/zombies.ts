@@ -207,7 +207,7 @@ export class ZombieSystem {
             actor.attackCooldown = 2.15;
             if (this.playerHitCooldown <= 0) {
               this.playerHitCooldown = 1.35;
-              onAttack(25);
+              onAttack(100);
             }
           }
           if (actor.attackTime >= 1.35) this.setState(actor, 'idle');
@@ -254,7 +254,7 @@ export class ZombieSystem {
         this.setState(actor, 'walk');
       }
       // A slow, heavy zombie should close distance without outrunning the player.
-      const speed = actor.alerted ? 1.65 : 0.85;
+      const speed = actor.alerted ? 2.0 : 0.85;
       const y = groundHeightAt(actor.root.position.x, actor.root.position.z);
       const nx = actor.root.position.x + this.direction.x * speed * dt;
       const nz = actor.root.position.z + this.direction.z * speed * dt;
