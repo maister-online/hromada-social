@@ -254,7 +254,7 @@ export class ZombieSystem {
         this.setState(actor, 'walk');
       }
       // A slow, heavy zombie should close distance without outrunning the player.
-      const speed = actor.alerted ? 2.0 : 0.85;
+      const speed = actor.alerted ? 3.0 : 0.85;
       const y = groundHeightAt(actor.root.position.x, actor.root.position.z);
       const nx = actor.root.position.x + this.direction.x * speed * dt;
       const nz = actor.root.position.z + this.direction.z * speed * dt;
